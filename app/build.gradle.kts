@@ -1,0 +1,107 @@
+﻿plugins {
+    alias(libs.plugins.android.application)
+}
+
+android {
+    // The code keeps the package of OpenCfMoto, which it comes from; the app's own id is applicationId below.
+    namespace = "dev.zanderp.opencfmoto"
+    compileSdk {
+        version = release(36) {
+            minorApiLevel = 1
+        }
+    }
+
+    // Slim is the default ship shape: one ABI + R8. Opt out with -PslimApk=false (fat debug/CI).
+    // -Pabi=armeabi-v7a ships the 32-bit ARM APK for phones whose Android is still 32-bit.
+    val slimApk = (project.findProperty("slimApk") as String?)?.equals("false", ignoreCase = true) != true
+    val abiFilter = (project.findProperty("abi") as String?)?.trim().orEmpty()
+
+    defaultConfig {
+        applicationId = "daash.exc.cx"
+        minSdk = 29
+        targetSdk = 36
+        versionCode = 1
+        // CI passes -PappVersion (from the release tag, e.g. "1", "1.1") and -PversionSuffix ("" for a release,
+        // "-dev" otherwise). Shown as "v<versionName>".
+        versionName = ((project.findProperty("appVersion") as String?) ?: "1") +
+            ((project.findProperty("versionSuffix") as String?) ?: "-dev")
+
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Default OpenRouteService key used when the rider hasn't entered their own. Supply it via
+        // `-PorsApiKey=...`, an `orsApiKey` in gradle.properties, or the ORS_API_KEY env var so the
+        // key isn't hardcoded in source. Empty → routing falls back to the OSRM demo, then beeline.
+        val orsDefaultKey = (project.findProperty("orsApiKey") as String?)
+            ?: System.getenv("ORS_API_KEY")
+            ?: ""
+        buildConfigField("String", "ORS_API_KEY", "\"$orsDefaultKey\"")
+
+        // Short git hash for Share Logs triage (configuration-cache safe).
+        val gitHash = providers.exec {
+            commandLine("git", "rev-parse", "--short", "HEAD")
+            workingDir(rootProject.projectDir)
+            isIgnoreExitValue = true
+        }.standardOutput.asText.map { text ->
+            val t = text.trim()
+            if (t.matches(Regex("[0-9a-f]{4,40}"))) t else "unknown"
+        }.orElse("unknown")
+        buildConfigField("String", "GIT_HASH", "\"${gitHash.get()}\"")
+
+        if (slimApk || abiFilter.isNotEmpty()) {
+            ndk {
+                abiFilters += listOf(abiFilter.ifEmpty { "arm64-v8a" })
+            }
+        }
+    }
+
+    signingConfigs {
+        create("debugRelease") {
+            storeFile = file("${System.getProperty("user.home")}/.android/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = slimApk
+            isShrinkResources = slimApk
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.getByName("debugRelease")
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    // Wireless Android Auto needs the packaged aa_privkey (same as prior releases).
+    lint {
+        disable += "PackagedPrivateKey"
+        checkReleaseBuilds = true
+    }
+}
+
+dependencies {
+    implementation(libs.androidx.activity.ktx)
+    implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.material)
+    implementation(libs.mlkit.barcodescanner)
+    implementation(libs.androidx.camera.core)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
+    implementation(libs.protobuf.java)
+    implementation(libs.conscrypt.android)
+    implementation(libs.osmdroid)
+    testImplementation(libs.junit)
+    testImplementation("org.json:json:20240303") // real org.json for JVM unit tests (Android's is a stub)
+    androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation(libs.androidx.junit)
+}

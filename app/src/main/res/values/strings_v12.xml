@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extras_section">Ride extras</string>
+    <string name="extras_parking">Remember where I park</string>
+    <string name="extras_parking_desc">Saves where you left the bike when it disconnects. You\'ll see it in the Ride tab, with walking directions.</string>
+    <string name="extras_rain">Rain alert</string>
+    <string name="extras_rain_desc">When you connect, checks the forecast for the next 3 hours and warns you on the phone if rain is likely. Uses Open-Meteo and only your approximate location.</string>
+    <string name="extras_turns">Next turn on the dashboard</string>
+    <string name="extras_turns_desc">Shows how far the next turn is while Android Auto guides you. Experimental.</string>
+    <string name="rain_channel">Ride alerts</string>
+    <string name="rain_title">Rain likely</string>
+    <string name="rain_title_heavy">Heavy rain likely</string>
+    <string name="rain_now">It\'s raining or about to rain where you are.</string>
+    <string name="rain_in_minutes">Rain likely in about %1$d min where you are.</string>
+    <string name="rain_source">Weather: Open-Meteo.com</string>
+    <string name="parked_cleared">Parking spot cleared</string>
+    <string name="open_failed">Couldn\'t open it</string>
+    <string name="all_rides_title">Everything I\'ve ridden</string>
+    <string name="trips_loading_all">Loading all your rides…</string>
+    <string name="all_rides_stats">%1$d rides · %2$s km</string>
+</resources>

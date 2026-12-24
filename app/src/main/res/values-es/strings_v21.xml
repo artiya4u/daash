@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trips_logging_enable">Activar</string>
+    <string name="trips_logging_enabled">Registro de viajes activado: tu próximo viaje se guardará</string>
+    <string name="conn_detail_need_nearby">Permite «Dispositivos cercanos»: Android Auto lo necesita para arrancar en el cuadro</string>
+    <string name="conn_detail_need_bt_on">Activa el Bluetooth: Android Auto lo necesita para arrancar en el cuadro</string>
+    <string name="conn_detail_wifi_off">El Wi‑Fi del móvil está apagado: actívalo para conectar</string>
+    <string name="conn_detail_bike_wifi_not_found">No encuentro el Wi‑Fi de la moto: enciéndela, pon el cuadro en la interfaz de screen mirroring (en la 125X, la 3) y vuelve a Conectar</string>
+    <string name="wifi_picker_hint">Si Android pregunta si conectar a %1$s, pulsa Conectar: es el Wi‑Fi de tu moto</string>
+    <string name="wifi_off_title">Activa el Wi‑Fi</string>
+    <string name="wifi_off_message">DAASH se conecta a la moto por Wi‑Fi y el del móvil está apagado. Actívalo (no hace falta conectarse a ninguna red) y la conexión seguirá sola.</string>
+    <string name="wifi_off_turn_on">Activar Wi‑Fi</string>
+    <string name="help_title">Ayuda</string>
+    <string name="help_guide">Guía de instalación</string>
+    <string name="help_share_logs">Compartir registros</string>
+    <string name="help_report">Informar de un problema</string>
+    <string name="parked_walk">Cómo llegar</string>
+    <string name="parked_delete">Olvidar este sitio</string>
+    <string name="whats_new_ok">Entendido</string>
+    <string name="fit_open">Ajustar la pantalla al cuadro (en directo)</string>
+    <string name="fit_open_hint">Flechas en el móvil y resultado en directo en la moto. Conecta primero para verlo en el cuadro.</string>
+    <string name="fit_title">Ajustar al cuadro</string>
+    <string name="fit_status_live">En directo: mira el cuadro de la moto</string>
+    <string name="fit_status_offline">Sin conexión: puedes ajustar, pero conecta con la moto para verlo en directo.</string>
+    <string name="fit_how">En el cuadro verás un marco amarillo: es donde se dibuja Android Auto. Mueve cada borde con sus flechas hasta que la línea amarilla quede justo en el borde visible de la pantalla, en los cuatro lados. Mantén pulsada una flecha para ir más rápido.</string>
+    <string name="fit_margins_now">Arriba %1$d · abajo %2$d · izquierda %3$d · derecha %4$d px\nZona de Android Auto: %5$d × %6$d</string>
+    <string name="fit_step_fine">Fino (2 px)</string>
+    <string name="fit_step_coarse">Rápido (10 px)</string>
+    <string name="fit_mode_title">Cómo llenar el marco</string>
+    <string name="fit_mode_fill">Llenar</string>
+    <string name="fit_mode_fit">Imagen entera</string>
+    <string name="fit_mode_stretch">Estirar</string>
+    <string name="fit_mode_hint">Llenar: sin franjas negras, puede recortar un poco. Imagen entera: no recorta nada, con franjas negras. Estirar: lo llena todo, algo deformado. Se cambia en directo.</string>
+    <string name="fit_shape_title">Forma del panel para Android Auto</string>
+    <string name="fit_shape_manual">Manual: %1$d × %2$d. Android Auto organiza su pantalla para esta forma.</string>
+    <string name="fit_shape_off">Desactivado: Android Auto usa su forma estándar.</string>
+    <string name="fit_shape_auto_is">Automática: %1$d × %2$d (de tu moto).</string>
+    <string name="fit_shape_auto_unknown">Automática: aún no se conoce (conecta una vez).</string>
+    <string name="fit_shape_from_frame">= marco amarillo</string>
+    <string name="fit_shape_save">Guardar medida</string>
+    <string name="fit_shape_auto">Automática</string>
+    <string name="fit_shape_hint">Si después de encuadrar el mapa se ve recortado o aplastado, pulsa «= marco amarillo» para que Android Auto se dibuje justo a esa medida. También sirve para paneles verticales. Esto sí necesita reiniciar Android Auto.</string>
+    <string name="fit_shape_invalid">Escribe un ancho y un alto (16 o más)</string>
+    <string name="fit_shape_reconnect">La nueva forma se aplica al reiniciar Android Auto. ¿Reiniciar ahora? El cuadro se queda en negro unos segundos.</string>
+    <string name="fit_shape_reconnect_now">Reiniciar ahora</string>
+    <string name="fit_shape_reconnect_later">Más tarde</string>
+    <string name="fit_shape_saved_next">Guardado: se aplicará en la próxima conexión</string>
+    <string name="fit_undo">Deshacer</string>
+    <string name="fit_reset">Valores de la moto</string>
+    <string name="fit_done">Listo</string>
+    <string name="fit_more_options">La resolución y los márgenes están en Ajustes → Avanzado → Compatibilidad con el cuadro</string>
+    <string name="bt_trigger_channel">Moto detectada</string>
+    <string name="bt_trigger_title">%1$s encendida</string>
+    <string name="bt_trigger_text">Toca para conectar con el cuadro</string>
+    <string name="mic_perm_title">Micrófono para los comandos de voz</string>
+    <string name="mic_perm_message">Para usar «Ok Google», el botón de voz del intercomunicador o el del reloj mientras estás conectado, DAASH necesita el micrófono.\n\nElige «Mientras se usa la app». Con «Solo esta vez» o «Preguntar siempre», la voz puede dejar de funcionar a mitad del viaje.</string>
+    <string name="mic_perm_allow">Permitir</string>
+    <string name="mic_perm_settings">Abrir ajustes</string>
+    <string name="mic_perm_not_now">Ahora no</string>
+</resources>

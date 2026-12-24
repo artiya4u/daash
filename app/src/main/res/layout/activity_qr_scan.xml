@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Camera on top, instructions in their own panel below (beside it when the phone is on its side: see
+     QrScanActivity), so nothing is ever drawn over the text. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/qr_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:id="@+id/qr_camera"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <androidx.camera.view.PreviewView
+            android:id="@+id/preview_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="16dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_zoom_1x"
+                style="@style/QrZoom"
+                android:text="@string/qr_1x" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_zoom_2x"
+                style="@style/QrZoom"
+                android:layout_marginHorizontal="8dp"
+                android:text="@string/qr_2x" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_zoom_3x"
+                style="@style/QrZoom"
+                android:text="@string/qr_3x" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <ScrollView
+        android:id="@+id/qr_panel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="12dp">
+
+            <TextView
+                android:id="@+id/hint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/aun_sans_semibold"
+                android:text="@string/qr_point"
+                android:textColor="@color/text_primary"
+                android:textSize="18sp" />
+
+            <TextView
+                android:id="@+id/hint_detail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/qr_wont_scan"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_qr_photo"
+                style="@style/Widget.OpenCfMoto.Segment"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/qr_from_photo" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_manual_wifi"
+                style="@style/Widget.OpenCfMoto.Segment"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/garage_enter_wi_fi_manually" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

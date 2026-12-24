@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bike_gone_channel">Moto no trobada</string>
+    <string name="bike_gone_title">He deixat d\'esperar la moto</string>
+    <string name="bike_gone_text">La moto feia 20 minuts que estava apagada i l\'app ha deixat de buscar-la per estalviar bateria. Prem Connecta quan tornis a la moto.</string>
+
+</resources>

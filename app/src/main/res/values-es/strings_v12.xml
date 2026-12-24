@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extras_section">Extras de ruta</string>
+    <string name="extras_parking">¿Dónde he aparcado?</string>
+    <string name="extras_parking_desc">Recuerda dónde dejaste la moto al desconectarte del cuadro. Aparece en la pestaña Viaje, con indicaciones para llegar andando.</string>
+    <string name="extras_rain">Aviso de lluvia</string>
+    <string name="extras_rain_desc">Al conectar, consulta la previsión de las próximas 3 horas en tu zona (Open-Meteo, solo ubicación aproximada) y te avisa en el móvil si es probable que llueva.</string>
+    <string name="extras_turns">Próximo giro en el panel de datos</string>
+    <string name="extras_turns_desc">Muestra a qué distancia está el próximo giro mientras Android Auto te guía. Experimental.</string>
+    <string name="rain_channel">Avisos de ruta</string>
+    <string name="rain_title">Probable lluvia</string>
+    <string name="rain_title_heavy">Probable lluvia fuerte</string>
+    <string name="rain_now">Está lloviendo o a punto de llover en tu zona.</string>
+    <string name="rain_in_minutes">Lluvia probable en unos %1$d min en tu zona.</string>
+    <string name="rain_source">Tiempo: Open-Meteo.com</string>
+    <string name="parked_cleared">Aparcamiento borrado</string>
+    <string name="open_failed">No se ha podido abrir</string>
+    <string name="all_rides_title">Todo lo rodado</string>
+    <string name="trips_loading_all">Cargando todos tus viajes…</string>
+    <string name="all_rides_stats">%1$d viajes · %2$s km</string>
+</resources>

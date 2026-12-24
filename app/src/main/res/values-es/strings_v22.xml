@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_channel">Esperando a la moto</string>
+    <string name="watch_title">Esperando a %1$s</string>
+    <string name="watch_text">Modo ahorro: conectará cuando enciendas la moto</string>
+    <string name="watch_stop">Dejar de esperar</string>
+    <string name="watch_setting">Seguir esperando a la moto en modo ahorro</string>
+    <string name="watch_setting_desc">Tras 20 minutos sin la moto, en vez de rendirse, la app mira de vez en cuando si aparece el Wi-Fi de la moto (solo existe con el contacto puesto) y conecta sola. No mantiene el móvil despierto: es más rápida cuando miras el móvil.</string>
+    <string name="qr_camera_failed">La cámara no arranca en este móvil. Usa «Importar QR desde una foto» con una captura o foto del QR de la pantalla.</string>
+    <!-- Was only in English (and Catalan) since v2: Spanish users saw "Connect when a Bluetooth device joins". -->
+    <string name="setup_bt_trigger">Conectar cuando se conecte un dispositivo Bluetooth</string>
+    <string name="setup_bt_trigger_desc">Opcional. Elige el Bluetooth del cuadro (en Zontes empieza por «ZT»), el mando del casco o el reloj; emparéjalo antes en Android. Cuando se conecte, DAASH conectará sola con la moto guardada.</string>
+    <string name="setup_bt_trigger_pick">Elige un dispositivo emparejado</string>
+    <string name="setup_bt_trigger_none">Desactivado</string>
+    <string name="setup_bt_trigger_set">Activador: %1$s</string>
+    <!-- v2.2 home (proposal A) -->
+    <string name="home_tile_help">Ayuda</string>
+    <string name="home_settings_short">Ajustes</string>
+    <string name="home_parked_title">Tu moto</string>
+    <string name="home_parked_title_dist">Tu moto · a %1$s</string>
+    <string name="home_parked_sub">Aparcada %1$s</string>
+    <string name="help_view_logs">Ver registros</string>
+    <string name="help_about">Acerca de y créditos</string>
+    <string name="help_check_update">Buscar actualizaciones</string>
+    <string name="bt_trigger_wifi_off_title">%1$s encendida, pero el Wi‑Fi del móvil está apagado</string>
+    <string name="bt_trigger_wifi_off_text">Toca para activar el Wi‑Fi: DAASH conectará sola.</string>
+    <string name="dest_home">Casa</string>
+    <string name="dest_work">Trabajo</string>
+    <string name="dest_address_hint">Dirección o lugar (como lo buscarías en Maps)</string>
+    <string name="dest_set_title">Elegir %1$s</string>
+    <string name="dest_save">Guardar</string>
+    <string name="dest_clear">Quitar</string>
+</resources>

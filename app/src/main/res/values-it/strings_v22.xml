@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_channel">In attesa della moto</string>
+    <string name="watch_title">In attesa di %1$s</string>
+    <string name="watch_text">Modalità a basso consumo: si collega quando accendi la moto</string>
+    <string name="watch_stop">Smetti di aspettare</string>
+    <string name="watch_setting">Continua ad aspettare la moto in modalità a basso consumo</string>
+    <string name="watch_setting_desc">Dopo 20 minuti senza la moto, invece di arrendersi, l\'app controlla ogni tanto se il Wi-Fi della moto è attivo (esiste solo con il quadro acceso) e si collega da sola. Nessun wake lock: è più rapida quando guardi il telefono.</string>
+    <string name="qr_camera_failed">La fotocamera non si avvia su questo telefono. Usa invece \"Importa QR da foto\" con uno screenshot o una foto del QR del cruscotto.</string>
+    <string name="home_tile_help">Aiuto</string>
+    <string name="home_settings_short">Impostazioni</string>
+    <string name="home_parked_title">La tua moto</string>
+    <string name="home_parked_title_dist">La tua moto · %1$s</string>
+    <string name="home_parked_sub">Parcheggiata %1$s</string>
+    <string name="help_view_logs">Vedi i log</string>
+    <string name="help_about">Informazioni e crediti</string>
+    <string name="help_check_update">Cerca aggiornamenti</string>
+    <string name="bt_trigger_wifi_off_title">%1$s è accesa, ma il Wi‑Fi del telefono è spento</string>
+    <string name="bt_trigger_wifi_off_text">Tocca per attivare il Wi‑Fi: DAASH si collegherà da sola.</string>
+    <string name="dest_home">Casa</string>
+    <string name="dest_work">Lavoro</string>
+    <string name="dest_address_hint">Indirizzo o luogo (come lo scriveresti in Maps)</string>
+    <string name="dest_set_title">Imposta %1$s</string>
+    <string name="dest_save">Salva</string>
+    <string name="dest_clear">Rimuovi</string>
+</resources>

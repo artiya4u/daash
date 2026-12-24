@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trips_logging_enable">Activa</string>
+    <string name="trips_logging_enabled">Registre de viatges activat: el teu proper viatge es desarà</string>
+    <string name="conn_detail_need_nearby">Permet «Dispositius propers»: Android Auto ho necessita per arrencar al quadre</string>
+    <string name="conn_detail_need_bt_on">Activa el Bluetooth: Android Auto el necessita per arrencar al quadre</string>
+    <string name="conn_detail_wifi_off">La Wi‑Fi del mòbil està apagada: activa-la per connectar</string>
+    <string name="conn_detail_bike_wifi_not_found">No trobo la Wi‑Fi de la moto: encén-la, posa el quadre a la interfície de screen mirroring (a la 125X, la 3) i torna a Connectar</string>
+    <string name="wifi_picker_hint">Si Android pregunta si connectar a %1$s, prem Connecta: és la Wi‑Fi de la teva moto</string>
+    <string name="wifi_off_title">Activa la Wi‑Fi</string>
+    <string name="wifi_off_message">DAASH es connecta a la moto per Wi‑Fi i la del mòbil està apagada. Activa-la (no cal connectar-se a cap xarxa) i la connexió continuarà sola.</string>
+    <string name="wifi_off_turn_on">Activa la Wi‑Fi</string>
+    <string name="help_title">Ajuda</string>
+    <string name="help_guide">Guia d\'instal·lació</string>
+    <string name="help_share_logs">Compartir registres</string>
+    <string name="help_report">Informar d\'un problema</string>
+    <string name="parked_walk">Com arribar-hi</string>
+    <string name="parked_delete">Oblidar aquest lloc</string>
+    <string name="whats_new_ok">Entesos</string>
+    <string name="fit_open">Ajustar la pantalla al quadre (en directe)</string>
+    <string name="fit_open_hint">Fletxes al mòbil i resultat en directe a la moto. Connecta primer per veure-ho al quadre.</string>
+    <string name="fit_title">Ajustar al quadre</string>
+    <string name="fit_status_live">En directe: mira el quadre de la moto</string>
+    <string name="fit_status_offline">Sense connexió: pots ajustar, però connecta amb la moto per veure-ho en directe.</string>
+    <string name="fit_how">Al quadre veuràs un marc groc: és on es dibuixa Android Auto. Mou cada vora amb les seves fletxes fins que la línia groga quedi just a la vora visible de la pantalla, als quatre costats. Mantén premuda una fletxa per anar més de pressa.</string>
+    <string name="fit_margins_now">Dalt %1$d · baix %2$d · esquerra %3$d · dreta %4$d px\nZona d\'Android Auto: %5$d × %6$d</string>
+    <string name="fit_step_fine">Fi (2 px)</string>
+    <string name="fit_step_coarse">Ràpid (10 px)</string>
+    <string name="fit_mode_title">Com omplir el marc</string>
+    <string name="fit_mode_fill">Omplir</string>
+    <string name="fit_mode_fit">Imatge sencera</string>
+    <string name="fit_mode_stretch">Estirar</string>
+    <string name="fit_mode_hint">Omplir: sense franges negres, pot retallar una mica. Imatge sencera: no retalla res, amb franges negres. Estirar: ho omple tot, una mica deformat. Es canvia en directe.</string>
+    <string name="fit_shape_title">Forma del panell per a Android Auto</string>
+    <string name="fit_shape_manual">Manual: %1$d × %2$d. Android Auto organitza la pantalla per a aquesta forma.</string>
+    <string name="fit_shape_off">Desactivat: Android Auto fa servir la seva forma estàndard.</string>
+    <string name="fit_shape_auto_is">Automàtica: %1$d × %2$d (de la teva moto).</string>
+    <string name="fit_shape_auto_unknown">Automàtica: encara no se sap (connecta un cop).</string>
+    <string name="fit_shape_from_frame">= marc groc</string>
+    <string name="fit_shape_save">Desar mida</string>
+    <string name="fit_shape_auto">Automàtica</string>
+    <string name="fit_shape_hint">Si després d\'enquadrar el mapa es veu retallat o aixafat, prem «= marc groc» perquè Android Auto es dibuixi just a aquesta mida. També serveix per a panells verticals. Això sí que cal reiniciar Android Auto.</string>
+    <string name="fit_shape_invalid">Escriu una amplada i una alçada (16 o més)</string>
+    <string name="fit_shape_reconnect">La nova forma s\'aplica en reiniciar Android Auto. Reiniciar ara? El quadre queda en negre uns segons.</string>
+    <string name="fit_shape_reconnect_now">Reiniciar ara</string>
+    <string name="fit_shape_reconnect_later">Més tard</string>
+    <string name="fit_shape_saved_next">Desat: s\'aplicarà a la propera connexió</string>
+    <string name="fit_undo">Desfer</string>
+    <string name="fit_reset">Valors de la moto</string>
+    <string name="fit_done">Fet</string>
+    <string name="fit_more_options">La resolució i els marges són a Ajustos → Avançat → Compatibilitat amb el quadre</string>
+    <string name="bt_trigger_channel">Moto detectada</string>
+    <string name="bt_trigger_title">%1$s engegada</string>
+    <string name="bt_trigger_text">Toca per connectar amb el quadre</string>
+    <string name="mic_perm_title">Micròfon per a les ordres de veu</string>
+    <string name="mic_perm_message">Per fer servir «Ok Google», el botó de veu de l\'intercomunicador o el del rellotge mentre estàs connectat, DAASH necessita el micròfon.\n\nTria «Mentre s\'utilitza l\'aplicació». Amb «Només aquesta vegada» o «Pregunta sempre», la veu pot deixar de funcionar a mig viatge.</string>
+    <string name="mic_perm_allow">Permet</string>
+    <string name="mic_perm_settings">Obre la configuració</string>
+    <string name="mic_perm_not_now">Ara no</string>
+</resources>

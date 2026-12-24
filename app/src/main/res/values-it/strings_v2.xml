@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="all_rides_none">Nessun viaggio con GPS in questo periodo</string>
+    <string name="map_speed_legend">Colore = velocità: blu lento → rosso veloce</string>
+    <string name="map_period_month">Mese</string>
+    <string name="map_period_year">Anno</string>
+    <string name="map_period_all">Tutto</string>
+    <string name="hus_title">Il server dell\'unità principale di Android Auto non risponde</string>
+    <string name="hus_body">Senza di esso Android Auto non arriva al cruscotto. In Android Auto, ⋮ → Arresta server unità principale, poi Avvia server unità principale. Succede spesso dopo aver riavviato il telefono.</string>
+    <string name="hus_open">Apri Android Auto</string>
+    <string name="hus_how">Come?</string>
+    <string name="hus_how_title">Avvia il server dell\'unità principale</string>
+    <string name="hus_how_steps">1. Apri le impostazioni di Android Auto.\n2. Scorri fino in fondo e tocca \"Versione\" 10 volte (modalità sviluppatore).\n3. Tocca il menu ⋮ (in alto a destra) → \"Avvia server unità principale\".\n\nDopo aver riavviato il telefono basta ripetere il passo 3.</string>
+    <string name="hus_fallback_toast">Apri \"Impostazioni aggiuntive nell\'app\" o la voce Android Auto nelle Impostazioni</string>
+    <string name="trip_name_loop">Giro da %1$s</string>
+    <string name="trip_name_within">Dintorni di %1$s</string>
+</resources>

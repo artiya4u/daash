@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="bike_gone_channel">Moto non trovata</string>
+    <string name="bike_gone_title">Smesso di aspettare la moto</string>
+    <string name="bike_gone_text">La moto è rimasta spenta per 20 minuti, quindi l\'app ha smesso di cercarla per risparmiare batteria. Tocca Collega quando sei di nuovo in sella.</string>
+</resources>

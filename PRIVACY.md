@@ -1,0 +1,166 @@
+# DAASH — Privacy & Permissions
+
+_Last updated: 2026-12-25_
+
+DAASH is a **local-first** app. It connects your phone to a CFMoto MotoPlay
+dashboard (T-Box) over the bike's own Wi-Fi and projects Android Auto or your
+screen to the dash. It has **no user accounts and no ads**. Bike profiles, trip
+logs, and full diagnostic logs stay on your phone unless *you* choose to share
+them.
+
+This document explains what the app can access, why, and where data goes.
+
+---
+
+## Summary
+
+- **No account, no sign-in.** The app never asks who you are.
+- **No reports.** The app has no analytics and sends no usage or crash reports. Logs leave the phone only when
+  you share them.
+- **Your ride data stays on the device** (bike profiles and trip GPS logs). The few features that do contact a server are listed in
+  [Data that leaves the phone](#data-that-leaves-the-phone-other) and each one can be left unused.
+- Other traffic that leaves the phone (not to us as “who you are”):
+  - **Map tiles** for the trip map are fetched from **OpenStreetMap** servers.
+  - **Android Auto** content (Google Maps, media) is handled by Google's Android
+    Auto app under Google's own terms — this app only relays its video to the
+    dash.
+
+---
+
+## Permissions
+
+### Requested while using the app
+
+| Permission | When | Why | What it does *not* mean |
+| --- | --- | --- | --- |
+| **Camera** | When you scan a bike's pairing QR code | Reads the T-Box QR shown on the dash | Not needed for normal streaming; frames are not recorded or uploaded |
+| **Location (fine)** | With Wi-Fi actions, and while recording a trip | Android requires location permission for Wi-Fi scanning/join; **and** the trip computer reads GPS to record your ride | See "Trip logging" below — this is the one feature that *does* record location, locally and only when enabled |
+| **Location (all the time)** *(optional)* | Asked once, after fine location; you can refuse | When the app starts by itself over Bluetooth with the phone in your pocket, Android only allows full GPS for the ride if this is granted | Still only read while a trip is being recorded; stays on the phone like the rest of trip logging |
+| **Nearby Wi-Fi / network state** | When connecting to a saved or new bike | Finds and requests the bike's Wi-Fi access point and talks to the local T-Box | Not used to access unrelated networks or the internet on your behalf |
+| **Bluetooth (scan/connect)** | On the Setup screen's Bluetooth helper, and when a dash asks for the time over Bluetooth | Reports whether the phone is paired to the bike so the handlebar media/call buttons work | Declared `neverForLocation`; not used to derive your location |
+| **Microphone** | When Android Auto is projected | Relays your helmet or phone microphone to Android Auto so “Ok Google” works | The app does not record or store audio |
+| **Notifications** | When starting mirroring / Android Auto (Android 13+) | Shows the required foreground-service status with controls to stop the session | Notifications stay on the phone |
+
+### System confirmations and optional access
+
+| Access | When | Why |
+| --- | --- | --- |
+| **Screen-capture approval** | Every time you start mirroring | Android requires you to approve capturing the display or a chosen app; the app cannot approve this silently |
+| **Display over other apps** *(optional)* | Only if you enable seamless auto-resume | Lets the foreground service relaunch Android Auto after a long stop with the screen off. If not granted, you get a tap-to-resume notification instead |
+
+### Technical permissions granted by Android
+
+Internet and network-state access, Wi-Fi state/change, Wi-Fi multicast (for
+NSD/mDNS discovery of the dash), foreground-service types (media projection,
+connected device, location), and a wake lock. These keep the local T-Box
+connection and the active projection alive. The manifest also declares package
+visibility for Android Auto / Google Play services so the app can detect and
+launch the installed Android Auto component — this does not grant access to your
+Google account.
+
+---
+
+## Data the app stores on your phone
+
+| Data | Where | Notes |
+| --- | --- | --- |
+| **Bike profiles** — SSID, Wi-Fi password, QR metadata, display name | App-private storage (`SharedPreferences`) | Stored in the app's sandbox on the device. It is **not** transmitted anywhere by the app. It is currently stored in plaintext within app-private storage (encryption at rest is a planned improvement); anyone with a rooted device could read it. It is **excluded from Android backups and phone-to-phone transfers** (since v2.4). |
+| **Trip logs** — GPS route points, distance, duration, max/avg speed, timestamps | App-private storage | Created only when *Save my rides* is on, or when you start a manual recording. Listed in the **Ride** tab, where you can open one on a map, export it or delete it. Never uploaded by the app. They are **not** excluded from Android's own backup, so if you have Google's device backup on, Android may keep a copy in your Google account (see "Android backups"). |
+| **Diagnostic log** | In-memory / app-private storage | A rolling technical log for troubleshooting. Shared **only** when you tap **Help → Share logs** and pick a destination yourself. |
+
+- **Local log (v2.5).** The app keeps its own log on the phone for up to 7 days and at most 20 MB, in
+  app-private storage; it survives app updates. Passwords and serial numbers are redacted, and Bluetooth
+  and Wi‑Fi (MAC) addresses keep only their last two bytes, before a line is written. It is shared only when
+  you tap **Help → Share logs**, and the Clear button on the log screen deletes it. It stays on the device and is
+  excluded from Android's own backup and from device-to-device transfer.
+
+### Trip logging (location history)
+
+Unlike a pure connection app, DAASH includes a GPS **trip computer** that
+**does record a location history** — your route and speed — while a trip is
+being logged. This is a deliberate feature, it is **on-device only**, and you
+control it:
+
+- It records when *Save my rides* is enabled (Settings → Ride extras) while the dash is connected, or when you tap
+  *Record a ride* in the Ride tab.
+- Trips are stored locally and can be deleted individually.
+- The route data is never sent to the project or any analytics service.
+
+---
+
+## Ride extras (v1.2)
+
+- **Where did I park?** The bike's last GPS position when you disconnect from the dash is stored
+  **on the phone**. Nothing leaves your device. Turn
+  it off in Settings → Ride extras; turning it off deletes the saved spot.
+- **Rain alert.** When a ride starts, the app asks [Open-Meteo](https://open-meteo.com) for the
+  forecast at your position **rounded to about 1 km** (two decimals). No ID, no history; Open-Meteo
+  receives the request like any website would (including your IP address). Off in Settings → Ride extras.
+  The same answer gives the outside temperature on the dashboard.
+- **Next turn on the dashboard.** Uses the navigation instructions Android Auto sends to the dash
+  (next manoeuvre and distance). They stay on your phone and the dash.
+
+## v2 additions
+
+- **Trip names** ("Sants → Zona Franca"). For each saved trip the app asks OpenStreetMap's
+  [Nominatim](https://nominatim.org) for the neighbourhood of its start and end points, **rounded to
+  about 100 m** (three decimals), at most one request per second. The name is stored on the phone;
+  nothing else about the trip is sent.
+- **Head unit server check.** A connection attempt to `127.0.0.1:5277` on the phone itself; nothing
+  leaves the device.
+
+## v2.1 – v2.4 additions
+
+- **Map data.** The points of interest and speed limits around you come from OpenStreetMap
+  through the public Overpass service (`overpass-api.de`, with `overpass.private.coffee` and
+  `overpass.kumi.systems` as fallbacks). The requests contain the map area (or a position), no ID and no history;
+  Overpass sees them like any website would, including your IP address.
+- **Routes and place search.** When you plan a route or navigate to a place from the map, the start and
+  destination coordinates go to a public routing service: Valhalla (`valhalla1.openstreetmap.de`) or the
+  OSRM demo server, or OpenRouteService if you add your own free API key; the stops you add on the way go
+  too. Place search sends the text you type, with your position to rank
+  nearby results, to Photon (`photon.komoot.io`) and Nominatim. Map tiles come
+  from OpenStreetMap.
+- **Updates.** The app asks GitHub's public API (`api.github.com`) for the latest
+  DAASH release. GitHub receives the request like any website would, including your IP address.
+  Nothing about you is sent.
+
+## Android backups
+
+DAASH allows Android's own backup. These are **excluded** from cloud backups and phone-to-phone
+transfers: the bike's Wi‑Fi password (inside the saved QR) and the phone-hotspot password. Everything
+else (for example saved trips, saved places and your settings) may be included if
+backups are switched on for your phone; in that case Android stores them in your Google account under
+Google's terms, not on any server of this project. After a restore you scan the bike's QR again.
+
+## Data that leaves the phone (other)
+
+- **OpenStreetMap tiles:** Opening a trip's map downloads map imagery from
+  OpenStreetMap tile servers for the area of your route. Those requests reach
+  OSM's infrastructure and are subject to OpenStreetMap's own policies. Map data
+  is © OpenStreetMap contributors (ODbL).
+- **Android Auto:** Navigation and media run inside Google's Android Auto app;
+  DAASH only receives and relays its video/audio to the dash. Anything
+  Android Auto or its apps send is governed by Google's and those apps' terms.
+- The **bike's Wi-Fi** is a local display transport and may have no internet.
+  The app keeps it separate from your normal connectivity where Android allows.
+
+---
+
+## If a permission is denied
+
+The app still opens. Only the related feature is unavailable: without **Camera**,
+import a QR from a saved bike; without **Nearby Wi-Fi/Location**, the dash can't
+be discovered or joined; without **Notifications**, projection can't run as a
+managed foreground session; without **screen-capture approval**, mirroring can't
+start; without **Location while logging**, trips won't record a route. Optional
+overlay dimming/seamless-resume simply stays off unless granted.
+
+---
+
+## Contact
+
+Open an issue at <https://github.com/artiya4u/daash/issues>.
+
+CFMOTO, MotoPlay, EasyConn, Android Auto, and Google are trademarks of their
+respective owners; this project is not affiliated with or endorsed by them.

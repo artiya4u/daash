@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DAASH · cloud backup and device-to-device transfer (API 31+). Same exclusions as
+     backup_rules.xml: the Wi‑Fi passwords. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="opencfmoto_bike.xml" />
+        <exclude domain="sharedpref" path="opencfmoto_phone_hotspot.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="opencfmoto_bike.xml" />
+        <exclude domain="sharedpref" path="opencfmoto_phone_hotspot.xml" />
+    </device-transfer>
+</data-extraction-rules>

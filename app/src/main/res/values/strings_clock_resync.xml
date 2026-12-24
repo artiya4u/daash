@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Zontes clock resync. Translated: en, es, ca; other locales fall back to English. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="setup_clock_resync">Resync the dash clock (Zontes)</string>
+    <string name="setup_clock_resync_desc">Reconnects for a few seconds so the dash takes the time again. Smart does it only when the clock looks wrong, up to 3 times. Always once does it the first time you connect after switching the bike on. Zontes dashes only.</string>
+    <string name="setup_clock_resync_smart">Smart</string>
+    <string name="setup_clock_resync_once">Always once</string>
+    <string name="clock_resyncing">Setting the dash clock…</string>
+</resources>

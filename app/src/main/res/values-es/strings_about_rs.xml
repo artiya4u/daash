@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rs_about_tagline">Android Auto en el cuadro de tu moto, por Wi‑Fi (cuadros Carbit/EasyConnect).</string>
+    <string name="rs_about_community">¿Dudas, registros o una moto nueva? Abre un aviso en GitHub.</string>
+    <string name="rs_about_issues">GitHub</string>
+    <string name="rs_about_copyright">© 2026 Alexandru (zanderp), OpenCfMoto\n© 2026 Manel (mgb1982), RideScreen AA\n© 2026 artiya4u, DAASH</string>
+    <string name="rs_about_copyright_body">DAASH es una versión modificada de RideScreen AA, de Manel (mgb1982), que viene de OpenCfMoto, de Alexandru (zanderp). Como ellas, es software libre bajo GNU AGPL v3 o posterior: consulta LICENSE y NOTICE en el repositorio.</string>
+    <string name="rs_about_source">Código fuente de DAASH</string>
+    <string name="rs_about_credits">• Alexandru (zanderp) — creador de OpenCfMoto, la app sobre la que está construida esta. ¡Gracias!\n• Manel (mgb1982) — RideScreen AA: arreglo del reloj del cuadro, app de Wear OS, nuevo diseño, extras de ruta\n\nOpenCfMoto a su vez se basa en la comunidad open-cfmoto:\n• dcoletto / coletz: trabajo original de QR y EasyConn\n• BojanJ: integración del receptor Android Auto\n• richardbizik: compatibilidad con 1000 MT‑X\n• ionutradu252 / open-cflink — controles del manillar, márgenes, reconexión y pulido\n• eugen0309 — vía Wi‑Fi Direct/CL‑C450\n• unidad central revivida: pila de proyección de Android Auto (AGPL)\n\nY todos los que probaron motos, compartieron registros y abrieron incidencias.\n\nDonantes en Ko-fi — ¡gracias!\n• Francisco Javier S.\n• José Antonio R.\n• Raul\n• Tres donantes anónimos</string>
+    <string name="rs_thanks_title">Gracias, Alexandru</string>
+    <string name="rs_thanks_body">DAASH existe gracias a OpenCfMoto, creada por Alexandru (zanderp). La conexión con el cuadro, el Android Auto inalámbrico, los mapas, los controles y casi todo lo que hace esta app son obra suya y de la comunidad open-cfmoto que reunió. Si la app te es útil, apóyalo.</string>
+    <string name="rs_thanks_kofi">Apoya a Alexandru (Ko-fi)</string>
+    <string name="rs_thanks_github">OpenCfMoto en GitHub</string>
+    <string name="rs_thanks_discord">Discord de OpenCfMoto</string>
+    <string name="rs_bikes_tested_title">Probadas con DAASH</string>
+    <string name="rs_bikes_tested">Zontes 125X (ZT125T-X) · 125V: funciona todo, incluido el reloj del cuadro siempre en hora, y los extras de ruta. Mismo cuadro, distinto carenado.\nZontes 368 G / 368 K / 368 E: confirmadas; la imagen se ajusta a la pantalla grande desde la primera conexión.\nEn pruebas: Zontes 125M (conecta usando el punto de acceso del móvil) y Zontes 350D (QR de Wi‑Fi Direct). Si tienes una, tu log nos ayuda.</string>
+</resources>

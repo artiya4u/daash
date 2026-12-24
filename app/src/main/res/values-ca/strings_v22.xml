@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_channel">Esperant la moto</string>
+    <string name="watch_title">Esperant %1$s</string>
+    <string name="watch_text">Mode estalvi: connectarà quan engeguis la moto</string>
+    <string name="watch_stop">Deixa d\'esperar</string>
+    <string name="watch_setting">Continuar esperant la moto en mode estalvi</string>
+    <string name="watch_setting_desc">Després de 20 minuts sense la moto, en lloc de rendir-se, l\'app mira de tant en tant si apareix la Wi-Fi de la moto (només existeix amb el contacte posat) i connecta sola. No manté el mòbil despert: és més ràpida quan mires el mòbil.</string>
+    <string name="qr_camera_failed">La càmera no arrenca en aquest mòbil. Fes servir «Importa un codi QR des d\'una foto» amb una captura o foto del QR de la pantalla.</string>
+    <!-- v2.2 home (proposal A) -->
+    <string name="home_tile_help">Ajuda</string>
+    <string name="home_settings_short">Ajustos</string>
+    <string name="home_parked_title">La teva moto</string>
+    <string name="home_parked_title_dist">La teva moto · a %1$s</string>
+    <string name="home_parked_sub">Aparcada %1$s</string>
+    <string name="help_view_logs">Mostra els registres</string>
+    <string name="help_about">Quant a i crèdits</string>
+    <string name="help_check_update">Cerca actualitzacions</string>
+    <string name="bt_trigger_wifi_off_title">%1$s engegada, però la Wi‑Fi del mòbil està apagada</string>
+    <string name="bt_trigger_wifi_off_text">Toca per activar la Wi‑Fi: DAASH connectarà sola.</string>
+    <string name="dest_home">Casa</string>
+    <string name="dest_work">Feina</string>
+    <string name="dest_address_hint">Adreça o lloc (com el buscaries a Maps)</string>
+    <string name="dest_set_title">Tria %1$s</string>
+    <string name="dest_save">Desa</string>
+    <string name="dest_clear">Treu</string>
+</resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Speed-compensated volume (SpeedVolume.kt). Translated: en, es, ca; other locales fall back to English. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="speed_volume_title">Volume by speed</string>
+    <string name="speed_volume_desc">Turns the phone\'s volume up as you ride faster, to beat the wind noise. Change the volume whenever you like and it adapts. Paused while the handlebar buttons control Android Auto.</string>
+    <string name="speed_volume_off">Off</string>
+    <string name="speed_volume_low">Low</string>
+    <string name="speed_volume_medium">Medium</string>
+    <string name="speed_volume_high">High</string>
+    <string name="speed_volume_status_off">Off</string>
+    <string name="speed_volume_status_waiting">Waiting for the bike…</string>
+    <string name="speed_volume_status_paused">Paused: the handlebar buttons are controlling Android Auto</string>
+    <string name="speed_volume_status_no_gps">On: waiting for GPS…</string>
+    <string name="speed_volume_status_live">On: %1$d km/h · volume +%2$d</string>
+    <string name="speed_volume_advanced_show">Advanced</string>
+    <string name="speed_volume_advanced_hide">Advanced</string>
+    <string name="speed_volume_custom">Set my own curve</string>
+    <string name="speed_volume_start_label">Start raising at %1$d km/h</string>
+    <string name="speed_volume_step_label">One step louder every %1$d km/h</string>
+    <string name="speed_volume_max_label">At most %1$d steps louder</string>
+    <string name="speed_volume_custom_hint">The full volume range is 15 steps. Pick any level except Off for your curve to work.</string>
+</resources>

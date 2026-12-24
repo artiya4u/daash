@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_channel">Waiting for the bike</string>
+    <string name="watch_title">Waiting for %1$s</string>
+    <string name="watch_text">Connects when you switch the bike on. Uses very little battery</string>
+    <string name="watch_stop">Stop waiting</string>
+    <string name="watch_setting">Keep looking for the bike</string>
+    <string name="watch_setting_desc">After 20 minutes without the bike, the app keeps checking now and then, using very little battery, and connects when you switch the bike on.</string>
+    <string name="qr_camera_failed">The camera won\'t start on this phone. Take a photo of the QR code on the dash and use \"Scan QR code from a photo\".</string>
+    <!-- v2.2 home (proposal A) -->
+    <string name="home_tile_help">Help</string>
+    <string name="home_settings_short">Settings</string>
+    <string name="home_parked_title">Your bike</string>
+    <string name="home_parked_title_dist">Your bike · %1$s</string>
+    <string name="home_parked_sub">Parked %1$s</string>
+    <string name="help_view_logs">View logs</string>
+    <string name="help_about">About and credits</string>
+    <string name="help_check_update">Check for updates</string>
+    <string name="bt_trigger_wifi_off_title">%1$s is on, but your phone\'s Wi‑Fi is off</string>
+    <string name="bt_trigger_wifi_off_text">Tap to turn Wi‑Fi on and DAASH will connect by itself.</string>
+    <string name="dest_home">Home</string>
+    <string name="dest_work">Work</string>
+    <string name="dest_address_hint">Address or place (as you would type it in Maps)</string>
+    <string name="dest_set_title">Set %1$s</string>
+    <string name="dest_save">Save</string>
+    <string name="dest_clear">Remove</string>
+</resources>

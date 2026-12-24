@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DAASH · Android's backup (API ≤ 30). Everything is backed up except what must not
+     leave the phone: the bike's Wi‑Fi password (inside the saved QR) and the phone-hotspot password. After a restore the rider scans the
+     bike QR again. Keep in sync with data_extraction_rules.xml. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="opencfmoto_bike.xml" />
+    <exclude domain="sharedpref" path="opencfmoto_phone_hotspot.xml" />
+</full-backup-content>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extras_section">Extra per i viaggi</string>
+    <string name="extras_parking">Dove ho parcheggiato?</string>
+    <string name="extras_parking_desc">Ricorda dove hai lasciato la moto quando ti scolleghi dal cruscotto. Lo trovi nella scheda Viaggio, con le indicazioni a piedi.</string>
+    <string name="extras_rain">Avviso pioggia</string>
+    <string name="extras_rain_desc">Quando ti colleghi, controlla le previsioni delle prossime 3 ore intorno a te (Open-Meteo, solo posizione approssimativa) e ti avvisa sul telefono se è probabile che piova.</string>
+    <string name="extras_turns">Prossima svolta nel pannello dati</string>
+    <string name="extras_turns_desc">Mostra a che distanza è la prossima svolta mentre Android Auto ti guida. Sperimentale.</string>
+    <string name="rain_channel">Avvisi di viaggio</string>
+    <string name="rain_title">Probabile pioggia</string>
+    <string name="rain_title_heavy">Probabile pioggia forte</string>
+    <string name="rain_now">Sta piovendo o sta per piovere dove sei.</string>
+    <string name="rain_in_minutes">Probabile pioggia tra circa %1$d min dove sei.</string>
+    <string name="rain_source">Meteo: Open-Meteo.com</string>
+    <string name="parked_cleared">Parcheggio cancellato</string>
+    <string name="open_failed">Impossibile aprirlo</string>
+    <string name="all_rides_title">Tutto quello che ho percorso</string>
+    <string name="trips_loading_all">Caricamento di tutti i tuoi viaggi…</string>
+    <string name="all_rides_stats">%1$d viaggi · %2$s km</string>
+</resources>

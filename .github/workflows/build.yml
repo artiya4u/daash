@@ -1,0 +1,155 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'test/**', 'feature/**', 'release/**', 'prerelease/**']
+    tags: ['v*']
+    # Text-only pushes build nothing (root *.md = PRIVACY, README).
+    paths-ignore: ['*.md', 'docs/**', 'tools/**']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # No workflow pushes to the repository: the token is not left in .git/config for later steps to read.
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Grant execute permission
+        run: chmod +x gradlew
+
+      # Same signing key on every build, so a new APK installs over the old one (settings kept)
+      # instead of "app not installed" + uninstall. The key lives in the DEBUG_KEYSTORE_B64 repo
+      # secret (base64 JKS, alias androiddebugkey, passwords "android" — what the debugRelease
+      # signingConfig and the debug build both read from ~/.android/debug.keystore).
+      # DAASH versioning: pushing branch release/v1 (or tag v1, v1.1, …) builds versionName
+      # "1" and publishes a GitHub Release tagged v1. Everything else is "<n>-dev".
+      - name: Version
+        shell: bash
+        run: |
+          case "$GITHUB_REF" in
+            refs/heads/release/v*) V="${GITHUB_REF_NAME#release/v}"; S="" ;;
+            refs/tags/v*)          V="${GITHUB_REF_NAME#v}";         S="" ;;
+            *)                     V="1";                            S="-dev.${GITHUB_RUN_NUMBER}" ;;
+          esac
+          echo "APP_VERSION=$V" >> "$GITHUB_ENV"
+          echo "VERSION_SUFFIX=$S" >> "$GITHUB_ENV"
+          echo "versionName: $V$S"
+      - name: Install fixed signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          mkdir -p ~/.android
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+            keytool -list -v -keystore ~/.android/debug.keystore -storepass android | grep 'SHA256:' | head -1
+          else
+            echo "::warning::DEBUG_KEYSTORE_B64 secret not set — this APK gets a random key and won't install over the previous one"
+            keytool -genkeypair -keystore ~/.android/debug.keystore -storetype JKS -alias androiddebugkey \
+              -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Build debug APK
+        shell: bash
+        run: |
+          set +e
+          ./gradlew assembleDebug -PappVersion="$APP_VERSION" -PversionSuffix="$VERSION_SUFFIX" > debug-build.log 2>&1
+          rc=$?
+          if [ $rc -ne 0 ]; then
+            grep -E "What went wrong|rror:|^e: " debug-build.log | grep -v "^\s*at " | head -8 \
+              | while IFS= read -r l; do echo "::error::${l:0:900}"; done
+          fi
+          exit $rc
+      - name: Build release APK
+        shell: bash
+        run: |
+          set +e
+          ./gradlew assembleRelease -PappVersion="$APP_VERSION" -PversionSuffix="$VERSION_SUFFIX" > release-build.log 2>&1
+          rc=$?
+          if [ $rc -ne 0 ]; then
+            # Annotations are readable through the API even when raw logs are not.
+            grep -E "What went wrong|rror:|Lint found|^e: " release-build.log | grep -v "^\s*at " | head -6 \
+              | while IFS= read -r l; do echo "::error::${l:0:900}"; done
+            grep -vE '^(w: |- To |See https|\s*$)' release-build.log | tail -n 40 | cut -c1-220 | paste -sd '~' \
+              | tail -c 3600 | fold -w 900 | while IFS= read -r l; do echo "::error::TAIL ${l}"; done
+          fi
+          exit $rc
+      - name: Unit tests (fork features)
+        run: ./gradlew testDebugUnitTest --tests 'dev.zanderp.opencfmoto.SpeedVolumeCurveTest' --tests 'dev.zanderp.opencfmoto.ClockLabTest' --tests 'dev.zanderp.opencfmoto.UpdateCheckerForkTest' --tests 'dev.zanderp.opencfmoto.CarbitBleNetTest' --tests 'dev.zanderp.opencfmoto.DashboardTest'
+      - name: Show signing certificate
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          for APK in $(find app/build/outputs/apk/release -name '*.apk'); do
+            CERT=$("$BT/apksigner" verify --print-certs "$APK" | grep -i 'SHA-256' | head -1 | awk '{print $NF}')
+            PKG=$("$BT/aapt2" dump badging "$APK" | head -1 | cut -c1-160)
+            echo "::notice::$(basename "$APK") cert=${CERT:0:23}… $PKG"
+          done
+      - name: Prepare release APK
+        id: rel
+        if: startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/heads/release/v')
+        shell: bash
+        run: |
+          TAG="v${APP_VERSION}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          mkdir -p dist
+          cp "$(find app/build/outputs/apk/release -name '*.apk' | head -1)" "dist/DAASH-$TAG.apk"
+      - name: Create release
+        if: steps.rel.outputs.tag != ''
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
+        with:
+          tag_name: ${{ steps.rel.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: DAASH ${{ steps.rel.outputs.tag }}
+          generate_release_notes: true
+          files: dist/*.apk
+          prerelease: false
+          make_latest: true
+      # Pushing a branch prerelease/<name> publishes a GitHub *pre-release* with a direct APK link for
+      # testers without a GitHub account. The in-app updater only reads releases/latest, which skips
+      # pre-releases, and a "-dev" build is never nagged to update — so nobody else is offered it.
+      - name: Prepare test pre-release
+        id: pre
+        if: startsWith(github.ref, 'refs/heads/prerelease/')
+        shell: bash
+        run: |
+          NAME="${GITHUB_REF_NAME#prerelease/}"
+          TAG="test-${NAME}-${GITHUB_RUN_NUMBER}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          mkdir -p predist
+          cp "$(find app/build/outputs/apk/release -name '*.apk' | head -1)" "predist/DAASH-${TAG}.apk"
+      - name: Create test pre-release
+        if: steps.pre.outputs.tag != ''
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
+        with:
+          tag_name: ${{ steps.pre.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: "Prueba ${{ steps.pre.outputs.name }} (build ${{ github.run_number }}, no estable)"
+          body: |
+            Versión de **prueba** para ayudar a probar motos nuevas. No es la versión estable: si tu moto ya funciona, usa la última versión normal.
+            Test build to help bring up new bikes. Not the stable version.
+
+            Instala el archivo `.apk` de abajo encima de la app que ya tengas (se mantienen los ajustes). Después de probar, envía el registro desde Ayuda → Compartir registros.
+          files: predist/*.apk
+          prerelease: true
+          make_latest: false
+      # Test APKs get the build number in the file name: all of them used to be
+      # "app-release.apk", and an older copy with the same name got sent/installed instead.
+      - name: Name test APK
+        shell: bash
+        run: |
+          mkdir -p test-apk
+          cp "$(find app/build/outputs/apk/release -name '*.apk' | head -1)" \
+            "test-apk/DAASH-${{ github.ref_name == 'main' && 'main' || 'test' }}-${{ github.run_number }}.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DAASH-${{ github.ref_name == 'main' && 'main' || 'test' }}-${{ github.run_number }}
+          path: test-apk/*.apk

@@ -1,0 +1,389 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Dark, with one accent colour (colors.xml). Dark is intentional: it is read on a handlebar and mirrors a head unit. -->
+    <style name="Base.Theme.OpenCfMoto" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/accent</item>
+        <item name="colorOnPrimary">@color/on_accent</item>
+        <item name="colorPrimaryContainer">@color/accent_dark</item>
+        <item name="colorOnPrimaryContainer">@color/text_primary</item>
+
+        <item name="android:colorBackground">@color/bg</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorSurfaceVariant">@color/surface_high</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorOutline">@color/outline</item>
+        <item name="colorOutlineVariant">@color/outline</item>
+        <item name="colorSecondary">@color/accent</item>
+        <item name="colorOnSecondary">@color/on_accent</item>
+        <item name="colorSecondaryContainer">@color/surface_high</item>
+        <item name="colorOnSecondaryContainer">@color/text_primary</item>
+        <item name="colorTertiary">@color/accent</item>
+        <item name="colorOnTertiary">@color/on_accent</item>
+        <item name="colorTertiaryContainer">@color/surface_high</item>
+        <item name="colorOnTertiaryContainer">@color/text_primary</item>
+        <item name="colorSurfaceContainerLowest">@color/bg</item>
+        <item name="colorSurfaceContainerLow">@color/surface</item>
+        <item name="colorSurfaceContainer">@color/surface</item>
+        <item name="colorSurfaceContainerHigh">@color/surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/surface_high</item>
+        <item name="elevationOverlayEnabled">false</item>
+
+        <!-- Aun Sans everywhere; its Bold for headline numbers and titles (TextAppearance.Ocm.Display). -->
+        <!-- Only android:fontFamily here: a theme-level app:fontFamily makes AppCompat override every
+             view's own android:fontFamily (bold headlines came out regular). -->
+        <item name="android:fontFamily">@font/aun_sans</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.Ocm.Display</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.Ocm.Headline</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.Ocm.Headline</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Ocm.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Ocm.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.Ocm.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.Ocm.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.Ocm.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.Ocm.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.Ocm.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.Ocm.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.Ocm.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.Ocm.LabelSmall</item>
+
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="Theme.OpenCfMoto" parent="Base.Theme.OpenCfMoto" />
+
+    <style name="TextAppearance.Ocm.Display" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="android:fontFamily">@font/aun_sans_bold</item>
+        <item name="fontFamily">@font/aun_sans_bold</item>
+    </style>
+    <style name="TextAppearance.Ocm.Headline" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:fontFamily">@font/aun_sans_bold</item>
+        <item name="fontFamily">@font/aun_sans_bold</item>
+    </style>
+    <style name="TextAppearance.Ocm.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:fontFamily">@font/aun_sans_bold</item>
+        <item name="fontFamily">@font/aun_sans_bold</item>
+    </style>
+    <style name="TextAppearance.Ocm.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/aun_sans</item>
+        <item name="fontFamily">@font/aun_sans</item>
+    </style>
+    <style name="TextAppearance.Ocm.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">@font/aun_sans</item>
+        <item name="fontFamily">@font/aun_sans</item>
+    </style>
+    <style name="TextAppearance.Ocm.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:fontFamily">@font/aun_sans</item>
+        <item name="fontFamily">@font/aun_sans</item>
+    </style>
+    <style name="TextAppearance.Ocm.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:fontFamily">@font/aun_sans</item>
+        <item name="fontFamily">@font/aun_sans</item>
+    </style>
+    <style name="TextAppearance.Ocm.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">@font/aun_sans</item>
+        <item name="fontFamily">@font/aun_sans</item>
+    </style>
+    <style name="TextAppearance.Ocm.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">@font/aun_sans</item>
+        <item name="fontFamily">@font/aun_sans</item>
+    </style>
+    <style name="TextAppearance.Ocm.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">@font/aun_sans</item>
+        <item name="fontFamily">@font/aun_sans</item>
+    </style>
+    <style name="TextAppearance.Ocm.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:fontFamily">@font/aun_sans</item>
+        <item name="fontFamily">@font/aun_sans</item>
+    </style>
+    <style name="TextAppearance.Ocm.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">@font/aun_sans</item>
+        <item name="fontFamily">@font/aun_sans</item>
+    </style>
+
+    <!-- Primary CTA: tall, rounded, confident. Height grows with font scale. -->
+    <style name="Widget.OpenCfMoto.Button.Connect" parent="Widget.Material3.Button">
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">@dimen/btn_connect_min_height</item>
+        <item name="android:textSize">@dimen/btn_connect_text</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="cornerRadius">32dp</item>
+        <item name="android:minHeight">64dp</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:fontFamily">@font/aun_sans_bold</item>
+        <item name="fontFamily">@font/aun_sans_bold</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">@dimen/btn_icon_padding</item>
+    </style>
+
+    <!-- Secondary actions: tonal. Icon beside text (not above) so labels stay horizontal. -->
+    <style name="Widget.OpenCfMoto.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
+        <item name="cornerRadius">14dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">@dimen/btn_tonal_min_height</item>
+        <item name="android:textSize">@dimen/btn_tonal_text</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">@dimen/btn_icon_padding</item>
+        <item name="iconSize">20dp</item>
+    </style>
+
+
+    <!-- Text/ghost actions for the log toolbar. -->
+    <style name="Widget.OpenCfMoto.Button.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconTint">@color/text_secondary</item>
+        <item name="iconPadding">6dp</item>
+        <item name="iconSize">18dp</item>
+    </style>
+
+    <!-- Segmented-control option (selection highlight is applied in code). -->
+    <style name="Widget.OpenCfMoto.Segment" parent="Widget.Material3.Button.TonalButton">
+        <item name="cornerRadius">12dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">@dimen/btn_segment_text</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minHeight">@dimen/btn_segment_min_height</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <!-- Visual test: rounded pill shortcut (Controles / Viajes). -->
+    <style name="Widget.OpenCfMoto.Button.Pill" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="cornerRadius">28dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">@font/aun_sans_semibold</item>
+        <item name="fontFamily">@font/aun_sans_semibold</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="backgroundTint">@color/surface</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconTint">@color/text_primary</item>
+        <item name="iconSize">20dp</item>
+        <item name="iconPadding">8dp</item>
+    </style>
+
+    <style name="HeroStatValue">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">@font/aun_sans_bold</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">25sp</item>
+        <item name="autoSizeTextType">uniform</item>
+        <item name="autoSizeMinTextSize">16sp</item>
+        <item name="autoSizeMaxTextSize">25sp</item>
+    </style>
+
+    <style name="HeroStatLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="Card.OpenCfMoto" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardCornerRadius">22dp</item>
+        <item name="cardBackgroundColor">@color/surface</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">@color/outline</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="contentPadding">20dp</item>
+    </style>
+
+
+
+
+
+    <!-- Settings (activity_setup.xml): folded cards with a tappable header. -->
+    <style name="SetupCard">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:background">@drawable/bg_stat_tile</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <style name="SetupHeader">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">64dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:drawablePadding">10dp</item>
+        <item name="android:lineSpacingExtra">2dp</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">17sp</item>
+    </style>
+
+    <style name="SetupHeader.Group">
+        <item name="android:layout_marginTop">14dp</item>
+    </style>
+
+    <style name="SetupLink" parent="SetupHeader">
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:background">@drawable/bg_stat_tile</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="android:drawableEnd">@drawable/ic_chevron_right</item>
+    </style>
+
+    <style name="SetupBody">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">18dp</item>
+        <item name="android:paddingBottom">18dp</item>
+        <item name="android:visibility">gone</item>
+    </style>
+
+    <style name="SetupGroupBody" parent="SetupBody">
+        <item name="android:paddingStart">0dp</item>
+        <item name="android:paddingEnd">0dp</item>
+        <item name="android:paddingBottom">0dp</item>
+    </style>
+
+    <style name="SetupLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">18dp</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="SetupHint">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <!-- Under a switch, whose 48dp touch height already leaves room. -->
+    <style name="SetupHint.Switch">
+        <item name="android:layout_marginTop">-4dp</item>
+    </style>
+
+    <style name="SetupSwitch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="SetupRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:layout_marginStart">-3dp</item>
+        <item name="android:layout_marginEnd">-3dp</item>
+        <item name="android:baselineAligned">false</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+
+    <style name="SetupSegment" parent="Widget.OpenCfMoto.Segment">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">3dp</item>
+        <item name="android:layout_marginEnd">3dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">6dp</item>
+        <item name="android:paddingEnd">6dp</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="SetupButton" parent="Widget.OpenCfMoto.Segment">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <!-- Zoom buttons over the camera; the one in use is in the accent colour (QrScanActivity). -->
+    <style name="QrZoom" parent="Widget.OpenCfMoto.Segment">
+        <item name="android:layout_width">64dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:padding">0dp</item>
+    </style>
+
+    <!-- The three tabs -->
+    <style name="TabSection">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">20dp</item>
+        <item name="android:fontFamily">@font/aun_sans_semibold</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+    <style name="TabTitle" parent="TabSection">
+        <item name="android:layout_marginTop">0dp</item>
+        <item name="android:fontFamily">@font/aun_sans_bold</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">24sp</item>
+    </style>
+    <style name="RideStat">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+    <style name="ChoiceRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:baselineAligned">false</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+    <style name="ChoiceCard">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/bg_choice</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:minHeight">112dp</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">14dp</item>
+    </style>
+    <style name="ToolTile" parent="ChoiceCard">
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">84dp</item>
+        <item name="android:padding">6dp</item>
+    </style>
+    <style name="TabCard">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:background">@drawable/bg_stat_tile</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">16dp</item>
+    </style>
+</resources>
