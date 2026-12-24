@@ -205,13 +205,7 @@
     <string name="main_logs">Logs</string>
     <string name="main_search_a_place_or_address">Search a place or address…</string>
     <string name="main_go">Go</string>
-    <string name="main_report_a_problem">Report a problem</string>
-    <string name="main_report_problem_message">Creates a report you can share, with details of the phone and the recent log. Passwords and serial numbers are removed unless you chose to include them in Settings.</string>
-    <string name="main_report_hint_problem">What went wrong?</string>
-    <string name="main_report_hint_bike_model">Bike model (e.g. 800NK Advanced)</string>
-    <string name="main_report_hint_year">Year (optional)</string>
     <string name="main_mirror_leave_shared_app">Keep the app you\'re sharing open on the phone. DAASH stays in your notifications.</string>
-    <string name="main_share_problem_report">Share problem report</string>
     <string name="main_share">Share</string>
     <string name="main_clear">Clear</string>
     <string name="qr_point">Point the camera at the QR code on the dash</string>
@@ -405,7 +399,7 @@
     <string name="conn_waiting_for_bike">Bike out of range. Waiting…</string>
     <string name="conn_stopped">Stopped</string>
     <string name="conn_error">Something went wrong</string>
-    <string name="conn_detail_connect_failed">Couldn\'t connect. Try again, or go to Help → Share logs</string>
+    <string name="conn_detail_connect_failed">Couldn\'t connect. Try again, or share the logs from Settings → About</string>
     <string name="conn_detail_auto_connect_failed">Couldn\'t connect automatically. Tap Connect to try again</string>
     <string name="conn_detail_aa_not_started">Android Auto didn\'t start. On version 17.4 or newer, open Android Auto\'s settings, tap Version 10 times, then ⋮ → Start head unit server, and tap Connect again.</string>
     <string name="conn_detail_aa_dropped">Android Auto started and then stopped. The bike\'s Wi‑Fi is fine: tap Connect again and don\'t close Android Auto\'s message.</string>
@@ -435,7 +429,6 @@
     <string name="main_phone_hotspot_waiting_named">Waiting for the bike to join \"%1$s\"…</string>
     <string name="main_settings_failed">Couldn\'t open app settings</string>
     <string name="main_download_failed">Couldn\'t open the download page</string>
-    <string name="main_share_report_failed">Couldn\'t share the report: %1$s</string>
     <string name="main_type_place">Type a place to search on the map</string>
     <string name="main_searching_dash">Searching for \"%1$s\" on the dash</string>
     <string name="main_sent_aa">Sent \"%1$s\" to Android Auto</string>

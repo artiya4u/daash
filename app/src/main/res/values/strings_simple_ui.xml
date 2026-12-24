@@ -4,7 +4,6 @@
     <string name="more_controls_sub">Handlebar buttons, remote and volume</string>
     <string name="more_garage_sub">Add, switch or rename</string>
     <string name="home_pair_bike">Pair your bike</string>
-    <string name="help_more">App and updates</string>
     <string name="setup_sec_connection">Connection</string>
     <string name="setup_sec_privacy">Settings backup</string>
     <string name="setup_sec_compat">Dash compatibility</string>
@@ -17,7 +16,7 @@
     <string name="setup_connection_manual">Connects when you tap Connect</string>
     <string name="setup_ride_sub">Saved rides, parking, rain, next turn</string>
     <string name="setup_privacy_sub">Share and import settings</string>
-    <string name="setup_help_sub">Guide, share logs, report a problem</string>
+    <string name="setup_about_sub">Updates, logs and licence</string>
     <string name="setup_handlebar_sub">Double tap and hold</string>
     <string name="setup_clock_sub">If the dash shows the wrong time</string>
     <string name="setup_applies_next">Applies the next time you connect</string>

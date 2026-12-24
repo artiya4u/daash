@@ -20,9 +20,6 @@
     <string name="remote_dedicated_ready">%1$s controlla Android Auto.</string>
     <string name="remote_dedicated_no_devices">Nessun telecomando collegato. Abbinalo nelle impostazioni Bluetooth di Android, premi uno dei suoi pulsanti e riprova. (Interfoni e auricolari non compaiono qui: continuano a controllare la musica.)</string>
     <string name="remote_dedicated_remove">Rimuovi</string>
-    <string name="help_interfaces">Cruscotto originale mentre sei collegato</string>
-    <string name="help_interfaces_title">Cruscotto originale mentre sei collegato</string>
-    <string name="help_interfaces_body">Collegati come sempre sull\'interfaccia di screen mirroring del cruscotto (sulla 125X, la schermata 3). Quando Android Auto è sul cruscotto puoi passare a un\'altra interfaccia per vedere il cruscotto originale della moto: l\'app resta collegata e continua a registrare il viaggio, e Android Auto continua a funzionare in background.\n\nTorna all\'interfaccia di screen mirroring e Android Auto è subito lì.\n\nIl cruscotto accende il Wi‑Fi solo su quell\'interfaccia, quindi il primo collegamento va sempre fatto lì.</string>
     <string name="nearby_upfront_title">Collegamento alla moto</string>
     <string name="nearby_upfront_body">Per raggiungere il cruscotto (il suo Wi‑Fi e il Bluetooth), Android chiede «Dispositivi nelle vicinanze». L\'app non lo usa per nient\'altro.</string>
     <string name="nearby_upfront_ok">Continua</string>

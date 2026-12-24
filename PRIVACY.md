@@ -66,12 +66,12 @@ Google account.
 | --- | --- | --- |
 | **Bike profiles** — SSID, Wi-Fi password, QR metadata, display name | App-private storage (`SharedPreferences`) | Stored in the app's sandbox on the device. It is **not** transmitted anywhere by the app. It is currently stored in plaintext within app-private storage (encryption at rest is a planned improvement); anyone with a rooted device could read it. It is **excluded from Android backups and phone-to-phone transfers** (since v2.4). |
 | **Trip logs** — GPS route points, distance, duration, max/avg speed, timestamps | App-private storage | Created only when *Save my rides* is on, or when you start a manual recording. Listed in the **Ride** tab, where you can open one on a map, export it or delete it. Never uploaded by the app. They are **not** excluded from Android's own backup, so if you have Google's device backup on, Android may keep a copy in your Google account (see "Android backups"). |
-| **Diagnostic log** | In-memory / app-private storage | A rolling technical log for troubleshooting. Shared **only** when you tap **Help → Share logs** and pick a destination yourself. |
+| **Diagnostic log** | In-memory / app-private storage | A rolling technical log for troubleshooting. Shared **only** when you tap **Share** on the log screen (**Settings → About and credits → View logs**) and pick a destination yourself. |
 
 - **Local log (v2.5).** The app keeps its own log on the phone for up to 7 days and at most 20 MB, in
   app-private storage; it survives app updates. Passwords and serial numbers are redacted, and Bluetooth
   and Wi‑Fi (MAC) addresses keep only their last two bytes, before a line is written. It is shared only when
-  you tap **Help → Share logs**, and the Clear button on the log screen deletes it. It stays on the device and is
+  you tap **Share** on the log screen (**Settings → About and credits → View logs**), and the Clear button on the log screen deletes it. It stays on the device and is
   excluded from Android's own backup and from device-to-device transfer.
 
 ### Trip logging (location history)

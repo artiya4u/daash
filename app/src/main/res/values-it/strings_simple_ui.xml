@@ -4,7 +4,6 @@
     <string name="more_controls_sub">Pulsanti al manubrio, telecomando e volume</string>
     <string name="more_garage_sub">Aggiungi, cambia o rinomina</string>
     <string name="home_pair_bike">Abbina la tua moto</string>
-    <string name="help_more">App e aggiornamenti</string>
     <string name="setup_sec_connection">Connessione</string>
     <string name="setup_sec_privacy">Backup delle impostazioni</string>
     <string name="setup_sec_compat">Compatibilità con il cruscotto</string>
@@ -17,7 +16,7 @@
     <string name="setup_connection_manual">Si collega quando tocchi Collega</string>
     <string name="setup_ride_sub">Viaggi salvati, parcheggio, pioggia, prossima svolta</string>
     <string name="setup_privacy_sub">Condividi e importa impostazioni</string>
-    <string name="setup_help_sub">Guida, condividi i log, segnala un problema</string>
+    <string name="setup_about_sub">Aggiornamenti, log e licenza</string>
     <string name="setup_handlebar_sub">Doppio tocco e pressione lunga</string>
     <string name="setup_clock_sub">Se il cruscotto segna l\'ora sbagliata</string>
     <string name="setup_applies_next">Si applica al prossimo collegamento</string>

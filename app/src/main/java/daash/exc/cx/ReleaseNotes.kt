@@ -3,6 +3,13 @@
 // Part of OpenCfMoto. Free software under the GNU AGPL v3 or later; see LICENSE and NOTICE.
 package daash.exc.cx
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import android.widget.Toast
+import android.widget.TextView
+import android.text.method.LinkMovementMethod
+import android.net.Uri
+import android.content.Intent
+import android.app.Activity
 import android.text.Spanned
 import androidx.core.text.HtmlCompat
 
@@ -11,6 +18,25 @@ import androidx.core.text.HtmlCompat
  * (headings, bold, bullets, links) so riders see readable text instead of raw `#` / `**` markers.
  */
 object ReleaseNotes {
+    /** Offer [release]: download it, skip it, or decide later. */
+    fun show(activity: Activity, release: UpdateChecker.Release) {
+        val dialog = MaterialAlertDialogBuilder(activity)
+            .setTitle("Version ${release.version} is available")
+            .setMessage(toSpanned(release.notes))
+            .setPositiveButton("Download") { _, _ ->
+                try {
+                    activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(release.downloadUrl)))
+                } catch (_: Exception) {
+                    Toast.makeText(activity, R.string.main_download_failed, Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("Skip this version") { _, _ -> UpdateChecker.skip(activity, release.version) }
+            .setNeutralButton("Later", null)
+            .show()
+        // Make the links in the notes tappable.
+        dialog.findViewById<TextView>(android.R.id.message)?.movementMethod = LinkMovementMethod.getInstance()
+    }
+
 
     fun toSpanned(markdown: String, maxChars: Int = 4000): Spanned {
         val src = markdown.trim().take(maxChars)

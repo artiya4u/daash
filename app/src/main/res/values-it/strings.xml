@@ -205,13 +205,7 @@
     <string name="main_logs">Log</string>
     <string name="main_search_a_place_or_address">Cerca un luogo o un indirizzo…</string>
     <string name="main_go">Vai</string>
-    <string name="main_report_a_problem">Segnala un problema</string>
-    <string name="main_report_problem_message">Crea un rapporto da condividere con diagnostica + log recente (dati sensibili oscurati se non attivati in Configurazione).</string>
-    <string name="main_report_hint_problem">Cosa non ha funzionato?</string>
-    <string name="main_report_hint_bike_model">Modello di moto (es. Zontes 368G)</string>
-    <string name="main_report_hint_year">Anno (facoltativo)</string>
     <string name="main_mirror_leave_shared_app">Lascia l\'app condivisa sullo schermo (DAASH resta nella notifica)</string>
-    <string name="main_share_problem_report">Condividi il rapporto</string>
     <string name="main_share">Condividi</string>
     <string name="main_clear">Cancella</string>
     <string name="qr_point">Inquadra il codice QR sul cruscotto</string>
@@ -431,7 +425,6 @@
     <string name="main_phone_hotspot_waiting_named">In attesa dell\'hotspot \"%1$s\" — la moto dovrebbe collegarsi al telefono</string>
     <string name="main_settings_failed">Impossibile aprire le impostazioni dell\'app</string>
     <string name="main_download_failed">Impossibile aprire il link di download</string>
-    <string name="main_share_report_failed">Impossibile condividere il rapporto: %1$s</string>
     <string name="main_type_place">Scrivi un luogo da cercare sulla mappa</string>
     <string name="main_searching_dash">Ricerca di \"%1$s\" sul cruscotto</string>
     <string name="main_sent_aa">\"%1$s\" inviato ad Android Auto</string>

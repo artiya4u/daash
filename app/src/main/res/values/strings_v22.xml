@@ -8,7 +8,6 @@
     <string name="watch_setting_desc">After 20 minutes without the bike, the app keeps checking now and then, using very little battery, and connects when you switch the bike on.</string>
     <string name="qr_camera_failed">The camera won\'t start on this phone. Take a photo of the QR code on the dash and use \"Scan QR code from a photo\".</string>
     <!-- v2.2 home (proposal A) -->
-    <string name="home_tile_help">Help</string>
     <string name="home_settings_short">Settings</string>
     <string name="home_parked_title">Your bike</string>
     <string name="home_parked_title_dist">Your bike · %1$s</string>

@@ -205,13 +205,7 @@
     <string name="main_logs">Registres</string>
     <string name="main_search_a_place_or_address">Cerca un lloc o adreça…</string>
     <string name="main_go">Vés</string>
-    <string name="main_report_a_problem">Informar d\'un problema</string>
-    <string name="main_report_problem_message">Crea un informe compartible amb diagnòstics + registre recent (els secrets s\'eliminen tret que estiguin habilitats a la configuració).</string>
-    <string name="main_report_hint_problem">Què ha anat malament?</string>
-    <string name="main_report_hint_bike_model">Model de moto (per exemple, 800NK Advanced)</string>
-    <string name="main_report_hint_year">Any (opcional)</string>
     <string name="main_mirror_leave_shared_app">Deixa l\'aplicació compartida a la pantalla (DAASH es queda a la notificació)</string>
-    <string name="main_share_problem_report">Comparteix l\'informe de problemes</string>
     <string name="main_share">Comparteix</string>
     <string name="main_clear">Neteja</string>
     <string name="qr_point">Apunta la càmera al codi QR del quadre</string>
@@ -435,7 +429,6 @@
     <string name="main_phone_hotspot_waiting_named">Esperant el punt d\'accés «%1$s» — la moto s\'hi hauria de connectar</string>
     <string name="main_settings_failed">No s\'ha pogut obrir la configuració de l\'aplicació</string>
     <string name="main_download_failed">No s\'ha pogut obrir l\'enllaç de baixada</string>
-    <string name="main_share_report_failed">No s\'ha pogut compartir l\'informe: %1$s</string>
     <string name="main_type_place">Escriviu un lloc per cercar al mapa.</string>
     <string name="main_searching_dash">Cercant \\&quot;%1$s\\&quot; al quadre</string>
     <string name="main_sent_aa">Enviat \\&quot;%1$s\\&quot; a Android Auto</string>

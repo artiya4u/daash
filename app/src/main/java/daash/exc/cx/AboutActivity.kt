@@ -31,6 +31,8 @@ class AboutActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.about_version).text =
             "Version ${BuildConfig.VERSION_NAME}  ·  build ${BuildConfig.VERSION_CODE}"
 
+        findViewById<MaterialButton>(R.id.btn_about_update).setOnClickListener { checkUpdate() }
+        findViewById<MaterialButton>(R.id.btn_about_logs).setOnClickListener { LogsActivity.start(this) }
         findViewById<MaterialButton>(R.id.btn_about_website).setOnClickListener {
             openUrl(URL_WEBSITE)
         }
@@ -50,6 +52,18 @@ class AboutActivity : AppCompatActivity() {
             openUrl(URL_NOTICE)
         }
         findViewById<MaterialButton>(R.id.btn_about_done).setOnClickListener { finish() }
+    }
+
+    private fun checkUpdate() {
+        Toast.makeText(this, R.string.main_checking_update, Toast.LENGTH_SHORT).show()
+        Thread {
+            val release = UpdateChecker.check(this, manual = true)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (release == null) Toast.makeText(this, R.string.main_up_to_date, Toast.LENGTH_SHORT).show()
+                else ReleaseNotes.show(this, release)
+            }
+        }.start()
     }
 
     private fun openUrl(url: String) {

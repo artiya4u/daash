@@ -132,12 +132,11 @@ jobs:
         with:
           tag_name: ${{ steps.pre.outputs.tag }}
           target_commitish: ${{ github.sha }}
-          name: "Prueba ${{ steps.pre.outputs.name }} (build ${{ github.run_number }}, no estable)"
+          name: "Test ${{ steps.pre.outputs.name }} (build ${{ github.run_number }}, not stable)"
           body: |
-            Versión de **prueba** para ayudar a probar motos nuevas. No es la versión estable: si tu moto ya funciona, usa la última versión normal.
             Test build to help bring up new bikes. Not the stable version.
 
-            Instala el archivo `.apk` de abajo encima de la app que ya tengas (se mantienen los ajustes). Después de probar, envía el registro desde Ayuda → Compartir registros.
+            Install the `.apk` below over the app you have (settings are kept). After testing, share the logs from Settings → About and credits → View logs.
           files: predist/*.apk
           prerelease: true
           make_latest: false

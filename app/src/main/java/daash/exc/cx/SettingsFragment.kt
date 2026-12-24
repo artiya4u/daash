@@ -454,7 +454,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         link(R.id.setup_controls, R.drawable.ic_sliders, R.string.controls_controls, R.string.more_controls_sub) {
             startActivity(Intent(act, ControlsActivity::class.java))
         }
-        link(R.id.setup_help, R.drawable.ic_help_circle, R.string.home_tile_help, R.string.setup_help_sub) { (act as MainActivity).showHelp() }
+        link(R.id.setup_about, R.drawable.ic_info, R.string.help_about, R.string.setup_about_sub) { AboutActivity.start(act) }
     }
 
     private fun basicsReady() =

@@ -20,9 +20,6 @@
     <string name="remote_dedicated_ready">%1$s controls Android Auto.</string>
     <string name="remote_dedicated_no_devices">No remote found. Pair it in Android\'s Bluetooth settings, press any of its buttons and try again. (Intercoms and headsets don\'t appear here: they keep controlling the music.)</string>
     <string name="remote_dedicated_remove">Remove</string>
-    <string name="help_interfaces">See the bike\'s own dash</string>
-    <string name="help_interfaces_title">See the bike\'s own dash</string>
-    <string name="help_interfaces_body">Connect as usual, with the dash on its screen mirroring screen (screen 3 on the 125X). Once Android Auto is showing, you can switch the dash to another screen to see the bike\'s own dials. The app stays connected and keeps saving the ride.\n\nGo back to the mirroring screen and Android Auto is there straight away.\n\nThe dash only turns on its Wi‑Fi on that screen, so always make the first connection from there.</string>
     <string name="nearby_upfront_title">Connecting to the bike</string>
     <string name="nearby_upfront_body">To reach the dash over Wi‑Fi and Bluetooth, the app needs Android\'s “Nearby devices” permission. It isn\'t used for anything else.</string>
     <string name="nearby_upfront_ok">Continue</string>

@@ -191,13 +191,7 @@
     <string name="main_logs">Registros</string>
     <string name="main_search_a_place_or_address">Buscar un lugar o dirección…</string>
     <string name="main_go">Ir</string>
-    <string name="main_report_a_problem">Informar de un problema</string>
-    <string name="main_report_problem_message">Crea un informe que puedes compartir con los diagnósticos y el registro reciente (los secretos se ocultan salvo que lo actives en Configuración).</string>
-    <string name="main_report_hint_problem">¿Qué ha fallado?</string>
-    <string name="main_report_hint_bike_model">Modelo de moto (p. ej. 800NK Advanced)</string>
-    <string name="main_report_hint_year">Año (opcional)</string>
     <string name="main_mirror_leave_shared_app">Dejar en pantalla la aplicación compartida (DAASH se queda en la notificación)</string>
-    <string name="main_share_problem_report">Compartir el informe del problema</string>
     <string name="main_share">Compartir</string>
     <string name="main_clear">Borrar</string>
     <string name="qr_point">Apunta la cámara al código QR del cuadro</string>
@@ -412,7 +406,6 @@
     <string name="main_phone_hotspot_waiting_named">Esperando al punto de acceso \"%1$s\": la moto debería conectarse a tu teléfono</string>
     <string name="main_settings_failed">No se pudo abrir la configuración de la aplicación</string>
     <string name="main_download_failed">No se pudo abrir el enlace de descarga</string>
-    <string name="main_share_report_failed">No se pudo compartir el informe: %1$s</string>
     <string name="main_type_place">Escribe un lugar para buscar en el mapa.</string>
     <string name="main_searching_dash">Buscando «%1$s» en el tablero</string>
     <string name="main_sent_aa">Enviado «%1$s» a Android Auto</string>

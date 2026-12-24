@@ -10,13 +10,8 @@
     <string name="wifi_off_title">Activa la Wi‑Fi</string>
     <string name="wifi_off_message">DAASH es connecta a la moto per Wi‑Fi i la del mòbil està apagada. Activa-la (no cal connectar-se a cap xarxa) i la connexió continuarà sola.</string>
     <string name="wifi_off_turn_on">Activa la Wi‑Fi</string>
-    <string name="help_title">Ajuda</string>
-    <string name="help_guide">Guia d\'instal·lació</string>
-    <string name="help_share_logs">Compartir registres</string>
-    <string name="help_report">Informar d\'un problema</string>
     <string name="parked_walk">Com arribar-hi</string>
     <string name="parked_delete">Oblidar aquest lloc</string>
-    <string name="whats_new_ok">Entesos</string>
     <string name="fit_open">Ajustar la pantalla al quadre (en directe)</string>
     <string name="fit_open_hint">Fletxes al mòbil i resultat en directe a la moto. Connecta primer per veure-ho al quadre.</string>
     <string name="fit_title">Ajustar al quadre</string>

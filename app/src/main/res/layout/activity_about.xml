@@ -68,6 +68,33 @@
                     android:text="@string/rs_about_tagline"
                     android:textColor="@color/text_secondary"
                     android:textSize="14sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_about_update"
+                        style="@style/Widget.OpenCfMoto.Button.Tonal"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1"
+                        android:maxLines="2"
+                        android:text="@string/help_check_update" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_about_logs"
+                        style="@style/Widget.OpenCfMoto.Button.Tonal"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:maxLines="2"
+                        android:text="@string/help_view_logs" />
+                </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

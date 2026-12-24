@@ -6,7 +6,7 @@ DAASH puts Android Auto on your motorbike's dash, over Wi‑Fi. You need an Andr
 
 - **Dash:** connect to the bike and choose what its screen shows: a dashboard with your speed and ride data, Android Auto, a map with GPX routes, or your phone's screen.
 - **Ride:** search for a place, see this ride's numbers, find your parked bike and look back at saved rides.
-- **Settings:** bikes, handlebar buttons, connection, picture and help.
+- **Settings:** bikes, handlebar buttons, connection and picture.
 
 It has no ads, no account and no tracking. See [privacy](PRIVACY.md).
 
@@ -29,7 +29,7 @@ You can open the guide again from **Settings → Setup guide**.
 
 Next time, just tap **Connect**.
 
-If something goes wrong, go to **Settings → Help → Share logs**.
+If something goes wrong, go to **Settings → About and credits → View logs** and share them in an [issue](https://github.com/artiya4u/daash/issues). Hide anything private first.
 
 ## Licence
 

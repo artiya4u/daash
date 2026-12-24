@@ -690,7 +690,7 @@
         </LinearLayout>
 
         <TextView
-            android:id="@+id/setup_help"
+            android:id="@+id/setup_about"
             style="@style/SetupLink" />
 
         <TextView

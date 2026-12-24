@@ -17,7 +17,6 @@ import android.media.projection.MediaProjectionManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.text.method.LinkMovementMethod
 import android.view.KeyEvent
 import android.view.View
 import android.widget.Button
@@ -1766,41 +1765,8 @@ class MainActivity : AppCompatActivity() {
             } catch (_: Exception) {
                 null
             } ?: return@Thread
-            runOnUiThread { showUpdateDialog(release) }
+            runOnUiThread { if (!isFinishing && !isDestroyed) ReleaseNotes.show(this, release) }
         }.start()
-    }
-
-    private fun checkUpdateManual() {
-        Toast.makeText(this, R.string.main_checking_update, Toast.LENGTH_SHORT).show()
-        Thread {
-            val release = UpdateChecker.check(this, manual = true)
-            runOnUiThread {
-                if (release == null) {
-                    Toast.makeText(this, R.string.main_up_to_date, Toast.LENGTH_SHORT).show()
-                } else {
-                    showUpdateDialog(release)
-                }
-            }
-        }.start()
-    }
-
-    private fun showUpdateDialog(release: UpdateChecker.Release) {
-        val dialog = MaterialAlertDialogBuilder(this)
-            .setTitle("Version ${release.version} is available")
-            .setMessage(ReleaseNotes.toSpanned(release.notes))
-            .setPositiveButton("Download") { _, _ ->
-                try {
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(release.downloadUrl)))
-                } catch (_: Exception) {
-                    Toast.makeText(this, R.string.main_download_failed, Toast.LENGTH_SHORT).show()
-                }
-            }
-            .setNegativeButton("Skip this version") { _, _ -> UpdateChecker.skip(this, release.version) }
-            .setNeutralButton("Later", null)
-            .show()
-        // Headings/bullets/bold come from [ReleaseNotes]; make markdown links tappable too.
-        dialog.findViewById<TextView>(android.R.id.message)?.movementMethod =
-            LinkMovementMethod.getInstance()
     }
 
     private fun log(msg: String) = LogBus.log(msg)
@@ -2020,16 +1986,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     // ── called from the other tabs
-
-    /** Help: what you need when something goes wrong; the rest is one level down. */
-    fun showHelp() = HelpMenu.show(
-        this,
-        appItems = buildList {
-            add(MoreSheet.Item(R.drawable.ic_file_text, getString(R.string.help_view_logs)) { LogsActivity.start(this@MainActivity) })
-            add(MoreSheet.Item(R.drawable.ic_refresh_cw, getString(R.string.help_check_update)) { checkUpdateManual() })
-            add(MoreSheet.Item(R.drawable.ic_info, getString(R.string.help_about)) { AboutActivity.start(this@MainActivity) })
-        },
-    )
 
     /**
      * Go to [dest] (an address or a place name), wherever the route can be seen:

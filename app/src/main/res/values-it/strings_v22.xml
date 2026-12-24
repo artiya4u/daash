@@ -7,7 +7,6 @@
     <string name="watch_setting">Continua ad aspettare la moto in modalità a basso consumo</string>
     <string name="watch_setting_desc">Dopo 20 minuti senza la moto, invece di arrendersi, l\'app controlla ogni tanto se il Wi-Fi della moto è attivo (esiste solo con il quadro acceso) e si collega da sola. Nessun wake lock: è più rapida quando guardi il telefono.</string>
     <string name="qr_camera_failed">La fotocamera non si avvia su questo telefono. Usa invece \"Importa QR da foto\" con uno screenshot o una foto del QR del cruscotto.</string>
-    <string name="home_tile_help">Aiuto</string>
     <string name="home_settings_short">Impostazioni</string>
     <string name="home_parked_title">La tua moto</string>
     <string name="home_parked_title_dist">La tua moto · %1$s</string>

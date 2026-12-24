@@ -20,9 +20,6 @@
     <string name="remote_dedicated_ready">%1$s controla Android Auto.</string>
     <string name="remote_dedicated_no_devices">No hi ha cap comandament connectat. Aparella’l als ajustos de Bluetooth d’Android, prem qualsevol botó i torna-ho a provar. (Els intercomunicadors i auriculars no surten aquí: continuen controlant la música).</string>
     <string name="remote_dedicated_remove">Treure</string>
-    <string name="help_interfaces">Quadre original sense desconnectar</string>
-    <string name="help_interfaces_title">Quadre original sense desconnectar</string>
-    <string name="help_interfaces_body">Connecta a la interfície de screen mirroring del quadre com sempre (a la 125X, la 3). Quan ja surti Android Auto al quadre, pots passar a una altra interfície per veure el quadre original: l\'app segueix connectada, registra el viatge i Android Auto continua funcionant per darrere.\n\nEn tornar a la interfície de screen mirroring, Android Auto apareix a l\'instant.\n\nEl quadre només encén la seva Wi‑Fi en aquesta interfície, així que la primera connexió sempre s\'ha de fer allà.</string>
     <string name="nearby_upfront_title">Connectar amb la moto</string>
     <string name="nearby_upfront_body">Per arribar al quadre (la seva Wi‑Fi i el seu Bluetooth), Android demana el permís «Dispositius propers». L\'app no el fa servir per a res més.</string>
     <string name="nearby_upfront_ok">Continua</string>
