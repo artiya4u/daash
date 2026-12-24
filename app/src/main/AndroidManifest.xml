@@ -91,9 +91,6 @@
             android:name=".QrScanActivity"
             android:exported="false" />
         <activity
-            android:name=".GpxActivity"
-            android:exported="false" />
-        <activity
             android:name=".LogsActivity"
             android:exported="false" />
         <activity

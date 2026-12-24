@@ -11,14 +11,7 @@
         android:layout_height="match_parent"
         android:layout_gravity="center" />
 
-    <!-- Phone Map / GPX preview when no bike / AA pipeline (debug + offline) -->
-    <FrameLayout
-        android:id="@+id/hud_gpx_host"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:visibility="gone" />
-
-    <!-- Shown when Android Auto isn't live yet and no Map preview -->
+    <!-- Shown when Android Auto isn't live yet -->
     <TextView
         android:id="@+id/hud_hint"
         android:layout_width="wrap_content"
@@ -61,14 +54,6 @@
             android:textColor="#FFFFFF"
             android:textSize="16sp"
             android:textStyle="bold" />
-
-        <Button
-            android:id="@+id/hud_map_hub"
-            android:layout_width="wrap_content"
-            android:layout_height="44dp"
-            android:minWidth="44dp"
-            android:text="@string/hud_hub"
-            android:visibility="gone" />
 
         <Button
             android:id="@+id/hud_theme"

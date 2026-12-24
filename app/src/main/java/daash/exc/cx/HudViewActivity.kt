@@ -4,18 +4,14 @@
 package daash.exc.cx
 
 import android.Manifest
-import android.content.Intent
 import android.content.pm.PackageManager
-import android.content.res.Configuration
 import android.os.Bundle
 import android.view.KeyEvent
-import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.View
 import android.view.WindowManager
-import android.widget.FrameLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -27,8 +23,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import daash.exc.cx.aa.AaInput
 
 /**
- * Full-screen in-app dash: live AA video when connected, or Map / GPX phone preview when
- * [GpxSession] is active without a bike (debug / offline).
+ * Full-screen in-app dash: live Android Auto video while connected.
  */
 class HudViewActivity : AppCompatActivity() {
 
@@ -38,15 +33,11 @@ class HudViewActivity : AppCompatActivity() {
     }
 
     private lateinit var surface: SurfaceView
-    private lateinit var gpxHost: FrameLayout
     private lateinit var hint: TextView
     private lateinit var titleView: TextView
     private var attached = false
     private var noSessionToastAt = 0L
     private var fullscreen = false
-    private var gpxPreview = false
-    private var gpxUi: GpxDashUi? = null
-    private var boundSessionKey: String? = null
     private lateinit var insetsController: WindowInsetsControllerCompat
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -55,7 +46,6 @@ class HudViewActivity : AppCompatActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         surface = findViewById(R.id.hud_surface)
-        gpxHost = findViewById(R.id.hud_gpx_host)
         hint = findViewById(R.id.hud_hint)
         titleView = findViewById(R.id.hud_title)
 
@@ -82,7 +72,6 @@ class HudViewActivity : AppCompatActivity() {
         surface.holder.addCallback(object : SurfaceHolder.Callback {
             override fun surfaceCreated(holder: SurfaceHolder) {}
             override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
-                if (gpxPreview) return
                 val pipe = AaVideoBridge.pipeline
                 if (pipe == null) {
                     LogBus.log("[HUD] no AA pipeline — preview will show once Android Auto is live")
@@ -114,9 +103,6 @@ class HudViewActivity : AppCompatActivity() {
             R.id.hud_up to R.drawable.ic_chevron_up, R.id.hud_down to R.drawable.ic_chevron_down, R.id.hud_voice to R.drawable.ic_mic,
         )) (findViewById<View>(id) as? com.google.android.material.button.MaterialButton)?.iconOnly(icon)
         findViewById<View>(R.id.hud_close).setOnClickListener { finish() }
-        findViewById<View>(R.id.hud_map_hub).setOnClickListener {
-            GpxActivity.start(this)
-        }
         findViewById<View>(R.id.hud_toggle_controls).setOnClickListener { toggleControls() }
         findViewById<View>(R.id.hud_fullscreen).setOnClickListener { setFullscreen(!fullscreen) }
         findViewById<View>(R.id.hud_theme).setOnClickListener { cycleMapTheme() }
@@ -136,152 +122,20 @@ class HudViewActivity : AppCompatActivity() {
         }
     }
 
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
-        // Force rebuild when Hub opens a new GPX / nav session into an existing preview.
-        refreshMode(forceReload = true)
-    }
-
     override fun onResume() {
         super.onResume()
-        refreshMode(forceReload = false)
-    }
-
-    override fun onConfigurationChanged(newConfig: Configuration) {
-        super.onConfigurationChanged(newConfig)
-        // We keep configChanges so the map isn't torn down — still reflow the Waze chrome.
-        gpxUi?.onConfigurationChanged()
-    }
-
-    override fun onPause() {
-        if (isFinishing) stopGpxPreview()
-        super.onPause()
-    }
-
-    override fun onDestroy() {
-        stopGpxPreview()
-        super.onDestroy()
-    }
-
-    private fun sessionKey(): String =
-        "${GpxSession.mode}|${GpxSession.trackName}|${GpxSession.trackFile?.absolutePath}|${GpxSession.destination?.lat}|${GpxSession.destination?.lon}"
-
-    private fun refreshMode(forceReload: Boolean) {
-        // Live Android Auto video always wins: the phone Map preview is only a fallback for when
-        // there's no bike pipeline. This keeps a previously-opened preview from sticking over the
-        // real HUD once the bike connects.
-        val live = AaVideoBridge.pipeline != null
-        val wantGpx = !live && GpxSession.active
-        if (wantGpx) {
-            val key = sessionKey()
-            val needReload = forceReload ||
-                intent.getBooleanExtra(EXTRA_FORCE_RELOAD, false) ||
-                key != boundSessionKey
-            intent.removeExtra(EXTRA_FORCE_RELOAD)
-            startGpxPreview(reload = needReload)
-        } else {
-            stopGpxPreview()
-            val live = AaVideoBridge.pipeline != null
-            hint.visibility = if (live) View.GONE else View.VISIBLE
-            surface.visibility = View.VISIBLE
-            gpxHost.visibility = View.GONE
-            findViewById<View>(R.id.hud_topbar).visibility =
-                if (fullscreen) View.GONE else View.VISIBLE
-            findViewById<View>(R.id.hud_map_hub).visibility = View.GONE
-            findViewById<View>(R.id.hud_controls).visibility =
-                if (fullscreen) View.GONE else View.VISIBLE
-            findViewById<View>(R.id.hud_toggle_controls).visibility = View.VISIBLE
-            titleView.text = "Dash view"
-        }
-    }
-
-    private fun startGpxPreview(reload: Boolean) {
-        if (gpxPreview && gpxUi != null && !reload) {
-            hint.visibility = View.GONE
-            return
-        }
-        stopGpxPreview()
-        gpxPreview = true
-        gpxHost.removeAllViews()
-        val root = try {
-            LayoutInflater.from(this).inflate(R.layout.presentation_gpx, gpxHost, false)
-        } catch (e: Exception) {
-            gpxPreview = false
-            LogBus.log("[HUD] inflate map chrome failed: $e")
-            Toast.makeText(this, "Couldn't open the map", Toast.LENGTH_LONG).show()
-            return
-        }
-        gpxHost.addView(
-            root,
-            FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT,
-            ),
-        )
-        val ui = GpxDashUi(this, root, { LogBus.log(it) }, isAlive = { !isFinishing && gpxPreview })
-        val ok = try {
-            ui.bind()
-        } catch (e: Exception) {
-            LogBus.log("[HUD] bind map failed: $e")
-            false
-        } catch (oom: OutOfMemoryError) {
-            LogBus.log("[HUD] bind map OOM: $oom")
-            false
-        }
-        if (!ok) {
-            gpxPreview = false
-            try { ui.release() } catch (_: Exception) {}
-            gpxHost.removeAllViews()
-            Toast.makeText(this, "Couldn't load the map. Try again from Map", Toast.LENGTH_LONG).show()
-            return
-        }
-        gpxUi = ui
-        boundSessionKey = sessionKey()
-        surface.visibility = View.GONE
-        gpxHost.visibility = View.VISIBLE
-        hint.visibility = View.GONE
-        // Map chrome has its own search / Hub / close — hide Dash topbar so search
-        // isn't crushed under the punch-hole + app bar.
-        findViewById<View>(R.id.hud_topbar).visibility = View.GONE
-        findViewById<View>(R.id.hud_map_hub).visibility = View.GONE
-        findViewById<View>(R.id.hud_controls).visibility = View.GONE
-        findViewById<View>(R.id.hud_toggle_controls).visibility = View.GONE
-        // Waze-style: ride immersive — no system status bar eating the map.
-        insetsController.hide(SafeInsets.BARS)
-        titleView.text = when (GpxSession.mode) {
-            GpxSession.Mode.GPX -> "GPX · ${GpxSession.trackName}"
-            GpxSession.Mode.NAV_TO -> "Nav · ${GpxSession.trackName}"
-            GpxSession.Mode.FREE_RIDE -> "Map preview"
-        }
-        LogBus.log("[HUD] Map preview bound (${GpxSession.mode} '${GpxSession.trackName}')")
-    }
-
-    private fun stopGpxPreview() {
-        if (!gpxPreview && gpxUi == null) {
-            boundSessionKey = null
-            return
-        }
-        gpxPreview = false
-        boundSessionKey = null
-        try { gpxUi?.release() } catch (_: Exception) {}
-        gpxUi = null
-        gpxHost.removeAllViews()
-        gpxHost.visibility = View.GONE
-        insetsController.show(SafeInsets.BARS)
+        findViewById<View>(R.id.hud_hint).visibility = if (AaVideoBridge.pipeline != null) View.GONE else View.VISIBLE
     }
 
     private fun cycleMapTheme() {
         val theme = NightPrefs.cycle(this)
         val on = NightPrefs.isNightNow(this)
         AaVideoBridge.nightSink?.invoke(on)
-        gpxUi?.applyTheme()
         val extra = if (theme == MapTheme.AUTO) " (${if (on) "night" else "day"} now)" else ""
         Toast.makeText(this, getString(R.string.setup_toast_map_theme, getString(theme.labelRes)) + extra, Toast.LENGTH_SHORT).show()
     }
 
     private fun toggleControls() {
-        if (gpxPreview) return
         val bar = findViewById<View>(R.id.hud_controls)
         bar.visibility = if (bar.visibility == View.VISIBLE) View.GONE else View.VISIBLE
     }
@@ -289,9 +143,7 @@ class HudViewActivity : AppCompatActivity() {
     private fun setFullscreen(on: Boolean) {
         fullscreen = on
         findViewById<View>(R.id.hud_topbar).visibility = if (on) View.GONE else View.VISIBLE
-        if (!gpxPreview) {
-            findViewById<View>(R.id.hud_controls).visibility = if (on) View.GONE else View.VISIBLE
-        }
+        findViewById<View>(R.id.hud_controls).visibility = if (on) View.GONE else View.VISIBLE
         if (on) {
             insetsController.hide(SafeInsets.BARS)
             Toast.makeText(this, "Press Back to leave full screen", Toast.LENGTH_SHORT).show()
@@ -301,7 +153,7 @@ class HudViewActivity : AppCompatActivity() {
     }
 
     private fun onSurfaceTouch(e: MotionEvent) {
-        if (gpxPreview || Dashboard.shown) return   // nothing to press on the dashboard
+        if (Dashboard.shown) return   // nothing to press on the dashboard
         val sink = AaVideoBridge.previewTouchSink
         if (sink == null) {
             val now = System.currentTimeMillis()
@@ -361,10 +213,6 @@ class HudViewActivity : AppCompatActivity() {
     }
 
     private fun key(code: Int) {
-        if (gpxPreview) {
-            Toast.makeText(this, "Connect to the bike to use these buttons", Toast.LENGTH_SHORT).show()
-            return
-        }
         val sink = AaVideoBridge.keySink
         if (sink == null) {
             Toast.makeText(this, "Connect to the bike first", Toast.LENGTH_SHORT).show()
@@ -374,10 +222,6 @@ class HudViewActivity : AppCompatActivity() {
     }
 
     private fun scroll(delta: Int) {
-        if (gpxPreview) {
-            Toast.makeText(this, "Connect to the bike to use these buttons", Toast.LENGTH_SHORT).show()
-            return
-        }
         val sink = AaVideoBridge.scrollSink
         if (sink == null) {
             Toast.makeText(this, "Connect to the bike first", Toast.LENGTH_SHORT).show()
@@ -396,17 +240,5 @@ class HudViewActivity : AppCompatActivity() {
 
     companion object {
         private const val REQ_MIC = 72
-        const val EXTRA_GPX_PREVIEW = "gpx_preview"
-        const val EXTRA_FORCE_RELOAD = "gpx_force_reload"
-
-        fun startGpxPreview(ctx: android.content.Context) {
-            ctx.startActivity(
-                Intent(ctx, HudViewActivity::class.java).apply {
-                    flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-                    putExtra(EXTRA_GPX_PREVIEW, true)
-                    putExtra(EXTRA_FORCE_RELOAD, true)
-                },
-            )
-        }
     }
 }

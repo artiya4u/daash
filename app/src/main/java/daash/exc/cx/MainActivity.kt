@@ -146,7 +146,7 @@ class MainActivity : AppCompatActivity() {
      * Stop the current dash projection so the next mode can open a clean PXC session.
      * Keeps bike Wi‑Fi (fast re-probe). Optionally preserves an armed Map session / mirror token.
      */
-    private fun tearDownForModeSwitch(clearMap: Boolean, clearMirror: Boolean) {
+    private fun tearDownForModeSwitch(clearMirror: Boolean) {
         log("→ mode switch: stop previous projection (keep Wi‑Fi)")
         Dashboard.reset()
         try { AaVideoBridge.onSteadyVideo = null } catch (_: Exception) {}
@@ -166,10 +166,6 @@ class MainActivity : AppCompatActivity() {
             ProjectionHolder.projection = null
             try { ProjectionService.stop(this) } catch (_: Exception) {}
             MirrorOrientationLock.clear(this)
-        }
-        if (clearMap) {
-            try { GpxSession.clear() } catch (_: Exception) {}
-            MapInputBridge.clear()
         }
         BikeLink.beginHandoff(this)
     }
@@ -200,7 +196,7 @@ class MainActivity : AppCompatActivity() {
             pendingAaQr = null
             BikeWatchService.stop(this)
             // Map / Mirror / stale PXC must die first — half-switches leave framesSent=0.
-            tearDownForModeSwitch(clearMap = true, clearMirror = true)
+            tearDownForModeSwitch(clearMirror = true)
             applyProfile(qr)
             val bikeName = BikeMemory.lastBikeName(this) ?: qr.ssid
             ConnectionState.set(Phase.STARTING_AA, bikeName)
@@ -602,7 +598,6 @@ class MainActivity : AppCompatActivity() {
                     try {
                         val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
                         ProjectionHolder.projection = mpm.getMediaProjection(code, data)
-                        GpxSession.clear()
                         log("screen-capture armed (FGS up after ${tries * 100}ms) — pick Entire screen or a single app (Android 14+)")
                         MaterialAlertDialogBuilder(this@MainActivity)
                             .setTitle(R.string.main_mirror_ready_title)
@@ -658,17 +653,6 @@ class MainActivity : AppCompatActivity() {
         maybeShowCrashRecovery()
         // Soft dep check after auto-connect has had time to start — never race Connect.
         if (SetupHelper.hasSeen(this)) ui.postDelayed({ DependencyPrompt.showOnLaunchIfNeeded(this) }, 2500)
-        // Opening the home screen must not resume a killed NAV_TO (looks like "Arrived at X").
-        val startingGpx = intent?.getBooleanExtra(EXTRA_START_GPX, false) == true
-        val projecting = ConnectionState.phase == Phase.STREAMING ||
-            ConnectionState.phase == Phase.MIRRORING
-        if (!startingGpx && !projecting) {
-            GpxSession.abandonStaleNavigation("app open")
-        }
-        if (startingGpx) {
-            intent.removeExtra(EXTRA_START_GPX)
-            ui.post { beginGpxProjection() }
-        }
 
         // Reflect the coarse connection state in the big status header (so users don't read the log).
         ConnectionState.listener = { phase, detail ->
@@ -717,7 +701,6 @@ class MainActivity : AppCompatActivity() {
                 log("→ Connect: reusing saved bike '${BikeMemory.lastBikeName(this)}' (no scan needed)")
                 PxcHandshake.resetResyncBudget()
                 ProjectionHolder.projection = null
-                GpxSession.clear()
                 ensureLocationPermission()
                 startAaFlow(saved)
             } else {
@@ -726,24 +709,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Search tapped on the dash: it has no keyboard, so type in the Ride tab here.
-        DashRemote.setTypeOnPhoneHandler {
-            runOnUiThread {
-                try {
-                    startActivity(
-                        Intent(this, MainActivity::class.java).addFlags(
-                            Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NEW_TASK,
-                        ),
-                    )
-                } catch (_: Exception) {}
-                showTab(Tab.RIDE)
-                (supportFragmentManager.findFragmentById(R.id.tab_ride) as? RideFragment)?.focusSearch()
-                try {
-                    @Suppress("DEPRECATION")
-                    (getSystemService(Context.VIBRATOR_SERVICE) as? android.os.Vibrator)?.vibrate(40)
-                } catch (_: Exception) {}
-            }
-        }
         log("Ready. Tap Connect to project Android Auto to your dash.")
 
         try {
@@ -779,10 +744,6 @@ class MainActivity : AppCompatActivity() {
             log("→ Fit to dash: restarting Android Auto with the new panel shape")
             stopEverything()
             connectBtn.postDelayed({ reconnectSavedBike() }, 2500)
-        }
-        if (intent.getBooleanExtra(EXTRA_START_GPX, false)) {
-            intent.removeExtra(EXTRA_START_GPX)
-            beginGpxProjection()
         }
     }
 
@@ -967,7 +928,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        DashRemote.setTypeOnPhoneHandler(null)
         ConnectionState.listener = null
         // When the Android Auto receiver service is running, the whole AA→bike chain (receiver +
         // encoder in the FGS, plus the Wi-Fi + prober in process globals) must OUTLIVE this activity:
@@ -1695,25 +1655,10 @@ class MainActivity : AppCompatActivity() {
         try { if (::prober.isInitialized) prober.stop() } catch (e: Exception) { log("prober stop: $e") }
         ProjectionHolder.projection?.let { try { it.stop() } catch (_: Exception) {} }
         ProjectionHolder.projection = null
-        try { GpxSession.clear() } catch (_: Exception) {}
         try { ProjectionService.stop(this) } catch (e: Exception) { log("projection stop: $e") }
         try { DashClockBle.stop() } catch (_: Exception) {}
         try { BikeWifi.releaseSession(this, ::log) } catch (e: Exception) { log("wifi leave: $e") }
         ConnectionState.set(Phase.STOPPED, "")
-    }
-
-    /**
-     * Map button always opens the Hub — pick free ride / route / search there.
-     * Starting a ride projects to the bike (no AA); a "See map on phone" button covers
-     * off-bike navigation (e.g. walking back to a parked bike).
-     */
-    private fun onMapPressed() {
-        // Don't carry a killed Campina/etc. NAV_TO into the hub → phone map.
-        if (ConnectionState.phase != Phase.STREAMING && ConnectionState.phase != Phase.MIRRORING) {
-            GpxSession.abandonStaleNavigation("map hub")
-        }
-        log("→ Map: open Hub")
-        GpxActivity.start(this)
     }
 
     /**
@@ -1777,7 +1722,7 @@ class MainActivity : AppCompatActivity() {
         if (saved != null) {
             log("→ Mirror: reusing saved bike '${BikeMemory.lastBikeName(this)}'")
             // Drop AA / Map / old PXC; keep the MediaProjection token we just armed.
-            tearDownForModeSwitch(clearMap = true, clearMirror = false)
+            tearDownForModeSwitch(clearMirror = false)
             applyProfile(saved)
             MirrorOrientationLock.apply(this)
             ConnectionState.set(Phase.MIRRORING, BikeMemory.lastBikeName(this) ?: saved.ssid)
@@ -1794,45 +1739,6 @@ class MainActivity : AppCompatActivity() {
             log("→ Mirror: scan the dash QR…")
             scanLauncher.launch(Intent(this, QrScanActivity::class.java))
         }
-    }
-
-    /**
-     * Map / GPX session ready.
-     * Always hard-switches: stop previous projection, reopen PXC with Map video (keep Wi‑Fi).
-     * Phone Dash preview only when not sending to the bike.
-     */
-    private fun beginGpxProjection() {
-        if (!GpxSession.active) {
-            log("→ Map: nothing prepared — open Map / GPX first")
-            GpxActivity.start(this)
-            return
-        }
-        pendingAaStart = false
-        ensureLocationPermission()
-        val live = ConnectionState.phase == Phase.STREAMING ||
-            ConnectionState.phase == Phase.MIRRORING ||
-            ConnectionState.phase == Phase.RECONNECTING ||
-            ConnectionState.phase == Phase.PXC_CONNECTING ||
-            ConnectionState.phase == Phase.STARTING_AA ||
-            ConnectionState.phase == Phase.AA_VIDEO_LIVE ||
-            ConnectionState.phase == Phase.JOINING_WIFI
-        val wantBike = intent?.getBooleanExtra(EXTRA_GPX_TO_BIKE, false) == true || live
-        if (wantBike) intent?.removeExtra(EXTRA_GPX_TO_BIKE)
-        val saved = BikeMemory.lastQr(this)
-        if (wantBike && saved != null) {
-            log(
-                "→ Map: ${GpxSession.mode} '${GpxSession.trackName}' → " +
-                    "'${BikeMemory.lastBikeName(this)}' (hard switch)",
-            )
-            // Stop AA / mirror / old sockets, keep Wi‑Fi + GpxSession, then fresh PXC.
-            tearDownForModeSwitch(clearMap = false, clearMirror = true)
-            applyProfile(saved)
-            ConnectionState.set(Phase.MIRRORING, BikeMemory.lastBikeName(this) ?: saved.ssid)
-            joinWifi(saved, gateOnAaSteady = false)
-            return
-        }
-        log("→ Map: phone Dash preview (${GpxSession.mode} '${GpxSession.trackName}')")
-        HudViewActivity.startGpxPreview(this)
     }
 
     // ── tabs
@@ -1904,7 +1810,6 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.hus_title).icon(R.drawable.ic_alert_triangle)
         choice(R.id.show_dashboard, R.drawable.ic_activity, R.string.dash_dashboard, R.string.dash_dashboard_sub) { showOnDash(dashboard = true) }
         choice(R.id.show_android_auto, R.drawable.ic_navigation, R.string.dash_android_auto, R.string.dash_android_auto_sub) { showOnDash(dashboard = false) }
-        choice(R.id.show_map, R.drawable.ic_map, R.string.gpx_map, R.string.dash_map_sub) { onMapPressed() }
         choice(R.id.show_mirror, R.drawable.ic_smartphone, R.string.main_mirror, R.string.dash_mirror_sub) { onMirrorPressed() }
         choice(R.id.btn_hud_view, R.drawable.ic_monitor, R.string.hud_dash_view) { startActivity(Intent(this, HudViewActivity::class.java)) }
         choice(R.id.btn_controls, R.drawable.ic_sliders, R.string.controls_controls) { startActivity(Intent(this, ControlsActivity::class.java)) }
@@ -1936,8 +1841,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Dashboard or Android Auto: both run on the same connection, so while it is up this is instant. If the map or
-     * the phone mirror is on the dash, it is replaced; if nothing is, the choice waits for Connect.
+     * Dashboard or Android Auto: both run on the same connection, so while it is up this is instant. If the phone
+     * mirror is on the dash, it is replaced; if nothing is, the choice waits for Connect.
      */
     private fun showOnDash(dashboard: Boolean) {
         Dashboard.setStartsOnConnect(this, dashboard)
@@ -1953,17 +1858,15 @@ class MainActivity : AppCompatActivity() {
         val phase = ConnectionState.phase
         val live = sessionAlive(phase)
         findViewById<View>(R.id.live_section).visibility = if (live) View.VISIBLE else View.GONE
-        // Android Auto, with or without our dashboard on top, or else the map or the phone's own screen.
+        // Android Auto, with or without our dashboard on top, or else the phone's own screen.
         val other = phase == Phase.MIRRORING
-        val map = other && GpxSession.active
         val dashboard = if (Dashboard.canSwitch()) Dashboard.shown else Dashboard.startsOnConnect(this)
         select(R.id.show_dashboard, !other && dashboard)
         select(R.id.show_android_auto, !other && !dashboard)
-        select(R.id.show_map, map)
-        select(R.id.show_mirror, other && !map)
-        // The map and the mirror can take over while projecting, but not halfway through connecting.
+        select(R.id.show_mirror, other)
+        // The mirror can take over while projecting, but not halfway through connecting.
         val canStart = !phase.busy || live
-        for (id in intArrayOf(R.id.show_map, R.id.show_mirror)) findViewById<View>(id).apply {
+        findViewById<View>(R.id.show_mirror).apply {
             isEnabled = canStart
             alpha = if (canStart) 1f else 0.4f
         }
@@ -1987,29 +1890,13 @@ class MainActivity : AppCompatActivity() {
 
     // ── called from the other tabs
 
-    /**
-     * Go to [dest] (an address or a place name), wherever the route can be seen:
-     *  1) our own map is on the dash → search there ([DashRemote])
-     *  2) Android Auto is on the dash → Google Maps
-     *  3) nothing is → the map's search on the phone
-     */
+    /** Go to [dest] (an address or a place name) in Google Maps: on the dash with Android Auto, or else on the phone. */
     fun navigateTo(dest: String) {
-        val ourMapOnBike = GpxSession.active && DashRemote.isAvailable
-        val aaLive = AaVideoBridge.pipeline != null
-        // Never send Android Auto intents while our map is up: they would crash or steal Maps.
-        if ((ourMapOnBike || !aaLive) && DashRemote.submit(dest)) {
-            Toast.makeText(this, getString(R.string.main_searching_dash, dest), Toast.LENGTH_SHORT).show()
-            return
-        }
-        if (aaLive && !GpxSession.active) {
-            sendDestinationToAndroidAuto(dest)
-            return
-        }
-        GpxActivity.startSearch(this, dest)
+        if (AaVideoBridge.pipeline != null) return sendDestinationToAndroidAuto(dest)
+        if (!NavLauncher.navigate(this, dest, ::log)) Toast.makeText(this, R.string.main_no_google_maps, Toast.LENGTH_SHORT).show()
     }
 
     companion object {
-        const val EXTRA_START_GPX = "start_gpx"
         private const val EXTRA_TAB = "tab"
         private const val STATE_TAB = "tab"
 
@@ -2032,8 +1919,6 @@ class MainActivity : AppCompatActivity() {
         @Volatile private var connectStartedAt = 0L
         /** From "Fit to dash": restart Android Auto so a new panel shape takes effect. */
         const val EXTRA_RECONNECT = "fit_reconnect"
-        /** When set with [EXTRA_START_GPX], join the bike even if not already live. */
-        const val EXTRA_GPX_TO_BIKE = "gpx_to_bike"
         private const val REQ_BT_FOR_AA = 4
         private const val REQ_NEARBY_UPFRONT = 7343
         private const val REQ_P2P_PERM = 7344

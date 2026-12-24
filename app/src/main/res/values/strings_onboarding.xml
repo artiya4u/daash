@@ -62,7 +62,7 @@
     <string name="ob_tip_connect">Tap Connect to start</string>
     <string name="ob_tip_connect_sub">Your phone joins the bike\'s Wi‑Fi by itself</string>
     <string name="ob_tip_dash">Choose what the dash shows</string>
-    <string name="ob_tip_dash_sub">Android Auto, a dashboard, a map or your phone\'s screen</string>
+    <string name="ob_tip_dash_sub">Android Auto, a dashboard or your phone\'s screen</string>
     <string name="ob_tip_battery">Keep the phone charged</string>
     <string name="ob_tip_battery_sub">It sends video the whole time, so plug it in on long rides</string>
     <string name="ob_connect">Connect now</string>

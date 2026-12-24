@@ -20,7 +20,6 @@
     <string name="setup_handlebar_sub">Double tap and hold</string>
     <string name="setup_clock_sub">If the dash shows the wrong time</string>
     <string name="setup_applies_next">Applies the next time you connect</string>
-    <string name="cd_favourite">Add to favourites</string>
     <string name="tab_dash">Dash</string>
     <string name="tab_ride">Ride</string>
     <string name="tab_settings">Settings</string>
@@ -30,7 +29,6 @@
     <string name="dash_dashboard_sub">Speed, ride and phone data</string>
     <string name="dash_android_auto">Android Auto</string>
     <string name="dash_android_auto_sub">Google Maps, music and voice</string>
-    <string name="dash_map_sub">Our own map, with your GPX routes</string>
     <string name="dash_mirror_sub">Whatever is on the phone</string>
     <string name="dash_adjust">Fit picture</string>
     <string name="dash_clock">Set clock</string>
@@ -49,7 +47,6 @@
     <string name="ride_stop">Stop and save</string>
     <string name="ride_need_location">Allow location to record a ride</string>
     <string name="ride_gps_off">Turn on location to record a ride</string>
-    <string name="ride_type_for_dash">Type here: the results appear on the dash</string>
     <string name="ride_line">%1$s · %2$s · average %3$d · top %4$d km/h</string>
     <string name="rides_none">No saved rides yet.</string>
     <string name="rides_show_more">Show more</string>

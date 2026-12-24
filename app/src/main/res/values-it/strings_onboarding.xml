@@ -62,7 +62,7 @@
     <string name="ob_tip_connect">Tocca Collega per iniziare</string>
     <string name="ob_tip_connect_sub">Il telefono si collega da solo al Wi‑Fi della moto</string>
     <string name="ob_tip_dash">Scegli cosa mostra il cruscotto</string>
-    <string name="ob_tip_dash_sub">Android Auto, un pannello dati, una mappa o lo schermo del telefono</string>
+    <string name="ob_tip_dash_sub">Android Auto, un pannello dati o lo schermo del telefono</string>
     <string name="ob_tip_battery">Tieni il telefono carico</string>
     <string name="ob_tip_battery_sub">Invia video di continuo: collegalo alla corrente nei viaggi lunghi</string>
     <string name="ob_connect">Collega ora</string>

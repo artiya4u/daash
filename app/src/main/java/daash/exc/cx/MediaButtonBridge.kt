@@ -746,33 +746,22 @@ class MediaButtonBridge(private val context: Context, private val log: (String) 
         }
     }
 
-    /** Map Presentation wins while projected; otherwise Android Auto. */
     private fun key(code: Int) {
-        val map = MapInputBridge.keySink
-        if (map != null) {
-            map(code)
-            return
-        }
         val aa = AaVideoBridge.keySink
         if (aa != null) {
             aa(code)
             return
         }
-        log("[BTN] no Map/AA session — key $code dropped")
+        log("[BTN] no AA session — key $code dropped")
     }
 
     private fun scroll(delta: Int) {
-        val map = MapInputBridge.scrollSink
-        if (map != null) {
-            map(delta)
-            return
-        }
         val aa = AaVideoBridge.scrollSink
         if (aa != null) {
             aa(delta)
             return
         }
-        log("[BTN] no Map/AA session — scroll $delta dropped")
+        log("[BTN] no AA session — scroll $delta dropped")
     }
 
     private fun navigate(slot: Int) {

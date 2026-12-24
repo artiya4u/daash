@@ -20,7 +20,6 @@
     <string name="setup_handlebar_sub">Doble toque y pulsación larga</string>
     <string name="setup_clock_sub">Si el cuadro marca mal la hora</string>
     <string name="setup_applies_next">Se aplica la próxima vez que conectes</string>
-    <string name="cd_favourite">Añadir a favoritos</string>
     <string name="tab_dash">Cuadro</string>
     <string name="tab_ride">Viaje</string>
     <string name="tab_settings">Ajustes</string>
@@ -30,7 +29,6 @@
     <string name="dash_dashboard_sub">Velocidad, viaje y móvil</string>
     <string name="dash_android_auto">Android Auto</string>
     <string name="dash_android_auto_sub">Google Maps, música y voz</string>
-    <string name="dash_map_sub">Nuestro mapa, con tus rutas GPX</string>
     <string name="dash_mirror_sub">Lo que haya en el móvil</string>
     <string name="dash_adjust">Ajustar imagen</string>
     <string name="dash_clock">Poner en hora</string>
@@ -49,7 +47,6 @@
     <string name="ride_stop">Parar y guardar</string>
     <string name="ride_need_location">Permite la ubicación para grabar un viaje</string>
     <string name="ride_gps_off">Activa la ubicación para grabar un viaje</string>
-    <string name="ride_type_for_dash">Escribe aquí: los resultados salen en el cuadro</string>
     <string name="ride_line">%1$s · %2$s · media %3$d · máx. %4$d km/h</string>
     <string name="rides_none">Aún no hay viajes guardados.</string>
     <string name="rides_show_more">Ver más</string>

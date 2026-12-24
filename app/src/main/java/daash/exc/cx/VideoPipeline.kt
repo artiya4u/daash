@@ -1,6 +1,5 @@
 package daash.exc.cx
 
-import android.annotation.SuppressLint
 import android.app.Presentation
 import android.content.Context
 import android.graphics.Color
@@ -12,9 +11,7 @@ import android.media.MediaFormat
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.view.ContextThemeWrapper
 import android.view.Gravity
-import android.view.LayoutInflater
 import android.view.Surface
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -66,8 +63,6 @@ class VideoPipeline(
     private var mirrorScaler: AaCompositor? = null
     private var projectionCallback: android.media.projection.MediaProjection.Callback? = null
     private var mirrorDisplayListener: DisplayManager.DisplayListener? = null
-    private var gpxVoice: GpxVoice? = null
-    private var gpxDashUi: GpxDashUi? = null
     private var encoderW = 0
     private var encoderH = 0
     @Volatile private var running = false
@@ -134,12 +129,6 @@ class VideoPipeline(
         if (projection != null) {
             log("[VIDEO] mirror mode (MediaProjection — whole screen or single app)")
             setupProjectionDisplay(projection)
-        } else if (GpxSession.active) {
-            log("[VIDEO] GPX viewer mode (Presentation)")
-            // Soft AA→Map often runs on the main thread — set up immediately so the first IDR
-            // already has map pixels (postponing left the dash on a frozen AA frame).
-            if (Looper.myLooper() == Looper.getMainLooper()) setupGpxPresentation()
-            else main.post { setupGpxPresentation() }
         } else {
             log("[VIDEO] own-content mode (Presentation)")
             if (Looper.myLooper() == Looper.getMainLooper()) setupDisplayAndPresentation()
@@ -151,16 +140,8 @@ class VideoPipeline(
     private fun createEncoder(w: Int, h: Int): Boolean {
         try {
             val profile = BikeProfileHolder.active
-            // Map / GPX Presentation changes every pan/GPS tick — give H.264 more bits + shorter GOP
-            // so motion doesn't smear into block artifacts on the bike (phone preview skips encode).
-            // Skip FREE_RIDE 1.35× boost when the profile already targets a low OEM rate (e.g. Morini 10 fps / 2 Mbit).
-            val mapBoost = GpxSession.active && profile.videoFrameRate >= 30
-            val bitrate = (VideoPrefs.bitrateFor(context, profile) * if (mapBoost) 1.35f else 1f).toInt()
-            val iframeSec = if (mapBoost) {
-                maxOf(1, profile.videoIFrameIntervalSec / 2)
-            } else {
-                profile.videoIFrameIntervalSec
-            }
+            val bitrate = VideoPrefs.bitrateFor(context, profile)
+            val iframeSec = profile.videoIFrameIntervalSec
             // Ride MO: color 0x7F000789 (= COLOR_FormatSurface) + bitrate-mode=2 (CBR).
             val colorFmt = MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface
             fun baseFormat() = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, w, h).apply {
@@ -463,49 +444,6 @@ class VideoPipeline(
         }
     }
 
-    @SuppressLint("MissingPermission")
-    private fun setupGpxPresentation() {
-        try {
-            if (!GpxSession.active) {
-                log("[GPX] session inactive — placeholder"); setupDisplayAndPresentation(); return
-            }
-            if (GpxSession.mode == GpxSession.Mode.GPX && GpxSession.trackFile == null) {
-                log("[GPX] no track — placeholder"); setupDisplayAndPresentation(); return
-            }
-            val display = createOwnVirtualDisplay() ?: return
-            val pres = Presentation(context, display)
-            // VirtualDisplay Presentation contexts often lack the app theme — AppCompat/Material
-            // ?attr/… then fail with InflateException "Error inflating class <unknown>".
-            val themed = ContextThemeWrapper(pres.context, R.style.Theme_OpenCfMoto)
-            val root = LayoutInflater.from(themed).inflate(R.layout.presentation_gpx, null)
-            val ui = GpxDashUi(themed, root, log, isAlive = { running }, projected = true)
-            if (!ui.bind()) {
-                ui.release()
-                setupDisplayAndPresentation()
-                return
-            }
-            gpxDashUi = ui
-            gpxVoice = null
-            pres.setContentView(root)
-            try {
-                pres.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            } catch (_: Exception) {
-            }
-            pres.show()
-            presentation = pres
-            // Screen + FGS wake so phone sleep / background doesn't stall VirtualDisplay.
-            AppHttp.ensureCellularUplink()
-            AndroidAutoService.setGpxScreenWake(context, true)
-            log("[GPX] presentation shown → ${width}x${height}")
-        } catch (e: Exception) {
-            val cause = generateSequence(e.cause) { it.cause }.lastOrNull()
-            log("[GPX] presentation failed: $e${cause?.let { " cause=$it" } ?: ""}")
-            try { gpxDashUi?.release() } catch (_: Exception) {}
-            gpxDashUi = null
-            setupDisplayAndPresentation()
-        }
-    }
-
     private fun createOwnVirtualDisplay(): android.view.Display? {
         val dm = context.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
         // Match Ride MO dumpsys: PRIVATE (default without PUBLIC) | PRESENTATION | OWN_CONTENT_ONLY.
@@ -732,11 +670,7 @@ class VideoPipeline(
         }
     }
 
-    /**
-     * @param abandonNavigation when true (default), a live NAV_TO is cleared so reopening the app
-     *   doesn't resume a killed route. Soft AA→Map switches pass false so the destination survives.
-     */
-    fun stop(abandonNavigation: Boolean = true) {
+    fun stop() {
         running = false
         try { dumpOut?.flush(); dumpOut?.close() } catch (_: Exception) {}
         if (dumpOut != null) log("[DUMP] stopped: $dumpPath ($dumpFrames frames) — Share Log to send it")
@@ -759,23 +693,7 @@ class VideoPipeline(
         }
         projectionCallback = null
         ProjectionService.setKeepScreenOn(context, false)
-        // Soft AA→Map keeps the FGS wake; only release when this was the map Presentation itself
-        // or a full stop (abandonNavigation). Soft-switch stops the AA compositor with
-        // abandonNavigation=false and must not drop the screen wake before GPX attaches.
-        if (abandonNavigation || gpxDashUi != null) {
-            AndroidAutoService.setGpxScreenWake(context, false)
-        }
-        GpxSession.clearTouchTarget()
-        // Killing projection mid-route must not leave NAV_TO sticky — reopen would "resume"
-        // and immediately flash Arrived if you're still near that place.
-        if (abandonNavigation && GpxSession.active && GpxSession.mode == GpxSession.Mode.NAV_TO) {
-            GpxSession.abandonStaleNavigation("projection stopped")
-        }
-        try { gpxVoice?.shutdown() } catch (_: Exception) {}
-        gpxVoice = null
         main.post {
-            try { gpxDashUi?.release() } catch (_: Exception) {}
-            gpxDashUi = null
             try { presentation?.dismiss() } catch (_: Exception) {}
             presentation = null
             try { virtualDisplay?.release() } catch (_: Exception) {}

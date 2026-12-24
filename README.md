@@ -4,7 +4,7 @@ DAASH puts Android Auto on your motorbike's dash, over Wi‑Fi. You need an Andr
 
 ## What it does
 
-- **Dash:** connect to the bike and choose what its screen shows: a dashboard with your speed and ride data, Android Auto, a map with GPX routes, or your phone's screen.
+- **Dash:** connect to the bike and choose what its screen shows: a dashboard with your speed and ride data, Android Auto, or your phone's screen.
 - **Ride:** search for a place, see this ride's numbers, find your parked bike and look back at saved rides.
 - **Settings:** bikes, handlebar buttons, connection and picture.
 

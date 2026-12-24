@@ -920,10 +920,7 @@ class EasyConnProber(
         val sink = AaVideoBridge.touchSink
         when {
             sink != null -> sink(action, aaId, x, y)
-            GpxSession.active && GpxSession.dispatchTouch(action, x, y) -> {
-                if (action != 2) log("[$tag] touch → GPX viewer")
-            }
-            else -> if (action != 2) log("[$tag] touch dropped (no AA / GPX sink)")
+            else -> if (action != 2) log("[$tag] touch dropped (no AA sink)")
         }
         if (action == 1) { pointers.remove(dashId); aaIdOf.remove(dashId) }
     }

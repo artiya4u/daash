@@ -10,10 +10,8 @@ import pathlib, re, sys, xml.etree.ElementTree as ET
 # drawable name -> Feather name (same name when it is just listed)
 APP = {n.replace("-", "_"): n for n in """activity alert-triangle arrow-left battery-charging bell bluetooth briefcase camera check check-circle chevron-down chevron-left
 chevron-right chevron-up clock crosshair download heart home info map map-pin maximize mic monitor moon navigation rotate-ccw
-rotate-cw search settings sliders smartphone star trash-2 upload wifi x power""".split()}
-APP |= {"expand_more": "chevron-down", "expand_less": "chevron-up", "qr": "maximize", "ride": "navigation",
-        "devices": "list", "stop": "square", "fab_compass": "compass", "fab_fit": "maximize",
-        "fab_gps": "crosshair", "fab_menu": "more-vertical", "fab_minus": "minus", "fab_plus": "plus", "fab_voice": "volume-2"}
+rotate-cw settings sliders smartphone trash-2 upload wifi x power""".split()}
+APP |= {"expand_more": "chevron-down", "expand_less": "chevron-up", "qr": "maximize", "ride": "navigation", "devices": "list", "stop": "square"}
 # Drawables that were grey by default keep it.
 TINT = {"chevron_right": "@color/text_secondary", "expand_more": "@color/text_secondary", "expand_less": "@color/text_secondary"}
 

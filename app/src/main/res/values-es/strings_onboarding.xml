@@ -62,7 +62,7 @@
     <string name="ob_tip_connect">Toca Conectar para empezar</string>
     <string name="ob_tip_connect_sub">El móvil se conecta solo al Wi‑Fi de la moto</string>
     <string name="ob_tip_dash">Elige qué muestra el cuadro</string>
-    <string name="ob_tip_dash_sub">Android Auto, un panel de datos, un mapa o la pantalla del móvil</string>
+    <string name="ob_tip_dash_sub">Android Auto, un panel de datos o la pantalla del móvil</string>
     <string name="ob_tip_battery">Mantén el móvil cargado</string>
     <string name="ob_tip_battery_sub">Envía vídeo todo el tiempo: enchúfalo en las rutas largas</string>
     <string name="ob_connect">Conectar ahora</string>

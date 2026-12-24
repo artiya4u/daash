@@ -111,16 +111,9 @@ control it:
 
 ## v2.1 – v2.4 additions
 
-- **Map data.** The points of interest and speed limits around you come from OpenStreetMap
-  through the public Overpass service (`overpass-api.de`, with `overpass.private.coffee` and
-  `overpass.kumi.systems` as fallbacks). The requests contain the map area (or a position), no ID and no history;
-  Overpass sees them like any website would, including your IP address.
-- **Routes and place search.** When you plan a route or navigate to a place from the map, the start and
-  destination coordinates go to a public routing service: Valhalla (`valhalla1.openstreetmap.de`) or the
-  OSRM demo server, or OpenRouteService if you add your own free API key; the stops you add on the way go
-  too. Place search sends the text you type, with your position to rank
-  nearby results, to Photon (`photon.komoot.io`) and Nominatim. Map tiles come
-  from OpenStreetMap.
+- **Place search.** When you enter a destination while Android Auto is on the dash, the app looks it up first: the
+  text you type and your approximate position go to Photon (`photon.komoot.io`) and Nominatim. The place then goes
+  to Google Maps.
 - **Updates.** The app asks GitHub's public API (`api.github.com`) for the latest
   DAASH release. GitHub receives the request like any website would, including your IP address.
   Nothing about you is sent.

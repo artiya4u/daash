@@ -18,8 +18,6 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
-import androidx.core.widget.NestedScrollView
-import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import com.google.android.material.button.MaterialButton
 import java.util.Locale
@@ -60,12 +58,6 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
         }
         view.findViewById<View>(R.id.btn_navigate).setOnClickListener { go() }
         field.setOnEditorActionListener { _, _, _ -> go(); true }
-        // Suggestions on the dash while typing on the phone, but only while our own map is on it.
-        val suggest = Runnable {
-            val q = field.text.toString().trim()
-            if (q.length >= 2 && GpxSession.active && DashRemote.isAvailable) DashRemote.submit(q)
-        }
-        field.doAfterTextChanged { ui.removeCallbacks(suggest); ui.postDelayed(suggest, 350) }
 
         view.findViewById<TextView>(R.id.parked_title).icon(R.drawable.ic_map_pin)
         view.findViewById<View>(R.id.parked_walk).setOnClickListener {
@@ -109,17 +101,6 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
             TripLogger.current?.takeIf { it.recording }?.stopAndSave()
         }
         super.onDestroy()
-    }
-
-    /** From the dash's own search box, which has no keyboard: type here, results show there. */
-    fun focusSearch() {
-        val field = view?.findViewById<EditText>(R.id.et_destination) ?: return
-        field.setText("")
-        field.hint = getString(R.string.main_bike_search_hint)
-        view?.findViewById<NestedScrollView>(R.id.ride_scroll)?.scrollTo(0, 0)
-        field.requestFocus()
-        field.post { inputMethod()?.showSoftInput(field, InputMethodManager.SHOW_IMPLICIT) }
-        toast(R.string.ride_type_for_dash)
     }
 
     // ── where to

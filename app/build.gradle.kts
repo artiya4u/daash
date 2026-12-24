@@ -27,14 +27,6 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        // Default OpenRouteService key used when the rider hasn't entered their own. Supply it via
-        // `-PorsApiKey=...`, an `orsApiKey` in gradle.properties, or the ORS_API_KEY env var so the
-        // key isn't hardcoded in source. Empty → routing falls back to the OSRM demo, then beeline.
-        val orsDefaultKey = (project.findProperty("orsApiKey") as String?)
-            ?: System.getenv("ORS_API_KEY")
-            ?: ""
-        buildConfigField("String", "ORS_API_KEY", "\"$orsDefaultKey\"")
-
         // Short git hash for Share Logs triage (configuration-cache safe).
         val gitHash = providers.exec {
             commandLine("git", "rev-parse", "--short", "HEAD")

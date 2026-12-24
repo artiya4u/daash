@@ -17,7 +17,7 @@ import java.net.URLEncoder
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Shared HTTP helper for the map/nav online services (Photon, Nominatim, OSRM, Overpass).
+ * Shared HTTP helper for the online services (place search, place names, rain).
  *
  * Goals: one identifying User-Agent, sane timeouts, a response-size guard, polite per-host
  * request spacing (so we respect free OSM-based services' usage policies and don't get
@@ -27,13 +27,11 @@ import java.util.concurrent.ConcurrentHashMap
  * pinned to a validated internet network — preferably cellular — via [internetNetwork].
  */
 object AppHttp {
-    /** Identifying UA required by the OSM/Nominatim/Overpass usage policies. */
+    /** Identifying UA required by the OSM/Nominatim usage policies. */
     val USER_AGENT: String =
         "DAASH/${BuildConfig.VERSION_NAME} (motorbike dash map; +https://github.com/artiya4u/daash)"
 
     private const val MAX_RESPONSE_BYTES = 8 * 1024 * 1024 // guard against runaway responses
-    /** Long road routes (steps + full geometry) routinely exceed 8 MB on public demos. */
-    const val MAX_ROUTE_BYTES = 24 * 1024 * 1024
 
     /** Thrown for non-2xx responses; [busy] marks rate-limit / temporary-unavailable states. */
     class HttpError(val code: Int, message: String, val busy: Boolean) : IOException(message)
@@ -180,18 +178,6 @@ object AppHttp {
      */
     fun openUrl(url: String): HttpURLConnection = open(url)
 
-    /** True when [openUrl] / [getText] will pin to a validated internet network (prefer cellular). */
-    fun hasInternetPin(): Boolean = internetNetwork() != null
-
-    /** True when the pin is specifically cellular (typical while on bike Wi‑Fi). */
-    fun isCellularPin(): Boolean {
-        val cm = appContext?.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-            ?: return false
-        val net = internetNetwork() ?: return false
-        val caps = cm.getNetworkCapabilities(net) ?: return false
-        return caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
-    }
-
     private val lastCallByHost = ConcurrentHashMap<String, Long>()
 
     /** Block just enough so this host is hit at most once per [minIntervalMs]. */
@@ -224,53 +210,6 @@ object AppHttp {
             setRequestProperty("User-Agent", USER_AGENT)
             setRequestProperty("Accept", accept)
         }
-        return conn.readOrThrow(maxBytes)
-    }
-
-    /** POST an application/x-www-form-urlencoded body (used by Overpass). */
-    fun postForm(
-        url: String,
-        formBody: String,
-        connectTimeoutMs: Int = 20_000,
-        readTimeoutMs: Int = 25_000,
-        maxBytes: Int = MAX_RESPONSE_BYTES,
-    ): String {
-        ensureCellularUplink()
-        val conn = open(url).apply {
-            requestMethod = "POST"
-            doOutput = true
-            connectTimeout = connectTimeoutMs
-            readTimeout = readTimeoutMs
-            setRequestProperty("User-Agent", USER_AGENT)
-            setRequestProperty("Accept", "application/json")
-            setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
-        }
-        conn.outputStream.bufferedWriter().use { it.write(formBody) }
-        return conn.readOrThrow(maxBytes)
-    }
-
-    /** POST a JSON body (OpenRouteService directions with avoids / alternatives). */
-    fun postJson(
-        url: String,
-        jsonBody: String,
-        connectTimeoutMs: Int = 15_000,
-        readTimeoutMs: Int = 20_000,
-        accept: String = "application/json, application/geo+json",
-        maxBytes: Int = MAX_RESPONSE_BYTES,
-        extraHeaders: Map<String, String> = emptyMap(),
-    ): String {
-        ensureCellularUplink()
-        val conn = open(url).apply {
-            requestMethod = "POST"
-            doOutput = true
-            connectTimeout = connectTimeoutMs
-            readTimeout = readTimeoutMs
-            setRequestProperty("User-Agent", USER_AGENT)
-            setRequestProperty("Accept", accept)
-            setRequestProperty("Content-Type", "application/json; charset=UTF-8")
-            for ((k, v) in extraHeaders) setRequestProperty(k, v)
-        }
-        conn.outputStream.bufferedWriter(Charsets.UTF_8).use { it.write(jsonBody) }
         return conn.readOrThrow(maxBytes)
     }
 

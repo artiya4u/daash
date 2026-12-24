@@ -20,7 +20,6 @@
     <string name="setup_handlebar_sub">Doppio tocco e pressione lunga</string>
     <string name="setup_clock_sub">Se il cruscotto segna l\'ora sbagliata</string>
     <string name="setup_applies_next">Si applica al prossimo collegamento</string>
-    <string name="cd_favourite">Aggiungi ai preferiti</string>
     <string name="tab_dash">Cruscotto</string>
     <string name="tab_ride">Viaggio</string>
     <string name="tab_settings">Impostazioni</string>
@@ -30,7 +29,6 @@
     <string name="dash_dashboard_sub">Velocità, viaggio e telefono</string>
     <string name="dash_android_auto">Android Auto</string>
     <string name="dash_android_auto_sub">Google Maps, musica e voce</string>
-    <string name="dash_map_sub">La nostra mappa, con i tuoi percorsi GPX</string>
     <string name="dash_mirror_sub">Quello che c\'è sul telefono</string>
     <string name="dash_adjust">Adatta immagine</string>
     <string name="dash_clock">Regola ora</string>
@@ -49,7 +47,6 @@
     <string name="ride_stop">Ferma e salva</string>
     <string name="ride_need_location">Consenti la posizione per registrare un viaggio</string>
     <string name="ride_gps_off">Attiva la posizione per registrare un viaggio</string>
-    <string name="ride_type_for_dash">Scrivi qui: i risultati appaiono sul cruscotto</string>
     <string name="ride_line">%1$s · %2$s · media %3$d · max %4$d km/h</string>
     <string name="rides_none">Ancora nessun viaggio salvato.</string>
     <string name="rides_show_more">Mostra altri</string>

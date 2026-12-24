@@ -62,7 +62,7 @@
     <string name="ob_tip_connect">Toca Connecta per començar</string>
     <string name="ob_tip_connect_sub">El mòbil es connecta sol al Wi‑Fi de la moto</string>
     <string name="ob_tip_dash">Tria què mostra el quadre</string>
-    <string name="ob_tip_dash_sub">Android Auto, un tauler de dades, un mapa o la pantalla del mòbil</string>
+    <string name="ob_tip_dash_sub">Android Auto, un tauler de dades o la pantalla del mòbil</string>
     <string name="ob_tip_battery">Mantén el mòbil carregat</string>
     <string name="ob_tip_battery_sub">Envia vídeo tota l\'estona: endolla\'l en les rutes llargues</string>
     <string name="ob_connect">Connecta ara</string>

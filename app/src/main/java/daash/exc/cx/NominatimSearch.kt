@@ -13,24 +13,20 @@ import kotlin.math.min
 import kotlin.math.sin
 import kotlin.math.sqrt
 
+data class MapPlace(
+    val name: String,
+    val lat: Double,
+    val lon: Double,
+    val category: String = "",
+    val subtitle: String = "",
+)
+
 /**
  * Worldwide place search / autocomplete for Map.
  * Uses Photon (location-biased) + settlement query so short prefixes prefer major
  * nearby cities over tiny locals / far-away name collisions. No region hardcoding.
  */
 object NominatimSearch {
-    data class PoiChip(val label: String, val query: String)
-
-    val POI_CHIPS = listOf(
-        PoiChip("Fuel", "amenity=fuel"),
-        PoiChip("Cafe", "amenity=cafe"),
-        PoiChip("Food", "amenity=restaurant"),
-        PoiChip("Parking", "amenity=parking"),
-        PoiChip("Hotel", "tourism=hotel"),
-        PoiChip("ATM", "amenity=atm"),
-        PoiChip("Hospital", "amenity=hospital"),
-        PoiChip("Viewpoint", "tourism=viewpoint"),
-    )
 
     fun searchAsync(
         query: String,

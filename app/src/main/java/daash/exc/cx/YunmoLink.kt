@@ -51,7 +51,7 @@ class YunmoLink(
     @Volatile private var lastSyncRequestAt: Long = 0L
     /** True once we stream with zeroed map media header (vc47+). */
     @Volatile private var oemMapMode: Boolean = true
-    /** FREE_RIDE / owned path wants full-screen map-nav (160/[6]). */
+    /** Without Android Auto we want full-screen map-nav (160/[6]). */
     @Volatile private var mapNavMode: Boolean = false
     /**
      * True when we may send full-map H.264. Wi‑Fi OEM path starts true (already MapNaviType).
@@ -167,8 +167,8 @@ class YunmoLink(
                 "OEM map header (no frameId/w/h in media hdr)",
         )
 
-        // FREE_RIDE / no AA → Wi‑Fi OEM MapNaviType start; AA shared → mirror state 7.
-        val preferMapNav = GpxSession.active || AaVideoBridge.pipeline == null
+        // No AA → Wi‑Fi OEM MapNaviType start; AA shared → mirror state 7.
+        val preferMapNav = AaVideoBridge.pipeline == null
         mapNavMode = preferMapNav
         try {
             if (preferMapNav) {
@@ -608,7 +608,7 @@ class YunmoLink(
         sendThread = null
         recvThread = null
         if (ownsVideo) {
-            try { video?.stop(abandonNavigation = false) } catch (_: Exception) {}
+            try { video?.stop() } catch (_: Exception) {}
         }
         video = null
         ownsVideo = false

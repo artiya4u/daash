@@ -20,7 +20,6 @@
     <string name="setup_handlebar_sub">Doble toc i pulsació llarga</string>
     <string name="setup_clock_sub">Si el quadre marca malament l\'hora</string>
     <string name="setup_applies_next">S\'aplica la propera vegada que connectis</string>
-    <string name="cd_favourite">Afegeix a preferits</string>
     <string name="tab_dash">Quadre</string>
     <string name="tab_ride">Viatge</string>
     <string name="tab_settings">Ajustos</string>
@@ -30,7 +29,6 @@
     <string name="dash_dashboard_sub">Velocitat, viatge i mòbil</string>
     <string name="dash_android_auto">Android Auto</string>
     <string name="dash_android_auto_sub">Google Maps, música i veu</string>
-    <string name="dash_map_sub">El nostre mapa, amb les teves rutes GPX</string>
     <string name="dash_mirror_sub">El que hi hagi al mòbil</string>
     <string name="dash_adjust">Ajusta imatge</string>
     <string name="dash_clock">Posa en hora</string>
@@ -49,7 +47,6 @@
     <string name="ride_stop">Atura i desa</string>
     <string name="ride_need_location">Permet la ubicació per gravar un viatge</string>
     <string name="ride_gps_off">Activa la ubicació per gravar un viatge</string>
-    <string name="ride_type_for_dash">Escriu aquí: els resultats surten al quadre</string>
     <string name="ride_line">%1$s · %2$s · mitjana %3$d · màx. %4$d km/h</string>
     <string name="rides_none">Encara no hi ha viatges desats.</string>
     <string name="rides_show_more">Mostra\'n més</string>

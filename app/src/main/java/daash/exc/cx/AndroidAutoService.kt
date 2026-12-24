@@ -37,8 +37,6 @@ class AndroidAutoService : Service() {
     private var receiver: AaReceiver? = null
     private var mediaButtons: MediaButtonBridge? = null
     private var wakeLock: PowerManager.WakeLock? = null
-    /** Dim screen wake while GPX Presentation is up (VirtualDisplay stalls if the phone sleeps hard). */
-    private var screenWakeLock: PowerManager.WakeLock? = null
     // Wi-Fi locks that keep the bike link fast for the whole streaming session (see [acquireWifiLocks]).
     // Two are held on purpose: LOW_LATENCY only engages while the app is foreground AND the screen is
     // on, but riders are told to ride with the screen OFF — so HIGH_PERF (which holds regardless of
@@ -69,21 +67,6 @@ class AndroidAutoService : Service() {
                 LogBus.log("[AA] Stop tapped from notification")
                 fullTeardown()
                 return START_NOT_STICKY
-            }
-            ACTION_GPX_WAKE -> {
-                // Map Presentation only — do NOT start the AA receiver here. Starting AA would
-                // publish AaVideoBridge.pipeline and steal the bike's next REQ_RV_DATA_START away
-                // from the owned GPX VideoPipeline (blank / stuck "connected" dash).
-                if (!tryStartAsForeground(allowMicrophone = false)) {
-                    return START_NOT_STICKY
-                }
-                ensureMediaButtons()
-                startWatchdog()
-                isRunning = true
-                applyGpxScreenWake(true)
-                reacquireLocks()
-                AppHttp.ensureCellularUplink()
-                return START_STICKY
             }
         }
         // Sticky/null-action restarts (Intent FLAG_FROM_BACKGROUND) must not claim the microphone
@@ -133,7 +116,7 @@ class AndroidAutoService : Service() {
     }
 
     /**
-     * Auto-log the ride while AA is streaming and/or the built-in map UI is live (see [TripAutoLog]).
+     * Auto-log the ride while AA is streaming (see [TripAutoLog]).
      * A transient RECONNECTING blip with the map still up is left alone so one ride isn't split.
      */
     private fun tickTripLogging() {
@@ -180,13 +163,6 @@ class AndroidAutoService : Service() {
         if (ConnectionState.phase == Phase.STREAMING) sawStream = true
         if (!AppSettings.autoRecovery(this)) return
         if (!isRunning || aaParked || !sawStream) return
-        // Never tear down while the Map / GPX Presentation is live — backgrounding or a brief
-        // Wi‑Fi blip must not kill the dash map (wake lock + VirtualDisplay stay up).
-        if (GpxSession.active) {
-            wifiDownSince = 0L
-            if (screenWakeLock?.isHeld != true) applyGpxScreenWake(true)
-            return
-        }
         // Only park for a real Wi-Fi outage — a dash-only drop with Wi-Fi still up is the prober's job.
         val apConnected = BikeWifi.currentNetwork != null
         val p2pConnected = BikeWifiP2p.isConnected
@@ -221,7 +197,6 @@ class AndroidAutoService : Service() {
     /** Stop the AA receiver + transcode (and any futile probing) but keep the service alive. */
     private fun tearDownAaKeepService() {
         AaVideoBridge.onSteadyVideo = null
-        // Don't bank the trip if the map HUD is still live — [TripAutoLog] keeps recording.
         try { TripAutoLog.sync(this) } catch (_: Exception) {}
         try { SpeedVolume.sync(this) } catch (_: Exception) {}
         try { RideSession.sync(this) } catch (_: Exception) {}
@@ -235,16 +210,8 @@ class AndroidAutoService : Service() {
         AaVideoBridge.pipeline = null
         try { pipeline?.stop() } catch (_: Exception) {}
         pipeline = null
-        if (GpxSession.active) {
-            // Map Presentation still needs CPU + screen wake even if AA video is parked.
-            reacquireLocks()
-            applyGpxScreenWake(true)
-            LogBus.log("[GPX] keeping wake locks — map session still active")
-        } else {
-            try { if (wakeLock?.isHeld == true) wakeLock?.release() } catch (_: Exception) {}
-            releaseScreenWake()
-            releaseWifiLocks()   // parked: let the radio idle again while we wait for the bike
-        }
+        try { if (wakeLock?.isHeld == true) wakeLock?.release() } catch (_: Exception) {}
+        releaseWifiLocks()   // parked: let the radio idle again while we wait for the bike
     }
 
     private fun parkAa() {
@@ -324,44 +291,6 @@ class AndroidAutoService : Service() {
             if (wakeLock?.isHeld != true) wakeLock?.acquire(4 * 60 * 60 * 1000L)
         } catch (_: Exception) {}
         acquireWifiLocks()
-    }
-
-    /** Hold a bright/dim screen wake while the GPX Presentation / VirtualDisplay is streaming. */
-    fun applyGpxScreenWake(on: Boolean) {
-        try {
-            if (on) {
-                reacquireLocks() // CPU + Wi‑Fi locks — screen-off must not stall the map pipeline
-                if (screenWakeLock?.isHeld == true) return
-                val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
-                @Suppress("DEPRECATION")
-                // SCREEN_BRIGHT keeps the VirtualDisplay painting when the rider pockets the phone;
-                // SCREEN_DIM alone is ignored on several OEMs once the Activity is backgrounded.
-                val wl = pm.newWakeLock(
-                    PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
-                    "OpenCfMoto:GpxPresentation",
-                )
-                wl.setReferenceCounted(false)
-                wl.acquire(4 * 60 * 60 * 1000L)
-                screenWakeLock = wl
-                LogBus.log("[GPX] screen wake lock held (Presentation stay-alive)")
-            } else {
-                if (GpxSession.active) {
-                    LogBus.log("[GPX] ignoring screen-wake release — map session still active")
-                    return
-                }
-                releaseScreenWake()
-            }
-        } catch (e: Exception) {
-            LogBus.log("[GPX] screen wake failed: $e")
-        }
-    }
-
-    private fun releaseScreenWake() {
-        try {
-            screenWakeLock?.let { if (it.isHeld) it.release() }
-        } catch (_: Exception) {
-        }
-        screenWakeLock = null
     }
 
     /**
@@ -633,7 +562,7 @@ class AndroidAutoService : Service() {
         try { DashClockBle.stop() } catch (_: Exception) {}
         try { BikeWifi.releaseSession(applicationContext, LogBus::log) } catch (_: Exception) {}
         ConnectionState.set(Phase.STOPPED, "")
-        // Bank the trip unless the map UI is still bound (phone preview); onDestroy syncs again.
+        // Bank the trip; onDestroy syncs again.
         try { TripAutoLog.sync(this) } catch (_: Exception) {}
         try { SpeedVolume.sync(this) } catch (_: Exception) {}
         try { RideSession.sync(this) } catch (_: Exception) {}
@@ -667,7 +596,6 @@ class AndroidAutoService : Service() {
         pipeline = null
         try { if (wakeLock?.isHeld == true) wakeLock?.release() } catch (_: Exception) {}
         wakeLock = null
-        releaseScreenWake()
         releaseWifiLocks()
         wifiLockLowLatency = null
         wifiLockHighPerf = null
@@ -735,30 +663,7 @@ class AndroidAutoService : Service() {
             active?.upgradeForegroundForMicrophone()
         }
 
-        /**
-         * Screen + CPU wake for GPX Presentation. Starts the FGS if needed so backgrounding /
-         * screen-off cannot stall the VirtualDisplay (previously a no-op when AA wasn't up yet).
-         */
-        fun setGpxScreenWake(ctx: Context, on: Boolean) {
-            val svc = active
-            if (svc != null) {
-                svc.applyGpxScreenWake(on)
-                return
-            }
-            if (!on) return
-            // Bring the FGS up (wake path) so backgrounding can't kill the VirtualDisplay.
-            val i = Intent(ctx, AndroidAutoService::class.java).setAction(ACTION_GPX_WAKE)
-            try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) ctx.startForegroundService(i)
-                else ctx.startService(i)
-                LogBus.log("[GPX] starting FGS for Presentation stay-alive")
-            } catch (e: Exception) {
-                LogBus.log("[GPX] could not start FGS for wake: $e")
-            }
-        }
-
         const val ACTION_STOP = "daash.exc.cx.ACTION_STOP_AA"
-        const val ACTION_GPX_WAKE = "daash.exc.cx.ACTION_GPX_WAKE"
 
         /** A start request younger than this may not have reached startForeground() yet. */
         private const val START_GRACE_MS = 2_500L

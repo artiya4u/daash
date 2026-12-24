@@ -5,28 +5,10 @@ package daash.exc.cx
 
 import android.content.Context
 
-/**
- * Keeps the shared [TripRecorder] aligned with whatever ride surface is live:
- *  - Android Auto projection ([Phase.STREAMING]), and/or
- *  - the built-in map UI on the dash / phone ([mapUiLive]).
- *
- * Same store, same min-distance filter, same idle split as a projected AA ride — so Map / GPX / Nav
- * journeys show up next to AA rides in Saved trips. Honour Setup ▸ *Log trips automatically*.
- */
+/** Records the ride while Android Auto is on the dash, if saving rides is on in Settings. */
 object TripAutoLog {
-    /** True while [GpxDashUi] is bound (Presentation or in-app map). Cleared on [GpxDashUi.release]. */
-    @Volatile var mapUiLive: Boolean = false
-        private set
 
-    fun setMapUiLive(context: Context, live: Boolean) {
-        mapUiLive = live
-        sync(context)
-    }
-
-    /**
-     * Start recording when a ride surface is up; stop+save when none are. Safe to call often
-     * (AA watchdog tick, map bind/release, session teardown).
-     */
+    /** Start or stop recording to match the connection. Safe to call often. */
     fun sync(context: Context) {
         val app = context.applicationContext
         if (!AppSettings.logTrips(app)) {
@@ -34,18 +16,10 @@ object TripAutoLog {
             if (rec != null && rec.recording) rec.stopAndSave()
             return
         }
-        val shouldRecord =
-            ConnectionState.phase == Phase.STREAMING || mapUiLive
+        val shouldRecord = ConnectionState.phase == Phase.STREAMING
         val rec = TripLogger.get(app)
         if (shouldRecord) {
-            if (!rec.recording && rec.start()) {
-                val via = when {
-                    ConnectionState.phase == Phase.STREAMING && mapUiLive -> "AA + map"
-                    mapUiLive -> "map"
-                    else -> "AA"
-                }
-                LogBus.log("[trip] auto-logging this ride ($via)")
-            }
+            if (!rec.recording && rec.start()) LogBus.log("[trip] auto-logging this ride")
         } else if (rec.recording) {
             rec.stopAndSave()
         }

@@ -34,7 +34,6 @@ object RideStop {
         try { BikeLink.prober?.stop() } catch (_: Exception) {}
         try { ProjectionHolder.projection?.stop() } catch (_: Exception) {}
         ProjectionHolder.projection = null
-        try { GpxSession.clear() } catch (_: Exception) {}
         try { ProjectionService.stop(app) } catch (_: Exception) {}
         try { DashClockBle.stop() } catch (_: Exception) {}
         try { BikeWifi.leave(app, LogBus::log) } catch (_: Exception) {}
