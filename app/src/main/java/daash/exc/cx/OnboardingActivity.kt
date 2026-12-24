@@ -251,7 +251,7 @@ class OnboardingActivity : AppCompatActivity() {
             setBackgroundResource(R.drawable.bg_step)
             setPadding(pad, pad, pad, pad)
         }
-        findViewById<TextView>(R.id.ob_title).apply { setText(title); contentDescription = null }
+        findViewById<TextView>(R.id.ob_title).setText(title)
         if (body != 0) findViewById<TextView>(R.id.ob_body).setText(body)
     }
 

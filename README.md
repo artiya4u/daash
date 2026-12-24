@@ -1,6 +1,6 @@
-# D‑AA‑SH
+# DAASH
 
-**DAASH** puts Android Auto on your motorbike's dash, over Wi‑Fi. You need an Android phone (Android 10 or newer) and a dash that pairs with a QR code (EasyConn / Carbit). See the [list of bikes](docs/SUPPORTED-BIKES.md).
+DAASH puts Android Auto on your motorbike's dash, over Wi‑Fi. You need an Android phone (Android 10 or newer) and a dash that pairs with a QR code (EasyConn / Carbit). See the [list of bikes](docs/SUPPORTED-BIKES.md).
 
 ## What it does
 

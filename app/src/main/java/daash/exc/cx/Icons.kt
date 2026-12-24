@@ -63,12 +63,11 @@ internal fun iconView(ctx: Context, @DrawableRes res: Int, color: Int, circle: I
     background = circle?.let { GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(it) } } ?: ColorDrawable(0)
 }
 
-/** The logo, D‑AA‑SH, with the AA (Android Auto) in the accent colour. Read out, and written everywhere else, as DAASH. */
+/** The logo: DAASH, with the AA (Android Auto) in the accent colour. */
 internal fun TextView.showBrand() {
-    val mark = context.getString(R.string.brand_wordmark)
-    val at = mark.indexOf("AA")
-    text = SpannableString(mark).apply {
+    val name = context.getString(R.string.app_name)
+    val at = name.indexOf("AA")
+    text = SpannableString(name).apply {
         setSpan(ForegroundColorSpan(context.getColor(R.color.accent)), at, at + 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
-    contentDescription = context.getString(R.string.app_name)
 }
