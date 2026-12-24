@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Alexandru <https://alexandru.rocks> and the OpenCfMoto contributors.
+// Part of OpenCfMoto. Free software under the GNU AGPL v3 or later; see LICENSE and NOTICE.
+package daash.exc.cx
+
+import android.app.Application
+
+/** Process entry — installs crash capture before any Activity runs. */
+class OpenCfMotoApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        try {
+            LogBus.includeSecrets = AppSettings.includeSecretsInLogs(this)
+        } catch (_: Exception) {
+        }
+        CrashGuard.install(this)
+        SearchKeyGuard.install(this)
+        CrashGuard.hydrateLogBus(this)
+        try {
+            AppSettings.applyToHolder(this)
+            NextTurn.load(this)
+            RideStop.install()
+        } catch (_: Exception) {
+        }
+        // After hydrate so Share Logs still show prior crash, then stamp this process build.
+        LogBus.logSessionBanner()
+        try { LastExit.check(this) } catch (_: Exception) {}
+        try { TripRecorder.recoverAtStart(this) } catch (_: Exception) {}
+        AppHttp.init(this)
+        ConnectSound.init(this)
+        ConnectWidget.init(this)
+    }
+}

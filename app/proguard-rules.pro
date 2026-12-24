@@ -18,5 +18,5 @@
 -keep class androidx.camera.** { *; }
 
 # OpenCfMoto entry points + BuildConfig.
--keep class dev.zanderp.opencfmoto.MainActivity { *; }
--keep class dev.zanderp.opencfmoto.** { *; }
+-keep class daash.exc.cx.MainActivity { *; }
+-keep class daash.exc.cx.** { *; }

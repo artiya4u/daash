@@ -83,7 +83,7 @@ jobs:
           fi
           exit $rc
       - name: Unit tests (fork features)
-        run: ./gradlew testDebugUnitTest --tests 'dev.zanderp.opencfmoto.SpeedVolumeCurveTest' --tests 'dev.zanderp.opencfmoto.ClockLabTest' --tests 'dev.zanderp.opencfmoto.UpdateCheckerForkTest' --tests 'dev.zanderp.opencfmoto.CarbitBleNetTest' --tests 'dev.zanderp.opencfmoto.DashboardTest'
+        run: ./gradlew testDebugUnitTest --tests 'daash.exc.cx.SpeedVolumeCurveTest' --tests 'daash.exc.cx.ClockLabTest' --tests 'daash.exc.cx.UpdateCheckerForkTest' --tests 'daash.exc.cx.CarbitBleNetTest' --tests 'daash.exc.cx.DashboardTest'
       - name: Show signing certificate
         run: |
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)

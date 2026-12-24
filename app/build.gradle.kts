@@ -3,8 +3,7 @@
 }
 
 android {
-    // The code keeps the package of OpenCfMoto, which it comes from; the app's own id is applicationId below.
-    namespace = "dev.zanderp.opencfmoto"
+    namespace = "daash.exc.cx"
     compileSdk {
         version = release(36) {
             minorApiLevel = 1

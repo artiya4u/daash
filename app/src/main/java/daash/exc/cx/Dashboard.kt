@@ -1,0 +1,232 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Part of RideScreen AA (fork of OpenCfMoto). Free software under the GNU AGPL v3 or later.
+package daash.exc.cx
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
+import android.os.BatteryManager
+import android.os.Bundle
+import android.os.Looper
+import android.os.SystemClock
+
+/**
+ * The app's own dashboard on the bike's dash ([DashDesign]) instead of the Android Auto picture. Android Auto keeps
+ * running underneath (see [AaCompositor.setLiveLayer]), so switching is instant and music and guidance go on.
+ *
+ * It is what the dash shows on connecting, unless the rider turns that off in Settings. Everything comes from the phone:
+ * this app has no engine adapter (OBD) support, so the engine readings stay empty. Cut down from RideScreen AA 3.1.
+ */
+object Dashboard {
+    /** What the design can show; null = unknown right now. */
+    class Data(
+        val speedKmh: Double? = null, val altitudeM: Double? = null, val headingDeg: Double? = null,
+        val tripKm: Double? = null, val avgKmh: Double? = null, val maxKmh: Double? = null,
+        val clockMs: Long? = null, val phoneBatteryPct: Int? = null, val nextTurnM: Int? = null, val outsideC: Double? = null,
+        val rpm: Double? = null, val coolant: Double? = null, val throttle: Double? = null, val volt: Double? = null,
+        val load: Double? = null, val intake: Double? = null, val baro: Double? = null,
+        val absoluteLoad: Double? = null, val relativeThrottle: Double? = null,
+    )
+
+    private const val PREFS = "dash_dashboard"
+    private const val KEY_START = "start"
+    /** GPS speed jitters at a standstill; below this it is shown as 0. */
+    private const val STILL_KMH = 2.0
+    /** Below this speed (m/s) a GPS bearing is noise: the last good one stays. */
+    private const val MIN_BEARING_SPEED = 1.5f
+    private const val FIX_FRESH_MS = 5_000L
+    private const val BATTERY_POLL_MS = 30_000L
+
+    /** The rider's choice for this ride; null = none yet, so [startsOnConnect] decides. Survives reconnections. */
+    @Volatile private var choice: Boolean? = null
+    /** The dashboard is on the dash now. */
+    @Volatile var shown = false
+        private set
+
+    fun startsOnConnect(ctx: Context): Boolean =
+        BikeScope.getBoolean(ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE), ctx, KEY_START, true)
+
+    fun setStartsOnConnect(ctx: Context, on: Boolean) =
+        BikeScope.putBoolean(ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE), ctx, KEY_START, on)
+
+    /** Android Auto is on its way to the dash, so there is something to switch. */
+    fun canSwitch(): Boolean = AaVideoBridge.pipeline?.canvasSize() != null
+
+    /** The rider's own switch. */
+    fun show(ctx: Context, on: Boolean) {
+        choice = on
+        AaVideoBridge.pipeline?.takeIf { it.canvasSize() != null }?.let { put(ctx.applicationContext, it, on) }
+    }
+
+    /** Called by [VideoPipeline] each time the bike's canvas is configured: first connection and reconnections. */
+    fun onDashReady(ctx: Context, vp: VideoPipeline) {
+        val app = ctx.applicationContext
+        put(app, vp, choice ?: startsOnConnect(app))
+    }
+
+    /** The picture to the dash ended; [choice] stays for a reconnection. */
+    @Synchronized
+    fun onDashGone() {
+        shown = false
+        stopGps()
+    }
+
+    /** The rider stopped or started again: the next connection follows the setting. */
+    fun reset() { choice = null }
+
+    @Synchronized
+    private fun put(app: Context, vp: VideoPipeline, on: Boolean) {
+        // A design that can't be read must never leave the dash black: Android Auto stays.
+        val design = if (!on) null else try { DashDesign.get(app) } catch (e: Exception) {
+            LogBus.log("[DASHBOARD] design not readable, Android Auto shown instead: $e"); null
+        }
+        shown = design != null
+        if (design == null) {
+            stopGps()
+            vp.setLiveLayer(null, null)
+        } else {
+            startGps(app)
+            val renderer = Renderer(app, design)
+            vp.setLiveLayer({ w, h -> renderer.render(w, h) }, { renderer.signature() })
+        }
+        LogBus.log("[DASHBOARD] ${if (shown) "on" else "off"}")
+    }
+
+    // ── drawing
+
+    /** One per time the dashboard goes up; only used on the compositor's thread. */
+    internal class Renderer(private val app: Context, private val design: DashDesign.Loaded) {
+        private var still: Bitmap? = null
+        private var stillKey = ""
+        private var frame: Bitmap? = null
+        private val speedMax: Int
+        private val rpmMax: Int
+
+        init {
+            val small = try { BikePicker.selected(app)?.dashKey == "125x" } catch (_: Exception) { false }
+            speedMax = if (small) 140 else 240
+            rpmMax = if (small) 10_000 else 14_000
+        }
+
+        fun signature(): String = signatureOf(collect(app), day())
+
+        fun render(w: Int, h: Int): Bitmap = render(w, h, collect(app), day())
+
+        fun render(w: Int, h: Int, d: Data, day: Boolean): Bitmap {
+            val k = minOf(w / DashPack.W, h / DashPack.H)
+            fun Canvas.inDesign(block: () -> Unit) {
+                save()
+                translate((w - DashPack.W * k) / 2f, (h - DashPack.H * k) / 2f)
+                scale(k, k)
+                block()
+                restore()
+            }
+            val key = "$w|$h|$day"
+            val base = still?.takeIf { stillKey == key } ?: Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { b ->
+                val c = Canvas(b)
+                c.drawColor(Color.BLACK)
+                DashPackRenderer.bleed(c, design, w, h, day)
+                c.inDesign { DashPackRenderer.draw(app, c, design, d, day, still = true, speedMax, rpmMax) }
+                still = b
+                stillKey = key
+            }
+            val out = frame?.takeIf { it.width == w && it.height == h }
+                ?: Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { frame = it }
+            val c = Canvas(out)
+            c.drawBitmap(base, 0f, 0f, null)
+            c.inDesign { DashPackRenderer.draw(app, c, design, d, day, still = false, speedMax, rpmMax) }
+            return out
+        }
+
+        private fun day() = !NightPrefs.isNightNow(app)
+    }
+
+    /** What the dash would paint, rounded like the design: the same as last time means nothing to redraw. */
+    internal fun signatureOf(d: Data, day: Boolean): String {
+        fun r(v: Double?, step: Double = 1.0) = v?.let { Math.round(it / step) }
+        return listOf(
+            day, r(d.speedKmh), r(d.altitudeM), r(d.headingDeg), r(d.tripKm, 0.1), r(d.avgKmh), r(d.maxKmh),
+            d.clockMs?.div(60_000), d.phoneBatteryPct, d.nextTurnM?.div(10), r(d.outsideC),
+        ).joinToString("|")
+    }
+
+    // ── readings
+
+    private fun collect(ctx: Context): Data {
+        val fix = lastFix?.takeIf { SystemClock.elapsedRealtimeNanos() - it.elapsedRealtimeNanos < FIX_FRESH_MS * 1_000_000 }
+        val trip = TripLogger.current?.snapshot()?.takeIf { it.recording }
+        return Data(
+            speedKmh = fix?.takeIf { it.hasSpeed() }?.let { cleanSpeed(it.speed * 3.6) },
+            altitudeM = fix?.takeIf { it.hasAltitude() }?.altitude,
+            headingDeg = if (fix != null) heading else null,
+            tripKm = trip?.let { it.distanceMeters / 1000.0 },
+            avgKmh = trip?.let { averageKmh(it.distanceMeters, it.movingTimeMs) },
+            maxKmh = trip?.let { it.maxSpeedMs * 3.6 },
+            clockMs = System.currentTimeMillis(),
+            phoneBatteryPct = battery(ctx),
+            nextTurnM = NextTurn.meters(),
+            outsideC = RainCheck.outsideC(),
+        )
+    }
+
+    internal fun cleanSpeed(kmh: Double): Double = if (kmh < STILL_KMH) 0.0 else kmh
+
+    /** Average while moving; null until there is enough to mean something. */
+    internal fun averageKmh(meters: Double, movingMs: Long): Double? =
+        if (movingMs < 5_000) null else meters / 1000.0 / (movingMs / 3_600_000.0)
+
+    @Volatile private var batteryAt = 0L
+    @Volatile private var batteryPct: Int? = null
+    private fun battery(ctx: Context): Int? {
+        val now = SystemClock.elapsedRealtime()
+        if (batteryAt == 0L || now - batteryAt >= BATTERY_POLL_MS) {
+            batteryAt = now
+            val i = try { ctx.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) } catch (_: Exception) { null }
+            val level = i?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+            val scale = i?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
+            batteryPct = if (level >= 0 && scale > 0) level * 100 / scale else null
+        }
+        return batteryPct
+    }
+
+    // Its own GPS updates: rides may not be being saved, and then nobody else asks for them.
+    @Volatile private var lastFix: Location? = null
+    @Volatile private var heading: Double? = null
+    private var gps: LocationManager? = null
+    private val gpsListener = object : LocationListener {
+        override fun onLocationChanged(l: Location) {
+            lastFix = l
+            if (l.hasBearing() && l.hasSpeed() && l.speed >= MIN_BEARING_SPEED) heading = l.bearing.toDouble()
+        }
+        override fun onProviderEnabled(provider: String) {}
+        override fun onProviderDisabled(provider: String) {}
+        @Deprecated("Deprecated in Java")
+        override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+    }
+
+    @SuppressLint("MissingPermission")   // checked on the first line
+    private fun startGps(app: Context) {
+        if (gps != null || app.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return
+        val lm = app.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return
+        try {
+            lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1_000L, 0f, gpsListener, Looper.getMainLooper())
+            gps = lm
+        } catch (e: Exception) { LogBus.log("[DASHBOARD] no GPS: $e") }
+    }
+
+    private fun stopGps() {
+        try { gps?.removeUpdates(gpsListener) } catch (_: Exception) {}
+        gps = null
+        lastFix = null
+        heading = null
+    }
+}

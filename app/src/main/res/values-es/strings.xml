@@ -216,19 +216,7 @@
     <string name="margins_summary_none">Ninguno: Android Auto usa todo el tablero</string>
     <string name="margins_summary_profile_default">Arriba %1$d · abajo %2$d · izquierda %3$d · derecha %4$d px (valor del perfil)</string>
     <string name="margins_summary_custom">Arriba %1$d · abajo %2$d · izquierda %3$d · derecha %4$d px</string>
-    <string name="setup_get_started">Empezar</string>
-    <string name="setup_1_android_auto">1. Android Auto</string>
-    <string name="setup_android_auto_what_it_does">Android Auto ejecuta Google Maps. DAASH retransmite tu pantalla a la moto.</string>
-    <string name="setup_open_android_auto">Abrir Android Auto</string>
     <string name="setup_install_android_auto">Instalar Android Auto</string>
-    <string name="setup_2_permissions">2. Permisos</string>
-    <string name="setup_all_granted">Todos concedidos</string>
-    <string name="setup_camera_scan_the_dash_qr_location_join_the_bike_w">Cámara (escanea el QR del tablero), Ubicación (únete a la red Wi-Fi de la moto), Notificaciones (sigue corriendo mientras conduces).</string>
-    <string name="setup_grant_permissions">Conceder permisos</string>
-    <string name="setup_app_settings">Configuración de la aplicación</string>
-    <string name="setup_3_head_unit_mode_in_android_auto">3. Modo unidad principal en Android Auto</string>
-    <string name="setup_in_android_auto_settings_tap_version_10_times_to">En los ajustes de Android Auto, toca «Versión» unas 10 veces para desbloquear los ajustes de desarrollador y luego activa «Añadir coches nuevos a Android Auto» / «Fuentes desconocidas». (No se puede comprobar automáticamente).</string>
-    <string name="setup_android_auto_settings">Ajustes de Android Auto</string>
     <string name="setup_screen_display">Imagen en el cuadro</string>
     <string name="setup_video_quality">Calidad de vídeo</string>
     <string name="setup_balanced_recommended">Equilibrado (recomendado)</string>
@@ -312,9 +300,6 @@
     <string name="setup_seamless_resume_enabled">\u2713 Reanudación sin cortes activada</string>
     <string name="setup_overlay_for_seamless_resume">Activa “Mostrar sobre otras aplicaciones” para la reanudación sin cortes</string>
     <string name="setup_overlay_permission_failed">No se pudo abrir la pantalla del permiso de superposición</string>
-    <string name="setup_some_permissions_still_off">Todavía hay permisos desactivados: usa “Configuración de la aplicación” para activarlos.</string>
-    <string name="setup_play_store_failed">No se pudo abrir Play Store</string>
-    <string name="setup_android_auto_settings_failed">No se pudieron abrir los ajustes de Android Auto</string>
     <string name="pref_profile_auto">Detectar desde la moto (recomendado)</string>
     <string name="pref_profile_legacy">CFDL16 / no táctil estilo 450SR</string>
     <string name="pref_profile_nk800">CRCP / sdk 0.9.23.x no táctil</string>
@@ -484,7 +469,6 @@
     <string name="pref_mirror_orient_follow">Seguir al móvil</string>
     <string name="pref_mirror_orient_land">Horizontal</string>
     <string name="pref_mirror_orient_port">Vertical</string>
-    <string name="setup_aa_17_4_start_head_unit_server">En Android Auto 17.4 o superior, abre también el menú ⋮ de Ajustes de desarrollador y pulsa Start head unit server antes de Conectar. Puede que tengas que repetirlo tras reiniciar o actualizar Android Auto. No desinstales las actualizaciones de Android Auto.</string>
     <string name="setup_aa_dpi">Tamaño del texto de Android Auto (DPI)</string>
     <string name="setup_aa_dpi_auto">Automático</string>
     <string name="setup_aa_dpi_desc">Automático usa el perfil de la moto. Un DPI mayor agranda Maps y la interfaz de Android Auto (útil si la letra del cuadro es muy pequeña).</string>

@@ -27,7 +27,7 @@ This document serves as a comprehensive technical guide to the **OpenCfMoto** co
 
 The application's logic is split into three main parts: **UI & Wi-Fi Management**, the **Android Auto Receiver (Local)**, and the **Bike PXC Streaming Client (Outbound)**.
 
-```
+``
        [ Google Android Auto / Gearhead ]
                        │
                        │ Projects H.264 via Wi-Fi Loopback (no VPN)
@@ -57,21 +57,21 @@ The application's logic is split into three main parts: **UI & Wi-Fi Management*
                        │ Streams H.264 frames over Wi-Fi AP
                        ▼
            [ CFMoto MotoPlay Dashboard ]
-```
+``
 
 ### Component Breakdown
 
 | Package / File | Class | Responsibility |
 | :--- | :--- | :--- |
-| `dev.zanderp.opencfmoto` | [MainActivity](https://github.com/zanderp/open-cfmoto/blob/main/docs/file:///d:/Projects/open-cfmoto/app/src/main/java/dev/zanderp/opencfmoto/MainActivity.kt) | Entry activity, manages permission checks, handles QR scan triggers, starts the Android Auto Service, and displays running diagnostic logs. |
-| `dev.zanderp.opencfmoto` | [AndroidAutoService](https://github.com/zanderp/open-cfmoto/blob/main/docs/file:///d:/Projects/open-cfmoto/app/src/main/java/dev/zanderp/opencfmoto/AndroidAutoService.kt) | Foreground service (`connectedDevice` type) that hosts the AAP receiver and H.264 encoder. It requests a partial `WakeLock` to survive backgrounding and lock-screen states. |
-| `dev.zanderp.opencfmoto` | [EasyConnProber](https://github.com/zanderp/open-cfmoto/blob/main/docs/file:///d:/Projects/open-cfmoto/app/src/main/java/dev/zanderp/opencfmoto/EasyConnProber.kt) | Orchestrates outbound socket probes and hosts local TCP servers (ports 10920/10921/10922) to handle inbound connections from the bike. |
-| `dev.zanderp.opencfmoto` | [VideoPipeline](https://github.com/zanderp/open-cfmoto/blob/main/docs/file:///d:/Projects/open-cfmoto/app/src/main/java/dev/zanderp/opencfmoto/VideoPipeline.kt) | Manages the `MediaCodec` AVC encoder. Operates in three modes: own presentation (UI), whole-screen mirror (MediaProjection), or external source (Android Auto). |
-| `dev.zanderp.opencfmoto.aa` | [AaReceiver](https://github.com/zanderp/open-cfmoto/blob/main/docs/file:///d:/Projects/open-cfmoto/app/src/main/java/dev/zanderp/opencfmoto/aa/AaReceiver.kt) | Listens on port `5288` for Android Auto connections, handles version negotiations, registers NSD services, and spawns the session handler. |
-| `dev.zanderp.opencfmoto.aa` | [AapTransport](https://github.com/zanderp/open-cfmoto/blob/main/docs/file:///d:/Projects/open-cfmoto/app/src/main/java/dev/zanderp/opencfmoto/aa/AapTransport.kt) | Drives the AAP SSL handshake (using Conscrypt), establishes session threads, and directs incoming video payloads to the decoder. |
-| `dev.zanderp.opencfmoto.aa` | [VideoDecoder](https://github.com/zanderp/open-cfmoto/blob/main/docs/file:///d:/Projects/open-cfmoto/app/src/main/java/dev/zanderp/opencfmoto/aa/VideoDecoder.kt) | Decodes incoming Android Auto H.264 NAL units into a Target Surface (the encoder input surface). Parses SPS headers to establish video dimensions. |
-| `dev.zanderp.opencfmoto.aa` | [AaSelfMode](https://github.com/zanderp/open-cfmoto/blob/main/docs/file:///d:/Projects/open-cfmoto/app/src/main/java/dev/zanderp/opencfmoto/aa/AaSelfMode.kt) | Reflectively generates the necessary system Intents to trigger Android Auto Wireless projection to localhost. |
-| `dev.zanderp.opencfmoto` | [BikeWifi](https://github.com/zanderp/open-cfmoto/blob/main/docs/file:///d:/Projects/open-cfmoto/app/src/main/java/dev/zanderp/opencfmoto/BikeWifi.kt) | Connects to the bike's AP using `WifiNetworkSpecifier` and binds the process network interface to keep other traffic on cellular. |
+| `daash.exc.cx` | `MainActivity` | Entry activity, manages permission checks, handles QR scan triggers, starts the Android Auto Service, and displays running diagnostic logs. |
+| `daash.exc.cx` | `AndroidAutoService` | Foreground service (`connectedDevice` type) that hosts the AAP receiver and H.264 encoder. It requests a partial `WakeLock` to survive backgrounding and lock-screen states. |
+| `daash.exc.cx` | `EasyConnProber` | Orchestrates outbound socket probes and hosts local TCP servers (ports 10920/10921/10922) to handle inbound connections from the bike. |
+| `daash.exc.cx` | `VideoPipeline` | Manages the `MediaCodec` AVC encoder. Operates in three modes: own presentation (UI), whole-screen mirror (MediaProjection), or external source (Android Auto). |
+| `daash.exc.cx.aa` | `AaReceiver` | Listens on port `5288` for Android Auto connections, handles version negotiations, registers NSD services, and spawns the session handler. |
+| `daash.exc.cx.aa` | `AapTransport` | Drives the AAP SSL handshake (using Conscrypt), establishes session threads, and directs incoming video payloads to the decoder. |
+| `daash.exc.cx.aa` | `VideoDecoder` | Decodes incoming Android Auto H.264 NAL units into a Target Surface (the encoder input surface). Parses SPS headers to establish video dimensions. |
+| `daash.exc.cx.aa` | `AaSelfMode` | Reflectively generates the necessary system Intents to trigger Android Auto Wireless projection to localhost. |
+| `daash.exc.cx` | `BikeWifi` | Connects to the bike's AP using `WifiNetworkSpecifier` and binds the process network interface to keep other traffic on cellular. |
 
 ---
 
@@ -103,7 +103,7 @@ The phone binds servers to its local bike-network IP on three key ports:
 ### 4.1. `CmdBaseHead` Framing (Control Plane — Port 10922 & Probe)
 The control plane exchanges messages with a 16-byte little-endian header followed by a payload (primarily JSON strings):
 
-```
+``
 +-------------------+-------------------+-------------------+-------------------+
 |  cmdType (int32)  | totalLength(int32)|   magic (int32)   |  reserved (int32) |
 |      0 .. 3       |      4 .. 7       |      8 .. 11      |     12 .. 15      |
@@ -112,7 +112,7 @@ The control plane exchanges messages with a 16-byte little-endian header followe
 |                            Payload (totalLength - 16 bytes)                   |
 |                                                                               |
 +-------------------------------------------------------------------------------+
-```
+``
 * **Integrity Validation**: The `magic` integer is computed as `cmdType XOR totalLength`. The bike will drop connections if the magic value does not match this calculation.
 
 #### Key Command Constants:
@@ -133,7 +133,7 @@ The control plane exchanges messages with a 16-byte little-endian header followe
 
 Because Android Auto projects in standard resolutions (minimum `800x480` for our profile) and the bike displays at a non-standard `800x384`, direct passthrough is impossible. A hardware transcode is required:
 
-```
+``
 [Android Auto H.264 Stream] ──(Network)──► [VideoDecoder (MediaCodec)]
                                                     │
                                                     ▼ (Decodes to Surface)
@@ -144,7 +144,7 @@ Because Android Auto projects in standard resolutions (minimum `800x480` for our
                                                     │
                                                     ▼ (Encodes to 800x384 Baseline H.264)
                                            [Bounded Frame Queue] ──► PXC Stream
-```
+``
 
 ### Video Codec Specifications
 * **MIME Type**: `video/avc` (H.264)
@@ -199,14 +199,14 @@ The project compiles with standard Android configurations:
 
 ### Third-Party Dependencies
 
-```toml
+``toml
 [versions]
 mlkit = "17.3.0"        # Barcode scanning for bike QR
 camerax = "1.4.1"      # CameraX UI for QR scanner
 jmdns = "3.5.9"        # JmDNS for bike discovery
 protobuf = "3.25.1"    # Protobuf-Java for AAP messaging
 conscrypt = "2.5.3"    # Conscrypt engine for SSL handshake
-```
+``
 
 ---
 

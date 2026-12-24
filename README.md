@@ -21,9 +21,11 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 ## First ride
 
-1. Open the app and follow **Get started** in **Settings**.
-2. Open the phone mirroring screen on the dash, so it shows a QR code.
-3. In the **Dash** tab, tap **Pair your bike** and scan the code.
+1. Open the app. A short guide asks for the permissions and helps you prepare Android Auto.
+2. On the dash, open the phone connection screen, so it shows a QR code.
+3. Scan the code and tap **Connect**.
+
+You can open the guide again from **Settings → Setup guide**.
 
 Next time, just tap **Connect**.
 

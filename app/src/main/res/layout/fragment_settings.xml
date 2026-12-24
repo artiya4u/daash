@@ -26,65 +26,10 @@
             android:textSize="26sp"
             android:textStyle="bold" />
 
-        <!-- First-run checklist; folds itself away once everything is in place. -->
-        <LinearLayout style="@style/SetupCard">
-            <TextView
-                android:id="@+id/sec_start_header"
-                style="@style/SetupHeader"
-                android:text="@string/setup_get_started" />
-            <LinearLayout
-                android:id="@+id/sec_start_body"
-                style="@style/SetupBody">
-                <TextView
-                    android:id="@+id/step1_title"
-                    style="@style/SetupLabel"
-                    android:text="@string/setup_1_android_auto" />
-                <TextView
-                    android:id="@+id/step1_desc"
-                    style="@style/SetupHint"
-                    android:text="@string/setup_android_auto_what_it_does" />
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/step1_btn"
-                    style="@style/SetupButton"
-                    android:text="@string/setup_install_android_auto" />
-                <TextView
-                    android:id="@+id/step2_title"
-                    style="@style/SetupLabel"
-                    android:text="@string/setup_2_permissions" />
-                <TextView
-                    android:id="@+id/step2_desc"
-                    style="@style/SetupHint"
-                    android:text="@string/setup_camera_scan_the_dash_qr_location_join_the_bike_w" />
-                <LinearLayout style="@style/SetupRow">
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/step2_btn"
-                        style="@style/SetupSegment"
-                        android:text="@string/setup_grant_permissions" />
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/step2_settings_btn"
-                        style="@style/SetupSegment"
-                        android:text="@string/setup_app_settings" />
-                </LinearLayout>
-                <TextView
-                    android:id="@+id/step3_title"
-                    style="@style/SetupLabel"
-                    android:text="@string/setup_3_head_unit_mode_in_android_auto" />
-                <TextView
-                    android:id="@+id/step3_desc"
-                    style="@style/SetupHint"
-                    android:text="@string/setup_in_android_auto_settings_tap_version_10_times_to" />
-                <TextView
-                    android:id="@+id/step3_desc_17_4"
-                    style="@style/SetupHint"
-                    android:text="@string/setup_aa_17_4_start_head_unit_server" />
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/step3_btn"
-                    style="@style/SetupButton"
-                    android:text="@string/setup_android_auto_settings" />
-            </LinearLayout>
-        </LinearLayout>
-
         <!-- Places of their own -->
+        <TextView
+            android:id="@+id/setup_guide"
+            style="@style/SetupLink" />
         <TextView
             android:id="@+id/setup_bikes"
             style="@style/SetupLink" />
@@ -747,14 +692,6 @@
         <TextView
             android:id="@+id/setup_help"
             style="@style/SetupLink" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/setup_done_btn"
-            style="@style/Widget.OpenCfMoto.Button.Connect"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="@string/about_done" />
 
         <TextView
             android:layout_width="match_parent"

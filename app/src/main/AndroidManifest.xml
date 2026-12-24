@@ -128,6 +128,11 @@
             android:name=".CustomResolutionActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <!-- First-run guide: permissions, Android Auto, pairing the bike. -->
+        <activity
+            android:name=".OnboardingActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"
+            android:exported="false" />
         <activity
             android:name=".AboutActivity"
             android:exported="false" />
