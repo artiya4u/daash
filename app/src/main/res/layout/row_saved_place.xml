@@ -24,4 +24,9 @@
         android:textColor="@color/text_primary"
         android:textColorHint="@color/text_secondary"
         android:textSize="15sp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_place_map"
+        style="@style/SetupButton"
+        android:text="@string/pick_on_map" />
 </LinearLayout>

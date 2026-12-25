@@ -101,6 +101,9 @@
             android:name=".TripMapActivity"
             android:exported="false" />
         <activity
+            android:name=".PickPlaceActivity"
+            android:exported="false" />
+        <activity
             android:name=".GarageActivity"
             android:exported="false" />
         <activity

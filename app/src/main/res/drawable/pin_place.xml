@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The pin over the map: its point is on the bottom edge. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:pathData="M24,47C24,47 39,31 39,18A15,15 0 1,0 9,18C9,31 24,47 24,47z" android:fillColor="@color/accent_fill" android:strokeColor="#FFFFFF" android:strokeWidth="2" />
+    <path android:pathData="M24,12.5a5.5,5.5 0 1,0 0.01,0z" android:fillColor="#FFFFFF" />
+</vector>

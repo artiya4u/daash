@@ -18,7 +18,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
  * handlebar-button actions). Routes open in Google Maps.
  */
 object QuickDestinations {
-    fun render(activity: Activity, row: LinearLayout, petrol: () -> Unit, navigate: (String) -> Unit) {
+    fun render(activity: Activity, row: LinearLayout, petrol: () -> Unit, navigate: (destination: String, name: String) -> Unit) {
         fun again() = render(activity, row, petrol, navigate)
         val gap = (8 * activity.resources.displayMetrics.density).toInt()
         row.removeAllViews()
@@ -44,13 +44,13 @@ object QuickDestinations {
             val set = SavedPlaces.isSet(activity, slot)
             // The same places as the handlebar buttons', where they can have another name.
             val name = SavedPlaces.name(activity, slot).takeIf { it.isNotBlank() && set } ?: activity.getString(nameRes)
-            fun change() = editPlace(activity, slot, name) { again() }
-            if (set) tile(icon, name, SavedPlaces.query(activity, slot), ::change) { navigate(SavedPlaces.query(activity, slot)) }
+            fun change() = if (PickPlaceActivity.available(activity)) PickPlaceActivity.start(activity, slot, name) else editPlace(activity, slot, name) { again() }
+            if (set) tile(icon, name, SavedPlaces.query(activity, slot), ::change) { navigate(SavedPlaces.destination(activity, slot), name) }
             else tile(icon, name, activity.getString(R.string.dest_add)) { change() }
         }
     }
 
-    /** Set or change Home / Work: an address or place name, whatever Maps understands. */
+    /** Without a map: set or change Home / Work as an address or place name, whatever Maps understands. */
     private fun editPlace(activity: Activity, slot: Int, name: String, done: () -> Unit) {
         val input = EditText(activity).apply {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_POSTAL_ADDRESS

@@ -18,6 +18,8 @@ internal class PlaceSearch(private val into: LinearLayout, private val go: (Plac
     private val list = SettingsList(into)
     /** Only the last thing asked for may show its answer. */
     private var asked = 0
+    /** Why the last one failed: today's limit. */
+    private var usedUp = false
     var showsPetrol = false; private set
 
     /** Asks once the typing stops for a moment, so a word is one request and not one per letter. */
@@ -29,7 +31,16 @@ internal class PlaceSearch(private val into: LinearLayout, private val go: (Plac
         ui.postDelayed({
             // Any recent position will do to prefer what is around.
             val near = RideExtras.lastLocation(ctx, 24 * 60 * 60_000L)
-            ask(id, { Places.suggest(ctx, q, near) }) { found -> if (found.isNullOrEmpty()) clear() else show("", found, R.drawable.ic_map_pin) }
+            // Said only if it takes a while, and not over the last suggestions.
+            ui.postDelayed({ if (id == asked && into.visibility != View.VISIBLE) say("", R.string.search_looking) }, SLOW_MS)
+            ask(id, { Places.suggest(ctx, q, near) }) { found ->
+                ui.removeCallbacksAndMessages(null)
+                when {
+                    found == null -> say("", if (usedUp) R.string.search_used_up else R.string.search_failed)
+                    found.isEmpty() -> say("", R.string.search_none)
+                    else -> show("", found, R.drawable.ic_map_pin)
+                }
+            }
         }, PAUSE_MS)
     }
 
@@ -43,7 +54,7 @@ internal class PlaceSearch(private val into: LinearLayout, private val go: (Plac
             if (here == null) return@locate say(title, R.string.petrol_no_position)
             ask(id, { Places.petrol(ctx, here) }) { found ->
                 when {
-                    found == null -> say(title, R.string.petrol_failed)
+                    found == null -> say(title, if (usedUp) R.string.search_used_up else R.string.petrol_failed)
                     found.isEmpty() -> say(title, R.string.petrol_none)
                     else -> show(title, found, R.drawable.ic_droplet)
                 }
@@ -66,8 +77,9 @@ internal class PlaceSearch(private val into: LinearLayout, private val go: (Plac
     /** [done] gets null if it failed. */
     private fun ask(id: Int, find: () -> List<Places.Place>, done: (List<Places.Place>?) -> Unit) {
         thread(name = "places") {
-            val found = try { find() } catch (e: Exception) { LogBus.log("[places] ${e.message}"); null }
-            ui.post { if (id == asked) done(found) }
+            var used = false
+            val found = try { find() } catch (e: Exception) { LogBus.log("[places] ${e.message}"); used = Places.usedUp(e); null }
+            ui.post { if (id == asked) { usedUp = used; done(found) } }
         }
     }
 
@@ -94,5 +106,8 @@ internal class PlaceSearch(private val into: LinearLayout, private val go: (Plac
         into.visibility = View.VISIBLE
     }
 
-    private companion object { const val PAUSE_MS = 400L }
+    private companion object {
+        const val PAUSE_MS = 400L
+        const val SLOW_MS = 700L
+    }
 }

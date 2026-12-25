@@ -23,5 +23,21 @@ class PlacesTest {
         assertEquals(emptyList<Places.Place>(), Places.parseStations("{}") { _, _ -> 0 })
     }
 
+    @Test fun addressWithoutItsCode() {
+        assertEquals("Chatuchak, Bangkok 10900, Thailand", PickPlaceActivity.withoutCode("RH4X+2C7, Chatuchak, Bangkok 10900, Thailand"))
+        assertEquals("Chatuchak, Bangkok", PickPlaceActivity.withoutCode("RH4X+2C Chatuchak, Bangkok"))
+        for (a in listOf("88 Sukhumvit 24, Bangkok", "C. de la Marina 19, Barcelona", "7+1 Cafe, Bangkok")) assertEquals(a, PickPlaceActivity.withoutCode(a))
+    }
+
+    @Test fun asksAgainOnlyIfBusy() {
+        var calls = 0
+        assertEquals("ok", Places.again(0) { if (++calls < 3) throw AppHttp.HttpError(429, "", true) else "ok" }); assertEquals(3, calls)
+        calls = 0
+        try { Places.again(0) { calls++; throw AppHttp.HttpError(403, "", false) } } catch (_: AppHttp.HttpError) {}
+        assertEquals(1, calls); calls = 0
+        try { Places.again(0) { calls++; throw AppHttp.HttpError(429, "", true) } } catch (_: AppHttp.HttpError) {}
+        assertEquals(4, calls)
+    }
+
     @Test fun positionIsRounded() { assertEquals(13.756, Places.round(13.7563309), 0.0) }
 }

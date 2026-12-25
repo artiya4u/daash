@@ -21,10 +21,20 @@ object SavedPlaces {
     fun query(context: Context, slot: Int): String =
         prefs(context).getString("query$slot", "") ?: ""
 
-    fun set(context: Context, slot: Int, name: String, query: String) {
+    /** What to navigate to: the exact spot if it was picked on the map, or else the address as it was typed. */
+    fun destination(context: Context, slot: Int): String = at(context, slot).ifBlank { query(context, slot) }
+
+    /** "13.756331,100.501762" if it was picked on the map. */
+    fun at(context: Context, slot: Int): String =
+        prefs(context).getString("at$slot", "") ?: ""
+
+    /** Without [at], the spot on the map stays only as long as the address is the same. */
+    fun set(context: Context, slot: Int, name: String, query: String, at: String? = null) {
+        val spot = at ?: if (query.trim() == query(context, slot)) at(context, slot) else ""
         prefs(context).edit()
             .putString("name$slot", name.trim())
             .putString("query$slot", query.trim())
+            .putString("at$slot", spot)
             .apply()
     }
 

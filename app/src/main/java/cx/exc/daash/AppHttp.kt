@@ -77,6 +77,7 @@ object AppHttp {
     fun ensureCellularUplink() {
         val cm = appContext?.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
             ?: return
+        if (everydayNetwork(cm) != null) return
         if (!AndroidAutoService.isRunning) {
             mainHandler.removeCallbacks(idleRelease)
             mainHandler.postDelayed(idleRelease, 2 * 60_000L)
@@ -123,11 +124,12 @@ object AppHttp {
      * though data is available. Returns null when we can't find one (then we use the default route).
      */
     fun internetNetwork(): Network? {
+        val cm = appContext?.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+            ?: return null
+        everydayNetwork(cm)?.let { return it }
         heldCellular?.let { n ->
             if (networkUsable(n) && !isVpnNetwork(n)) return n
         }
-        val cm = appContext?.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-            ?: return null
         var cellUnvalidated: Network? = null
         var otherValidated: Network? = null
         var otherInternet: Network? = null
@@ -149,6 +151,18 @@ object AppHttp {
             }
         }
         return cellUnvalidated ?: otherValidated ?: otherInternet
+    }
+
+    /**
+     * Away from the bike, whatever the phone itself uses, if Android has checked that it reaches the internet: at home
+     * that is the Wi‑Fi, and waking mobile data next to it takes seconds and battery.
+     */
+    private fun everydayNetwork(cm: ConnectivityManager): Network? {
+        if (AndroidAutoService.isRunning || cm.boundNetworkForProcess != null) return null
+        val n = cm.activeNetwork ?: return null
+        val caps = cm.getNetworkCapabilities(n) ?: return null
+        val checked = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        return n.takeIf { checked && !caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) }
     }
 
     private fun networkUsable(n: Network): Boolean {
@@ -195,6 +209,7 @@ object AppHttp {
         readTimeoutMs: Int = 10_000,
         accept: String = "application/json",
         maxBytes: Int = MAX_RESPONSE_BYTES,
+        headers: Map<String, String> = emptyMap(),
     ): String {
         ensureCellularUplink()
         val conn = open(url).apply {
@@ -203,6 +218,7 @@ object AppHttp {
             readTimeout = readTimeoutMs
             setRequestProperty("User-Agent", USER_AGENT)
             setRequestProperty("Accept", accept)
+            for ((k, v) in headers) setRequestProperty(k, v)
         }
         return conn.readOrThrow(maxBytes)
     }
@@ -229,8 +245,10 @@ object AppHttp {
         try {
             val code = responseCode
             if (code !in 200..299) {
-                // Drain the error stream so the connection can be reused/closed cleanly.
-                runCatching { errorStream?.readBoundedText(maxBytes) }
+                // Read it to the end too, so the connection can be reused.
+                val said = runCatching { errorStream?.readBoundedText(maxBytes) }.getOrNull().orEmpty()
+                val why = runCatching { org.json.JSONObject(said).getJSONObject("error").getString("message") }.getOrNull()
+                if (why != null) LogBus.log("[NET] ${url.host} $code: ${why.take(300)}")
                 val busy = code == 429 || code in 500..599
                 val msg = when {
                     code == 429 -> "Map service is busy (rate limited) — try again shortly"

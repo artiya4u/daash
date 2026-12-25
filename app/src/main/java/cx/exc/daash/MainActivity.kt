@@ -1987,8 +1987,12 @@ class MainActivity : AppCompatActivity() {
     // ── called from the other tabs
 
     /** Go to [dest] (an address or a place name) in Google Maps: on the dash with Android Auto, or else on the phone. */
-    fun navigateTo(dest: String) {
-        if (AaVideoBridge.pipeline != null) return sendDestinationToAndroidAuto(dest)
+    fun navigateTo(dest: String, name: String = dest) {
+        if (AaVideoBridge.pipeline != null) {
+            // A spot picked on the map needs no looking up.
+            if (!SPOT.matches(dest)) return sendDestinationToAndroidAuto(dest)
+            Toast.makeText(this, getString(R.string.main_sent_aa, name), Toast.LENGTH_SHORT).show()
+        }
         if (!NavLauncher.navigate(this, dest, ::log)) Toast.makeText(this, R.string.main_no_google_maps, Toast.LENGTH_SHORT).show()
     }
 
@@ -1999,6 +2003,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val EXTRA_TAB = "tab"
+        private val SPOT = Regex("-?\\d+\\.\\d+,-?\\d+\\.\\d+")
         private const val STATE_TAB = "tab"
         private const val MARK = "mark"
 

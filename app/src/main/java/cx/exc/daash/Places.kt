@@ -30,7 +30,7 @@ object Places {
     }
 
     const val MIN_LETTERS = 3
-    private const val URL = "https://places.googleapis.com/v1/places:"
+    private const val URL = "https://places.googleapis.com/v1/places"
     private const val STATIONS = 10
     private const val STATIONS_WITHIN_M = 30_000.0
     private const val BIAS_M = 50_000.0
@@ -52,6 +52,26 @@ object Places {
             FloatArray(1).also { Location.distanceBetween(near.latitude, near.longitude, lat, lon, it) }[0].toInt()
         }
     }
+
+    /** Where a suggestion is: latitude and longitude. */
+    fun position(ctx: Context, id: String): Pair<Double, Double> =
+        JSONObject(again { AppHttp.getText("$URL/${AppHttp.encode(id)}", headers = headers(ctx, "location")) }).getJSONObject("location")
+            .let { it.optDouble("latitude", 0.0) to it.optDouble("longitude", 0.0) }
+
+    /**
+     * Google Cloud has a daily limit set for this key, so it stays free. Google refuses some calls long before a
+     * limit this small is reached (1 in 8, seen on 25 December 2026), and the same call a moment later is fine.
+     */
+    internal fun <T> again(waitMs: Long = 250, call: () -> T): T {
+        for (i in 1..3) try { return call() } catch (e: AppHttp.HttpError) {
+            if (!e.busy) throw e
+            Thread.sleep(waitMs * i)
+        }
+        return call()
+    }
+
+    /** Refused even then: the limit really is used up, and it starts again tomorrow. */
+    fun usedUp(e: Exception): Boolean = e is AppHttp.HttpError && e.code == 429
 
     internal fun parseSuggestions(json: String): List<Place> = JSONObject(json).optJSONArray("suggestions").objects().mapNotNull { s ->
         val p = s.optJSONObject("placePrediction") ?: return@mapNotNull null
@@ -89,11 +109,11 @@ object Places {
     private fun circle(l: Location, radius: Double) = JSONObject().put("circle", JSONObject().put("center", point(l)).put("radius", radius))
     private fun JSONArray?.objects(): List<JSONObject> = if (this == null) emptyList() else (0 until length()).mapNotNull { optJSONObject(it) }
 
-    private fun post(ctx: Context, method: String, fields: String, body: JSONObject): String = AppHttp.postJson(
-        URL + method, body.toString(),
-        // The key only works for this app: these two say which one is asking.
-        mapOf("X-Goog-Api-Key" to key(ctx), "X-Goog-FieldMask" to fields, "X-Android-Package" to ctx.packageName, "X-Android-Cert" to certificate(ctx)),
-    )
+    private fun post(ctx: Context, method: String, fields: String, body: JSONObject): String = again { AppHttp.postJson("$URL:$method", body.toString(), headers(ctx, fields)) }
+
+    /** The key only works for this app: the last two say which one is asking. */
+    private fun headers(ctx: Context, fields: String) =
+        mapOf("X-Goog-Api-Key" to key(ctx), "X-Goog-FieldMask" to fields, "X-Android-Package" to ctx.packageName, "X-Android-Cert" to certificate(ctx))
 
     private fun key(ctx: Context): String = try {
         ctx.packageManager.getApplicationInfo(ctx.packageName, PackageManager.GET_META_DATA).metaData?.getString("com.google.android.geo.API_KEY").orEmpty()

@@ -95,4 +95,13 @@
     <string name="ride_turn_on">Toca per activar-ho</string>
     <string name="parked_walk_to">Ves a peu fins a la moto</string>
     <string name="ride_too_short">No s\'ha desat: els viatges de menys de 300 m o 30 segons es descarten</string>
+    <string name="pick_move">Mou el mapa per posar el marcador al seu lloc</string>
+    <string name="pick_zoom">Apropa el mapa per posar el marcador</string>
+    <string name="pick_failed">No s\'ha pogut obtenir aquest lloc. Comprova les dades mòbils i torna-ho a provar.</string>
+    <string name="pick_on_map">Tria al mapa</string>
+    <string name="pick_place">Lloc desat</string>
+    <string name="search_looking">S\'estan cercant llocs</string>
+    <string name="search_none">No s\'han trobat llocs</string>
+    <string name="search_failed">No s\'han pogut obtenir suggeriments. Comprova la connexió a internet.</string>
+    <string name="search_used_up">S\'han esgotat les cerques d\'avui. Torna-ho a provar demà.</string>
 </resources>

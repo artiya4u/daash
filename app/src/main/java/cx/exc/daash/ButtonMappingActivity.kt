@@ -12,6 +12,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
@@ -26,6 +27,9 @@ class ButtonMappingActivity : AppCompatActivity() {
 
     private val placeNames = mutableListOf<EditText>()
     private val placeQueries = mutableListOf<EditText>()
+
+    /** Before onResume, which saves what the boxes say: they must say the new place by then. */
+    private val pickPlace = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { if (it.resultCode == RESULT_OK) buildPlaceRows() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -125,6 +129,15 @@ class ButtonMappingActivity : AppCompatActivity() {
             query.setText(SavedPlaces.query(this, slot))
             name.hint = "Name (e.g. Home)"
             query.hint = "Address or place"
+            row.findViewById<MaterialButton>(R.id.btn_place_map).apply {
+                icon(R.drawable.ic_map_pin)
+                visibility = if (PickPlaceActivity.available(context)) View.VISIBLE else View.GONE
+                setOnClickListener {
+                    savePlaces()   // what was typed here
+                    val title = name.text.toString().ifBlank { listOf(R.string.dest_home, R.string.dest_work).getOrNull(slot)?.let { getString(it) } ?: getString(R.string.pick_place) }
+                    pickPlace.launch(PickPlaceActivity.intent(this@ButtonMappingActivity, slot, title))
+                }
+            }
             placeNames += name
             placeQueries += query
             container.addView(row)
