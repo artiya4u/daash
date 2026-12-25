@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Part of DAASH, a modified version of RideScreen AA and OpenCfMoto. Free software under the GNU AGPL v3 or later.
+package cx.exc.daash
+
+import android.graphics.Typeface
+import android.text.TextUtils
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.annotation.ColorRes
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.core.content.res.ResourcesCompat
+
+/** Fills [into] with groups of rows: icon, title, current value, and an arrow, because every row opens a page. */
+internal class SettingsList(private val into: LinearLayout) {
+    private val ctx = into.context
+    private lateinit var card: LinearLayout
+    private fun dp(v: Int) = (v * ctx.resources.displayMetrics.density).toInt()
+
+    fun clear() = into.removeAllViews()
+
+    fun group(@StringRes title: Int = 0, rows: SettingsList.() -> Unit) = group(if (title == 0) "" else ctx.getString(title), rows)
+
+    fun group(title: String, rows: SettingsList.() -> Unit) {
+        if (title.isNotEmpty()) into.addView(TextView(android.view.ContextThemeWrapper(ctx, R.style.TabSection)).apply {
+            text = title
+            setTextColor(ctx.getColor(R.color.text_secondary))
+            textSize = 14f
+            typeface = semibold()
+            isAccessibilityHeading = true
+        }, margins(top = 20))
+        card = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundResource(R.drawable.bg_stat_tile)
+            clipToOutline = true
+        }
+        into.addView(card, margins(top = 10))
+        rows()
+    }
+
+    fun row(@DrawableRes icon: Int, @StringRes title: Int, value: CharSequence, @ColorRes tint: Int = R.color.accent, open: () -> Unit) {
+        line(54)
+        card.addView(LinearLayout(ctx).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(64)
+            setPadding(dp(16), dp(10), dp(12), dp(10))
+            setBackgroundResource(R.drawable.press_flat)
+            addView(iconView(ctx, icon, ctx.getColor(tint)), LinearLayout.LayoutParams(dp(22), dp(22)))
+            addView(LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(text(ctx.getString(title), 16f, R.color.text_primary))
+                if (value.isNotBlank()) addView(text(value, 14f, R.color.text_secondary))
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(16); marginEnd = dp(8) })
+            addView(iconView(ctx, R.drawable.ic_chevron_right, ctx.getColor(R.color.text_secondary)), LinearLayout.LayoutParams(dp(20), dp(20)))
+            setOnClickListener { open() }
+        }, margins())
+    }
+
+    /** A row that only says something: [name], and what about it at the end. */
+    fun fact(name: String, value: String, @ColorRes color: Int) {
+        line(16)
+        card.addView(LinearLayout(ctx).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(48)
+            setPadding(dp(16), dp(8), dp(16), dp(8))
+            addView(text(name, 16f, R.color.text_primary), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(12) })
+            addView(text(value, 14f, color))
+            isFocusable = true   // read out as one: "368G, Works"
+            contentDescription = "$name, $value"
+        }, margins())
+    }
+
+    private fun line(start: Int) {
+        if (card.childCount > 0) card.addView(
+            View(ctx).apply { setBackgroundColor(ctx.getColor(R.color.outline)) },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply { marginStart = dp(start) },
+        )
+    }
+
+    private fun text(s: CharSequence, size: Float, color: Int) = TextView(ctx).apply {
+        text = s
+        textSize = size
+        setTextColor(ctx.getColor(color))
+        maxLines = 2
+        ellipsize = TextUtils.TruncateAt.END
+    }
+
+    private fun semibold(): Typeface? = ResourcesCompat.getFont(ctx, R.font.aun_sans_semibold)
+    private fun margins(top: Int = 0) =
+        LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(top) }
+}

@@ -1,0 +1,131 @@
+package cx.exc.daash
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+class DashboardTest {
+    private val files by lazy { File("src/main/assets/${DashDesign.FOLDER}/${DashDesign.DEFAULT}.rsdash").inputStream().use { DashDesign.unzip(it) } }
+
+    @Test fun bundledDesignIsValidAndComplete() {
+        val pack = DashPack.parse(String(files.getValue(DashPack.MANIFEST)))
+        assertEquals("terminal", pack.id)
+        assertTrue(pack.day != null)
+        assertEquals(emptySet<String>(), pack.images - files.keys)
+    }
+
+    @Test fun averageNeedsSomeMovement() {
+        assertNull(Dashboard.averageKmh(10.0, 1_000))
+        assertEquals(60.0, Dashboard.averageKmh(1_000.0, 60_000)!!, 0.001)
+    }
+
+    @Test fun standstillJitterIsZero() {
+        assertEquals(0.0, Dashboard.cleanSpeed(1.4), 0.0)
+        assertEquals(42.0, Dashboard.cleanSpeed(42.0), 0.0)
+    }
+
+    @Test fun redrawsOnlyWhenSomethingVisibleChanges() {
+        fun sig(kmh: Double?, day: Boolean = false) = Dashboard.signatureOf(Dashboard.Data(speedKmh = kmh), day)
+        assertEquals(sig(50.1), sig(50.4))
+        assertNotEquals(sig(50.0), sig(51.0))
+        assertNotEquals(sig(0.0), sig(null))
+        assertNotEquals(sig(50.0), sig(50.0, day = true))
+    }
+
+    @Test fun sunsetIsRightWithinMinutes() {
+        fun near(expected: Int, got: Int?) = assertTrue("$got", got != null && kotlin.math.abs(got - expected) <= 4)
+        near(17 * 60 + 54, Dashboard.sunsetMinutes(18.79, 98.98, 359, 7 * 60))    // Chiang Mai, 25 December
+        near(21 * 60 + 21, Dashboard.sunsetMinutes(51.5, -0.13, 172, 60))         // London, 21 June
+        assertNull(Dashboard.sunsetMinutes(70.0, 25.0, 172, 180))                 // North Cape, 21 June: it doesn't set
+    }
+
+    @Test fun timesShowAsHoursAndMinutes() {
+        assertEquals("01:23", DashPack.format("ride_min", 83.0, 0, 1.0, "--"))
+        assertEquals("--", DashPack.format("sunset", null, 0, 1.0, "--"))
+        assertEquals("45", DashPack.format("rain_min", 45.0, 0, 1.0, "--"))
+    }
+
+    @Test fun fillsTheScreenWhenTheShapeIsClose() {
+        val zontes368 = DashFit(1280, 528, 334f)
+        assertEquals(0f, zontes368.dx, 0.5f); assertEquals(0f, zontes368.dy, 0.5f)
+        assertEquals(1f, zontes368.kx / zontes368.ky, 0.03f)
+        val zontes125 = DashFit(800, 416, 416f)      // its own strip covers the bottom: nothing changes there
+        assertEquals(1f, zontes125.kx, 0.001f); assertEquals(1f, zontes125.ky, 0.001f)
+        for ((w, h) in listOf(800 to 480, 800 to 400, 800 to 384, 1024 to 425, 720 to 712, 800 to 951)) {
+            val f = DashFit(w, h, 334f)
+            assertTrue("$w×$h", f.dx >= -0.01f && f.dy >= -0.01f && minOf(f.dx, f.dy) < 0.5f)
+            assertTrue("$w×$h", maxOf(f.kx / f.ky, f.ky / f.kx) <= DashFit.STRETCH + 0.001f)
+        }
+    }
+
+    @Test fun terminalReadingsEndAboveItsDecoration() =
+        assertEquals(334f, DashPack.parse(String(files.getValue(DashPack.MANIFEST))).content, 0f)
+
+    @Test fun everyDesignIsValidAndComplete() {
+        val all = File("src/main/assets/${DashDesign.FOLDER}").listFiles()!!.filter { it.extension == "rsdash" }
+        assertEquals(setOf("terminal", "speed", "route", "tour"), all.map { it.nameWithoutExtension }.toSet())
+        for (f in all) {
+            val z = f.inputStream().use { DashDesign.unzip(it) }
+            val pack = DashPack.parse(String(z.getValue(DashPack.MANIFEST)))
+            assertEquals(f.nameWithoutExtension, pack.id)
+            assertEquals(f.name, emptySet<String>(), pack.images - z.keys)
+            assertEquals(f.name, 334f, pack.content, 0f)
+        }
+    }
+
+    @Test fun turnsHaveTheUnitAndTheArrowTheyNeed() {
+        fun v(d: Dashboard.Data, bind: String) = DashPackRenderer.value(d, bind)
+        val near = Dashboard.Data(nextTurn = NextTurn.Kind.RIGHT.ordinal, nextTurnM = 347)
+        assertEquals(340.0, v(near, "turn_m")!!, 0.0); assertEquals(null, v(near, "turn_km")); assertEquals(2.0, v(near, "turn_near")!!, 0.0)
+        val far = Dashboard.Data(nextTurn = NextTurn.Kind.RIGHT.ordinal, nextTurnM = 12_400)
+        assertEquals(null, v(far, "turn_m")); assertEquals(12.4, v(far, "turn_km")!!, 0.0); assertEquals(null, v(far, "turn_near")); assertEquals(2.0, v(far, "turn")!!, 0.0)
+        // Eight pictures, one per kind: the nth is the one on top.
+        for (k in NextTurn.Kind.entries.drop(1)) assertEquals(k.ordinal, DashPack.litCount(DashPack.fraction(k.ordinal.toDouble(), 0.0, 8.0), 8))
+        assertEquals(9, NextTurn.Kind.entries.size)
+    }
+
+    @Test fun daylightRunsOutAtSunset() {
+        assertEquals(328, Dashboard.daylight(1082, 754)); assertEquals(0, Dashboard.daylight(1082, 1200))
+    }
+
+    /** Read from the font files themselves (cmap format 4 and hmtx): a figure must not move as its digits change. */
+    @Test fun dashFontsHaveFixedWidthDigits() {
+        for (name in listOf("share_tech_mono", "barlow_condensed_bold")) {
+            val b = java.nio.ByteBuffer.wrap(File("src/main/res/font/$name.ttf").readBytes())
+            fun u16(at: Int) = b.getShort(at).toInt() and 0xFFFF
+            val table = (0 until u16(4)).associate { i -> String(b.array(), 12 + i * 16, 4) to b.getInt(12 + i * 16 + 8) }
+            val cmap = table.getValue("cmap")
+            val sub = (0 until u16(cmap + 2)).map { cmap + b.getInt(cmap + 4 + it * 8 + 4) }.first { u16(it) == 4 }
+            val segs = u16(sub + 6) / 2
+            fun glyph(c: Int): Int {
+                val s = (0 until segs).first { u16(sub + 14 + it * 2) >= c }
+                val start = u16(sub + 16 + segs * 2 + s * 2); val delta = u16(sub + 16 + segs * 4 + s * 2)
+                val at = sub + 16 + segs * 6 + s * 2; val range = u16(at)
+                return if (range == 0) (c + delta) and 0xFFFF else (u16(at + range + (c - start) * 2) + delta) and 0xFFFF
+            }
+            val metrics = u16(table.getValue("hhea") + 34)
+            val widths = ('0'..'9').map { u16(table.getValue("hmtx") + minOf(glyph(it.code), metrics - 1) * 4) }.toSet()
+            assertEquals("$name: $widths", 1, widths.size)
+        }
+    }
+
+    @Test fun colourOnlyWhenSomethingNeedsDoing() {
+        fun v(d: Dashboard.Data, bind: String) = DashPackRenderer.value(d, bind)
+        val fine = Dashboard.Data(volt = 12.9, phoneBatteryPct = 76, rideMin = 72, daylightMin = 328)
+        for (b in listOf("volt_red", "volt_yellow", "phone_low", "bike_low", "alert", "break_due", "daylight_low", "turn_soon", "speed_nav", "clock_nav")) assertEquals(b, null, v(fine, b))
+        assertEquals(12.9, v(fine, "volt_green")!!, 0.0)
+        val bad = Dashboard.Data(volt = 11.4, phoneBatteryPct = 9, phoneLow = true, rideMin = 104, daylightMin = 38, nextTurn = 1, nextTurnM = 420, speedKmh = 50.0)
+        assertEquals(2.0, v(bad, "alert")!!, 0.0); assertEquals(9.0, v(bad, "phone_low")!!, 0.0); assertEquals(104.0, v(bad, "break_due")!!, 0.0)
+        assertEquals(38.0, v(bad, "daylight_low")!!, 0.0); assertEquals(420.0, v(bad, "turn_soon")!!, 0.0); assertEquals(50.0, v(bad, "speed_nav")!!, 0.0)
+        // Every voltage has exactly one colour.
+        for (i in 90..160) assertEquals("${i / 10.0} V", 1, listOf("volt_red", "volt_yellow", "volt_green").count { v(Dashboard.Data(volt = i / 10.0), it) != null })
+    }
+
+    @Test fun aDayIsAllItsRides() {
+        val day = Dashboard.Sums(40_000.0, 3_600_000, 30f) + Dashboard.Sums(20_000.0, 1_800_000, 36f) + Dashboard.Sums()
+        assertEquals(60_000.0, day.meters, 0.0); assertEquals(40.0, Dashboard.averageKmh(day.meters, day.movingMs)!!, 0.01); assertEquals(36f, day.maxMs)
+    }
+}

@@ -16,7 +16,7 @@ DAASH no longer has the Map / GPX feature, or the OSRM, Overpass and Valhalla se
 below mentions. It still uses OpenStreetMap for place names and search; saved rides are shown on Google Maps.
 
 The notice of OpenCfMoto, which also covers DAASH, follows. The code it calls
-`dev.zanderp.opencfmoto` is now in the package `daash.exc.cx`.
+`dev.zanderp.opencfmoto` is now in the package `cx.exc.daash`.
 
 OpenCfMoto
 ==========

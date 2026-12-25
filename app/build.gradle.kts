@@ -3,7 +3,7 @@
 }
 
 android {
-    namespace = "daash.exc.cx"
+    namespace = "cx.exc.daash"
     compileSdk {
         version = release(36) {
             minorApiLevel = 1
@@ -16,7 +16,7 @@ android {
     val abiFilter = (project.findProperty("abi") as String?)?.trim().orEmpty()
 
     defaultConfig {
-        applicationId = "daash.exc.cx"
+        applicationId = "cx.exc.daash"
         minSdk = 29
         targetSdk = 36
         versionCode = 1

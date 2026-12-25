@@ -63,15 +63,15 @@ The application's logic is split into three main parts: **UI & Wi-Fi Management*
 
 | Package / File | Class | Responsibility |
 | :--- | :--- | :--- |
-| `daash.exc.cx` | `MainActivity` | Entry activity, manages permission checks, handles QR scan triggers, starts the Android Auto Service, and displays running diagnostic logs. |
-| `daash.exc.cx` | `AndroidAutoService` | Foreground service (`connectedDevice` type) that hosts the AAP receiver and H.264 encoder. It requests a partial `WakeLock` to survive backgrounding and lock-screen states. |
-| `daash.exc.cx` | `EasyConnProber` | Orchestrates outbound socket probes and hosts local TCP servers (ports 10920/10921/10922) to handle inbound connections from the bike. |
-| `daash.exc.cx` | `VideoPipeline` | Manages the `MediaCodec` AVC encoder. Operates in three modes: own presentation (UI), whole-screen mirror (MediaProjection), or external source (Android Auto). |
-| `daash.exc.cx.aa` | `AaReceiver` | Listens on port `5288` for Android Auto connections, handles version negotiations, registers NSD services, and spawns the session handler. |
-| `daash.exc.cx.aa` | `AapTransport` | Drives the AAP SSL handshake (using Conscrypt), establishes session threads, and directs incoming video payloads to the decoder. |
-| `daash.exc.cx.aa` | `VideoDecoder` | Decodes incoming Android Auto H.264 NAL units into a Target Surface (the encoder input surface). Parses SPS headers to establish video dimensions. |
-| `daash.exc.cx.aa` | `AaSelfMode` | Reflectively generates the necessary system Intents to trigger Android Auto Wireless projection to localhost. |
-| `daash.exc.cx` | `BikeWifi` | Connects to the bike's AP using `WifiNetworkSpecifier` and binds the process network interface to keep other traffic on cellular. |
+| `cx.exc.daash` | `MainActivity` | Entry activity, manages permission checks, handles QR scan triggers, starts the Android Auto Service, and displays running diagnostic logs. |
+| `cx.exc.daash` | `AndroidAutoService` | Foreground service (`connectedDevice` type) that hosts the AAP receiver and H.264 encoder. It requests a partial `WakeLock` to survive backgrounding and lock-screen states. |
+| `cx.exc.daash` | `EasyConnProber` | Orchestrates outbound socket probes and hosts local TCP servers (ports 10920/10921/10922) to handle inbound connections from the bike. |
+| `cx.exc.daash` | `VideoPipeline` | Manages the `MediaCodec` AVC encoder. Operates in three modes: own presentation (UI), whole-screen mirror (MediaProjection), or external source (Android Auto). |
+| `cx.exc.daash.aa` | `AaReceiver` | Listens on port `5288` for Android Auto connections, handles version negotiations, registers NSD services, and spawns the session handler. |
+| `cx.exc.daash.aa` | `AapTransport` | Drives the AAP SSL handshake (using Conscrypt), establishes session threads, and directs incoming video payloads to the decoder. |
+| `cx.exc.daash.aa` | `VideoDecoder` | Decodes incoming Android Auto H.264 NAL units into a Target Surface (the encoder input surface). Parses SPS headers to establish video dimensions. |
+| `cx.exc.daash.aa` | `AaSelfMode` | Reflectively generates the necessary system Intents to trigger Android Auto Wireless projection to localhost. |
+| `cx.exc.daash` | `BikeWifi` | Connects to the bike's AP using `WifiNetworkSpecifier` and binds the process network interface to keep other traffic on cellular. |
 
 ---
 
