@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Behind something tappable that has no shape of its own. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android" android:exitFadeDuration="180">
+    <item android:state_pressed="true">
+        <shape>
+            <solid android:color="@color/surface_high" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+    <item android:drawable="@android:color/transparent" />
+</selector>

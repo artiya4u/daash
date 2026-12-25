@@ -28,15 +28,6 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/controls_controls"
-            android:textColor="@color/text_primary"
-            android:textSize="26sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:layout_marginBottom="12dp"
             android:text="@string/controls_drive_android_auto_without_touching_the_dash_typ"
@@ -58,13 +49,8 @@
                 android:orientation="vertical">
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/controls_navigate_to"
-                    android:textColor="@color/text_secondary"
-                    android:textAllCaps="true"
-                    android:textSize="12sp"
-                    android:letterSpacing="0.08" />
+                    style="@style/CardTitle"
+                    android:text="@string/controls_navigate_to" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -108,13 +94,8 @@
                 android:orientation="vertical">
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/controls_map_theme"
-                    android:textColor="@color/text_secondary"
-                    android:textAllCaps="true"
-                    android:textSize="12sp"
-                    android:letterSpacing="0.08" />
+                    style="@style/CardTitle"
+                    android:text="@string/controls_map_theme" />
 
                 <TextView
                     android:id="@+id/theme_desc"
@@ -176,13 +157,8 @@
                 android:orientation="vertical">
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/speed_volume_title"
-                    android:textColor="@color/text_secondary"
-                    android:textAllCaps="true"
-                    android:textSize="12sp"
-                    android:letterSpacing="0.08" />
+                    style="@style/CardTitle"
+                    android:text="@string/speed_volume_title" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -356,14 +332,10 @@
                     android:orientation="horizontal">
 
                     <TextView
+                        style="@style/CardTitle"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="@string/controls_on_screen_pad"
-                        android:textColor="@color/text_secondary"
-                        android:textAllCaps="true"
-                        android:textSize="12sp"
-                        android:letterSpacing="0.08" />
+                        android:text="@string/controls_on_screen_pad" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_pad_fullscreen"
@@ -593,13 +565,8 @@
                 android:orientation="vertical">
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/controls_handlebar_buttons"
-                    android:textColor="@color/text_secondary"
-                    android:textAllCaps="true"
-                    android:textSize="12sp"
-                    android:letterSpacing="0.08" />
+                    style="@style/CardTitle"
+                    android:text="@string/controls_handlebar_buttons" />
 
                 <TextView
                     android:id="@+id/tv_touch_hint"

@@ -22,7 +22,6 @@
     <string name="about_view_license_notice">Vedi LICENSE e NOTICE</string>
     <string name="about_credits_2">Crediti</string>
     <string name="about_disclaimer_2">Avvertenze</string>
-    <string name="about_done">Fatto</string>
     <string name="buttons_button_mapping">Mappatura dei pulsanti</string>
     <string name="buttons_choose_what_each_handlebar_gesture_does_in_andro">Scegli cosa fa ogni gesto al manubrio in Android Auto. Le modifiche valgono dalla pressione successiva — non serve ricollegarsi. Richiede il telefono abbinato alla moto via Bluetooth.</string>
     <string name="buttons_bt_status_placeholder">Bluetooth: …</string>
@@ -123,7 +122,6 @@
     <string name="main_connect">Collega</string>
     <string name="main_mirror">Specchio</string>
     <string name="main_stop">Ferma</string>
-    <string name="main_trip">Viaggio</string>
     <string name="main_logs">Log</string>
     <string name="main_search_a_place_or_address">Cerca un luogo o un indirizzo…</string>
     <string name="main_go">Vai</string>

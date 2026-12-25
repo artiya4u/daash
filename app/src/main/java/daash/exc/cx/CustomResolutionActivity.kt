@@ -13,7 +13,6 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.core.view.ViewCompat
 import com.google.android.material.button.MaterialButton
 
 /**
@@ -27,12 +26,7 @@ class CustomResolutionActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_custom_resolution)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.custom_res_root)) { v, insets ->
-            val b = insets.getInsets(SafeInsets.BARS)
-            v.setPadding(b.left, b.top, b.right, b.bottom)
-            insets
-        }
+        setScreen(R.layout.activity_custom_resolution, getString(R.string.res_match_panel_aspect))
 
         mode = VideoPrefs.matchAspectMode(this)
         val (mw, mh) = VideoPrefs.aspectTarget(this)
@@ -52,7 +46,6 @@ class CustomResolutionActivity : AppCompatActivity() {
             refresh()
         }
         findViewById<MaterialButton>(R.id.btn_custom_res_save).setOnClickListener { save() }
-        findViewById<MaterialButton>(R.id.btn_custom_res_done).setOnClickListener { save(); finish() }
 
         listOf(R.id.match_w, R.id.match_h).forEach { id ->
             findViewById<EditText>(id).addTextChangedListener(SimpleWatcher { refreshMatchNote() })

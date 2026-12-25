@@ -16,15 +16,6 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/margins_screen_margins"
-            android:textColor="@color/text_primary"
-            android:textSize="26sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:layout_marginBottom="12dp"
             android:text="@string/margins_inset_android_auto_from_each_edge_of_the_dash_pi"
@@ -153,13 +144,5 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:text="@string/margins_reset_to_profile_default" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_margins_done"
-            style="@style/Widget.OpenCfMoto.Segment"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/about_done" />
     </LinearLayout>
 </ScrollView>

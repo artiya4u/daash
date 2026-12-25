@@ -1,21 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A card you pick one of; the picked one has the accent edge. -->
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/outline">
-    <item>
-        <selector>
-            <item android:state_selected="true">
-                <shape>
-                    <solid android:color="@color/accent_soft" />
-                    <stroke android:width="2dp" android:color="@color/accent" />
-                    <corners android:radius="20dp" />
-                </shape>
-            </item>
-            <item>
-                <shape>
-                    <solid android:color="@color/surface" />
-                    <corners android:radius="20dp" />
-                </shape>
-            </item>
-        </selector>
+<selector xmlns:android="http://schemas.android.com/apk/res/android" android:exitFadeDuration="180">
+    <item android:state_selected="true">
+        <shape>
+            <solid android:color="@color/accent_soft" />
+            <stroke android:width="2dp" android:color="@color/accent" />
+            <corners android:radius="20dp" />
+        </shape>
     </item>
-</ripple>
+    <item android:state_pressed="true">
+        <shape>
+            <solid android:color="@color/surface_high" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+    <item>
+        <shape>
+            <solid android:color="@color/surface" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+</selector>

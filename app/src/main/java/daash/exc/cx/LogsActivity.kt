@@ -8,9 +8,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.ScrollView
 import android.widget.TextView
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
 
 /** The app's log, live: what to look at (or share) when something doesn't connect. */
 class LogsActivity : AppCompatActivity() {
@@ -19,13 +17,7 @@ class LogsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContentView(R.layout.activity_logs)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.logs_root)) { v, insets ->
-            val b = insets.getInsets(SafeInsets.BARS)
-            v.setPadding(b.left, b.top, b.right, b.bottom)
-            insets
-        }
+        setScreen(R.layout.activity_logs, getString(R.string.main_logs), R.id.btn_share_log, R.id.btn_clear)
         log = findViewById(R.id.log_view)
         scroll = findViewById(R.id.log_scroll)
         findViewById<View>(R.id.btn_share_log).setOnClickListener { LogShare.share(this) }

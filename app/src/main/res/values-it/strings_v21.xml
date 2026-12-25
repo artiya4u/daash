@@ -42,8 +42,6 @@
     <string name="fit_shape_saved_next">Salvato: si applica al prossimo collegamento</string>
     <string name="fit_undo">Annulla</string>
     <string name="fit_reset">Predefinito della moto</string>
-    <string name="fit_done">Fatto</string>
-    <string name="fit_more_options">La risoluzione e i margini sono in Impostazioni → Avanzate → Compatibilità con il cruscotto</string>
     <string name="bt_trigger_channel">Moto rilevata</string>
     <string name="bt_trigger_title">%1$s è accesa</string>
     <string name="bt_trigger_text">Tocca per collegarti al cruscotto</string>

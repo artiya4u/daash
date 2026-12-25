@@ -11,10 +11,7 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import com.google.android.material.button.MaterialButton
 import java.util.concurrent.Executors
 
 /** Choose what the dashboard looks like. Each design is drawn here by the same code that draws it on the dash. */
@@ -24,17 +21,7 @@ class DesignActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContentView(R.layout.activity_design)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.design_root)) { v, insets ->
-            val b = insets.getInsets(SafeInsets.BARS)
-            v.setPadding(b.left, b.top, b.right, b.bottom)
-            insets
-        }
-        findViewById<MaterialButton>(R.id.design_back).apply {
-            iconOnly(R.drawable.ic_arrow_left, getString(R.string.controls_back))
-            setOnClickListener { finish() }
-        }
+        setScreen(R.layout.activity_design, getString(R.string.design_title))
         val list = findViewById<LinearLayout>(R.id.design_list)
         for (id in DashDesign.ids(this)) {
             val card = LayoutInflater.from(this).inflate(R.layout.row_design, list, false)

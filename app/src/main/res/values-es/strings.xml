@@ -22,7 +22,6 @@
     <string name="about_view_license_notice">Ver LICENSE y NOTICE</string>
     <string name="about_credits_2">Créditos</string>
     <string name="about_disclaimer_2">Descargo de responsabilidad</string>
-    <string name="about_done">Hecho</string>
     <string name="buttons_button_mapping">Asignación de botones</string>
     <string name="buttons_choose_what_each_handlebar_gesture_does_in_andro">Elige qué hace cada gesto del manillar en Android Auto. Los cambios se aplican en la siguiente pulsación; no es necesario volver a conectarse. Requiere que el teléfono esté emparejado con la moto a través de Bluetooth.</string>
     <string name="buttons_bt_status_placeholder">Bluetooth: …</string>
@@ -109,7 +108,6 @@
     <string name="main_connect">Conectar</string>
     <string name="main_mirror">Espejo</string>
     <string name="main_stop">Detener</string>
-    <string name="main_trip">Viaje</string>
     <string name="main_logs">Registros</string>
     <string name="main_search_a_place_or_address">Buscar un lugar o dirección…</string>
     <string name="main_go">Ir</string>

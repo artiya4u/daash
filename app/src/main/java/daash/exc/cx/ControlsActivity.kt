@@ -16,10 +16,8 @@ import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.materialswitch.MaterialSwitch
@@ -51,13 +49,7 @@ class ControlsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContentView(R.layout.activity_controls)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.controls_root)) { v, insets ->
-            val b = insets.getInsets(SafeInsets.BARS)
-            v.setPadding(b.left, b.top, b.right, b.bottom)
-            insets
-        }
+        setScreen(R.layout.activity_controls, getString(R.string.controls_controls))
 
         insetsController = WindowInsetsControllerCompat(window, findViewById(R.id.controls_root)).apply {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
@@ -276,6 +268,7 @@ class ControlsActivity : AppCompatActivity() {
         padFullscreen = on
         val hide = if (on) View.GONE else View.VISIBLE
         findViewById<View>(R.id.controls_header).visibility = hide
+        findViewById<View>(R.id.screen_header).visibility = hide
         findViewById<View>(R.id.card_nav).visibility = hide
         findViewById<View>(R.id.card_theme).visibility = hide
         findViewById<View>(R.id.card_speed_volume).visibility = hide

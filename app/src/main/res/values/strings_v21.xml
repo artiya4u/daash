@@ -42,8 +42,6 @@
     <string name="fit_shape_saved_next">Saved. It applies the next time you connect</string>
     <string name="fit_undo">Undo</string>
     <string name="fit_reset">Bike default</string>
-    <string name="fit_done">Done</string>
-    <string name="fit_more_options">Resolution and margins are in Settings → Advanced → Dash compatibility</string>
     <string name="bt_trigger_channel">Bike detected</string>
     <string name="bt_trigger_title">%1$s is on</string>
     <string name="bt_trigger_text">Tap to connect to the dash</string>

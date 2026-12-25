@@ -16,15 +16,10 @@
         android:paddingBottom="24dp">
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_marginTop="12dp"
+            style="@style/TabTitle"
+            android:layout_marginTop="16dp"
             android:accessibilityHeading="true"
-            android:text="@string/home_settings_short"
-            android:textColor="@color/text_primary"
-            android:textSize="26sp"
-            android:textStyle="bold" />
+            android:text="@string/home_settings_short" />
 
         <!-- Places of their own -->
         <TextView

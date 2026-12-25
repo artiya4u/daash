@@ -14,12 +14,7 @@
         android:paddingStart="20dp"
         android:paddingEnd="8dp">
 
-        <TextView
-            style="@style/TabTitle"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:text="@string/main_logs" />
-
+        <!-- Moved to the header (setScreen). -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_share_log"
             style="@style/Widget.OpenCfMoto.Button.Text"

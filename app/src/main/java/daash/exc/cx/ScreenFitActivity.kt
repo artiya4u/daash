@@ -22,11 +22,8 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.core.content.res.ResourcesCompat
-import androidx.core.view.ViewCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 
@@ -63,7 +60,6 @@ class ScreenFitActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         ScreenMargins.load(this)
         t = ScreenMargins.top; b = ScreenMargins.bottom; l = ScreenMargins.left; r = ScreenMargins.right
         startMargins = intArrayOf(t, b, l, r)
@@ -71,14 +67,8 @@ class ScreenFitActivity : AppCompatActivity() {
         startFit = VideoPrefs.fit(this)
 
         val scroll = ScrollView(this).apply { setBackgroundColor(color(R.color.bg)) }
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(12), dp(20), dp(28)) }
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), 0, dp(16), dp(24)) }
         scroll.addView(root)
-        root.addView(TextView(this).apply {
-            setText(R.string.fit_title)
-            textSize = 24f
-            setTextColor(color(R.color.text_primary))
-            typeface = ResourcesCompat.getFont(context, R.font.aun_sans_bold)
-        })
         status = TextView(this).apply { textSize = 13f; setPadding(0, dp(4), 0, dp(8)) }
         root.addView(status)
         root.addView(body(getString(R.string.fit_how)))
@@ -105,7 +95,9 @@ class ScreenFitActivity : AppCompatActivity() {
         s1.setOnClickListener { step = 2; markStep() }
         s2.setOnClickListener { step = 10; markStep() }
         markStep()
-        steps.addView(s1); steps.addView(s2)
+        steps.isBaselineAligned = false
+        steps.setPadding(0, dp(10), 0, 0)
+        for (s in listOf(s1, s2)) steps.addView(s, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
         grid.addView(steps)
         pad.addView(grid)
         root.addView(pad)
@@ -120,7 +112,7 @@ class ScreenFitActivity : AppCompatActivity() {
         )) {
             val btn = small(getString(label)) { setFit(fit) }
             fitButtons[fit] = btn
-            fits.addView(btn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(4) })
+            fits.addView(btn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
         }
         root.addView(fits)
         root.addView(body(getString(R.string.fit_mode_hint)))
@@ -142,40 +134,26 @@ class ScreenFitActivity : AppCompatActivity() {
             shapeW.setText((cw - l - r).coerceAtLeast(16).toString())
             shapeH.setText((ch - t - b).coerceAtLeast(16).toString())
             saveShape(MatchAspectMode.MANUAL)
-        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(4) })
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
         shapeBtns.addView(small(getString(R.string.fit_shape_save)) { saveShape(MatchAspectMode.MANUAL) },
-            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(4) })
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
         shapeBtns.addView(small(getString(R.string.fit_shape_auto)) { saveShape(MatchAspectMode.AUTO) },
-            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
         root.addView(shapeBtns)
         root.addView(body(getString(R.string.fit_shape_hint)))
 
         // ── Bottom actions
         val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(16), 0, 0) }
         actions.addView(small(getString(R.string.fit_undo)) { undo() },
-            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(4) })
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
         actions.addView(small(getString(R.string.fit_reset)) {
             ScreenMargins.reset(this)
             t = ScreenMargins.top; b = ScreenMargins.bottom; l = ScreenMargins.left; r = ScreenMargins.right
             refresh()
-        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(4) })
-        actions.addView(small(getString(R.string.fit_done)) { finish() },
-            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
         root.addView(actions)
-        root.addView(TextView(this).apply {
-            setText(R.string.fit_more_options)
-            textSize = 13f
-            setTextColor(color(R.color.accent))
-            setPadding(0, dp(18), 0, 0)
-            setOnClickListener { finish() }
-        })
 
-        setContentView(scroll)
-        ViewCompat.setOnApplyWindowInsetsListener(scroll) { v, insets ->
-            val s = insets.getInsets(SafeInsets.BARS)
-            v.setPadding(s.left, s.top, s.right, s.bottom)
-            insets
-        }
+        setScreen(scroll, getString(R.string.fit_title))
         refresh()
     }
 
@@ -305,7 +283,9 @@ class ScreenFitActivity : AppCompatActivity() {
 
     private fun card() = MaterialCardView(this).apply {
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) }
-        radius = dp(18).toFloat()
+        radius = dp(20).toFloat()
+        strokeWidth = 0
+        cardElevation = 0f
         setCardBackgroundColor(color(R.color.surface))
         setContentPadding(dp(10), dp(12), dp(10), dp(12))
     }
@@ -336,6 +316,8 @@ class ScreenFitActivity : AppCompatActivity() {
             text = label
             isAllCaps = false
             textSize = 13f
+            maxLines = 3
+            setPadding(dp(6), paddingTop, dp(6), paddingBottom)
             setOnClickListener { onClick() }
         }
 

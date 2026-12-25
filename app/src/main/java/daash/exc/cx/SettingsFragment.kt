@@ -326,13 +326,13 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
 
     // ---- Folded sections ----
 
-    private class Section(val header: TextView, val body: View, val title: String, val summary: () -> String)
+    private class Section(val header: TextView, val body: View, val title: String, val icon: Int, val summary: () -> String)
     private val sections = ArrayList<Section>()
 
     private fun setupSections() {
-        fun section(header: Int, body: Int, summary: () -> String) {
+        fun section(header: Int, body: Int, icon: Int = 0, summary: () -> String) {
             val h = findViewById<TextView>(header)
-            val s = Section(h, findViewById(body), h.text.toString(), summary)
+            val s = Section(h, findViewById(body), h.text.toString(), icon, summary)
             sections += s
             h.setOnClickListener { setOpen(s, s.body.visibility != View.VISIBLE) }
             // TalkBack: announce "expanded / collapsed" and offer the matching action.
@@ -355,15 +355,15 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
                 }
             })
         }
-        section(R.id.sec_connection_header, R.id.sec_connection_body) {
+        section(R.id.sec_connection_header, R.id.sec_connection_body, R.drawable.ic_wifi) {
             getString(if (AppSettings.autoConnect(act)) R.string.setup_connection_auto else R.string.setup_connection_manual)
         }
-        section(R.id.sec_screen_header, R.id.sec_screen_body) {
-            getString(VideoPrefs.get(act).labelRes) + "\n" + getString(VideoPrefs.fit(act).labelRes)
+        section(R.id.sec_screen_header, R.id.sec_screen_body, R.drawable.ic_monitor) {
+            getString(VideoPrefs.get(act).labelRes)
         }
-        section(R.id.sec_power_header, R.id.sec_power_body) { getString(VideoPrefs.power(act).labelRes) }
-        section(R.id.sec_ride_header, R.id.sec_ride_body) { getString(R.string.setup_ride_sub) }
-        section(R.id.advanced_header, R.id.advanced_body) { getString(R.string.setup_advanced_sub) }
+        section(R.id.sec_power_header, R.id.sec_power_body, R.drawable.ic_battery_charging) { getString(VideoPrefs.power(act).labelRes) }
+        section(R.id.sec_ride_header, R.id.sec_ride_body, R.drawable.ic_map) { getString(R.string.setup_ride_sub) }
+        section(R.id.advanced_header, R.id.advanced_body, R.drawable.ic_settings) { getString(R.string.setup_advanced_sub) }
         section(R.id.sec_compat_header, R.id.sec_compat_body) {
             getString(R.string.setup_bike_profile) + ": " + ProfilePrefs.get(act).shortLabel
         }
@@ -375,12 +375,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         fun link(id: Int, icon: Int, title: Int, sub: Int, open: () -> Unit) = findViewById<TextView>(id).let {
             paintHeader(it, getString(title), getString(sub))
             it.setOnClickListener { open() }
-            val size = (22 * resources.displayMetrics.density).toInt()
-            fun picture(res: Int, color: Int) = androidx.appcompat.content.res.AppCompatResources.getDrawable(act, res)!!.mutate().apply {
-                setTint(act.getColor(color)); setBounds(0, 0, size, size)
-            }
-            it.compoundDrawablePadding = (16 * resources.displayMetrics.density).toInt()
-            it.setCompoundDrawablesRelative(picture(icon, R.color.accent), null, picture(R.drawable.ic_chevron_right, R.color.text_secondary), null)
+            rowIcons(it, icon, R.drawable.ic_chevron_right)
         }
         link(R.id.setup_guide, R.drawable.ic_check_circle, R.string.setup_guide, R.string.setup_start_ready) { OnboardingActivity.start(act, again = true) }
         link(R.id.setup_bikes, R.drawable.ic_motorbike, R.string.settings_bikes, R.string.more_garage_sub) { GarageActivity.start(act) }
@@ -401,9 +396,17 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
     private fun paintSection(s: Section) {
         val open = s.body.visibility == View.VISIBLE
         paintHeader(s.header, s.title, if (open) "" else s.summary())
-        s.header.setCompoundDrawablesRelativeWithIntrinsicBounds(
-            0, 0, if (open) R.drawable.ic_expand_less else R.drawable.ic_expand_more, 0,
-        )
+        rowIcons(s.header, s.icon, if (open) R.drawable.ic_chevron_up else R.drawable.ic_chevron_down)
+    }
+
+    /** [lead] in the accent colour before the text (0 = none), and the arrow that says what a tap does. */
+    private fun rowIcons(v: TextView, lead: Int, arrow: Int, leadColor: Int = R.color.accent) {
+        val dp = resources.displayMetrics.density
+        fun picture(res: Int, color: Int) = androidx.appcompat.content.res.AppCompatResources.getDrawable(act, res)!!.mutate().apply {
+            setTint(act.getColor(color)); setBounds(0, 0, (22 * dp).toInt(), (22 * dp).toInt())
+        }
+        v.compoundDrawablePadding = (16 * dp).toInt()
+        v.setCompoundDrawablesRelative(if (lead == 0) null else picture(lead, leadColor), null, picture(arrow, R.color.text_secondary), null)
     }
 
     /** Title, with a smaller grey line under it. */
@@ -566,6 +569,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
 
     private fun refresh() {
         paintHeader(findViewById(R.id.setup_guide), getString(R.string.setup_guide), getString(if (basicsReady()) R.string.setup_start_ready else R.string.setup_start_missing))
+        rowIcons(findViewById(R.id.setup_guide), if (basicsReady()) R.drawable.ic_check_circle else R.drawable.ic_alert_triangle, R.drawable.ic_chevron_right, if (basicsReady()) R.color.accent else R.color.status_busy)
 
         val resumeOk = SetupHelper.canAutoResume(act)
         resumeBtn.text = if (resumeOk) getString(R.string.setup_seamless_resume_enabled)

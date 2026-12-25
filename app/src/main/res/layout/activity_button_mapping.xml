@@ -16,15 +16,6 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/buttons_button_mapping"
-            android:textColor="@color/text_primary"
-            android:textSize="26sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:text="@string/buttons_choose_what_each_handlebar_gesture_does_in_andro"
             android:textColor="@color/text_secondary"
@@ -69,13 +60,8 @@
                 android:orientation="vertical">
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/buttons_remote_pad"
-                    android:textAllCaps="true"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp"
-                    android:letterSpacing="0.08" />
+                    style="@style/CardTitle"
+                    android:text="@string/buttons_remote_pad" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -131,14 +117,11 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
+                android:orientation="vertical">
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/ext_control_title"
-                    android:textAppearance="?attr/textAppearanceTitleMedium" />
+                    style="@style/CardTitle"
+                    android:text="@string/ext_control_title" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -207,13 +190,8 @@
                 android:orientation="vertical">
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/buttons_your_left_switch_cluster"
-                    android:textColor="@color/text_secondary"
-                    android:textAllCaps="true"
-                    android:textSize="12sp"
-                    android:letterSpacing="0.08" />
+                    style="@style/CardTitle"
+                    android:text="@string/buttons_your_left_switch_cluster" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -272,13 +250,8 @@
                 android:orientation="vertical">
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/buttons_gestures"
-                    android:textColor="@color/text_secondary"
-                    android:textAllCaps="true"
-                    android:textSize="12sp"
-                    android:letterSpacing="0.08" />
+                    style="@style/CardTitle"
+                    android:text="@string/buttons_gestures" />
 
                 <LinearLayout
                     android:id="@+id/mapping_container"
@@ -310,13 +283,8 @@
                 android:orientation="vertical">
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/buttons_saved_places"
-                    android:textColor="@color/text_secondary"
-                    android:textAllCaps="true"
-                    android:textSize="12sp"
-                    android:letterSpacing="0.08" />
+                    style="@style/CardTitle"
+                    android:text="@string/buttons_saved_places" />
 
                 <TextView
                     android:layout_width="match_parent"

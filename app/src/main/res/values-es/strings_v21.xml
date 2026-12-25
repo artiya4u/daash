@@ -42,8 +42,6 @@
     <string name="fit_shape_saved_next">Guardado: se aplicará en la próxima conexión</string>
     <string name="fit_undo">Deshacer</string>
     <string name="fit_reset">Valores de la moto</string>
-    <string name="fit_done">Listo</string>
-    <string name="fit_more_options">La resolución y los márgenes están en Ajustes → Avanzado → Compatibilidad con el cuadro</string>
     <string name="bt_trigger_channel">Moto detectada</string>
     <string name="bt_trigger_title">%1$s encendida</string>
     <string name="bt_trigger_text">Toca para conectar con el cuadro</string>

@@ -22,7 +22,6 @@
     <string name="about_view_license_notice">Veure LICÈNCIA I AVÍS</string>
     <string name="about_credits_2">Crèdits</string>
     <string name="about_disclaimer_2">Exempció de responsabilitat</string>
-    <string name="about_done">Fet</string>
     <string name="buttons_button_mapping">Mapatge de botons</string>
     <string name="buttons_choose_what_each_handlebar_gesture_does_in_andro">Trieu què fa cada gest del manillar a Android Auto. Els canvis s\'apliquen a la següent pulsació; no cal tornar a connectar-se. Requereix que el telèfon estigui aparellat amb la moto mitjançant Bluetooth.</string>
     <string name="buttons_bt_status_placeholder">Bluetooth: …</string>
@@ -123,7 +122,6 @@
     <string name="main_connect">Connecta</string>
     <string name="main_mirror">Mirall</string>
     <string name="main_stop">Atura</string>
-    <string name="main_trip">Viatge</string>
     <string name="main_logs">Registres</string>
     <string name="main_search_a_place_or_address">Cerca un lloc o adreça…</string>
     <string name="main_go">Vés</string>

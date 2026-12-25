@@ -42,8 +42,6 @@
     <string name="fit_shape_saved_next">Desat: s\'aplicarà a la propera connexió</string>
     <string name="fit_undo">Desfer</string>
     <string name="fit_reset">Valors de la moto</string>
-    <string name="fit_done">Fet</string>
-    <string name="fit_more_options">La resolució i els marges són a Ajustos → Avançat → Compatibilitat amb el quadre</string>
     <string name="bt_trigger_channel">Moto detectada</string>
     <string name="bt_trigger_title">%1$s engegada</string>
     <string name="bt_trigger_text">Toca per connectar amb el quadre</string>

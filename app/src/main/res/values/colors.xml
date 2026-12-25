@@ -21,6 +21,9 @@
     <!-- Edge of what can be pressed -->
     <color name="control_outline">#717B85</color>
 
+    <!-- Over what is being pressed -->
+    <color name="press">#14FFFFFF</color>
+
     <!-- Text -->
     <color name="text_primary">#F4F6F8</color>
     <color name="text_secondary">#A9B1BA</color>

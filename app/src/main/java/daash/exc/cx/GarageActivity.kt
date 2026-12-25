@@ -13,11 +13,9 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.core.view.ViewCompat
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
@@ -48,13 +46,7 @@ class GarageActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContentView(R.layout.activity_garage)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.garage_root)) { v, insets ->
-            val b = insets.getInsets(SafeInsets.BARS)
-            v.setPadding(b.left, b.top, b.right, b.bottom)
-            insets
-        }
+        setScreen(R.layout.activity_garage, getString(R.string.garage_garage))
         container = findViewById(R.id.garage_container)
         empty = findViewById(R.id.garage_empty)
         findViewById<View>(R.id.garage_scan).setOnClickListener {
@@ -88,10 +80,12 @@ class GarageActivity : AppCompatActivity() {
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = dp(10) }
-            radius = dp(18).toFloat()
+            radius = dp(20).toFloat()
             setCardBackgroundColor(ContextCompat.getColor(this@GarageActivity, R.color.surface))
-            setContentPadding(dp(14), dp(12), dp(14), dp(12))
+            setContentPadding(dp(16), dp(14), dp(16), dp(14))
             isClickable = true
+            strokeWidth = 0
+            cardElevation = 0f
             if (isActive) {
                 strokeWidth = dp(2)
                 strokeColor = ContextCompat.getColor(this@GarageActivity, R.color.accent)
@@ -104,12 +98,12 @@ class GarageActivity : AppCompatActivity() {
             gravity = Gravity.CENTER_VERTICAL
         }
 
-        row.addView(iconView(this, R.drawable.ic_motorbike, getColor(R.color.accent)), LinearLayout.LayoutParams(dp(24), dp(24)).apply { marginStart = dp(6) })
+        row.addView(iconView(this, R.drawable.ic_motorbike, getColor(R.color.accent)), LinearLayout.LayoutParams(dp(24), dp(24)))
 
         val col = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-                .apply { marginStart = dp(14) }
+                .apply { marginStart = dp(16) }
         }
         col.addView(TextView(this).apply {
             text = bike.name

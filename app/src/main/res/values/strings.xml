@@ -22,7 +22,6 @@
     <string name="about_view_license_notice">View licence and notices</string>
     <string name="about_credits_2">Credits</string>
     <string name="about_disclaimer_2">Disclaimer</string>
-    <string name="about_done">Done</string>
     <string name="buttons_button_mapping">Button mapping</string>
     <string name="buttons_choose_what_each_handlebar_gesture_does_in_andro">Choose what each handlebar button does in Android Auto. Changes work straight away. Your phone must be paired with the bike over Bluetooth.</string>
     <string name="buttons_bt_status_placeholder">Bluetooth: …</string>
@@ -123,7 +122,6 @@
     <string name="main_connect">Connect</string>
     <string name="main_mirror">Mirror phone</string>
     <string name="main_stop">Stop</string>
-    <string name="main_trip">Trip</string>
     <string name="main_logs">Logs</string>
     <string name="main_search_a_place_or_address">Search a place or address…</string>
     <string name="main_go">Go</string>

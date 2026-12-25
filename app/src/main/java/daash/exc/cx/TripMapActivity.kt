@@ -10,10 +10,8 @@ import android.os.Bundle
 import android.view.View
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.core.view.ViewCompat
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.SupportMapFragment
@@ -49,13 +47,7 @@ class TripMapActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContentView(R.layout.activity_trip_map)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.trip_map_root)) { v, insets ->
-            val b = insets.getInsets(SafeInsets.BARS)
-            v.setPadding(b.left, b.top, b.right, b.bottom)
-            insets
-        }
+        setScreen(R.layout.activity_trip_map, "", R.id.map_delete, R.id.map_share)
 
         if (intent.getBooleanExtra(EXTRA_ALL, false)) {
             withMap { showAll() }
@@ -69,7 +61,7 @@ class TripMapActivity : AppCompatActivity() {
             return
         }
 
-        findViewById<TextView>(R.id.map_title).text = TripNames.title(this, trip)
+        findViewById<TextView>(R.id.screen_title).text = TripNames.title(this, trip)
         findViewById<TextView>(R.id.map_stats).text =
             "${trip.distanceText()} · ${trip.durationText()} · avg ${trip.avgKmh} · max ${trip.maxKmh} km/h\n" +
             getString(R.string.map_speed_legend)
@@ -77,12 +69,12 @@ class TripMapActivity : AppCompatActivity() {
         withMap { renderRoute(trip) }
         findViewById<MaterialButton>(R.id.map_share).apply {
             visibility = View.VISIBLE
-            icon(R.drawable.ic_upload)
+            iconOnly(R.drawable.ic_upload)
             setOnClickListener { TripGpx.share(this@TripMapActivity, trip) }
         }
         findViewById<MaterialButton>(R.id.map_delete).apply {
             visibility = View.VISIBLE
-            icon(R.drawable.ic_trash_2)
+            iconOnly(R.drawable.ic_trash_2)
             setOnClickListener { confirmDelete(trip) }
         }
     }
@@ -146,7 +138,7 @@ class TripMapActivity : AppCompatActivity() {
     // ---------------------------------------------------------------- everything I've ridden
 
     private fun showAll() {
-        findViewById<TextView>(R.id.map_title).setText(R.string.all_rides_title)
+        findViewById<TextView>(R.id.screen_title).setText(R.string.all_rides_title)
         findViewById<TextView>(R.id.map_stats).setText(R.string.trips_loading_all)
         findViewById<View>(R.id.map_controls).visibility = View.VISIBLE
         mapOf<Int, () -> Unit>(

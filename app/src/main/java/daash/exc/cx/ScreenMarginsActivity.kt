@@ -8,9 +8,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.SeekBar
 import android.widget.TextView
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
 import com.google.android.material.button.MaterialButton
 
 /** Dedicated page to set top / bottom / left / right dash insets independently. */
@@ -20,13 +18,7 @@ class ScreenMarginsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContentView(R.layout.activity_screen_margins)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.margins_root)) { v, insets ->
-            val b = insets.getInsets(SafeInsets.BARS)
-            v.setPadding(b.left, b.top, b.right, b.bottom)
-            insets
-        }
+        setScreen(R.layout.activity_screen_margins, getString(R.string.margins_screen_margins))
 
         AppSettings.applyToHolder(this)
         ScreenMargins.load(this)
@@ -42,7 +34,6 @@ class ScreenMarginsActivity : AppCompatActivity() {
             syncFromPrefs()
             refreshSummary()
         }
-        findViewById<MaterialButton>(R.id.btn_margins_done).setOnClickListener { finish() }
     }
 
     private fun bind(seekId: Int, valueId: Int, current: () -> Int) {
