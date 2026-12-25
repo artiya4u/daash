@@ -1,6 +1,6 @@
 # Translations
 
-The app follows the **phone language** (and Android 13+ *Settings → Apps → DAASH → Language*).
+The app follows the **phone language**, unless another is chosen in its Settings tab, under **Language** (on Android 13+ also in *Settings → Apps → DAASH → Language*).
 
 It comes in five languages:
 
@@ -23,7 +23,7 @@ Missing keys fall back to English automatically.
 
 ## Adding a new language
 
-1. Add `<locale android:name="xx"/>` in `app/src/main/res/xml/locales_config.xml`.
+1. Add `<locale android:name="xx"/>` in `app/src/main/res/xml/locales_config.xml`, and its name in `Language.kt`.
 2. Copy `values/strings.xml` → `values-xx/strings.xml` and translate.
 3. Mention the new locale in the PR description.
 

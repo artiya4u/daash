@@ -58,7 +58,7 @@
     <string name="power_saver">ประหยัดแบต</string>
     <string name="power_lowest">ประหยัดสุด</string>
     <string name="set_bike">รถ</string>
-    <string name="set_help">ช่วยเหลือ</string>
+    <string name="set_help">แอป</string>
     <string name="set_handlebar_aa">ควบคุม Android Auto</string>
     <string name="set_handlebar_music">คุมเพลง</string>
     <string name="set_adjust_sub">ขอบ ความพอดี และสัดส่วนภาพ</string>
@@ -106,4 +106,6 @@
     <string name="list_close">ปิดรายการ</string>
     <string name="speed_volume_level">เพิ่มเสียงแค่ไหน</string>
     <string name="design_classic_for">มาตรวัดความเร็วแบบเข็มทรงกลม กับนาฬิกาเข็ม</string>
+    <string name="set_language">ภาษา</string>
+    <string name="set_language_phone">ตามมือถือ</string>
 </resources>

@@ -59,7 +59,7 @@
     <string name="power_saver">Estalviar bateria</string>
     <string name="power_lowest">Estalviar al màxim</string>
     <string name="set_bike">Moto</string>
-    <string name="set_help">Ajuda</string>
+    <string name="set_help">Aplicació</string>
     <string name="set_handlebar_aa">Controlen Android Auto</string>
     <string name="set_handlebar_music">Controlen la música</string>
     <string name="set_adjust_sub">Vores, ajust i forma</string>
@@ -107,4 +107,6 @@
     <string name="list_close">Tanca la llista</string>
     <string name="speed_volume_level">Quant puja</string>
     <string name="design_classic_for">Un velocímetre rodó amb agulla i un rellotge d\'agulles</string>
+    <string name="set_language">Idioma</string>
+    <string name="set_language_phone">El del mòbil</string>
 </resources>

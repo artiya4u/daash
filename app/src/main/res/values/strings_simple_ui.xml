@@ -59,7 +59,7 @@
     <string name="power_saver">Save battery</string>
     <string name="power_lowest">Save the most</string>
     <string name="set_bike">Bike</string>
-    <string name="set_help">Help</string>
+    <string name="set_help">App</string>
     <string name="set_handlebar_aa">Control Android Auto</string>
     <string name="set_handlebar_music">Control the music</string>
     <string name="set_adjust_sub">Edges, fit and shape</string>
@@ -107,4 +107,6 @@
     <string name="list_close">Close the list</string>
     <string name="speed_volume_level">How much louder</string>
     <string name="design_classic_for">A round speedometer with a needle, and a clock with hands</string>
+    <string name="set_language">Language</string>
+    <string name="set_language_phone">Same as the phone</string>
 </resources>

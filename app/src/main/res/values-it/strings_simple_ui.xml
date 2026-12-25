@@ -59,7 +59,7 @@
     <string name="power_saver">Risparmia batteria</string>
     <string name="power_lowest">Risparmia al massimo</string>
     <string name="set_bike">Moto</string>
-    <string name="set_help">Aiuto</string>
+    <string name="set_help">App</string>
     <string name="set_handlebar_aa">Controllano Android Auto</string>
     <string name="set_handlebar_music">Controllano la musica</string>
     <string name="set_adjust_sub">Bordi, adattamento e forma</string>
@@ -107,4 +107,6 @@
     <string name="list_close">Chiudi l\'elenco</string>
     <string name="speed_volume_level">Quanto aumenta</string>
     <string name="design_classic_for">Un tachimetro rotondo con la lancetta e un orologio analogico</string>
+    <string name="set_language">Lingua</string>
+    <string name="set_language_phone">Quella del telefono</string>
 </resources>

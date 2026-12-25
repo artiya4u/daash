@@ -52,9 +52,9 @@ data class Trip(
 
         internal fun hoursAndMinutes(ms: Long): Pair<Int, Int> = (ms / 60_000).toInt().let { it / 60 to it % 60 }
 
-        private val DAY_FMT = SimpleDateFormat("EEE d MMM", Locale.getDefault())
-        private val MONTH_FMT = SimpleDateFormat("LLLL yyyy", Locale.getDefault())
-        private val DATE_FMT = SimpleDateFormat("EEE d MMM yyyy", Locale.getDefault())
-        private val TIME_FMT = SimpleDateFormat("HH:mm", Locale.getDefault())
+        private val DAY_FMT get() = SimpleDateFormat("EEE d MMM", Locale.getDefault())
+        private val MONTH_FMT get() = SimpleDateFormat("LLLL yyyy", Locale.getDefault())
+        private val DATE_FMT get() = SimpleDateFormat("EEE d MMM yyyy", Locale.getDefault())
+        private val TIME_FMT get() = SimpleDateFormat("HH:mm", Locale.getDefault())
     }
 }

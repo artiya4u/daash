@@ -4,7 +4,6 @@ package cx.exc.daash
 
 import android.content.Context
 import android.content.res.Configuration
-import android.content.res.Resources
 import androidx.annotation.StringRes
 
 /**
@@ -23,7 +22,7 @@ internal object AaMenu {
     private fun words(ctx: Context): Array<String> {
         val menus = try {
             // The phone's language, not DAASH's: that is the one Android Auto uses.
-            val phone = Configuration().apply { setLocales(Resources.getSystem().configuration.locales) }
+            val phone = Configuration().apply { setLocales(Language.ofPhone(ctx)) }
             ctx.createPackageContext(SetupHelper.GEARHEAD_PACKAGE, 0).createConfigurationContext(phone).resources
         } catch (_: Exception) { null }
         return names.map { (key, english) ->

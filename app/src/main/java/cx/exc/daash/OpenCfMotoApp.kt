@@ -10,6 +10,7 @@ class OpenCfMotoApp : Application() {
     override fun onCreate() {
         super.onCreate()
         stringsFrom = this
+        Language.applyOld(this)
         try {
             LogBus.includeSecrets = AppSettings.includeSecretsInLogs(this)
         } catch (_: Exception) {
@@ -35,5 +36,10 @@ class OpenCfMotoApp : Application() {
         AppHttp.init(this)
         ConnectSound.init(this)
         ConnectWidget.init(this)
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        Language.applyOld(this)
     }
 }
