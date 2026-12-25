@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Setup guide: the bike's cockpit, with download on the dash. -->
+<!-- Setup guide: the bike's screen, with download on it. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="200dp" android:height="140dp" android:viewportWidth="160" android:viewportHeight="112">
-    <path android:pathData="M20,74L30,76L52,99H108L130,76L140,74" android:strokeColor="#3A424D" android:strokeWidth="6" android:strokeLineCap="round" android:strokeLineJoin="round" />
-    <path android:pathData="M7,71L19,73.5" android:strokeColor="#7DB2FF" android:strokeWidth="11" android:strokeLineCap="round" android:strokeLineJoin="round" />
-    <path android:pathData="M153,71L141,73.5" android:strokeColor="#7DB2FF" android:strokeWidth="11" android:strokeLineCap="round" android:strokeLineJoin="round" />
-    <path android:pathData="M80,82V98" android:strokeColor="#3A424D" android:strokeWidth="12" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    android:width="94dp" android:height="74dp" android:viewportWidth="94" android:viewportHeight="74">
+    <group android:translateX="-33" android:translateY="-5">
     <path android:pathData="M48,8h64a12,12 0 0,1 12,12v44a12,12 0 0,1 -12,12h-64a12,12 0 0,1 -12,-12v-44a12,12 0 0,1 12,-12z" android:fillColor="#14181D" />
-    <path android:pathData="M48,8h64a12,12 0 0,1 12,12v44a12,12 0 0,1 -12,12h-64a12,12 0 0,1 -12,-12v-44a12,12 0 0,1 12,-12z" android:strokeColor="#7DB2FF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M48,8h64a12,12 0 0,1 12,12v44a12,12 0 0,1 -12,12h-64a12,12 0 0,1 -12,-12v-44a12,12 0 0,1 12,-12z" android:strokeColor="#4DA3FF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" />
     <path android:pathData="M80,22V50" android:strokeColor="#FFFFFF" android:strokeWidth="7" android:strokeLineCap="round" android:strokeLineJoin="round" />
     <path android:pathData="M67,39L80,52L93,39" android:strokeColor="#FFFFFF" android:strokeWidth="7" android:strokeLineCap="round" android:strokeLineJoin="round" />
     <path android:pathData="M62,63H98" android:strokeColor="#FFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    </group>
 </vector>

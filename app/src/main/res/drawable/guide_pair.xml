@@ -1,13 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Setup guide: the bike's cockpit, with a QR code on the dash. -->
+<!-- Setup guide: the bike's screen, with a QR code on it. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="200dp" android:height="140dp" android:viewportWidth="160" android:viewportHeight="112">
-    <path android:pathData="M20,74L30,76L52,99H108L130,76L140,74" android:strokeColor="#3A424D" android:strokeWidth="6" android:strokeLineCap="round" android:strokeLineJoin="round" />
-    <path android:pathData="M7,71L19,73.5" android:strokeColor="#7DB2FF" android:strokeWidth="11" android:strokeLineCap="round" android:strokeLineJoin="round" />
-    <path android:pathData="M153,71L141,73.5" android:strokeColor="#7DB2FF" android:strokeWidth="11" android:strokeLineCap="round" android:strokeLineJoin="round" />
-    <path android:pathData="M80,82V98" android:strokeColor="#3A424D" android:strokeWidth="12" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    android:width="94dp" android:height="74dp" android:viewportWidth="94" android:viewportHeight="74">
+    <group android:translateX="-33" android:translateY="-5">
     <path android:pathData="M48,8h64a12,12 0 0,1 12,12v44a12,12 0 0,1 -12,12h-64a12,12 0 0,1 -12,-12v-44a12,12 0 0,1 12,-12z" android:fillColor="#14181D" />
-    <path android:pathData="M48,8h64a12,12 0 0,1 12,12v44a12,12 0 0,1 -12,12h-64a12,12 0 0,1 -12,-12v-44a12,12 0 0,1 12,-12z" android:strokeColor="#7DB2FF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M48,8h64a12,12 0 0,1 12,12v44a12,12 0 0,1 -12,12h-64a12,12 0 0,1 -12,-12v-44a12,12 0 0,1 12,-12z" android:strokeColor="#4DA3FF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" />
     <path android:pathData="M61.5,22.5h13v13h-13z" android:strokeColor="#FFFFFF" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round" />
     <path android:pathData="M65.5,26.5h5v5h-5z" android:fillColor="#FFFFFF" />
     <path android:pathData="M85.5,22.5h13v13h-13z" android:strokeColor="#FFFFFF" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round" />
@@ -15,4 +12,5 @@
     <path android:pathData="M61.5,46.5h13v13h-13z" android:strokeColor="#FFFFFF" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round" />
     <path android:pathData="M65.5,50.5h5v5h-5z" android:fillColor="#FFFFFF" />
     <path android:pathData="M83,44h6v6h-6zM95,44h6v6h-6zM89,50h6v6h-6zM83,56h6v6h-6zM95,56h6v6h-6z" android:fillColor="#FFFFFF" />
+    </group>
 </vector>
