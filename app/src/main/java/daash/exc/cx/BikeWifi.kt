@@ -226,9 +226,11 @@ object BikeWifi {
                         // The whole wait went by: Android's own question was left open.
                         tookMs > FIRST_JOIN_TIMEOUT_MS * 2 / 3 -> ConnectionState.set(Phase.ERROR, ctx.getString(R.string.conn_detail_wifi_picker))
                         // It is there but doesn't let the phone in (25 Dec 2026: a phone whose Wi‑Fi was stuck until restarted).
+                        // Only when a scan really saw the bike: "unknown" (null) is most often a bike that is off or far away.
                         ++quickFailures >= STUCK_AFTER -> {
-                            logCb?.invoke("[WIFI] $quickFailures quick failures in a row with the bike's Wi‑Fi in range")
-                            ConnectionState.set(Phase.JOINING_WIFI, ctx.getString(R.string.conn_wifi_stuck))
+                            logCb?.invoke("[WIFI] $quickFailures failures in a row, bike's Wi‑Fi ${if (inRange == true) "in range" else "not seen"}")
+                            val advice = if (inRange == true) R.string.conn_wifi_stuck else R.string.conn_detail_bike_wifi_not_found
+                            ConnectionState.set(Phase.JOINING_WIFI, ctx.getString(advice))
                         }
                     }
                 } catch (_: Exception) {
