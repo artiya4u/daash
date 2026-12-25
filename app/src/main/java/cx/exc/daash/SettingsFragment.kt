@@ -10,6 +10,10 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
     /** Drawn again on every return, so the values are always the current ones. */
     override fun onResume() {
         super.onResume()
+        draw()
+    }
+
+    private fun draw() {
         val act = requireActivity()
         fun open(page: SettingsPage): () -> Unit = { SettingsPageActivity.start(act, page) }
         val ready = SetupHelper.isAndroidAutoInstalled(act) && SetupHelper.permissionsGranted(act)
@@ -26,7 +30,13 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             group(R.string.tab_dash) {
                 row(R.drawable.ic_crosshair, R.string.fit_title, getString(R.string.set_adjust_sub)) { ScreenFitActivity.start(act) }
                 row(R.drawable.ic_dash, R.string.setup_screen_display, getString(VideoPrefs.get(act).labelRes), open = open(SettingsPage.PICTURE))
-                row(R.drawable.ic_battery_charging, R.string.setup_battery_power, getString(VideoPrefs.power(act).labelRes), open = open(SettingsPage.BATTERY))
+                choice(R.drawable.ic_battery_charging, R.string.setup_battery_power,
+                    PowerMode.entries.map { getString(it.labelRes) }, VideoPrefs.power(act).ordinal) {
+                    val mode = PowerMode.entries[it]
+                    VideoPrefs.setPower(act, mode)
+                    AaVideoBridge.pipeline?.setFrameCap(mode.fps)   // live, if connected
+                    draw()
+                }
             }
             group(R.string.tab_ride) {
                 row(R.drawable.ic_map, R.string.extras_section, getString(R.string.setup_ride_sub), open = open(SettingsPage.RIDES))

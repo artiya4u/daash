@@ -40,12 +40,12 @@ enum class ScreenFit(val label: String, @StringRes val labelRes: Int) {
  * [SMOOTH] adapts ([AdaptiveVideoController]): it steps down as the phone heats up and recovers as it cools. In the
  * others the rate is fixed.
  */
-enum class PowerMode(val fps: Int, @StringRes val labelRes: Int, @StringRes val descRes: Int) {
-    SMOOTH(30, R.string.power_smooth, R.string.power_smooth_desc),
+enum class PowerMode(val fps: Int, @StringRes val labelRes: Int) {
+    SMOOTH(30, R.string.power_smooth),
     /** What riders had as "24 fps", which really gave about 16 (see [FramePacer]). */
-    BALANCED(15, R.string.power_balanced, R.string.power_balanced_desc),
-    SAVER(10, R.string.power_saver, R.string.power_saver_desc),
-    LOWEST(5, R.string.power_lowest, R.string.power_lowest_desc),
+    BALANCED(15, R.string.power_balanced),
+    SAVER(10, R.string.power_saver),
+    LOWEST(5, R.string.power_lowest),
 }
 
 /**

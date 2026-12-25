@@ -54,15 +54,10 @@
     <string name="design_route_for">El próximo giro, a qué distancia está y el nombre de la vía, de Google Maps</string>
     <string name="design_tour_for">Para viajes largos: cuánto llevas conduciendo, luz y batería del móvil que quedan</string>
     <string name="design_route_reconnect">Los giros se verán la próxima vez que conectes</string>
-    <string name="power_intro">Cuanto más fluida es la imagen del cuadro, más batería gasta el móvil. El panel de datos de DAASH gasta poca con cualquiera de estas opciones.</string>
     <string name="power_smooth">Fluida</string>
-    <string name="power_smooth_desc">El mapa se mueve con fluidez. Es la que más batería gasta, y baja el ritmo sola si el móvil se calienta.</string>
     <string name="power_balanced">Equilibrada</string>
-    <string name="power_balanced_desc">Lo bastante fluida para ir en moto, sin calentar el móvil. Recomendada.</string>
     <string name="power_saver">Ahorrar batería</string>
-    <string name="power_saver_desc">El mapa avanza a pequeños pasos. El móvil se calienta menos.</string>
     <string name="power_lowest">Ahorrar al máximo</string>
-    <string name="power_lowest_desc">El mapa va a saltos y responde lento al tacto. Para cuando queda poca batería.</string>
     <string name="set_bike">Moto</string>
     <string name="set_help">Ayuda</string>
     <string name="set_handlebar_aa">Controlan Android Auto</string>

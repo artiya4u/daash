@@ -15,7 +15,7 @@ import androidx.annotation.StringRes
 import androidx.core.content.res.ResourcesCompat
 import com.google.android.material.button.MaterialButton
 
-/** Fills [into] with groups of rows: icon, title, current value, and an arrow, because every row opens a page. */
+/** Fills [into] with groups of rows: icon, title, current value, and an arrow: to the side for a page, down for a menu. */
 internal class SettingsList(private val into: LinearLayout) {
     private val ctx = into.context
     private lateinit var card: LinearLayout
@@ -49,9 +49,13 @@ internal class SettingsList(private val into: LinearLayout) {
     }
 
     fun row(@DrawableRes icon: Int, @StringRes title: Int, value: CharSequence, @ColorRes tint: Int = R.color.accent, open: () -> Unit) =
-        row(icon, ctx.getString(title), value, tint, open)
+        row(icon, ctx.getString(title), value, tint) { open() }
 
-    fun row(@DrawableRes icon: Int, title: String, value: CharSequence, @ColorRes tint: Int = R.color.accent, open: () -> Unit) {
+    /** A row whose options float over it when it is tapped. */
+    fun choice(@DrawableRes icon: Int, @StringRes title: Int, options: List<String>, current: Int, pick: (Int) -> Unit) =
+        row(icon, ctx.getString(title), options[current], arrow = R.drawable.ic_chevron_down) { ChoiceMenu.show(it, options, current, pick) }
+
+    fun row(@DrawableRes icon: Int, title: String, value: CharSequence, @ColorRes tint: Int = R.color.accent, @DrawableRes arrow: Int = R.drawable.ic_chevron_right, open: (View) -> Unit) {
         line(54)
         card.addView(LinearLayout(ctx).apply {
             gravity = Gravity.CENTER_VERTICAL
@@ -64,8 +68,8 @@ internal class SettingsList(private val into: LinearLayout) {
                 addView(text(title, 16f, R.color.text_primary))
                 if (value.isNotBlank()) addView(text(value, 14f, R.color.text_secondary))
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(16); marginEnd = dp(8) })
-            addView(iconView(ctx, R.drawable.ic_chevron_right, ctx.getColor(R.color.text_secondary)), LinearLayout.LayoutParams(dp(20), dp(20)))
-            setOnClickListener { open() }
+            addView(iconView(ctx, arrow, ctx.getColor(R.color.text_secondary)), LinearLayout.LayoutParams(dp(20), dp(20)))
+            setOnClickListener { open(it) }
         }, margins())
     }
 

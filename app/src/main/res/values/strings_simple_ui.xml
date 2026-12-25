@@ -54,15 +54,10 @@
     <string name="design_route_for">The next turn, how far it is and the road\'s name, from Google Maps</string>
     <string name="design_tour_for">For long rides: how long you\'ve been riding, daylight and phone battery left</string>
     <string name="design_route_reconnect">Turns will show the next time you connect</string>
-    <string name="power_intro">The smoother the picture on the dash, the more battery the phone uses. DAASH\'s own dashboard uses little with any of these.</string>
     <string name="power_smooth">Smooth</string>
-    <string name="power_smooth_desc">The map moves smoothly. Uses the most battery, and slows down by itself if the phone gets hot.</string>
     <string name="power_balanced">Balanced</string>
-    <string name="power_balanced_desc">Smooth enough for riding, without heating the phone. Recommended.</string>
     <string name="power_saver">Save battery</string>
-    <string name="power_saver_desc">The map moves in small steps. The phone stays cooler.</string>
     <string name="power_lowest">Save the most</string>
-    <string name="power_lowest_desc">The map jumps and is slow to touch. For when the phone is running low.</string>
     <string name="set_bike">Bike</string>
     <string name="set_help">Help</string>
     <string name="set_handlebar_aa">Control Android Auto</string>

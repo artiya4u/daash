@@ -27,7 +27,6 @@ enum class SettingsPage(@StringRes val title: Int, @LayoutRes val layout: Int) {
     CONNECTION(R.string.setup_sec_connection, R.layout.page_connection),
     HANDLEBAR(R.string.setup_handlebar, R.layout.page_handlebar),
     PICTURE(R.string.setup_screen_display, R.layout.page_picture),
-    BATTERY(R.string.setup_battery_power, R.layout.page_battery),
     RIDES(R.string.extras_section, R.layout.page_rides),
     VOLUME(R.string.speed_volume_title, R.layout.page_volume),
     BIKES(R.string.setup_supported_bikes, R.layout.page_bikes),
@@ -52,7 +51,6 @@ class SettingsPageActivity : AppCompatActivity() {
             SettingsPage.CONNECTION -> connection()
             SettingsPage.HANDLEBAR -> handlebar()
             SettingsPage.PICTURE -> picture()
-            SettingsPage.BATTERY -> battery()
             SettingsPage.RIDES -> rides()
             SettingsPage.VOLUME -> volume()
             SettingsPage.ADVANCED -> advanced()
@@ -184,13 +182,6 @@ class SettingsPageActivity : AppCompatActivity() {
         text(R.id.theme_desc) { getString(NightPrefs.theme(this).labelRes) }
         choice({ NightPrefs.theme(this) }, { NightPrefs.setTheme(this, it); AaVideoBridge.nightSink?.invoke(NightPrefs.isNightNow(this)) },
             R.id.theme_auto to MapTheme.AUTO, R.id.theme_day to MapTheme.DAY, R.id.theme_night to MapTheme.NIGHT)
-    }
-
-    private fun battery() {
-        text(R.id.power_desc) { getString(VideoPrefs.power(this).descRes) }
-        choice({ VideoPrefs.power(this) }, { VideoPrefs.setPower(this, it); AaVideoBridge.pipeline?.setFrameCap(it.fps) },
-            R.id.power_smooth to PowerMode.SMOOTH, R.id.power_balanced to PowerMode.BALANCED,
-            R.id.power_saver to PowerMode.SAVER, R.id.power_lowest to PowerMode.LOWEST)
     }
 
     private fun rides() {

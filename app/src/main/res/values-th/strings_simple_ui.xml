@@ -53,15 +53,10 @@
     <string name="design_route_for">จุดเลี้ยวถัดไป ระยะทางที่เหลือ และชื่อถนน จาก Google Maps</string>
     <string name="design_tour_for">สำหรับขี่ทางไกล: ขี่มานานแค่ไหน อีกนานไหมกว่าจะมืด และแบตมือถือเหลือเท่าไร</string>
     <string name="design_route_reconnect">จุดเลี้ยวจะแสดงเมื่อเชื่อมต่อครั้งหน้า</string>
-    <string name="power_intro">ยิ่งภาพบนหน้าจอรถลื่น มือถือก็ยิ่งใช้แบตมาก ส่วนแดชบอร์ดของ DAASH ใช้แบตน้อยไม่ว่าจะเลือกแบบไหน</string>
     <string name="power_smooth">ลื่นไหล</string>
-    <string name="power_smooth_desc">แผนที่เลื่อนลื่น ใช้แบตมากที่สุด และจะลดความลื่นลงเองถ้ามือถือร้อน</string>
     <string name="power_balanced">สมดุล</string>
-    <string name="power_balanced_desc">ลื่นพอสำหรับขี่รถ มือถือไม่ร้อน แนะนำแบบนี้</string>
     <string name="power_saver">ประหยัดแบต</string>
-    <string name="power_saver_desc">แผนที่ขยับทีละนิด มือถือเย็นกว่า</string>
     <string name="power_lowest">ประหยัดสุด</string>
-    <string name="power_lowest_desc">แผนที่กระตุกและตอบสนองการแตะช้า เหมาะกับตอนมือถือใกล้แบตหมด</string>
     <string name="set_bike">รถ</string>
     <string name="set_help">ช่วยเหลือ</string>
     <string name="set_handlebar_aa">ควบคุม Android Auto</string>
