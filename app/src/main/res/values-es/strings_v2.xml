@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="all_rides_none">No hay viajes con GPS en este periodo</string>
-    <string name="map_speed_legend">Color = velocidad: azul lento → rojo rápido</string>
     <string name="map_period_month">Mes</string>
     <string name="map_period_year">Año</string>
     <string name="map_period_all">Todo</string>

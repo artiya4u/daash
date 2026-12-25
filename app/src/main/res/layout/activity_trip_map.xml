@@ -15,6 +15,39 @@
         android:textColor="@color/text_secondary"
         android:textSize="14sp" />
 
+    <!-- The colours of the route: slow ▬▬▬ fast. Only for a single ride. -->
+    <LinearLayout
+        android:id="@+id/map_scale"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="12dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/map_slow"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
+
+        <View
+            android:id="@+id/map_scale_bar"
+            android:layout_width="0dp"
+            android:layout_height="8dp"
+            android:layout_marginHorizontal="12dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/map_fast"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
+    </LinearLayout>
+
     <!-- Moved to the header (setScreen). -->
     <LinearLayout
         android:layout_width="match_parent"

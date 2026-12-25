@@ -104,4 +104,6 @@
     <string name="search_failed">Couldn\'t get suggestions. Check your internet connection.</string>
     <string name="search_used_up">Today\'s searches are used up. Try again tomorrow.</string>
     <string name="dest_saved">Saved</string>
+    <string name="map_slow">Slow</string>
+    <string name="map_fast">Fast</string>
 </resources>

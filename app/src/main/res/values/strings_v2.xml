@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="all_rides_none">No rides with GPS in this period</string>
-    <string name="map_speed_legend">Colour = speed: blue slow → red fast</string>
     <string name="map_period_month">Month</string>
     <string name="map_period_year">Year</string>
     <string name="map_period_all">All</string>

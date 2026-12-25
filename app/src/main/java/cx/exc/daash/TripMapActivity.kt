@@ -6,6 +6,7 @@ package cx.exc.daash
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
@@ -23,6 +24,8 @@ import com.google.android.gms.maps.model.MapColorScheme
 import com.google.android.gms.maps.model.MarkerOptions
 import com.google.android.gms.maps.model.PolylineOptions
 import com.google.android.gms.maps.model.RoundCap
+import com.google.android.gms.maps.model.StrokeStyle
+import com.google.android.gms.maps.model.StyleSpan
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.util.Calendar
@@ -63,8 +66,9 @@ class TripMapActivity : AppCompatActivity() {
 
         findViewById<TextView>(R.id.screen_title).text = TripNames.title(this, trip)
         findViewById<TextView>(R.id.map_stats).text =
-            "${trip.distanceText()} · ${trip.durationText()} · avg ${trip.avgKmh} · max ${trip.maxKmh} km/h\n" +
-            getString(R.string.map_speed_legend)
+            "${trip.distanceText()} · ${Trip.duration(trip.movingTimeMs)}\n" +
+            "${getString(R.string.ride_avg)} ${trip.avgKmh} · ${getString(R.string.ride_max)} ${trip.maxKmh} km/h"
+        showScale(trip)
 
         withMap { renderRoute(trip) }
         findViewById<MaterialButton>(R.id.map_share).apply {
@@ -102,7 +106,18 @@ class TripMapActivity : AppCompatActivity() {
 
     // ---------------------------------------------------------------- single trip
 
-    /** The route coloured by speed (blue = slow → red = fast, relative to this trip's top speed). */
+    /** What the colours mean: slow ▬▬▬ fast, with this ride's speeds. */
+    private fun showScale(trip: Trip) {
+        if (trip.points.size < 2) return
+        val scale = SpeedScale(trip.points)
+        findViewById<View>(R.id.map_scale).visibility = View.VISIBLE
+        findViewById<View>(R.id.map_scale_bar).background =
+            GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, SpeedScale.RAINBOW).apply { cornerRadius = 4 * density }
+        findViewById<TextView>(R.id.map_slow).text = "${getString(R.string.map_slow)} ${scale.low}"
+        findViewById<TextView>(R.id.map_fast).text = "${scale.high} km/h ${getString(R.string.map_fast)}"
+    }
+
+    /** The route in the colours of its speed ([SpeedScale]). */
     private fun renderRoute(trip: Trip) {
         val pts = trip.points
         if (pts.isEmpty()) {
@@ -110,25 +125,14 @@ class TripMapActivity : AppCompatActivity() {
         }
         val geo = pts.map { LatLng(it.lat, it.lon) }
         casing(geo)
-        val top = max(trip.maxSpeedMs, 1f)
-        // Group consecutive points into runs of the same colour bucket (few overlays, smooth look).
-        var run = ArrayList<LatLng>()
-        var bucket = -1
-        fun flush() {
-            if (run.size >= 2) line(run, speedColor(bucket / 9f), LINE_DP)
-        }
-        for (i in pts.indices) {
-            val b = ((pts[i].speedMs / top).coerceIn(0f, 1f) * 9).toInt()
-            if (b != bucket && run.isNotEmpty()) {
-                run.add(geo[i])
-                flush()
-                run = arrayListOf(geo[i])
-            } else {
-                run.add(geo[i])
-            }
-            bucket = b
-        }
-        flush()
+        val scale = SpeedScale(pts)
+        // One line whose colour runs from each point to the next. A long ride has more points than can be told apart.
+        val step = max(1, pts.size / MAX_POINTS)
+        val drawn = pts.indices.filter { it % step == 0 || it == pts.lastIndex }
+        if (drawn.size > 1) map.addPolyline(
+            PolylineOptions().addAll(drawn.map { geo[it] }).width(LINE_DP * density).startCap(RoundCap()).endCap(RoundCap()).jointType(JointType.ROUND)
+                .addAllSpans(drawn.zipWithNext { a, b -> StyleSpan(StrokeStyle.gradientBuilder(scale.color(a), scale.color(b)).build()) }),
+        )
 
         addMarker(geo.first(), "Start", BitmapDescriptorFactory.HUE_GREEN)
         if (geo.size > 1) addMarker(geo.last(), "End", BitmapDescriptorFactory.HUE_RED)
@@ -210,14 +214,6 @@ class TripMapActivity : AppCompatActivity() {
 
     // ---------------------------------------------------------------- helpers
 
-    /** Blue (slow) → green → yellow → red (fast), in steps: what the legend says. */
-    private fun speedColor(f: Float): Int {
-        val stops = intArrayOf(0xFF3B82F6.toInt(), 0xFF22C55E.toInt(), 0xFFFACC15.toInt(), 0xFFEF4444.toInt())
-        val x = f.coerceIn(0f, 1f) * (stops.size - 1)
-        val i = x.toInt().coerceAtMost(stops.size - 2)
-        return androidx.core.graphics.ColorUtils.blendARGB(stops[i], stops[i + 1], x - i)
-    }
-
     private fun casing(points: List<LatLng>) = line(points, Color.parseColor("#0A0C0F"), LINE_DP + 3.5f)
 
     private fun line(points: List<LatLng>, color: Int, widthDp: Float) {
@@ -241,7 +237,8 @@ class TripMapActivity : AppCompatActivity() {
     companion object {
         private const val EXTRA_ID = "trip_id"
         private const val EXTRA_ALL = "all_trips"
-        private const val LINE_DP = 4f
+        private const val LINE_DP = 5f
+        private const val MAX_POINTS = 3_000
         private const val MAX_ZOOM = 17f
 
         fun start(ctx: Context, id: String) {
