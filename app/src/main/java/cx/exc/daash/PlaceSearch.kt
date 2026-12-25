@@ -28,21 +28,24 @@ internal class PlaceSearch(private val into: LinearLayout, private val go: (Plac
         if (q.isEmpty() && showsPetrol) return   // emptying the box is not a reason to take the stations away
         val id = next()
         if (q.length < Places.MIN_LETTERS || !Places.available(ctx)) return clear()
+        // Any recent position will do to prefer what is around.
+        val near = RideExtras.lastLocation(ctx, 24 * 60 * 60_000L)
+        Places.known(q, near)?.let { return suggestions(it) }   // asked a moment ago, such as after deleting a letter
         ui.postDelayed({
-            // Any recent position will do to prefer what is around.
-            val near = RideExtras.lastLocation(ctx, 24 * 60 * 60_000L)
             // Said only if it takes a while, and not over the last suggestions.
             ui.postDelayed({ if (id == asked && into.visibility != View.VISIBLE) say("", R.string.search_looking) }, SLOW_MS)
             ask(id, { Places.suggest(ctx, q, near) }) { found ->
                 ui.removeCallbacksAndMessages(null)
                 when {
                     found == null -> say("", if (usedUp) R.string.search_used_up else R.string.search_failed)
-                    found.isEmpty() -> say("", R.string.search_none)
-                    else -> show("", found, R.drawable.ic_map_pin)
+                    else -> suggestions(found)
                 }
             }
         }, PAUSE_MS)
     }
+
+    private fun suggestions(found: List<Places.Place>) =
+        if (found.isEmpty()) say("", R.string.search_none) else show("", found, R.drawable.ic_map_pin)
 
     fun petrol() {
         val id = next()

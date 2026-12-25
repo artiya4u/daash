@@ -129,7 +129,7 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
 
     private fun renderDestinations() {
         val row = requireView().findViewById<LinearLayout>(R.id.quick_dest)
-        QuickDestinations.render(requireActivity(), row, { if (search.showsPetrol) search.clear() else search.petrol() }) { to, name -> main.navigateTo(to, name) }
+        QuickDestinations.render(requireActivity(), row, { hideKeyboard(row); if (search.showsPetrol) search.clear() else search.petrol() }) { to, name -> main.navigateTo(to, name) }
     }
 
     // ── parked bike

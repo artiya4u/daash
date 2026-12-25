@@ -112,7 +112,8 @@ control it:
 
 - **Search suggestions and petrol stations.** While you type a destination (from the third letter), the text and your
   position, **rounded to about 100 m**, go to Google to get suggestions. Tapping **Petrol** sends the rounded position
-  to get the stations around you. DAASH doesn't keep either; [Google's privacy policy](https://policies.google.com/privacy)
+  to get the stations around you. DAASH keeps the results and the rounded position in memory
+  for up to an hour, so it doesn't ask twice. They are never saved and are gone when the app closes; [Google's privacy policy](https://policies.google.com/privacy)
   applies.
 - **Home and Work on the map.** The map comes from Google. The place you save stays on your phone, and goes to Google
   Maps when you ask for directions there. If you typed an address in an older version, opening it on the map looks it up

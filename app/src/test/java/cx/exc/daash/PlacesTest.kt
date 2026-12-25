@@ -33,5 +33,23 @@ class PlacesTest {
         assertEquals(4, calls)
     }
 
+    @Test fun keepsAnswersForAWhile() {
+        var time = 0L
+        val r = Recent<String, Int>(2, 1_000) { time }
+        r["a"] = 1; r["b"] = 2
+        assertEquals(1, r["a"])
+        r["c"] = 3   // room for two: the one used longest ago goes
+        assertEquals(listOf(1, null, 3), listOf(r["a"], r["b"], r["c"]))
+        time = 999; assertEquals(1, r["a"])
+        time = 1_000; assertEquals(null, r["a"])
+        r["a"] = 4; assertEquals(4, r["a"])
+    }
+
+    @Test fun sameQuestion() {
+        val asked = Places.askedAs("Khao Yai", 13.7461, 100.5342)
+        assertEquals(asked, Places.askedAs("  khao   yai ", 13.7458, 100.5338))
+        assertEquals(false, asked == Places.askedAs("khao yai", 13.80, 100.5342)); assertEquals(false, asked == Places.askedAs("khao ya", 13.7461, 100.5342)); assertEquals(false, asked == Places.askedAs("khao yai", null, null))
+    }
+
     @Test fun positionIsRounded() { assertEquals(13.756, Places.round(13.7563309), 0.0) }
 }
