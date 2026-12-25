@@ -8,7 +8,7 @@ import org.junit.Test
 import java.io.File
 
 class DashboardTest {
-    private val files by lazy { File("src/main/assets/" + DashDesign.ASSET).inputStream().use { DashDesign.unzip(it) } }
+    private val files by lazy { File("src/main/assets/${DashDesign.FOLDER}/${DashDesign.DEFAULT}.rsdash").inputStream().use { DashDesign.unzip(it) } }
 
     @Test fun bundledDesignIsValidAndComplete() {
         val pack = DashPack.parse(String(files.getValue(DashPack.MANIFEST)))
@@ -63,4 +63,16 @@ class DashboardTest {
 
     @Test fun terminalReadingsEndAboveItsDecoration() =
         assertEquals(334f, DashPack.parse(String(files.getValue(DashPack.MANIFEST))).content, 0f)
+
+    @Test fun everyDesignIsValidAndComplete() {
+        val all = File("src/main/assets/${DashDesign.FOLDER}").listFiles()!!.filter { it.extension == "rsdash" }
+        assertTrue(all.size >= 11)
+        for (f in all) {
+            val z = f.inputStream().use { DashDesign.unzip(it) }
+            val pack = DashPack.parse(String(z.getValue(DashPack.MANIFEST)))
+            assertEquals(f.nameWithoutExtension, pack.id)
+            assertEquals(f.name, emptySet<String>(), pack.images - z.keys)
+            assertEquals(f.name, 334f, pack.content, 0f)
+        }
+    }
 }

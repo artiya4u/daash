@@ -165,8 +165,11 @@ internal object DashPackRenderer {
     private fun font(ctx: Context, name: String): Typeface = fonts.getOrPut(name) {
         val id = when (name) {
             "share-tech-mono" -> R.font.share_tech_mono
-            // Pack format names, drawn with the app's own font.
-            "archivo-semibold" -> R.font.aun_sans_semibold
+            "archivo-black" -> R.font.archivo_black
+            "archivo-extrabold" -> R.font.archivo_extrabold
+            "archivo-semibold" -> R.font.archivo_semibold
+            "barlow-bold" -> R.font.barlow_condensed_bold
+            "barlow-bold-italic" -> R.font.barlow_condensed_bold_italic
             "archivo-medium" -> R.font.aun_sans_medium
             "archivo-regular" -> R.font.aun_sans_regular
             else -> R.font.aun_sans_bold

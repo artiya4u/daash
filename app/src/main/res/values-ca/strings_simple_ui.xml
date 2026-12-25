@@ -54,4 +54,6 @@
     <string name="step_wifi">Wi‑Fi moto</string>
     <string name="step_dash">Quadre</string>
     <string name="conn_wifi_stuck">El mòbil no aconsegueix entrar al Wi‑Fi de la moto. Ho continua provant. Si no canvia, reinicia el mòbil.</string>
+    <string name="design_title">Disseny del tauler</string>
+    <string name="design_in_use">En ús</string>
 </resources>

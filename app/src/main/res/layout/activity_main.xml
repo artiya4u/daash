@@ -201,6 +201,18 @@
                             <LinearLayout android:id="@+id/show_mirror" style="@style/ChoiceCard" />
                         </LinearLayout>
 
+                        <!-- The dashboard's design in use; tap to change it. -->
+                        <TextView
+                            style="@style/TabSection"
+                            android:text="@string/design_title" />
+
+                        <include
+                            android:id="@+id/dash_design"
+                            layout="@layout/row_design"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp" />
+
                         <!-- Only while connected. -->
                         <LinearLayout
                             android:id="@+id/live_section"

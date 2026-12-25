@@ -8,24 +8,55 @@ import android.graphics.BitmapFactory
 import java.io.InputStream
 import java.util.zip.ZipInputStream
 
-/** The dash design shipped with the app: the terminal one (source in docs/design/terminal-dash). */
+/**
+ * The dash designs shipped with the app: every `.rsdash` in assets/dashpacks. Terminal is the app's own (source in
+ * docs/design/terminal-dash); the others are RideScreen's, prepared with scripts/shrink_dashpack.py.
+ */
 internal object DashDesign {
-    const val ASSET = "dashpacks/terminal.rsdash"
+    const val FOLDER = "dashpacks"
+    const val DEFAULT = "terminal"
+    /** The order of the list; any other goes after these. */
+    private val ORDER = listOf(DEFAULT, "bangkok", "tokio", "nueva-york", "senal", "dorsal", "cosmonauta", "papel", "vhs", "sakura", "ola")
+
+    private const val PREFS = "dash_dashboard"
+    private const val KEY_DESIGN = "design"
 
     class Loaded(val pack: DashPack.Pack, val bitmaps: Map<String, Bitmap>)
 
-    @Volatile private var loaded: Loaded? = null
+    @Volatile private var loaded: Pair<String, Loaded>? = null
 
-    /** Reads it once (about 20 ms); throws if the asset is damaged. */
+    fun ids(ctx: Context): List<String> =
+        ctx.assets.list(FOLDER).orEmpty().filter { it.endsWith(".rsdash") }.map { it.removeSuffix(".rsdash") }
+            .sortedWith(compareBy({ id -> ORDER.indexOf(id).let { if (it < 0) ORDER.size else it } }, { it }))
+
+    /** Each bike keeps its own. */
+    fun chosen(ctx: Context): String {
+        val app = ctx.applicationContext
+        val id = BikeScope.getString(app.getSharedPreferences(PREFS, Context.MODE_PRIVATE), app, KEY_DESIGN, DEFAULT) ?: DEFAULT
+        return if (id in ids(app)) id else DEFAULT
+    }
+
+    fun choose(ctx: Context, id: String) {
+        val app = ctx.applicationContext
+        BikeScope.putString(app.getSharedPreferences(PREFS, Context.MODE_PRIVATE), app, KEY_DESIGN, id)
+    }
+
+    /** The chosen design, read once; throws if it is damaged. */
     @Synchronized
-    fun get(ctx: Context): Loaded = loaded ?: run {
-        val files = ctx.applicationContext.assets.open(ASSET).use { unzip(it) }
+    fun get(ctx: Context): Loaded {
+        val id = chosen(ctx)
+        loaded?.takeIf { it.first == id }?.let { return it.second }
+        return load(ctx, id).also { loaded = id to it }
+    }
+
+    fun load(ctx: Context, id: String): Loaded {
+        val files = ctx.applicationContext.assets.open("$FOLDER/$id.rsdash").use { unzip(it) }
         val pack = DashPack.parse(String(files.getValue(DashPack.MANIFEST), Charsets.UTF_8))
         val pictures = pack.images.associateWith { name ->
             val bytes = files.getValue(name)
             requireNotNull(BitmapFactory.decodeByteArray(bytes, 0, bytes.size)) { "$name is not a picture" }
         }
-        Loaded(pack, pictures).also { loaded = it }
+        return Loaded(pack, pictures)
     }
 
     fun unzip(input: InputStream): Map<String, ByteArray> {

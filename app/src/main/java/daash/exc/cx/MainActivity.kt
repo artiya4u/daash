@@ -20,6 +20,7 @@ import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -765,6 +766,7 @@ class MainActivity : AppCompatActivity() {
         // The active bike (and its name) may have changed in the Garage — reflect it on the label and
         // the Connect button.
         refreshBikeLabel()
+        renderDesign()
         ui.removeCallbacks(husTicker)
         ui.post(husTicker)
         renderStatus(ConnectionState.phase, ConnectionState.detail)
@@ -1840,6 +1842,13 @@ class MainActivity : AppCompatActivity() {
     private fun setupDashTab() {
         findViewById<TextView>(R.id.brand_title).showBrand()
         findViewById<TextView>(R.id.hus_title).icon(R.drawable.ic_alert_triangle)
+        findViewById<View>(R.id.dash_design).setOnClickListener { DesignActivity.start(this) }
+        findViewById<ImageView>(R.id.design_chosen).apply {
+            setImageResource(R.drawable.ic_chevron_right)
+            imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.text_secondary))
+            contentDescription = null
+            visibility = View.VISIBLE
+        }
         choice(R.id.show_dashboard, R.drawable.ic_activity, R.string.dash_dashboard, R.string.dash_dashboard_sub) { showOnDash(dashboard = true) }
         choice(R.id.show_android_auto, R.drawable.ic_navigation, R.string.dash_android_auto, R.string.dash_android_auto_sub) { showOnDash(dashboard = false) }
         choice(R.id.show_mirror, R.drawable.ic_smartphone, R.string.main_mirror, R.string.dash_mirror_sub) { onMirrorPressed() }
@@ -1884,6 +1893,26 @@ class MainActivity : AppCompatActivity() {
             !ConnectionState.phase.busy && !sessionAlive() -> Toast.makeText(this, R.string.dash_on_connect, Toast.LENGTH_SHORT).show()
         }
         renderDashTab()
+    }
+
+    /** The design whose picture is on the Dash tab, with light or dark. */
+    private var designShown = ""
+
+    private fun renderDesign() {
+        val id = DashDesign.chosen(this)
+        val key = "$id|${NightPrefs.isNightNow(this)}"
+        if (key == designShown) return
+        designShown = key
+        Thread({
+            val (name, picture) = try { DesignActivity.preview(this, id) } catch (e: Exception) { log("[DASHBOARD] no preview of $id: $e"); return@Thread }
+            runOnUiThread {
+                if (isDestroyed || key != designShown) return@runOnUiThread
+                val card = findViewById<View>(R.id.dash_design)
+                card.findViewById<TextView>(R.id.design_name).text = name
+                card.findViewById<ImageView>(R.id.design_picture).setImageBitmap(picture)
+                card.contentDescription = getString(R.string.design_title) + ": " + name
+            }
+        }, "design-preview").start()
     }
 
     private fun renderDashTab() {

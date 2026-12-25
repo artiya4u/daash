@@ -74,6 +74,19 @@ object Dashboard {
         AaVideoBridge.pipeline?.takeIf { it.canvasSize() != null }?.let { put(ctx.applicationContext, it, on) }
     }
 
+    /** Another design: on the dash straight away if the dashboard is on it. */
+    fun changeDesign(ctx: Context, id: String) {
+        DashDesign.choose(ctx, id)
+        if (shown) show(ctx, true)
+    }
+
+    /** Invented readings, to show what a design looks like. */
+    internal fun example() = Data(
+        speedKmh = 87.0, altitudeM = 310.0, headingDeg = 274.0, tripKm = 23.4, avgKmh = 54.0, maxKmh = 131.0,
+        clockMs = System.currentTimeMillis(), phoneBatteryPct = 76, outsideC = 28.0, volt = 14.1, voltLow = 12.6, voltHigh = 14.3,
+        rideMin = 83, stoppedMin = 12, phoneTempC = 36.0, gpsM = 4, sunsetMin = 18 * 60 + 2,
+    )
+
     /** Called by [VideoPipeline] each time the bike's canvas is configured: first connection and reconnections. */
     fun onDashReady(ctx: Context, vp: VideoPipeline) {
         val app = ctx.applicationContext
@@ -130,11 +143,17 @@ object Dashboard {
             height = if (KnownDashes.coversBottom(app)) DashPack.H else design.pack.content
         }
 
-        fun signature(): String = signatureOf(collect(app), day())
+        /** RideScreen's designs take a voltage for an engine adapter and make room for its other readings. */
+        private fun readings() = collect(app, withVolt = design.pack.format >= 3)
 
-        fun render(w: Int, h: Int): Bitmap = render(w, h, collect(app), day())
+        fun signature(): String = signatureOf(readings(), day())
 
-        fun render(w: Int, h: Int, d: Data, day: Boolean): Bitmap {
+        fun render(w: Int, h: Int): Bitmap = render(w, h, readings(), day())
+
+        /** One at a time: [DashPackRenderer] keeps its paints, and the previews on the phone use it too. */
+        fun render(w: Int, h: Int, d: Data, day: Boolean): Bitmap = synchronized(DashPackRenderer) { paint(w, h, d, day) }
+
+        private fun paint(w: Int, h: Int, d: Data, day: Boolean): Bitmap {
             val fit = DashFit(w, h, height)
             fun Canvas.inDesign(block: () -> Unit) {
                 save()
@@ -161,6 +180,8 @@ object Dashboard {
             return out
         }
 
+        fun example(w: Int, h: Int): Bitmap = render(w, h, Dashboard.example(), day())
+
         private fun day() = !NightPrefs.isNightNow(app)
     }
 
@@ -176,10 +197,10 @@ object Dashboard {
 
     // ── readings
 
-    private fun collect(ctx: Context): Data {
+    private fun collect(ctx: Context, withVolt: Boolean): Data {
         val fix = lastFix?.takeIf { SystemClock.elapsedRealtimeNanos() - it.elapsedRealtimeNanos < FIX_FRESH_MS * 1_000_000 }
         val trip = TripLogger.current?.snapshot()?.takeIf { it.recording }
-        val volt = PkeBattery.freshVolts()
+        val volt = if (withVolt) PkeBattery.freshVolts() else null
         return Data(
             speedKmh = fix?.takeIf { it.hasSpeed() }?.let { cleanSpeed(it.speed * 3.6) },
             altitudeM = fix?.takeIf { it.hasAltitude() }?.altitude,

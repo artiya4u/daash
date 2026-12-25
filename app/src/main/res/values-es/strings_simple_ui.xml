@@ -54,4 +54,6 @@
     <string name="step_wifi">Wi‑Fi moto</string>
     <string name="step_dash">Cuadro</string>
     <string name="conn_wifi_stuck">El móvil no consigue entrar en el Wi‑Fi de la moto. Sigue intentándolo. Si no cambia, reinicia el móvil.</string>
+    <string name="design_title">Diseño del panel</string>
+    <string name="design_in_use">En uso</string>
 </resources>

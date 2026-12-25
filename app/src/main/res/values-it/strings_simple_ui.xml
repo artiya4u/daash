@@ -54,4 +54,6 @@
     <string name="step_wifi">Wi‑Fi moto</string>
     <string name="step_dash">Cruscotto</string>
     <string name="conn_wifi_stuck">Il telefono non riesce a entrare nel Wi‑Fi della moto. Continua a provare. Se non cambia, riavvia il telefono.</string>
+    <string name="design_title">Design del pannello</string>
+    <string name="design_in_use">In uso</string>
 </resources>

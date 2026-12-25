@@ -9,7 +9,7 @@ import kotlin.math.abs
 
 /**
  * Dashboards as data ("dash packs", `.rsdash`): a zip with `dash.json` and its pictures. From RideScreen AA 3.1;
- * here only the bundled design is used ([DashDesign]), there is no import. **Data only, never code**: the app draws a pack with [DashPackRenderer], so a pack
+ * here only the bundled designs are used ([DashDesign]), there is no import. **Data only, never code**: the app draws a pack with [DashPackRenderer], so a pack
  * can't do anything a dashboard can't.
  *
  * Pure (org.json only, no Android types) so it runs in unit tests. Everything coming from a file is checked here:
@@ -50,6 +50,7 @@ object DashPack {
     /** Fonts a pack may use: the ones this app ships (a pack can't bring its own). */
     val FONTS = setOf(
         "archivo-black", "archivo-extrabold", "archivo-semibold", "archivo-medium", "archivo-regular", "share-tech-mono",
+        "barlow-bold", "barlow-bold-italic",
     )
 
     class Invalid(message: String) : Exception(message)
@@ -209,6 +210,7 @@ object DashPack {
         val window: Window?, val night: List<Layer>, val day: List<Layer>?, val images: Set<String>,
         /** How far down the readings go: what is under it is only decoration, and can be left out to make the rest bigger. */
         val content: Float = H,
+        val format: Int = FORMAT,
     ) {
         fun layers(day: Boolean): List<Layer> = if (day) this.day ?: night else night
         /** The projected-screen rectangle of this variant, if the design has one. */
@@ -271,7 +273,7 @@ object DashPack {
         val day = o.optJSONObject("day")?.let { variant(it, images) }
         val content = o.optDouble("content", H.toDouble()).toFloat()
         if (!(content >= H / 2 && content <= H)) throw Invalid("\"content\" must be between ${H / 2} and $H")
-        return Pack(id, name, names, author, version, window, night, day, images, content)
+        return Pack(id, name, names, author, version, window, night, day, images, content, format)
     }
 
     private fun window(from: String, until: String): Window {

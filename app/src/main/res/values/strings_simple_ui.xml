@@ -54,4 +54,6 @@
     <string name="step_wifi">Bike Wi‑Fi</string>
     <string name="step_dash">Dash</string>
     <string name="conn_wifi_stuck">Your phone can\'t join the bike\'s Wi‑Fi. Still trying. If this goes on, restart the phone.</string>
+    <string name="design_title">Dashboard design</string>
+    <string name="design_in_use">In use</string>
 </resources>
