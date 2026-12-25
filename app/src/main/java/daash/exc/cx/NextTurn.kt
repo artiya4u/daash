@@ -9,7 +9,7 @@ import android.content.Context
  * ([daash.exc.cx.aa.AapControlNav]), for the [Dashboard].
  */
 object NextTurn {
-    /** The order is the one the dash designs use ("turn", docs/design/ride-dashes): add new ones at the end. */
+    /** The order is the one the dash designs use ("turn", docs/design/dashes): add new ones at the end. */
     enum class Kind { NONE, LEFT, RIGHT, SLIGHT_LEFT, SLIGHT_RIGHT, UTURN, ROUNDABOUT, DESTINATION, UTURN_RIGHT }
 
     // Name kept from when this drove the watch's vibrations, so the rider's choice survives the update.
@@ -46,6 +46,10 @@ object NextTurn {
     /** Which exit of a roundabout, once Google Maps says it. */
     @Synchronized
     fun exit(): Int? = exit.takeIf { kind == Kind.ROUNDABOUT && it > 0 && meters() != null }
+
+    /** The road it goes into, if Google Maps says it; cut to what fits. */
+    @Synchronized
+    fun road(): String? = road.trim().takeIf { it.isNotEmpty() && meters() != null }?.let { if (it.length > 28) it.take(27).trimEnd() + "…" else it }
 
     @Synchronized
     fun onNavActive(active: Boolean) {

@@ -15,7 +15,7 @@ const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/M
 const t = process.argv.indexOf('--tests');
 const TESTS = t > 0 ? path.resolve(process.argv[t + 1]) : null;
 const OUT = path.resolve(HERE, '../../app/src/main/assets/dashpacks');
-const SOURCES = { 'terminal-dash': 'TerminalDash', 'ride-dashes': 'RideDashes' };
+const SOURCES = { dashes: 'Dashes' };
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.ttf': 'font/ttf' };
 const server = http.createServer((req, res) => {

@@ -43,9 +43,12 @@ object DashPack {
     val GROUP_BINDS = setOf("group_count", "group_last_km", "group_first_km", "group_stop_km")
     /** What the phone works out about the ride, new in format 3. */
     val RIDE_BINDS = setOf("ride_min", "stopped_min", "volt_low", "volt_high", "phone_temp", "gps_m", "sunset",
-        "turn", "turn_near", "turn_near_m", "turn_m", "turn_km", "turn_exit", "day_km", "daylight")
+        "turn", "turn_near", "turn_near_m", "turn_m", "turn_km", "turn_exit", "day_km", "daylight",
+        // Worked out from the others, so a design can change with what matters: there only while it is so.
+        "turn_near_exit", "turn_soon", "speed_nav", "clock_nav", "road", "volt_red", "volt_yellow", "volt_green",
+        "phone_low", "bike_low", "alert", "break_due", "daylight_low")
     /** Minutes, shown as HH:mm. */
-    private val TIMES = setOf("clock", "ride_min", "stopped_min", "sunset", "daylight")
+    private val TIMES = setOf("clock", "clock_nav", "ride_min", "break_due", "stopped_min", "sunset", "daylight", "daylight_low")
     /** The newest format this app reads. Format 2 adds [GROUP_BINDS] and the "group_list" layer, format 3 [RIDE_BINDS]. */
     const val FORMAT_MAX = 3
     /** Fonts a pack may use: the ones this app ships (a pack can't bring its own). */

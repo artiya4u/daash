@@ -53,10 +53,10 @@
     <string name="step_phone">Phone</string>
     <string name="dash_ready_hint">Open phone mirroring on the dash, then connect</string>
     <string name="design_short">Design</string>
-    <string name="design_terminal_for">Everything at once</string>
+    <string name="design_terminal_for">Speed, phone, bike battery, today\'s km and the next turn, all at once</string>
     <string name="design_speed_for">Only your speed, as big as it fits. A turn shows up when it\'s close</string>
-    <string name="design_route_for">The next turn and how far it is, from Google Maps</string>
-    <string name="design_tour_for">For long rides: time since your last break, km today and daylight left</string>
+    <string name="design_route_for">The next turn, how far it is and the road\'s name, from Google Maps</string>
+    <string name="design_tour_for">For long rides: time since your last break, daylight and phone battery left</string>
     <string name="design_route_reconnect">Turns will show the next time you connect</string>
     <string name="power_intro">The smoother the picture on the dash, the more battery the phone uses. DAASH\'s own dashboard uses little with any of these.</string>
     <string name="power_smooth">Smooth</string>

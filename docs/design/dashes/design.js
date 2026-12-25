@@ -1,0 +1,254 @@
+// The app's four dashboard designs, each made to answer one question while riding. Runs inside the dash editor's page (../build.mjs puts
+// it there). Units: 800×416; the readings stay above y = 326, and above y = 284 to the right of x = 676, where the
+// Zontes 125X puts its own strip. Other dashes show the first 334 only, which fills them.
+'use strict';
+
+globalThis.Dashes = (() => {
+  const FONT = 'barlow-bold', CONTENT = 334;     // a condensed road-sign face: the tallest figures for their width
+  const MONO = 'share-tech-mono', CH = 0.54;     // Terminal's: every character is this wide
+  const THEMES = {
+    night: { bg: '#07090c', ink: '#ffffff', big: '#d6dbe2', label: '#a3adba', line: '#29313b', dim: '#161b21',
+      speed: '#4da3ff', sign: '#0f56b3', signInk: '#ffffff', near: '#ffc93c', nearInk: '#1a1300', quiet: '#5b6675',
+      term: { bg: '#090d0b', ink: '#e6eee8', label: '#a9bdb0', faint: '#1d2a23', bar: '#142019', key: '#35c76a', keyInk: '#04140a', cyan: '#3fd2e6', green: '#3fdc74', yellow: '#ffcc33', red: '#ff5548' } },
+    day: { bg: '#fbfbf9', ink: '#05070a', big: '#05070a', label: '#46505c', line: '#c3cad2', dim: '#e6eaee',
+      speed: '#0b61c9', sign: '#0b4fa8', signInk: '#ffffff', near: '#b35c00', nearInk: '#ffffff', quiet: '#8a94a1',
+      term: { bg: '#f6f8f4', ink: '#08100b', label: '#34433a', faint: '#dbe2da', bar: '#e2e9e1', key: '#0b6b30', keyInk: '#ffffff', cyan: '#007a95', green: '#0c8a3c', yellow: '#b36b00', red: '#cf1f1f' } },
+  };
+
+  // ── drawing ─────────────────────────────────────────────────────────────────────────────────────
+  async function png(x, y, w, h, fn, k = 2) {
+    const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+    const g = c.getContext('2d'); g.scale(c.width / w, c.height / h); g.translate(-x, -y); fn(g);
+    return canvasBytes(c, 'image/png');
+  }
+  const fill = (g, col, x, y, w, h) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  const text = (o) => ({ type: 'text', font: FONT, align: 'left', missing: '- -', ...o });
+  const label = (t, x, y, color, more = {}) => text({ text: t, x, y, size: 25, spacing: 0.04, color, ...more });
+
+  /** The turns Google Maps announces, in the order of NextTurn.Kind. */
+  const TURNS = ['left', 'right', 'slight-left', 'slight-right', 'uturn-left', 'roundabout', 'arrive', 'uturn-right'];
+  /** A road-sign arrow in the [s]×[s] square at ([x], [y]). */
+  function sign(g, turn, x, y, s, col) {
+    g.save(); g.translate(x, y); g.scale(s / 100, s / 100);
+    if (turn.endsWith('right')) { g.translate(100, 0); g.scale(-1, 1); }
+    g.strokeStyle = g.fillStyle = col; g.lineWidth = 13; g.lineCap = 'round'; g.lineJoin = 'round';
+    const line = (...p) => { g.beginPath(); p.forEach(([a, b], i) => (i ? g.lineTo(a, b) : g.moveTo(a, b))); g.stroke(); };
+    const round = (cx, cy, r, a = 0, b = 2 * Math.PI) => { g.beginPath(); g.arc(cx, cy, r, a, b); g.stroke(); };
+    if (turn === 'left' || turn === 'right') { line([70, 90], [70, 38], [20, 38]); line([42, 14], [18, 38], [42, 62]); }
+    else if (turn.startsWith('slight')) { line([64, 92], [64, 60], [28, 24]); line([26, 56], [26, 22], [60, 22]); }
+    else if (turn.startsWith('uturn')) { g.beginPath(); g.moveTo(76, 92); g.lineTo(76, 38); g.arc(52, 38, 24, 0, Math.PI, true); g.lineTo(28, 74); g.stroke(); line([10, 56], [28, 76], [46, 56]); }
+    else if (turn === 'roundabout') { round(50, 46, 24); line([50, 72], [50, 94]); g.lineWidth = 9; line([24, 46], [8, 46]); line([76, 46], [92, 46]); line([50, 20], [50, 5]); }
+    else { g.beginPath(); g.arc(50, 38, 27, Math.PI * 0.82, Math.PI * 0.18); g.lineTo(50, 92); g.closePath(); g.stroke(); g.beginPath(); g.arc(50, 38, 8, 0, 7); g.fill(); }
+    g.restore();
+  }
+  /** One opaque picture per value, each over the last: the lamp for value n is the nth. */
+  async function pictures(files, s, bind, names, box, paint) {
+    const items = [];
+    for (const t of names) { const f = `${bind}-${t}_${s}.png`; files.set(f, await png(box.x, box.y, box.w, box.h, (g) => paint(g, t))); items.push({ ...box, on: f }); }
+    return { type: 'lamps', bind, min: 0, max: names.length, items };
+  }
+  /** One opaque picture, there while [bind] has a value: every reading is far above this range. */
+  async function whileKnown(files, s, bind, name, box, paint) {
+    const f = `${name}_${s}.png`; files.set(f, await png(box.x, box.y, box.w, box.h, paint));
+    return { type: 'lamps', bind, min: -1001, max: -1000, items: [{ ...box, on: f }] };
+  }
+  /** What needs doing something about, in the order of the "alert" reading. */
+  const ALERTS = { phone: ['PHONE', 'BATTERY LOW'], bike: ['BIKE', 'BATTERY LOW'] };
+  const alerts = (p, files, s, box) => pictures(files, s, 'alert', Object.keys(ALERTS), box, (g, a) => {
+    fill(g, p.bg, box.x, box.y, box.w, box.h); fill(g, p.near, box.x, box.y, box.w, box.h);
+    PR.draw(g, [text({ text: ALERTS[a][0], x: box.x + 12, y: box.y + box.h * 0.5, size: box.h * 0.5, color: p.nearInk }), text({ text: ALERTS[a][1], x: box.x + 12, y: box.y + box.h * 0.86, size: box.h * 0.36, color: p.nearInk, maxWidth: box.w - 24 })], {}, () => null);
+  });
+  const NO_GPS = ' NO GPS ';   // the spaces keep it a little smaller than a figure
+
+  // ── Terminal: "Everything, for whoever likes it all in one place" ───────────────────────────────
+  // A monospaced terminal, but with only what can still be read on the move: nothing is under 18 minutes of arc on a
+  // 7" dash. A meter has the colour of its state, so colour always means something.
+  async function terminal(th, s, files, back) {
+    const p = th.term, PITCH = 7, PIPE = 4.4;
+    const word = (t, x, y, size, color, more = {}) => text({ text: t, x, y, size, font: MONO, color, stroke: { color, width: size * 0.03 }, ...more });
+    const value = (o, x, y, size, color, more = {}) => text({ ...o, x, y, size, unitSize: Math.round(size * 0.66), font: MONO, align: 'right', color, stroke: { color, width: size * 0.035 }, ...more });
+    const pipes = (g, x, y, h, n, col) => { for (let i = 0; i < n; i++) fill(g, col, x + i * PITCH + (PITCH - PIPE) / 2, y, PIPE, h); };
+    const bracket = (g, x, y, h, d) => { fill(g, p.label, d > 0 ? x : x - 2.5, y, 2.5, h); for (const yy of [y, y + h - 2.5]) fill(g, p.label, d > 0 ? x : x - 7, yy, 7, 2.5); };
+    const prompt = 'bike@road:~$ ', HEAD = 27;
+    const M = { x: 350, open: 438, bar: 448, n: 29, val: 778, r: 792, h: 38, y: [46, 106, 166] };                       // meters
+    const SPD = { x: 22, y: 206, h: 18, n: 32, open: 10, r: 258 };
+    const CELL = [[8, 262], [274, 528], [540, 792]], CY = 236, CH1 = 42, BASE = CY + 32;                                  // key cells
+    const TURN = { x: 8, y: 288, h: 36, base: 316 };
+    const keyW = (k) => k.length * 28 * CH + 14;
+    const cells = [['TODAY', { bind: 'day_km', unit: 'km' }], ['AVG', { bind: 'avg_kmh', unit: 'km/h' }], ['MAX', { bind: 'max_kmh', unit: 'km/h' }]];
+    back((g) => {
+      fill(g, p.bg, 0, 0, DP.W, DP.H); fill(g, p.bar, 0, 0, DP.W, 37);
+      bracket(g, SPD.open, SPD.y - 4, SPD.h + 8, 1); bracket(g, SPD.r, SPD.y - 4, SPD.h + 8, -1); pipes(g, SPD.x, SPD.y, SPD.h, SPD.n, p.faint);
+      for (const y of M.y) { bracket(g, M.open, y, M.h + 8, 1); bracket(g, M.r, y, M.h + 8, -1); pipes(g, M.bar, y + 5, M.h - 2, M.n, p.faint); }
+      cells.forEach(([k], i) => { fill(g, p.bar, CELL[i][0], CY, CELL[i][1] - CELL[i][0], CH1); fill(g, p.key, CELL[i][0], CY, keyW(k), CH1); });
+      fill(g, p.cyan, TURN.x, TURN.y, keyW('TURN'), TURN.h);
+    });
+    const L = [word(prompt.trim(), 8, HEAD, 25, p.label), word('ridetop', 8 + prompt.length * 25 * CH, HEAD, 25, p.green),
+      text({ bind: 'clock', x: 792, y: 28, size: 32, font: MONO, align: 'right', color: p.ink, stroke: { color: p.ink, width: 1.1 }, missing: '--:--' }),
+      // Under the speed, and covered while there is one: shrunk to fit, its heavy outline would close the letters.
+      word('no gps', 166, 146, 66, p.label, { align: 'center' }),
+      await whileKnown(files, s, 'speed', 'gps', { x: 8, y: 80, w: 320, h: 100 }, (g) => fill(g, p.bg, 8, 80, 320, 100)),
+      text({ bind: 'speed', x: 166, y: 190, size: 196, spacing: -0.03, font: MONO, align: 'center', color: p.ink, stroke: { color: p.ink, width: 9 }, maxWidth: 326, missing: '' }),
+      word('km/h', 266, 224, 25, p.label)];
+    const pic = async (name, x, y, h, n, col) => { const f = `${name}_${s}.png`; if (!files.has(f)) files.set(f, await png(x, y, n * PITCH, h, (g) => pipes(g, x, y, h, n, col))); return f; };
+    L.push({ type: 'bar', bind: 'speed', x: SPD.x, y: SPD.y, w: SPD.n * PITCH, h: SPD.h, src: await pic('spd', SPD.x, SPD.y, SPD.h, SPD.n, p.cyan), min: 0, max: 240, scale: 'speed', steps: SPD.n });
+    const meters = [
+      { k: 'VOLT', v: { bind: 'volt', decimals: 1, unit: 'V' }, min: 11, max: 15.2, bars: [['volt_red', p.red], ['volt_yellow', p.yellow], ['volt_green', p.green]] },
+      { k: 'PHONE', v: { bind: 'phone_battery', unit: '%' }, min: 0, max: 100, bars: [['phone_battery', p.green], ['phone_low', p.red]] },
+      { k: 'BREAK', v: { bind: 'ride_min' }, min: 0, max: 120, bars: [['ride_min', p.cyan], ['break_due', p.yellow]] },
+    ];
+    for (const [i, m] of meters.entries()) {
+      const y = M.y[i], b = { x: M.bar, y: y + 5, w: M.n * PITCH, h: M.h - 2 };
+      L.push(word(m.k, M.x, y + 33, 28, p.label));
+      for (const [bind, col] of m.bars) L.push({ type: 'bar', bind, ...b, src: await pic(bind, b.x, b.y, b.h, M.n, col), min: m.min, max: m.max, steps: M.n });
+      L.push(value(m.v, M.val, y + 38, 44, p.ink, { maxWidth: 124, missing: '--' }));
+    }
+    cells.forEach(([k, o], i) => L.push(word(k, CELL[i][0] + 7, BASE, 28, p.keyInk), value(o, CELL[i][1] - 8, BASE + 1, 38, p.ink, { maxWidth: CELL[i][1] - CELL[i][0] - keyW(k) - 16, missing: '--' })));
+    // The turn, on the line under them: which way, how far, and the road.
+    const T = { x: TURN.x + keyW('TURN') + 10, y: TURN.y, w: 676 - TURN.x - keyW('TURN') - 10, h: TURN.h };
+    L.push(word('TURN', TURN.x + 7, TURN.base, 28, p.keyInk), word('no route', T.x + 4, TURN.base, 28, p.label),
+      await pictures(files, s, 'turn', TURNS, T, (g, t) => { fill(g, p.bg, T.x, T.y, T.w, T.h); sign(g, t, T.x + 2, T.y, T.h, p.yellow); }));
+    const d = { x: T.x + 46, y: TURN.base + 1, size: 38, unitSize: 25, font: MONO, color: p.ink, stroke: { color: p.ink, width: 1.3 }, missing: '' };
+    L.push(text({ ...d, bind: 'turn_m', unit: 'm' }), text({ ...d, bind: 'turn_km', decimals: 1, unit: 'km' }),
+      word('', 0, 0, 1, p.label, { text: undefined, bind: 'road', x: T.x + 200, y: TURN.base, size: 28, missing: '', maxWidth: 676 - T.x - 204, stroke: { color: p.label, width: 0.8 } }));
+    return L;
+  }
+
+  // ── Speed: "How fast?" ──────────────────────────────────────────────────────────────────────────
+  // For fast roads and hard sun. The figure takes all the height there is; the edge bar is read without looking at it.
+  // Nothing else asks for attention until a turn is less than 1 km away, or a battery is about to give up.
+  async function speed(p, s, files, back) {
+    const X = 618, R = 786, near = { x: X, y: 84, w: 168, h: 200 };
+    back((g) => { fill(g, p.dim, 0, 0, 18, CONTENT); fill(g, p.line, X, 82, 168, 2); });
+    return [
+      { type: 'bar', bind: 'speed', x: 0, y: 0, w: 18, h: CONTENT, dir: 'up', color: p.speed, min: 0, max: 240, scale: 'speed' },
+      text({ bind: 'speed', x: 316, y: 306, size: 400, align: 'center', color: p.big, maxWidth: 570, missing: NO_GPS }),
+      text({ bind: 'clock', x: R, y: 66, size: 74, align: 'right', color: p.ink, missing: '--:--' }),
+      label('TODAY', X, 126, p.label, { size: 30 }),
+      text({ bind: 'day_km', unit: 'km', unitSize: 32, x: X, y: 190, size: 74, color: p.ink, maxWidth: 168 }),
+      await alerts(p, files, s, { x: X, y: 206, w: 168, h: 78 }),
+      await pictures(files, s, 'turn_near', TURNS, near, (g, t) => { fill(g, p.near, near.x, near.y, near.w, near.h); sign(g, t, near.x + 28, near.y + 10, 112, p.nearInk); }),
+      text({ bind: 'turn_near_exit', x: near.x + 84, y: near.y + 74, size: 34, align: 'center', color: p.nearInk, missing: '' }),
+      text({ bind: 'turn_near_m', unit: 'm', unitSize: 32, x: near.x + 84, y: 272, size: 60, align: 'center', color: p.nearInk, missing: '', maxWidth: 156 }),
+    ];
+  }
+
+  // ── Route: "Where do I turn?" ───────────────────────────────────────────────────────────────────
+  // For finding the way with the map put away. The arrow is a road sign. The yellow bar is only there for the last 500 m
+  // and empties, so the moment to turn is seen, not worked out. Without a route it is a plain speedometer.
+  async function route(p, s, files, back) {
+    const X = 318, R = 786, W = R - X, box = { x: 0, y: 0, w: 290, h: CONTENT }, all = { x: 0, y: 0, w: DP.W, h: CONTENT };
+    back((g) => { fill(g, p.line, 560, 24, 2, 240); });
+    const far = { x: X, y: 140, size: 166, unitSize: 76, color: p.ink, missing: '', maxWidth: W };
+    return [
+      // no route
+      text({ bind: 'speed', x: 276, y: 262, size: 330, align: 'center', color: p.big, maxWidth: 520, missing: NO_GPS }),
+      text({ bind: 'clock', x: R, y: 84, size: 82, align: 'right', color: p.ink, missing: '--:--' }),
+      label('TODAY', 590, 130, p.label, { size: 30 }), text({ bind: 'day_km', unit: 'km', unitSize: 34, x: 590, y: 196, size: 78, color: p.ink, maxWidth: 196 }),
+      label('NO ROUTE', 24, 316, p.label, { size: 30 }), text({ text: 'Start one in Google Maps', x: 158, y: 316, size: 30, color: p.label }),
+      // with one: all of that is covered
+      await whileKnown(files, s, 'turn', 'nav', all, (g) => { fill(g, p.bg, 0, 0, DP.W, CONTENT); fill(g, p.line, X, 208, W, 2); fill(g, p.dim, X, 304, W, 18); }),
+      await pictures(files, s, 'turn', TURNS, box, (g, t) => { fill(g, p.sign, box.x, box.y, box.w, box.h); sign(g, t, 30, 46, 230, p.signInk); }),
+      text({ bind: 'turn_exit', x: 145, y: 179, size: 72, align: 'center', color: p.signInk, missing: '' }),
+      text({ ...far, bind: 'turn_m', unit: 'm' }), text({ ...far, bind: 'turn_km', decimals: 1, unit: 'km' }),
+      text({ bind: 'road', x: X, y: 190, size: 38, color: p.label, missing: '', maxWidth: W }),
+      { type: 'bar', bind: 'turn_soon', x: X, y: 304, w: W, h: 18, color: p.near, min: 0, max: 500 },
+      text({ bind: 'speed_nav', unit: 'km/h', unitSize: 34, x: X, y: 284, size: 92, color: p.ink, missing: '', maxWidth: 270 }),
+      text({ bind: 'clock_nav', x: R, y: 284, size: 74, align: 'right', color: p.ink, missing: '' }),
+      await alerts(p, files, s, { x: 610, y: 216, w: 176, h: 72 }),
+    ];
+  }
+
+  // ── Tour: "How is the day going?" ───────────────────────────────────────────────────────────────
+  // For a day out: when to stop, and whether the light and the phone will last. Yellow only once it is time to do
+  // something: 90 minutes without a break, the last hour of light, a phone under 15 %.
+  async function tour(p, s, files, back) {
+    const C = [372, 588], Y = [0, 100, 199], V = 58;
+    back((g) => { fill(g, p.line, 340, 14, 2, CONTENT - 28); for (const y of [Y[1], Y[2]]) fill(g, p.line, 372, y - 1, 412, 2); fill(g, p.dim, 16, 296, 300, 16); });
+    const cell = (c, r, name, ...layers) => [label(name, C[c], Y[r] + 34, p.label, { size: 28, spacing: 0.02, maxWidth: 200 }), ...layers.map((o) => text({ x: C[c], y: Y[r] + 84, size: V, unitSize: 30, color: p.ink, maxWidth: 196, ...o }))];
+    const due = { color: p.near, missing: '' }, brk = { bind: 'ride_min', x: 316, y: 282, size: 58, align: 'right', color: p.ink };
+    const bar = { type: 'bar', x: 16, y: 296, w: 300, h: 16, min: 0, max: 120 };
+    return [
+      text({ bind: 'speed', unit: 'km/h', unitSize: 36, x: 14, y: 182, size: 230, color: p.big, maxWidth: 312, missing: NO_GPS }),
+      label('SINCE BREAK', 16, 279, p.label, { size: 28, spacing: 0.02 }), text(brk), text({ ...brk, ...due, bind: 'break_due' }),
+      { ...bar, bind: 'ride_min', color: p.quiet }, { ...bar, bind: 'break_due', color: p.near },
+      ...cell(0, 0, 'CLOCK', { bind: 'clock', missing: '--:--' }), ...cell(1, 0, 'TODAY', { bind: 'day_km', unit: 'km' }),
+      ...cell(0, 1, 'DAYLIGHT LEFT', { bind: 'daylight' }, { bind: 'daylight_low', ...due }), ...cell(1, 1, 'PHONE', { bind: 'phone_battery', unit: '%' }, { bind: 'phone_low', unit: '%', ...due }),
+      ...cell(0, 2, 'ALTITUDE', { bind: 'altitude', unit: 'm' }), ...cell(1, 2, 'AVERAGE', { bind: 'avg_kmh', unit: 'km/h' }),
+      await pictures(files, s, 'bike_low', ['bike'], { x: 584, y: 206, w: 202, h: 78 }, (g) => { fill(g, p.near, 584, 206, 202, 78); PR.draw(g, [text({ text: 'BIKE', x: 596, y: 245, size: 39, color: p.nearInk }), text({ text: 'BATTERY LOW', x: 596, y: 273, size: 28, color: p.nearInk })], {}, () => null); }),
+    ];
+  }
+
+  const DESIGNS = {
+    terminal: { make: terminal, names: { en: 'Terminal', es: 'Terminal', ca: 'Terminal', it: 'Terminale' } },
+    speed: { make: speed, names: { en: 'Speed', es: 'Velocidad', ca: 'Velocitat', it: 'Velocità' } },
+    route: { make: route, names: { en: 'Route', es: 'Ruta', ca: 'Ruta', it: 'Percorso' } },
+    tour: { make: tour, names: { en: 'Tour', es: 'Viaje', ca: 'Viatge', it: 'Viaggio' } },
+  };
+
+  // ── build, open, draw ───────────────────────────────────────────────────────────────────────────
+  async function variant(make, theme, files) {
+    const p = THEMES[theme], s = theme === 'night' ? 'n' : 'd'; let paint;
+    const layers = await make(p, s, files, (fn) => { paint = fn; });
+    files.set(`bg_${s}.png`, await png(0, 0, DP.W, DP.H, (g) => { fill(g, p.bg, 0, 0, DP.W, DP.H); paint(g); }));
+    return [{ type: 'image', src: `bg_${s}.png`, x: 0, y: 0, w: DP.W, h: DP.H }, ...layers];
+  }
+  async function build(id) {
+    const files = new Map(), d = DESIGNS[id];
+    const night = await variant(d.make, 'night', files), day = await variant(d.make, 'day', files);
+    const m = { format: 3, id, name: d.names.en, names: d.names, version: 6, content: CONTENT, night: { layers: night }, day: { layers: day } };
+    const r = checkPack(m, new Set(files.keys()));
+    const zip = await writeZip([{ name: 'dash.json', data: new TextEncoder().encode(JSON.stringify(m)) }, ...[...r.used].map((n) => ({ name: n, data: files.get(n) }))]);
+    return { zip: b64(zip), errors: r.errors, warnings: r.warnings, format: m.format, night: night.length, day: day.length };
+  }
+
+  const none = (...k) => Object.fromEntries(k.map((x) => [x, null]));
+  /** The readings the app works out from the others (DashPackRenderer.value). */
+  const derived = (d) => {
+    const v = d.volt, m = d.next_turn_m, kind = m == null ? null : d.turn, near = m != null && m < 1000;
+    return { ...d, turn: kind, turn_m: near ? m : null, turn_km: m != null && !near ? m / 1000 : null, turn_near: near ? kind : null, turn_near_m: near ? m : null, turn_near_exit: near ? d.turn_exit : null,
+      turn_soon: m != null && m <= 500 ? m : null, speed_nav: kind == null ? null : d.speed, clock_nav: kind == null ? null : d.clock,
+      volt_red: v != null && (v < 11.8 || v > 14.9) ? v : null, volt_yellow: v >= 11.8 && v < 12.4 ? v : null, volt_green: v >= 12.4 && v <= 14.9 ? v : null,
+      phone_low: d.phone_battery != null && d.phone_battery <= 15 ? d.phone_battery : null, bike_low: v != null && v < 11.8 ? 1 : null,
+      alert: v != null && v < 11.8 ? 2 : d.phone_battery != null && d.phone_battery <= 15 ? 1 : null,
+      break_due: d.ride_min >= 90 ? d.ride_min : null, daylight_low: d.daylight != null && d.daylight <= 60 ? d.daylight : null };
+  };
+  const RIDE = { speed: 87, clock: 754, day_km: 186, avg_kmh: 54, max_kmh: 131, altitude: 640, ride_min: 72, daylight: 328, phone_battery: 76, volt: 14.1, turn: 1, next_turn_m: null, turn_exit: null, road: null };
+  const CASES = Object.fromEntries(Object.entries({
+    preview: { next_turn_m: 350, road: 'Sukhumvit Rd' }, no_route: {}, far: { turn: 2, next_turn_m: 12400, speed: 118, road: 'ถนนมิตรภาพ' },
+    roundabout: { turn: 6, next_turn_m: 250, turn_exit: 3, speed: 42, road: 'Carretera de la Vall d\u2019Uix\u00f3' }, slight: { turn: 4, next_turn_m: 60 }, uturn: { turn: 8, next_turn_m: 950, speed: 9 }, arrive: { turn: 7, next_turn_m: 120 },
+    low: { phone_battery: 9, volt: 12.9 }, bike_low: { volt: 11.4, next_turn_m: 800 }, weak: { volt: 12.1 }, late: { ride_min: 104, daylight: 38, phone_battery: 12 },
+    start: { ...none(...Object.keys(RIDE)), clock: 480, phone_battery: 88 }, nothing: none(...Object.keys(RIDE)),
+    max: { speed: 288, clock: 1439, day_km: 1288, avg_kmh: 188, max_kmh: 299, altitude: 4810, ride_min: 599, daylight: 1000, phone_battery: 100, volt: 16, turn: 5, next_turn_m: 188800, road: 'Autopista de la Mediterr\u00e0nia' },
+  }).map(([k, v]) => [k, derived({ ...RIDE, ...v })]));
+  function shot(v, name, k) {
+    const c = document.createElement('canvas'); c.width = DP.W * k; c.height = CONTENT * k;
+    const g = c.getContext('2d'); g.scale(k, k);
+    PR.draw(g, v === 'day' ? S.day : S.night, CASES[name], (n) => S.images.get(n)?.bmp);
+    return c.toDataURL('image/jpeg', 0.92).split(',')[1];
+  }
+  /** Texts that touch each other or leave the visible part, for every case. Skips what a turn's picture covers. */
+  function overlaps() {
+    const g = document.createElement('canvas').getContext('2d'), found = [];
+    for (const [name, data] of Object.entries(CASES)) {
+      const box = [], covers = S.night.map((l, i) => (l.type === 'lamps' && data[l.bind] != null ? { i, ...l.items[0] } : null)).filter(Boolean);
+      S.night.forEach((l, i) => {
+        if (l.type !== 'text') return;
+        const v = l.bind ? data[l.bind] : null, main = l.bind ? PR.format(l.bind, v, l.decimals || 0, l.div || 1, l.missing) : l.text, unit = l.bind && v != null ? l.unit || '' : '';
+        if (!main) return;
+        const wide = (t, size) => { g.font = PR.fontCss(l.font, size); g.letterSpacing = `${(l.spacing || 0) * size}px`; return g.measureText(t).width; };
+        const full = wide(main, l.size) + (unit ? wide(unit, l.unitSize || l.size) : 0), w = Math.min(full, l.maxWidth || full), k = w / full;
+        const x = l.align === 'right' ? l.x - w : l.align === 'center' ? l.x - w / 2 : l.x; g.font = PR.fontCss(l.font, l.size);
+        const b = { t: main + unit, x, y: l.y - g.measureText(main).actualBoundingBoxAscent * k, r: x + w, b: l.y };
+        if (covers.some((c) => c.i > i && b.x >= c.x - 1 && b.x < c.x + c.w && b.b > c.y && b.b <= c.y + c.h)) return;
+        if (b.x < 0 || b.r > DP.W || b.y < 0 || b.b > DP.SAFE_BOTTOM || (b.r > DP.SAFE_RIGHT_X && b.b > DP.SAFE_RIGHT_BOTTOM)) found.push(`${name}: "${b.t}" leaves the visible part`);
+        for (const o of box) if (b.t !== o.t && b.x < o.r && o.x < b.r && b.y < o.b && o.y < b.b) found.push(`${name}: "${b.t}" over "${o.t}"`);
+        box.push(b);
+      });
+    }
+    return found;
+  }
+  async function open(zip) { await openBytes(unb64(zip)); return { dialog: $('#dialog').hidden ? null : $('#dialog-body').textContent, id: S.meta.id, pictures: S.images.size, night: S.night.length, day: S.day?.length }; }
+  return { ids: Object.keys(DESIGNS), build, open, shot, overlaps, CASES };
+})();
+true;

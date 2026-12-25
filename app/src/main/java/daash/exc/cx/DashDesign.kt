@@ -10,7 +10,7 @@ import java.util.zip.ZipInputStream
 
 /**
  * The dash designs shipped with the app: every `.rsdash` in assets/dashpacks, each made to answer one question while
- * riding. Drawn in docs/design (`node docs/design/build.mjs`).
+ * riding. Drawn in docs/design/dashes (`node docs/design/build.mjs`).
  */
 internal object DashDesign {
     const val FOLDER = "dashpacks"

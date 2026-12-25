@@ -36,7 +36,9 @@ object Dashboard {
     class Data(
         val speedKmh: Double? = null, val altitudeM: Double? = null, val headingDeg: Double? = null,
         val tripKm: Double? = null, val avgKmh: Double? = null, val maxKmh: Double? = null,
-        val clockMs: Long? = null, val phoneBatteryPct: Int? = null, val nextTurnM: Int? = null, val nextTurn: Int? = null, val turnExit: Int? = null,
+        val clockMs: Long? = null, val phoneBatteryPct: Int? = null, val nextTurnM: Int? = null, val nextTurn: Int? = null, val turnExit: Int? = null, val road: String? = null,
+        /** The phone is running out, and isn't charging. */
+        val phoneLow: Boolean = false,
         val dayKm: Double? = null, val daylightMin: Int? = null,
         val rpm: Double? = null, val coolant: Double? = null, val throttle: Double? = null, val volt: Double? = null,
         val load: Double? = null, val intake: Double? = null, val baro: Double? = null,
@@ -53,6 +55,7 @@ object Dashboard {
     private const val MIN_BEARING_SPEED = 1.5f
     private const val FIX_FRESH_MS = 5_000L
     private const val BATTERY_POLL_MS = 30_000L
+    private const val PHONE_LOW_PCT = 15
 
     /** The rider's choice for this ride; null = none yet, so [startsOnConnect] decides. Survives reconnections. */
     @Volatile private var choice: Boolean? = null
@@ -86,7 +89,7 @@ object Dashboard {
         speedKmh = 87.0, altitudeM = 310.0, headingDeg = 274.0, tripKm = 23.4, avgKmh = 54.0, maxKmh = 131.0,
         clockMs = System.currentTimeMillis(), phoneBatteryPct = 76, volt = 14.1, voltLow = 12.6, voltHigh = 14.3,
         rideMin = 72, stoppedMin = 12, phoneTempC = 36.0, gpsM = 4, sunsetMin = 18 * 60 + 2, daylightMin = 328, dayKm = 186.0,
-        nextTurnM = 350, nextTurn = NextTurn.Kind.LEFT.ordinal,
+        nextTurnM = 350, nextTurn = NextTurn.Kind.LEFT.ordinal, road = "Main St",
     )
 
     /** Called by [VideoPipeline] each time the bike's canvas is configured: first connection and reconnections. */
@@ -140,7 +143,9 @@ object Dashboard {
 
         init {
             val small = try { BikePicker.selected(app)?.dashKey == "125x" } catch (_: Exception) { false }
-            speedMax = if (small) 140 else 240
+            // The scale of the speed bars: a little over what the bike does.
+            val is368 = try { BikePicker.selected(app)?.dashKey == "368" || BikeMemory.lastBikeName(app)?.contains("368") == true } catch (_: Exception) { false }
+            speedMax = if (small) 140 else if (is368) 160 else 240
             rpmMax = if (small) 10_000 else 14_000
             height = if (KnownDashes.coversBottom(app)) DashPack.H else design.pack.content
         }
@@ -191,7 +196,7 @@ object Dashboard {
             day, r(d.speedKmh), r(d.altitudeM), r(d.headingDeg), r(d.tripKm, 0.1), r(d.avgKmh), r(d.maxKmh),
             d.clockMs?.div(60_000), d.phoneBatteryPct, d.nextTurnM?.div(10), r(d.volt, 0.1),
             d.rideMin, d.stoppedMin, r(d.voltLow, 0.1), r(d.voltHigh, 0.1), r(d.phoneTempC), d.gpsM, d.sunsetMin,
-            d.nextTurn, d.turnExit, r(d.dayKm), d.daylightMin,
+            d.nextTurn, d.turnExit, r(d.dayKm), d.daylightMin, d.road, d.phoneLow,
         ).joinToString("|")
     }
 
@@ -201,24 +206,27 @@ object Dashboard {
         val fix = lastFix?.takeIf { SystemClock.elapsedRealtimeNanos() - it.elapsedRealtimeNanos < FIX_FRESH_MS * 1_000_000 }
         val trip = TripLogger.current?.snapshot()?.takeIf { it.recording }
         val volt = PkeBattery.freshVolts()
+        val day = today(ctx, trip)
         val sunset = fix?.let { sunset(it.latitude, it.longitude) }
         return Data(
             speedKmh = fix?.takeIf { it.hasSpeed() }?.let { cleanSpeed(it.speed * 3.6) },
             altitudeM = fix?.takeIf { it.hasAltitude() }?.altitude,
             headingDeg = if (fix != null) heading else null,
             tripKm = trip?.let { it.distanceMeters / 1000.0 },
-            avgKmh = trip?.let { averageKmh(it.distanceMeters, it.movingTimeMs) },
-            maxKmh = trip?.let { it.maxSpeedMs * 3.6 },
+            avgKmh = averageKmh(day.meters, day.movingMs),
+            maxKmh = if (day.movingMs > 0) day.maxMs * 3.6 else null,
             clockMs = System.currentTimeMillis(),
             phoneBatteryPct = battery(ctx),
             nextTurnM = NextTurn.meters(),
             nextTurn = NextTurn.kind()?.ordinal,
             turnExit = NextTurn.exit(),
-            dayKm = dayKm(ctx, trip?.let { it.distanceMeters / 1000.0 }),
+            dayKm = day.meters / 1000.0,
+            road = NextTurn.road(),
+            phoneLow = phoneLow,
             volt = volt,
             voltLow = volt?.let { PkeBattery.lowest() },
             voltHigh = volt?.let { PkeBattery.highest() },
-            rideMin = trip?.let { (it.movingTimeMs / 60_000).toInt() },
+            rideMin = ((trip?.movingTimeMs ?: meter.sinceBreakMs) / 60_000).toInt(),
             stoppedMin = trip?.let { ((it.elapsedMs - it.movingTimeMs) / 60_000).toInt().coerceAtLeast(0) },
             phoneTempC = phoneTempC,
             gpsM = fix?.takeIf { it.hasAccuracy() }?.accuracy?.let { Math.round(it) },
@@ -230,22 +238,32 @@ object Dashboard {
     /** Minutes until sunset; 0 once it is dark. */
     internal fun daylight(sunsetMin: Int, nowMin: Int): Int = (sunsetMin - nowMin).coerceAtLeast(0)
 
-    @Volatile private var savedKm: Double? = null
-    @Volatile private var savedKmAt = 0L
-    @Volatile private var lastLegKm = 0.0
+    internal class Sums(val meters: Double = 0.0, val movingMs: Long = 0, val maxMs: Float = 0f) {
+        operator fun plus(o: Sums) = Sums(meters + o.meters, movingMs + o.movingMs, maxOf(maxMs, o.maxMs))
+    }
 
-    /** Today's rides, the one in progress included. Each stop of 3 minutes saves one and starts another. */
-    private fun dayKm(ctx: Context, leg: Double?): Double? {
+    /** Today's riding that isn't being saved ([AppSettings.logTrips] off), since the app started. */
+    @Volatile private var meter = RideMeter()
+    @Volatile private var meterDay = 0L
+    @Volatile private var saved = Sums()
+    @Volatile private var savedAt = 0L
+    @Volatile private var lastLegMeters = 0.0
+
+    /** All of today's riding. Each stop of 3 minutes saves a ride and starts another, so the one in progress is not enough. */
+    private fun today(ctx: Context, trip: TripRecorder.Stats?): Sums {
         val now = SystemClock.elapsedRealtime()
-        if (savedKmAt == 0L || now - savedKmAt > 60_000 || (leg ?: 0.0) < lastLegKm) {
-            savedKmAt = now
+        val leg = Sums(trip?.distanceMeters ?: 0.0, trip?.movingTimeMs ?: 0L, trip?.maxSpeedMs ?: 0f)
+        if (savedAt == 0L || now - savedAt > 60_000 || leg.meters < lastLegMeters) {
+            savedAt = now
             Thread({
                 val midnight = java.time.LocalDate.now().atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
-                savedKm = try { TripStore.summaries(ctx).filter { it.start >= midnight }.sumOf { it.distanceMeters } / 1000.0 } catch (_: Exception) { null }
+                try {
+                    saved = TripStore.summaries(ctx).filter { it.start >= midnight }.fold(Sums()) { a, r -> a + Sums(r.distanceMeters, r.movingTimeMs, r.maxSpeedMs) }
+                } catch (_: Exception) {}
             }, "day-km").start()
         }
-        lastLegKm = leg ?: 0.0
-        return savedKm?.let { it + (leg ?: 0.0) } ?: leg
+        lastLegMeters = leg.meters
+        return saved + leg + Sums(meter.meters, meter.movingMs, meter.maxMs)
     }
 
     internal fun cleanSpeed(kmh: Double): Double = if (kmh < STILL_KMH) 0.0 else kmh
@@ -257,6 +275,7 @@ object Dashboard {
     @Volatile private var batteryAt = 0L
     @Volatile private var batteryPct: Int? = null
     @Volatile private var phoneTempC: Double? = null
+    @Volatile private var phoneLow = false
     private fun battery(ctx: Context): Int? {
         val now = SystemClock.elapsedRealtime()
         if (batteryAt == 0L || now - batteryAt >= BATTERY_POLL_MS) {
@@ -265,6 +284,7 @@ object Dashboard {
             val level = i?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
             val scale = i?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
             batteryPct = if (level >= 0 && scale > 0) level * 100 / scale else null
+            phoneLow = (batteryPct ?: 100) <= PHONE_LOW_PCT && (i?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) == 0
             phoneTempC = i?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0)?.takeIf { it > 0 }?.let { it / 10.0 }
         }
         return batteryPct
@@ -296,7 +316,12 @@ object Dashboard {
     private var gps: LocationManager? = null
     private val gpsListener = object : LocationListener {
         override fun onLocationChanged(l: Location) {
+            val before = lastFix
             lastFix = l
+            val today = java.time.LocalDate.now().toEpochDay()
+            if (meterDay != today) { meterDay = today; meter = RideMeter() }
+            if (TripLogger.current?.recording != true && before != null && l.hasSpeed() && l.accuracy < 50f)
+                meter.add(l.elapsedRealtimeNanos / 1_000_000, (l.elapsedRealtimeNanos - before.elapsedRealtimeNanos) / 1_000_000, before.distanceTo(l), l.speed)
             if (l.hasBearing() && l.hasSpeed() && l.speed >= MIN_BEARING_SPEED) heading = l.bearing.toDouble()
         }
         override fun onProviderEnabled(provider: String) {}

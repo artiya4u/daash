@@ -23,6 +23,9 @@ internal object DashPackRenderer {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val rect = RectF()
     private val fonts = HashMap<String, Typeface>()
+    private const val VOLT_LOW = 11.8
+    private const val VOLT_WEAK = 12.4
+    private const val VOLT_HIGH = 14.9
 
     /** The bike's full scale for gauges that follow it ([DashPack.Scale]); set by [draw]. */
     private var speedMax = 240
@@ -136,6 +139,22 @@ internal object DashPackRenderer {
         "turn_near_m", "turn_m" -> d.nextTurnM?.takeIf { it < 1000 }?.let { it / 10 * 10.0 }
         "turn_km" -> d.nextTurnM?.takeIf { it >= 1000 }?.let { it / 1000.0 }
         "turn_exit" -> d.turnExit?.toDouble()
+        "turn_near_exit" -> d.turnExit?.takeIf { (d.nextTurnM ?: 0) < 1000 }?.toDouble()
+        // The last 500 m: the bar that empties.
+        "turn_soon" -> d.nextTurnM?.takeIf { it <= 500 }?.toDouble()
+        // Only while there is a route.
+        "speed_nav" -> if (d.nextTurn != null) d.speedKmh else null
+        "clock_nav" -> if (d.nextTurn != null) value(d, "clock") else null
+        // The bike's battery in the colour of its state: empty or overcharged, weak, fine.
+        "volt_red" -> d.volt?.takeIf { it < VOLT_LOW || it > VOLT_HIGH }
+        "volt_yellow" -> d.volt?.takeIf { it >= VOLT_LOW && it < VOLT_WEAK }
+        "volt_green" -> d.volt?.takeIf { it in VOLT_WEAK..VOLT_HIGH }
+        // What needs doing something about.
+        "phone_low" -> if (d.phoneLow) d.phoneBatteryPct?.toDouble() else null
+        "bike_low" -> if ((d.volt ?: 99.0) < VOLT_LOW) 1.0 else null
+        "alert" -> if ((d.volt ?: 99.0) < VOLT_LOW) 2.0 else if (d.phoneLow) 1.0 else null
+        "break_due" -> d.rideMin?.takeIf { it >= 90 }?.toDouble()
+        "daylight_low" -> d.daylightMin?.takeIf { it <= 60 }?.toDouble()
         else -> null
     }
 
@@ -183,7 +202,7 @@ internal object DashPackRenderer {
 
     private fun text(ctx: Context, c: Canvas, l: DashPack.Layer.Text, d: Dashboard.Data) {
         val v = l.bind?.let { value(d, it) }
-        val main = l.literal ?: DashPack.format(l.bind!!, v, l.decimals, l.div, l.missing)
+        val main = l.literal ?: if (l.bind == "road") d.road ?: l.missing else DashPack.format(l.bind!!, v, l.decimals, l.div, l.missing)
         val unit = if (l.literal == null && v != null) l.unit else ""
         if (main.isEmpty()) return
         val face = font(ctx, l.font)

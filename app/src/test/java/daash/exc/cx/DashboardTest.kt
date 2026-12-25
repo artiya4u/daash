@@ -111,4 +111,21 @@ class DashboardTest {
             assertEquals("$name: $widths", 1, widths.size)
         }
     }
+
+    @Test fun colourOnlyWhenSomethingNeedsDoing() {
+        fun v(d: Dashboard.Data, bind: String) = DashPackRenderer.value(d, bind)
+        val fine = Dashboard.Data(volt = 12.9, phoneBatteryPct = 76, rideMin = 72, daylightMin = 328)
+        for (b in listOf("volt_red", "volt_yellow", "phone_low", "bike_low", "alert", "break_due", "daylight_low", "turn_soon", "speed_nav", "clock_nav")) assertEquals(b, null, v(fine, b))
+        assertEquals(12.9, v(fine, "volt_green")!!, 0.0)
+        val bad = Dashboard.Data(volt = 11.4, phoneBatteryPct = 9, phoneLow = true, rideMin = 104, daylightMin = 38, nextTurn = 1, nextTurnM = 420, speedKmh = 50.0)
+        assertEquals(2.0, v(bad, "alert")!!, 0.0); assertEquals(9.0, v(bad, "phone_low")!!, 0.0); assertEquals(104.0, v(bad, "break_due")!!, 0.0)
+        assertEquals(38.0, v(bad, "daylight_low")!!, 0.0); assertEquals(420.0, v(bad, "turn_soon")!!, 0.0); assertEquals(50.0, v(bad, "speed_nav")!!, 0.0)
+        // Every voltage has exactly one colour.
+        for (i in 90..160) assertEquals("${i / 10.0} V", 1, listOf("volt_red", "volt_yellow", "volt_green").count { v(Dashboard.Data(volt = i / 10.0), it) != null })
+    }
+
+    @Test fun aDayIsAllItsRides() {
+        val day = Dashboard.Sums(40_000.0, 3_600_000, 30f) + Dashboard.Sums(20_000.0, 1_800_000, 36f) + Dashboard.Sums()
+        assertEquals(60_000.0, day.meters, 0.0); assertEquals(40.0, Dashboard.averageKmh(day.meters, day.movingMs)!!, 0.01); assertEquals(36f, day.maxMs)
+    }
 }
