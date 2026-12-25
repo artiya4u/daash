@@ -26,23 +26,29 @@ import java.net.Socket
  *    is recognised and dropped. It is always metric and it arrives whatever the dash has on screen;
  *    Launcher's decoded copy follows its unit setting and is only updated when it draws.
  *
- * READ ONLY by design: the only shell commands it ever sends are `pidof` and a `dd … | base64` of
- * that frame. It writes nothing, changes nothing, and installs nothing on the dash. The address
+ * READ ONLY by design: the only shell commands it ever sends are `pidof` and a loop of `dd … | base64`
+ * of that frame, which ends by itself after a minute (we then start it again). It writes nothing, changes nothing, and installs nothing on the dash. The address
  * belongs to one 368G firmware build, so this is gated to the 368 screen setup and simply backs off
  * (leaving the fields empty) on any other dash or when telnet isn't open.
  */
 object BikeCluster {
     private const val PORT = 23
     private const val FRESH_MS = 6_000L
-    private const val POLL_MS = 300L
+    /** The dash's pause between readings. With the reading itself that is about the bike's own ten a second. */
+    private const val PAUSE_US = 80_000
+    /** The dash's loop ends after this many readings, so nothing is left running there if we vanish. */
+    private const val LOOP_READINGS = 600
     private const val RETRY_MS = 1_000L
     /** After repeated failures, slow right down instead of hammering the head unit. */
     private const val BACKOFF_MS = 15_000L
     /** This many bad frames in a row isn't bad timing: the frame isn't there. */
-    private const val MAX_BAD_FRAMES = 20
+    private const val MAX_BAD_FRAMES = 50
 
     /** Launcher's `Update_pro_receive_buf`. */
     private const val FRAME_VA = 0x07eac1a8L
+    /** A block size for which one block holds the whole frame: one read on the dash, so rarely half-written. */
+    internal const val BLOCK = 133
+    internal const val FRAME_AT = (FRAME_VA % BLOCK).toInt()
     /** Its longest telemetry frame; the frame gives its own length. */
     internal const val FRAME_LEN = 114
     /** Where the last field we read (coolant) ends. */
@@ -136,10 +142,12 @@ object BikeCluster {
             var good = false
             try {
                 var bad = 0
+                val rate = Rate()
                 while (running()) {
-                    val frame = session.readFrame()
+                    val frame = session.nextFrame()
                     if (frame == null) { log("the dash stopped answering"); break }
                     val s = parse(frame)
+                    rate.count(frame, s != null)?.let { log(it) }
                     if (s != null) {
                         if (!running()) break
                         if (!good) log("linked to the dash — reading its readings")
@@ -150,7 +158,6 @@ object BikeCluster {
                         log("no readings where this dash should have them — other firmware?")
                         break
                     }
-                    sleepQuiet(POLL_MS)
                 }
             } catch (e: Exception) {
                 log("read stopped: ${e.javaClass.simpleName}: ${e.message}")
@@ -159,6 +166,29 @@ object BikeCluster {
             }
             fails = if (good) 0 else fails + 1
             if (running()) sleepQuiet(if (fails >= 3) BACKOFF_MS else RETRY_MS)
+        }
+    }
+
+    /** How fast readings really come, for the log: after ten seconds, then every minute. */
+    internal class Rate(private var since: Long = System.currentTimeMillis()) {
+        private var good = 0
+        private var bad = 0
+        private var changed = 0
+        private var last: ByteArray? = null
+        private var every = 10_000L
+
+        fun count(frame: ByteArray, ok: Boolean, nowMs: Long = System.currentTimeMillis()): String? {
+            if (!ok) bad++ else {
+                good++
+                if (!frame.contentEquals(last)) changed++
+                last = frame
+            }
+            val ms = nowMs - since
+            if (ms < every) return null
+            fun perS(n: Int) = Math.round(n * 10_000.0 / ms) / 10.0
+            val line = "${perS(good)} readings a second (${perS(changed)} with something new), $bad dropped"
+            since = nowMs; good = 0; bad = 0; changed = 0; every = 60_000L
+            return line
         }
     }
 
@@ -235,13 +265,16 @@ object BikeCluster {
     // be found there, before any output; the shell drops the quotes, so only the output has it whole.
     private const val TYPE_BEGIN = "__DAASH_\"\"B__"
     private const val TYPE_END = "__DAASH_\"\"E__"
+    /** Neither is in base64's alphabet on its own: after each reading, and before the last [SEP]. */
+    private const val SEP = '@'
+    private const val LOOP_OVER = "-"
 
     /** A telnet shell on the head unit. Handles option negotiation, logs in as root (the 368G dash's
      *  shell is passwordless; if it ever asks for a password we give up rather than guess), then reads
-     *  the frame each poll. */
+     *  the frames as the dash's shell sends them, one after the other. */
     internal class Session(private val sock: Socket) {
         private val out: OutputStream = sock.getOutputStream()
-        private val inp: InputStream = sock.getInputStream()
+        private val inp: InputStream = sock.getInputStream().buffered()
         var pid: String = ""
 
         fun login(): Boolean {
@@ -257,14 +290,46 @@ object BikeCluster {
 
         fun pid(): String? = run("pidof Launcher")?.let { Regex("\\d+").find(it)?.value }
 
-        /** The frame as it is in Launcher's memory now; null if the shell or Launcher went away. */
-        fun readFrame(): ByteArray? {
+        private var streaming = false
+
+        /** The next reading, as the dash sends it: a frame, or empty bytes if it came through broken. Null if
+         *  the shell or Launcher went away. */
+        fun nextFrame(): ByteArray? {
             if (pid.isEmpty()) return null
-            val page = FRAME_VA / 4096
-            val at = FRAME_VA % 4096
-            val b64 = run("dd if=/proc/$pid/mem bs=4096 skip=$page count=1 2>/dev/null | dd bs=1 skip=$at count=$FRAME_LEN 2>/dev/null | base64")
-            if (b64.isNullOrBlank()) return null
-            return try { java.util.Base64.getMimeDecoder().decode(b64) } catch (_: IllegalArgumentException) { null }
+            var started = false
+            while (true) {
+                if (!streaming) {
+                    if (started) return null           // it ended without one reading: Launcher is gone
+                    if (!startStream()) return null
+                    streaming = true
+                    started = true
+                }
+                val piece = readPiece() ?: return null
+                if (piece == LOOP_OVER) { streaming = false; continue }
+                if (piece.isEmpty()) return null       // nothing could be read
+                val block = try { java.util.Base64.getMimeDecoder().decode(piece) } catch (_: IllegalArgumentException) { return ByteArray(0) }
+                return if (block.size < FRAME_AT + FRAME_LEN) ByteArray(0) else block.copyOfRange(FRAME_AT, FRAME_AT + FRAME_LEN)
+            }
+        }
+
+        /** Start the dash's loop: each reading in base64, then [SEP]; [LOOP_OVER] once it is done. */
+        private fun startStream(): Boolean {
+            drain()
+            // Not every busybox has usleep, or a sleep that takes fractions.
+            val pause = "usleep $PAUSE_US 2>/dev/null || sleep 0.1 2>/dev/null || sleep 1"
+            send("echo $TYPE_BEGIN; n=0; while [ \$n -lt $LOOP_READINGS ] && [ -d /proc/$pid ]; do " +
+                "dd if=/proc/$pid/mem bs=$BLOCK skip=${FRAME_VA / BLOCK} count=1 2>/dev/null | base64; echo $SEP; " +
+                "n=\$((n+1)); $pause; done; echo $LOOP_OVER$SEP\r\n")
+            // Stops right after the marker, so what follows is the first reading.
+            return expect(listOf(BEGIN), 8000).also { drain() }
+        }
+
+        /** What comes before the next [SEP]; null if nothing does for a while, or the shell went away. */
+        private fun readPiece(): String? {
+            try {
+                while (acc.isEmpty() || acc.last() != SEP) if (!pump()) return null
+            } catch (_: java.net.SocketTimeoutException) { return null }
+            return acc.substring(0, acc.length - 1).trim().also { drain() }
         }
 
         /** What [cmd] prints; null if the shell went away. */
@@ -275,7 +340,7 @@ object BikeCluster {
         }
 
         fun close() {
-            try { send("exit\r\n") } catch (_: Exception) {}
+            try { send("\u0003exit\r\n") /* Ctrl-C ends the loop */ } catch (_: Exception) {}
             try { sock.close() } catch (_: IOException) {}
         }
 

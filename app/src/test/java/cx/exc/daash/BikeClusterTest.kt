@@ -85,8 +85,17 @@ class BikeClusterTest {
         assertNull("short", BikeCluster.parse(ByteArray(20)))
     }
 
+    @Test fun logsHowFastReadingsCome() {
+        val r = BikeCluster.Rate(since = 0)
+        var line: String? = null
+        for (i in 1..100) line = r.count(if (i % 2 == 0) idling else engineOff, ok = i % 10 != 0, nowMs = i * 100L)
+        // The frames on both sides of a dropped one are the same here, so those nine bring nothing new.
+        assertEquals("9.0 readings a second (8.1 with something new), 10 dropped", line)
+        assertNull(r.count(idling, true, 11_000))
+    }
+
     /** A dash's telnet: login, then a shell that echoes each command back before running it. */
-    private fun withDash(mem: ByteArray?, test: (BikeCluster.Session) -> Unit) {
+    private fun withDash(mem: ByteArray?, perLoop: Int = 5, test: (BikeCluster.Session) -> Unit) {
         ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { server ->
             thread(isDaemon = true) {
                 try {
@@ -113,11 +122,17 @@ class BikeClusterTest {
                             val cmd = line() ?: break
                             say("$cmd\r\n")
                             Thread.sleep(50)                                   // the echo arrives well before the output
-                            for (part in cmd.split("; ")) when {
+                            if (cmd.contains("while ")) {
+                                say("__DAASH_B__\r\n")
+                                if (mem != null) repeat(perLoop) {
+                                    val block = ByteArray(BikeCluster.BLOCK)
+                                    mem.copyInto(block, BikeCluster.FRAME_AT)
+                                    say(Base64.getMimeEncoder().encodeToString(block) + "\r\n@\r\n")
+                                }
+                                say("-@\r\n")
+                            } else for (part in cmd.split("; ")) when {
                                 part.startsWith("echo ") -> say(part.removePrefix("echo ").replace("\"", "") + "\r\n")
                                 part == "pidof Launcher" -> say("412\r\n")
-                                part.startsWith("dd if=/proc/412/mem ") && mem != null ->
-                                    say(Base64.getMimeEncoder().encodeToString(mem) + "\r\n")
                             }
                             say("# ")
                         }
@@ -136,12 +151,13 @@ class BikeClusterTest {
         assertTrue(s.login())
         s.pid = s.pid()!!
         assertEquals("412", s.pid)
-        repeat(3) { assertArrayEquals(idling, s.readFrame()) }
+        // More than one loop of the dash: it is started again when it ends.
+        repeat(12) { assertArrayEquals(idling, s.nextFrame()) }
     }
 
     @Test fun noFrameWhenLauncherIsGone() = withDash(null) { s ->
         assertTrue(s.login())
         s.pid = s.pid()!!
-        assertNull(s.readFrame())
+        assertNull(s.nextFrame())
     }
 }
