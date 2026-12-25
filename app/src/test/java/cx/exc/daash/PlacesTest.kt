@@ -1,0 +1,27 @@
+package cx.exc.daash
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class PlacesTest {
+    @Test fun suggestions() {
+        val got = Places.parseSuggestions("""{"suggestions":[
+            {"placePrediction":{"placeId":"a1","structuredFormat":{"mainText":{"text":"Doi Inthanon"},"secondaryText":{"text":"Chom Thong, Chiang Mai"}},"distanceMeters":58200}},
+            {"queryPrediction":{"text":{"text":"doi"}}},
+            {"placePrediction":{"placeId":"b2","structuredFormat":{"mainText":{"text":"Doi Suthep"}}}}]}""")
+        assertEquals(listOf(Places.Place("a1", "Doi Inthanon", "Chom Thong, Chiang Mai", 58200), Places.Place("b2", "Doi Suthep", "")), got)
+        assertEquals("Doi Inthanon, Chom Thong, Chiang Mai", got[0].query); assertEquals("Doi Suthep", got[1].query)
+        assertEquals(emptyList<Places.Place>(), Places.parseSuggestions("{}"))
+    }
+
+    @Test fun stationsNearestFirstAndOpenForBusiness() {
+        val got = Places.parseStations("""{"places":[
+            {"id":"far","displayName":{"text":"Shell"},"shortFormattedAddress":"Rama IV","location":{"latitude":2.0,"longitude":1.0},"businessStatus":"OPERATIONAL"},
+            {"id":"shut","displayName":{"text":"Esso"},"location":{"latitude":0.5,"longitude":1.0},"businessStatus":"CLOSED_PERMANENTLY"},
+            {"id":"near","displayName":{"text":"PTT"},"location":{"latitude":1.0}}]}""") { lat, lon -> (lat * 1000 + lon).toInt() }
+        assertEquals(listOf("near", "far"), got.map { it.id }); assertEquals(listOf(1000, 2001), got.map { it.meters })
+        assertEquals(emptyList<Places.Place>(), Places.parseStations("{}") { _, _ -> 0 })
+    }
+
+    @Test fun positionIsRounded() { assertEquals(13.756, Places.round(13.7563309), 0.0) }
+}

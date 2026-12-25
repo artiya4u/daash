@@ -207,6 +207,22 @@ object AppHttp {
         return conn.readOrThrow(maxBytes)
     }
 
+    /** POST of a JSON [body], returning the answer's text, or throws as [getText] does. */
+    fun postJson(url: String, body: String, headers: Map<String, String>): String {
+        ensureCellularUplink()
+        val conn = open(url).apply {
+            requestMethod = "POST"
+            connectTimeout = 10_000
+            readTimeout = 10_000
+            doOutput = true
+            setRequestProperty("User-Agent", USER_AGENT)
+            setRequestProperty("Content-Type", "application/json; charset=utf-8")
+            for ((k, v) in headers) setRequestProperty(k, v)
+        }
+        conn.outputStream.use { it.write(body.toByteArray()) }
+        return conn.readOrThrow(MAX_RESPONSE_BYTES)
+    }
+
     fun encode(value: String): String = URLEncoder.encode(value, "UTF-8")
 
     private fun HttpURLConnection.readOrThrow(maxBytes: Int): String {

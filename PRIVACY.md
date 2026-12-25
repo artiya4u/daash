@@ -110,7 +110,11 @@ control it:
 
 ## v2.1 – v2.4 additions
 
-- **Place search.** When you enter a destination while Android Auto is on the dash, the app looks it up first: the
+- **Search suggestions and petrol stations.** While you type a destination (from the third letter), the text and your
+  position, **rounded to about 100 m**, go to Google to get suggestions. Tapping **Petrol** sends the rounded position
+  to get the stations around you. DAASH doesn't keep either; [Google's privacy policy](https://policies.google.com/privacy)
+  applies.
+- **Place search.** When you enter a destination without choosing a suggestion, while Android Auto is on the dash, the app looks it up first: the
   text you type and your approximate position go to Photon (`photon.komoot.io`) and Nominatim. The place then goes
   to Google Maps.
 - **Updates.** The app asks GitHub's public API (`api.github.com`) for the latest

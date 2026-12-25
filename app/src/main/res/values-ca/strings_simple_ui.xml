@@ -84,4 +84,10 @@
     <string name="bikes_try">Prova-la</string>
     <string name="bikes_unlikely">Sol venir sense QR</string>
     <string name="bikes_no">Encara no funciona</string>
+    <string name="petrol_chip">Benzina</string>
+    <string name="petrol_title">Benzineres a prop teu</string>
+    <string name="petrol_looking">S\'estan cercant benzineres</string>
+    <string name="petrol_none">No hi ha benzineres a menys de 30 km.</string>
+    <string name="petrol_failed">No s\'han pogut cercar benzineres. Comprova les dades mòbils i torna-ho a provar.</string>
+    <string name="petrol_no_position">El mòbil encara no sap on és. Permet la ubicació, surt a l\'exterior i torna-ho a provar.</string>
 </resources>

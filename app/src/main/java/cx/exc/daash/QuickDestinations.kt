@@ -12,12 +12,12 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 /**
- * One-tap destinations under the search box: Home and Work (the first two [SavedPlaces] slots, shared with the
+ * One-tap destinations under the search box: petrol, and Home and Work (the first two [SavedPlaces] slots, shared with the
  * handlebar-button actions). Routes open in Google Maps.
  */
 object QuickDestinations {
-    fun render(activity: Activity, row: LinearLayout, navigate: (String) -> Unit) {
-        fun again() = render(activity, row, navigate)
+    fun render(activity: Activity, row: LinearLayout, petrol: () -> Unit, navigate: (String) -> Unit) {
+        fun again() = render(activity, row, petrol, navigate)
         row.removeAllViews()
         fun chip(icon: Int, label: String, onClick: () -> Unit, onLong: (() -> Unit)? = null) {
             val b = MaterialButton(activity, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
@@ -31,6 +31,7 @@ object QuickDestinations {
                 marginEnd = (8 * activity.resources.displayMetrics.density).toInt()
             })
         }
+        if (Places.available(activity)) chip(R.drawable.ic_droplet, activity.getString(R.string.petrol_chip), petrol)
         for ((slot, icon, nameRes) in listOf(
             Triple(0, R.drawable.ic_home, R.string.dest_home), Triple(1, R.drawable.ic_briefcase, R.string.dest_work),
         )) {

@@ -18,6 +18,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import com.google.android.material.button.MaterialButton
 import java.util.Locale
@@ -29,6 +30,7 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
     private var rides: List<Trip> = emptyList()
     private var shownRides = PAGE
     private var loadGen = 0
+    private lateinit var search: PlaceSearch
 
     private val importLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) TripGpx.import(requireContext(), uri) { message, saved ->
@@ -49,11 +51,19 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val field = view.findViewById<EditText>(R.id.et_destination)
+        search = PlaceSearch(view.findViewById(R.id.place_results)) {
+            hideKeyboard(field)
+            field.setText("")
+            main.navigateTo(it)
+        }
+        field.isSaveEnabled = false   // typed text coming back would search again
+        field.doAfterTextChanged { search.typed(it.toString()) }
         fun go() {
             val dest = field.text.toString().trim()
             if (dest.isEmpty()) return toast(R.string.main_type_place)
             hideKeyboard(field)
             field.setText("")
+            search.clear()
             main.navigateTo(dest)
         }
         view.findViewById<View>(R.id.btn_navigate).setOnClickListener { go() }
@@ -107,7 +117,7 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
 
     private fun renderDestinations() {
         val row = requireView().findViewById<LinearLayout>(R.id.quick_dest)
-        QuickDestinations.render(requireActivity(), row) { main.navigateTo(it) }
+        QuickDestinations.render(requireActivity(), row, { if (search.showsPetrol) search.clear() else search.petrol() }) { main.navigateTo(it) }
     }
 
     // ── parked bike

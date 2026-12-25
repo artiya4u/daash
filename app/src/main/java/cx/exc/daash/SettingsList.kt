@@ -41,7 +41,10 @@ internal class SettingsList(private val into: LinearLayout) {
         rows()
     }
 
-    fun row(@DrawableRes icon: Int, @StringRes title: Int, value: CharSequence, @ColorRes tint: Int = R.color.accent, open: () -> Unit) {
+    fun row(@DrawableRes icon: Int, @StringRes title: Int, value: CharSequence, @ColorRes tint: Int = R.color.accent, open: () -> Unit) =
+        row(icon, ctx.getString(title), value, tint, open)
+
+    fun row(@DrawableRes icon: Int, title: String, value: CharSequence, @ColorRes tint: Int = R.color.accent, open: () -> Unit) {
         line(54)
         card.addView(LinearLayout(ctx).apply {
             gravity = Gravity.CENTER_VERTICAL
@@ -51,7 +54,7 @@ internal class SettingsList(private val into: LinearLayout) {
             addView(iconView(ctx, icon, ctx.getColor(tint)), LinearLayout.LayoutParams(dp(22), dp(22)))
             addView(LinearLayout(ctx).apply {
                 orientation = LinearLayout.VERTICAL
-                addView(text(ctx.getString(title), 16f, R.color.text_primary))
+                addView(text(title, 16f, R.color.text_primary))
                 if (value.isNotBlank()) addView(text(value, 14f, R.color.text_secondary))
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(16); marginEnd = dp(8) })
             addView(iconView(ctx, R.drawable.ic_chevron_right, ctx.getColor(R.color.text_secondary)), LinearLayout.LayoutParams(dp(20), dp(20)))
@@ -71,6 +74,12 @@ internal class SettingsList(private val into: LinearLayout) {
             isFocusable = true   // read out as one: "368G, Works"
             contentDescription = "$name, $value"
         }, margins())
+    }
+
+    /** A row with only a sentence. */
+    fun note(message: String) {
+        line(16)
+        card.addView(text(message, 14f, R.color.text_secondary).apply { maxLines = 4; setPadding(dp(16), dp(14), dp(16), dp(14)) }, margins())
     }
 
     private fun line(start: Int) {

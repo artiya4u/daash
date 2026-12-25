@@ -63,6 +63,14 @@
                 android:orientation="horizontal" />
         </HorizontalScrollView>
 
+        <!-- Suggestions or petrol stations (PlaceSearch.kt). -->
+        <LinearLayout
+            android:id="@+id/place_results"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone" />
+
         <!-- Parked bike: only when a spot is known and the dash is off. -->
         <LinearLayout
             android:id="@+id/parked_card"

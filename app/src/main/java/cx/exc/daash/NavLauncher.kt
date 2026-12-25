@@ -94,6 +94,19 @@ object NavLauncher {
         return startFirst(context, intents, label?.takeIf { it.isNotBlank() } ?: coord, log)
     }
 
+    /** A place Google found: its id says exactly which one, however common the name. */
+    fun navigatePlace(context: Context, place: Places.Place, log: (String) -> Unit): Boolean {
+        val name = Uri.encode(place.query)
+        val exact = if (place.lat != null && place.lon != null) String.format(java.util.Locale.US, "%.6f,%.6f", place.lat, place.lon) else name
+        val intents = listOf(
+            Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps/dir/?api=1&destination=$name&destination_place_id=${Uri.encode(place.id)}&travelmode=driving&dir_action=navigate"))
+                .setPackage(MAPS_PKG),
+            Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=$exact&mode=d")).setPackage(MAPS_PKG),
+            Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=$exact")),
+        )
+        return startFirst(context, intents, place.name, log)
+    }
+
     private fun startFirst(
         context: Context,
         intents: List<Intent>,

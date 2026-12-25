@@ -84,4 +84,10 @@
     <string name="bikes_try">Pruébala</string>
     <string name="bikes_unlikely">Suele venir sin QR</string>
     <string name="bikes_no">Aún no funciona</string>
+    <string name="petrol_chip">Gasolina</string>
+    <string name="petrol_title">Gasolineras cerca de ti</string>
+    <string name="petrol_looking">Buscando gasolineras</string>
+    <string name="petrol_none">No hay gasolineras a menos de 30 km.</string>
+    <string name="petrol_failed">No se han podido buscar gasolineras. Comprueba los datos móviles e inténtalo de nuevo.</string>
+    <string name="petrol_no_position">El móvil aún no sabe dónde está. Permite la ubicación, sal al exterior e inténtalo de nuevo.</string>
 </resources>

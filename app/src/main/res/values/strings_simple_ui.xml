@@ -84,4 +84,10 @@
     <string name="bikes_try">Try it</string>
     <string name="bikes_unlikely">Usually no QR code</string>
     <string name="bikes_no">Doesn\'t work yet</string>
+    <string name="petrol_chip">Petrol</string>
+    <string name="petrol_title">Petrol stations near you</string>
+    <string name="petrol_looking">Looking for petrol stations</string>
+    <string name="petrol_none">No petrol stations within 30 km.</string>
+    <string name="petrol_failed">Couldn\'t look for petrol stations. Check your mobile data and try again.</string>
+    <string name="petrol_no_position">The phone doesn\'t know where it is yet. Allow location, go outside and try again.</string>
 </resources>

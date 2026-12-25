@@ -84,4 +84,10 @@
     <string name="bikes_try">Provala</string>
     <string name="bikes_unlikely">Di solito senza QR</string>
     <string name="bikes_no">Non funziona ancora</string>
+    <string name="petrol_chip">Benzina</string>
+    <string name="petrol_title">Distributori vicino a te</string>
+    <string name="petrol_looking">Ricerca dei distributori</string>
+    <string name="petrol_none">Nessun distributore entro 30 km.</string>
+    <string name="petrol_failed">Impossibile cercare i distributori. Controlla i dati mobili e riprova.</string>
+    <string name="petrol_no_position">Il telefono non sa ancora dov\'è. Consenti la posizione, vai all\'aperto e riprova.</string>
 </resources>
