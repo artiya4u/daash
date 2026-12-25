@@ -25,6 +25,8 @@ globalThis.TerminalDash = (() => {
   const KEYS = [['ALT', 8], ['HDG', 174], ['OUT', 354], ['BAT', 516]].map(([k, x], i) => ({ k, x, c: x + 38, w: [120, 134, 116, 116][i] }));
   const SPD = { x: 64, n: 31, y: 167, h: 15, open: 54, r: 336 };                                  // meter under the speed
   const OBD_BOX = { x: 350, y: 30, w: 450, h: 159 }, ENG_BOX = { x: 274, y: 210, w: 254, h: 92 }, LINK_BOX = { x: 250, y: 3, w: 110, h: 22 };
+  const VOLT_BOX = { x: 350, y: ROWS[4].y, w: 450, h: ROWS[4].h };
+  const ENGINE_LINK = ['rpm', 'coolant', 'throttle', 'load'];   // any of these: the engine's readings are there
   const GRP_BOX = { x: 540, y: 210, w: 252, h: 69 };
 
   const OBD_METERS = (p) => [
@@ -138,7 +140,10 @@ globalThis.TerminalDash = (() => {
     await add(`obd_${s}.png`, OBD_BOX.x, OBD_BOX.y, OBD_BOX.w, OBD_BOX.h, (g) => { fill(g, p.bg, OBD_BOX.x, OBD_BOX.y, OBD_BOX.w, OBD_BOX.h); meterFrame(g, p); layersIn(g, meterLabels(p, obd)); dashes(g, obd, meterSpot); });
     await add(`eng_${s}.png`, ENG_BOX.x, ENG_BOX.y, ENG_BOX.w, ENG_BOX.h, (g) => { stripes(g, p, 1, 4); layersIn(g, row(ENGINE, 1)); dashes(g, ENGINE, cellSpot(1)); });
     await add(`link_${s}.png`, LINK_BOX.x, LINK_BOX.y, LINK_BOX.w, LINK_BOX.h, (g) => { fill(g, p.bar, LINK_BOX.x, LINK_BOX.y, LINK_BOX.w, LINK_BOX.h); layersIn(g, [word('OBD ok', LINK_BOX.x + 4, 20, 19, p.ok)]); });
-    for (const b of ['rpm', 'coolant', 'volt', 'throttle', 'load']) for (const [box, k] of [[OBD_BOX, 'obd'], [ENG_BOX, 'eng'], [LINK_BOX, 'link']]) L.push(when(b, at(box, `${k}_${s}.png`)));
+    // The bike's voltage alone (from a keyless box, say) takes the last meter, where the phone's battery is: that is in the footer too.
+    await add(`vlt_${s}.png`, VOLT_BOX.x, VOLT_BOX.y, VOLT_BOX.w, VOLT_BOX.h, (g) => { fill(g, p.bg, VOLT_BOX.x, VOLT_BOX.y, VOLT_BOX.w, VOLT_BOX.h); meterFrame(g, p); layersIn(g, meterLabels(p, obd)); });
+    L.push(when('volt', at(VOLT_BOX, `vlt_${s}.png`)));
+    for (const b of ENGINE_LINK) for (const [box, k] of [[OBD_BOX, 'obd'], [ENG_BOX, 'eng'], [LINK_BOX, 'link']]) L.push(when(b, at(box, `${k}_${s}.png`)));
     obd.forEach((m, i) => L.push(when(m.bind, patch(meterSpot(i)))));
     await meters(obd, 'obd', '');
     ENGINE.forEach(([, o], i) => L.push(when(o.bind, patch(cellSpot(1)(i), i)), value(o, COL[1].r - 6, base(i), 23, p.ink, 120, { missing: '' })));
@@ -165,7 +170,7 @@ globalThis.TerminalDash = (() => {
   async function build() {
     const files = new Map();
     const night = await variant('night', files), day = await variant('day', files);
-    const m = { format: formatFor(night, day), id: 'terminal', name: 'Terminal', version: 1, night: { layers: night }, day: { layers: day } };
+    const m = { format: formatFor(night, day), id: 'terminal', name: 'Terminal', version: 2, night: { layers: night }, day: { layers: day } };
     const r = checkPack(m, new Set(files.keys()));
     const zip = await writeZip([{ name: 'dash.json', data: new TextEncoder().encode(JSON.stringify(m)) }, ...[...r.used].map((n) => ({ name: n, data: files.get(n) }))]);
     return { zip: b64(zip), errors: r.errors, warnings: r.warnings, format: m.format, night: night.length, day: day.length };
@@ -183,6 +188,7 @@ globalThis.TerminalDash = (() => {
   const CASES = {
     preview: RIDE,
     solo: { ...RIDE, ...solo, next_turn_m: null },
+    volt_only: { ...RIDE, ...none(...ENGINE_BINDS), ...solo, volt: 14.1, next_turn_m: null },
     no_obd: { ...RIDE, ...none(...ENGINE_BINDS), ...solo, next_turn_m: null },
     nothing: Object.fromEntries(Object.keys(RIDE).map((k) => [k, null])),
     zero: { ...Object.fromEntries(Object.keys(RIDE).map((k) => [k, 0])), volt: 12.1 },
@@ -201,13 +207,14 @@ globalThis.TerminalDash = (() => {
   function overlaps() {
     const g = document.createElement('canvas').getContext('2d'), found = [];
     for (const [name, data] of Object.entries(CASES)) {
-      const engine = ['rpm', 'coolant', 'volt', 'throttle', 'load'].some((b) => data[b] != null), box = [];
+      const engine = ENGINE_LINK.some((b) => data[b] != null), box = [];
       for (const l of S.night) {
         if (l.type !== 'text' || l.y > DP.SAFE_BOTTOM) continue;
         // Left out: what is under an engine or group picture at that moment.
         const under = (b) => l.x >= b.x && l.x <= b.x + b.w && l.y > b.y && l.y < b.y + b.h;
         const isEngine = ENGINE_BINDS.includes(l.bind), isGroup = (l.bind || '').startsWith('group_');
         if (engine && !isEngine && [OBD_BOX, ENG_BOX, LINK_BOX].some(under)) continue;
+        if (data.volt != null && l.bind !== 'volt' && under(VOLT_BOX)) continue;
         if (data.group_count != null && !isGroup && under(GRP_BOX)) continue;
         const v = l.bind ? data[l.bind] : null, main = l.bind ? PR.format(l.bind, v, l.decimals || 0, l.div || 1, l.missing) : l.text, unit = l.bind && v != null ? l.unit || '' : '';
         if (!main) continue;

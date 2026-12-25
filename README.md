@@ -5,6 +5,7 @@ DAASH puts Android Auto on your motorbike's dash, over Wi‑Fi. You need an Andr
 ## What it does
 
 - **Dash:** connect to the bike and choose what its screen shows: a dashboard with your speed and ride data, Android Auto, or your phone's screen.
+- **Bike battery:** on Zontes bikes with a keyless system, the dashboard can show the battery voltage. Enter the bike's PKE code in **Settings → Ride extras**.
 - **Ride:** search for a place, see this ride's numbers, find your parked bike and look back at saved rides.
 - **Settings:** bikes, handlebar buttons, connection and picture.
 

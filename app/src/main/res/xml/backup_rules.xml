@@ -5,4 +5,5 @@
 <full-backup-content>
     <exclude domain="sharedpref" path="opencfmoto_bike.xml" />
     <exclude domain="sharedpref" path="opencfmoto_phone_hotspot.xml" />
+    <exclude domain="sharedpref" path="pke_box.xml" />
 </full-backup-content>

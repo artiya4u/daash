@@ -97,6 +97,9 @@ control it:
   forecast at your position **rounded to about 1 km** (two decimals). No ID, no history; Open-Meteo
   receives the request like any website would (including your IP address). Off in Settings → Ride extras.
   The same answer gives the outside temperature on the dashboard.
+- **Bike battery on the dashboard.** Only if you enter your bike's keyless (PKE) code. The app connects to the bike's
+  keyless box over Bluetooth and reads the battery voltage, nothing else. The code and the box's Bluetooth address stay
+  on the phone and are left out of Android's backups.
 - **Next turn on the dashboard.** Uses the navigation instructions Android Auto sends to the dash
   (next manoeuvre and distance). They stay on your phone and the dash.
 

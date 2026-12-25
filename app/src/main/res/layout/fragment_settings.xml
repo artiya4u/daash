@@ -272,6 +272,17 @@
                 <TextView
                     style="@style/SetupHint.Switch"
                     android:text="@string/extras_turns_desc" />
+                <TextView
+                    style="@style/SetupLabel"
+                    android:text="@string/pke_title" />
+                <TextView
+                    android:id="@+id/bike_battery_desc"
+                    style="@style/SetupHint"
+                    android:text="@string/pke_desc" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/bike_battery_btn"
+                    style="@style/SetupButton"
+                    android:text="@string/pke_enter" />
             </LinearLayout>
         </LinearLayout>
 

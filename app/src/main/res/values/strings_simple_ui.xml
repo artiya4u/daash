@@ -14,7 +14,7 @@
     <string name="setup_start_missing">Something is still missing</string>
     <string name="setup_connection_auto">Connects by itself</string>
     <string name="setup_connection_manual">Connects when you tap Connect</string>
-    <string name="setup_ride_sub">Saved rides, parking, rain, next turn</string>
+    <string name="setup_ride_sub">Saved rides, parking, rain, next turn, bike battery</string>
     <string name="setup_privacy_sub">Share and import settings</string>
     <string name="setup_about_sub">Updates, logs and licence</string>
     <string name="setup_handlebar_sub">Double tap and hold</string>

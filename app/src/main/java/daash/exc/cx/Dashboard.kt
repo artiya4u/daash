@@ -24,7 +24,8 @@ import android.os.SystemClock
  * running underneath (see [AaCompositor.setLiveLayer]), so switching is instant and music and guidance go on.
  *
  * It is what the dash shows on connecting, unless the rider turns that off in Settings. Everything comes from the phone:
- * this app has no engine adapter (OBD) support, so the engine readings stay empty. Cut down from RideScreen AA 3.1.
+ * this app has no engine adapter (OBD) support, so the engine readings stay empty. The battery voltage comes from the
+ * bike's keyless box when the rider has entered its code ([PkeBattery]). Cut down from RideScreen AA 3.1.
  */
 object Dashboard {
     /** What the design can show; null = unknown right now. */
@@ -78,6 +79,7 @@ object Dashboard {
     fun onDashGone() {
         shown = false
         stopGps()
+        PkeBattery.stopPolling()
     }
 
     /** The rider stopped or started again: the next connection follows the setting. */
@@ -92,9 +94,11 @@ object Dashboard {
         shown = design != null
         if (design == null) {
             stopGps()
+            PkeBattery.stopPolling()
             vp.setLiveLayer(null, null)
         } else {
             startGps(app)
+            PkeBattery.startPolling(app)
             val renderer = Renderer(app, design)
             vp.setLiveLayer({ w, h -> renderer.render(w, h) }, { renderer.signature() })
         }
@@ -155,7 +159,7 @@ object Dashboard {
         fun r(v: Double?, step: Double = 1.0) = v?.let { Math.round(it / step) }
         return listOf(
             day, r(d.speedKmh), r(d.altitudeM), r(d.headingDeg), r(d.tripKm, 0.1), r(d.avgKmh), r(d.maxKmh),
-            d.clockMs?.div(60_000), d.phoneBatteryPct, d.nextTurnM?.div(10), r(d.outsideC),
+            d.clockMs?.div(60_000), d.phoneBatteryPct, d.nextTurnM?.div(10), r(d.outsideC), r(d.volt, 0.1),
         ).joinToString("|")
     }
 
@@ -175,6 +179,7 @@ object Dashboard {
             phoneBatteryPct = battery(ctx),
             nextTurnM = NextTurn.meters(),
             outsideC = RainCheck.outsideC(),
+            volt = PkeBattery.freshVolts(),
         )
     }
 

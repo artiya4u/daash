@@ -104,7 +104,7 @@ class GarageActivity : AppCompatActivity() {
             gravity = Gravity.CENTER_VERTICAL
         }
 
-        row.addView(iconView(this, R.drawable.ic_ride, getColor(R.color.accent)), LinearLayout.LayoutParams(dp(24), dp(24)).apply { marginStart = dp(6) })
+        row.addView(iconView(this, R.drawable.ic_motorbike, getColor(R.color.accent)), LinearLayout.LayoutParams(dp(24), dp(24)).apply { marginStart = dp(6) })
 
         val col = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL

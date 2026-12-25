@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pke_title">Batería de la moto en el panel</string>
+    <string name="pke_desc">Motos Zontes con sistema sin llave: muestra el voltaje de la batería en el panel de datos. Necesita una vez el código keyless (PKE) de la moto.</string>
+    <string name="pke_enter">Introducir código keyless</string>
+    <string name="pke_change">Cambiar código keyless</string>
+    <string name="pke_code_title">Código keyless (PKE)</string>
+    <string name="pke_code_body">Lo tienes en la app oficial Zontes Smart, en la gestión de motos. DAASH solo lee el voltaje: no puede bloquear, desbloquear ni cambiar nada en la moto. Déjalo vacío para desactivarlo.</string>
+    <string name="pke_code_invalid">Escribe el código PKE completo (solo números)</string>
+    <string name="pke_reading">Leyendo la batería por Bluetooth… Quédate cerca de la moto.</string>
+    <string name="pke_need_nearby">Permite «Dispositivos cercanos» en los permisos de la app y vuelve a intentarlo.</string>
+    <string name="pke_bt_off">El Bluetooth está apagado. Actívalo y vuelve a intentarlo.</string>
+    <string name="pke_fail_not_found">No se encuentra la moto. Revisa el código, acércate, cierra la app de Zontes y vuelve a intentarlo.</string>
+    <string name="pke_fail_no_answer">La moto ha respondido, pero no ha dado el voltaje. Comparte los registros, por favor.</string>
+    <string name="pke_last">%1$s V · %2$s</string>
+    <string name="pke_ready">Listo. El voltaje aparece cuando el panel está en el cuadro.</string>
+</resources>

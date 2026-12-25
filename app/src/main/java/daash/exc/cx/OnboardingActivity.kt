@@ -165,7 +165,7 @@ class OnboardingActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.ob_body).setText(R.string.ob_welcome_body)
         row(R.drawable.ic_smartphone, R.string.ob_need_phone, R.string.ob_need_phone_sub)
         row(R.drawable.ic_monitor, R.string.ob_need_dash, R.string.ob_need_dash_sub)
-        row(R.drawable.ic_navigation, R.string.ob_need_bike, R.string.ob_need_bike_sub)
+        row(R.drawable.ic_motorbike, R.string.ob_need_bike, R.string.ob_need_bike_sub)
         buttons(getString(R.string.ob_start), { go(Page.ACCESS) })
     }
 

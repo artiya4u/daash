@@ -18,7 +18,7 @@ The canvas is 800×416. The bike's own dash covers everything below y = 326, and
 | Where | Shown as | Reading (`bind`) |
 |---|---|---|
 | Header | clock | `clock` |
-| Header | OBD ok / OBD off | on when any of `rpm`, `coolant`, `volt`, `throttle`, `load` has a value |
+| Header | OBD ok / OBD off | on when any of `rpm`, `coolant`, `throttle`, `load` has a value |
 | Left | big figure and SPD meter | `speed` |
 | Right meters | RPM (×1000), THR, LOAD, TEMP, VOLT | `rpm`, `throttle`, `load`, `coolant`, `volt` |
 | RIDE | TRIP, AVG, MAX, TURN IN | `trip_km`, `avg_kmh`, `max_kmh`, `next_turn_m` |
@@ -29,6 +29,7 @@ The canvas is 800×416. The bike's own dash covers everything below y = 326, and
 ## When something is missing
 
 - No OBD: the right-hand meters change to AVG, MAX, ALT, HDG and BAT, and ENGINE says "no OBD link".
+- Only `volt` (DAASH reads it from the keyless box): VOLT takes the place of the BAT meter; the phone's battery stays in the bottom bar.
 - No group ride: GROUP says "no group ride".
 - One reading missing: `--` in its place, with an empty meter.
 

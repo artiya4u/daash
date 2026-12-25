@@ -14,7 +14,7 @@
     <string name="setup_start_missing">Todavía falta algo</string>
     <string name="setup_connection_auto">Se conecta sola</string>
     <string name="setup_connection_manual">Conecta cuando tocas Conectar</string>
-    <string name="setup_ride_sub">Viajes guardados, aparcamiento, lluvia, próximo giro</string>
+    <string name="setup_ride_sub">Viajes guardados, aparcamiento, lluvia, próximo giro, batería de la moto</string>
     <string name="setup_privacy_sub">Compartir e importar ajustes</string>
     <string name="setup_about_sub">Actualizaciones, registros y licencia</string>
     <string name="setup_handlebar_sub">Doble toque y pulsación larga</string>

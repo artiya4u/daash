@@ -190,6 +190,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         findViewById<MaterialButton>(R.id.settings_import).setOnClickListener {
             importSettingsLauncher.launch(arrayOf("application/json", "text/*", "*/*"))
         }
+        findViewById<MaterialButton>(R.id.bike_battery_btn).setOnClickListener { askKeylessCode() }
         findViewById<MaterialButton>(R.id.bt_settings_btn).setOnClickListener { BluetoothHelper.openBluetoothSettings(act) }
         resumeBtn.setOnClickListener { requestOverlayPermission() }
 
@@ -450,7 +451,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             it.setCompoundDrawablesRelative(picture(icon, R.color.accent), null, picture(R.drawable.ic_chevron_right, R.color.text_secondary), null)
         }
         link(R.id.setup_guide, R.drawable.ic_check_circle, R.string.setup_guide, R.string.setup_start_ready) { OnboardingActivity.start(act, again = true) }
-        link(R.id.setup_bikes, R.drawable.ic_navigation, R.string.settings_bikes, R.string.more_garage_sub) { GarageActivity.start(act) }
+        link(R.id.setup_bikes, R.drawable.ic_motorbike, R.string.settings_bikes, R.string.more_garage_sub) { GarageActivity.start(act) }
         link(R.id.setup_controls, R.drawable.ic_sliders, R.string.controls_controls, R.string.more_controls_sub) {
             startActivity(Intent(act, ControlsActivity::class.java))
         }
@@ -631,7 +632,63 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         refreshBluetooth()
     }
 
+    // ── bike battery, from the keyless box
+
+    private fun renderBikeBattery(problem: PkeBattery.Failure? = null, reading: Boolean = false) {
+        val hasCode = PkeBattery.code(act).length >= 8
+        val last = PkeBattery.last(act)
+        findViewById<TextView>(R.id.bike_battery_desc).text = when {
+            !hasCode -> getString(R.string.pke_desc)
+            reading -> getString(R.string.pke_reading)
+            problem != null -> getString(
+                when (problem) {
+                    PkeBattery.Failure.NO_PERMISSION -> R.string.pke_need_nearby
+                    PkeBattery.Failure.BLUETOOTH_OFF -> R.string.pke_bt_off
+                    PkeBattery.Failure.NO_ANSWER -> R.string.pke_fail_no_answer
+                    else -> R.string.pke_fail_not_found
+                },
+            )
+            last != null -> getString(R.string.pke_last, "%.1f".format(last.volts), android.text.format.DateUtils.getRelativeTimeSpanString(last.atMs, System.currentTimeMillis(), 60_000L))
+            else -> getString(R.string.pke_ready)
+        }
+        findViewById<MaterialButton>(R.id.bike_battery_btn).setText(if (hasCode) R.string.pke_change else R.string.pke_enter)
+    }
+
+    /** The code once, then a first reading to show that it works. Empty removes it. */
+    private fun askKeylessCode() {
+        val field = android.widget.EditText(act).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            setText(PkeBattery.code(act))
+            setSelection(text.length)
+        }
+        val pad = (24 * resources.displayMetrics.density).toInt()
+        val box = android.widget.FrameLayout(act).apply { setPadding(pad, pad / 3, pad, 0); addView(field) }
+        MaterialAlertDialogBuilder(act)
+            .setTitle(R.string.pke_code_title)
+            .setMessage(R.string.pke_code_body)
+            .setView(box)
+            .setPositiveButton(R.string.dest_save) { _, _ ->
+                val code = PkeBattery.cleanCode(field.text.toString())
+                if (code.length in 1..7) return@setPositiveButton toast(getString(R.string.pke_code_invalid))
+                PkeBattery.setCode(act, code)
+                if (code.isEmpty()) { PkeBattery.stopPolling(); renderBikeBattery() } else testKeylessBox()
+            }
+            .setNegativeButton(R.string.dash_cancel, null)
+            .show()
+    }
+
+    private fun testKeylessBox() {
+        renderBikeBattery(reading = true)
+        val app = act.applicationContext
+        Thread({
+            val result = try { PkeBattery.read(app) } catch (e: Exception) { PkeBattery.Result(null, PkeBattery.Failure.NO_LINK) }
+            if (Dashboard.shown) PkeBattery.startPolling(app)
+            view?.post { if (view != null) renderBikeBattery(result.failure) }
+        }, "pke-test").start()
+    }
+
     private fun refresh() {
+        renderBikeBattery()
         paintHeader(findViewById(R.id.setup_guide), getString(R.string.setup_guide), getString(if (basicsReady()) R.string.setup_start_ready else R.string.setup_start_missing))
 
         val resumeOk = SetupHelper.canAutoResume(act)

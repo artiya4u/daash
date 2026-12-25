@@ -127,3 +127,5 @@ Fonts (visual test build)
     (licenses/OFL-ShareTechMono.txt). Used by the dashboard.
   * Feather icons, Copyright (c) 2013-2023 Cole Bemis, licensed under the MIT
     License (licenses/MIT-Feather.txt). Converted by scripts/feather_icons.py.
+  * The motorbike icon is from Lucide, Copyright (c) 2026 Lucide Icons and Contributors, licensed under
+    the ISC License (licenses/ISC-Lucide.txt).
