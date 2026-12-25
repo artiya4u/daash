@@ -23,9 +23,12 @@ class DesignActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setScreen(R.layout.activity_design, getString(R.string.design_title))
         val list = findViewById<LinearLayout>(R.id.design_list)
+        // Empty, in the shape of the pictures, so nothing moves when they come in.
+        val blank = Bitmap.createBitmap(W / 80, H / 80, Bitmap.Config.ARGB_8888)
         for (id in DashDesign.ids(this)) {
             val card = LayoutInflater.from(this).inflate(R.layout.row_design, list, false)
             DashDesign.purpose(id).let { if (it != 0) card.findViewById<TextView>(R.id.design_for).setText(it) }
+            card.findViewById<ImageView>(R.id.design_picture).setImageBitmap(blank)
             card.setOnClickListener {
                 Dashboard.changeDesign(this, id)
                 if (id == DashDesign.ROUTE) askForTurns()
@@ -56,7 +59,8 @@ class DesignActivity : AppCompatActivity() {
         val chosen = DashDesign.chosen(this)
         for ((id, card) in cards) {
             card.isSelected = id == chosen
-            card.findViewById<View>(R.id.design_chosen).visibility = if (id == chosen) View.VISIBLE else View.GONE
+            // Keeps its place, or the text would wrap differently on the one just picked.
+            card.findViewById<View>(R.id.design_chosen).visibility = if (id == chosen) View.VISIBLE else View.INVISIBLE
         }
     }
 
