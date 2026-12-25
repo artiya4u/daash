@@ -91,7 +91,7 @@ class TripMapActivity : AppCompatActivity() {
     private fun withMap(then: () -> Unit) {
         (supportFragmentManager.findFragmentById(R.id.map) as SupportMapFragment).getMapAsync { m ->
             map = m
-            m.mapColorScheme = MapColorScheme.DARK
+            m.mapColorScheme = if (resources.getBoolean(R.bool.light_bars)) MapColorScheme.LIGHT else MapColorScheme.DARK
             m.uiSettings.isMapToolbarEnabled = false
             m.uiSettings.isRotateGesturesEnabled = false
             m.uiSettings.isTiltGesturesEnabled = false
@@ -211,7 +211,7 @@ class TripMapActivity : AppCompatActivity() {
     }
 
     private fun highlight(id: Int, on: Boolean) = findViewById<MaterialButton>(id).run {
-        backgroundTintList = android.content.res.ColorStateList.valueOf(getColor(if (on) R.color.accent else R.color.surface_high))
+        backgroundTintList = android.content.res.ColorStateList.valueOf(getColor(if (on) R.color.accent_fill else R.color.surface_high))
         setTextColor(getColor(if (on) R.color.on_accent else R.color.text_primary))
         isSelected = on
     }

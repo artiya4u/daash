@@ -37,6 +37,20 @@
             android:id="@+id/setup_controls"
             style="@style/SetupLink" />
 
+        <LinearLayout
+            style="@style/SetupCard"
+            android:padding="16dp">
+            <TextView
+                style="@style/SetupLabel"
+                android:layout_marginTop="0dp"
+                android:text="@string/app_theme" />
+            <LinearLayout style="@style/SetupRow">
+                <com.google.android.material.button.MaterialButton android:id="@+id/app_theme_phone" style="@style/SetupSegment" android:text="@string/app_theme_phone" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/app_theme_light" style="@style/SetupSegment" android:text="@string/app_theme_light" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/app_theme_dark" style="@style/SetupSegment" android:text="@string/app_theme_dark" />
+            </LinearLayout>
+        </LinearLayout>
+
         <!-- Everyday settings -->
         <LinearLayout style="@style/SetupCard">
             <TextView
@@ -259,47 +273,12 @@
                     style="@style/SetupHint.Switch"
                     android:text="@string/extras_parking_desc" />
                 <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switch_rain"
-                    style="@style/SetupSwitch"
-                    android:text="@string/extras_rain" />
-                <TextView
-                    style="@style/SetupHint.Switch"
-                    android:text="@string/extras_rain_desc" />
-                <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switch_turns"
                     style="@style/SetupSwitch"
                     android:text="@string/extras_turns" />
                 <TextView
                     style="@style/SetupHint.Switch"
                     android:text="@string/extras_turns_desc" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Privacy and settings backup -->
-        <LinearLayout style="@style/SetupCard">
-            <TextView
-                android:id="@+id/sec_privacy_header"
-                style="@style/SetupHeader"
-                android:text="@string/setup_sec_privacy" />
-            <LinearLayout
-                android:id="@+id/sec_privacy_body"
-                style="@style/SetupBody">
-                <TextView
-                    style="@style/SetupLabel"
-                    android:text="@string/setup_share_settings" />
-                <TextView
-                    style="@style/SetupHint"
-                    android:text="@string/setup_export_bike_tuning_only_profile_resolution_fit_m" />
-                <LinearLayout style="@style/SetupRow">
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/settings_share"
-                        style="@style/SetupSegment"
-                        android:text="@string/setup_share_json" />
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/settings_import"
-                        style="@style/SetupSegment"
-                        android:text="@string/setup_import" />
-                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
 

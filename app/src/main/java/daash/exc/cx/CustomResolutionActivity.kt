@@ -133,7 +133,7 @@ class CustomResolutionActivity : AppCompatActivity() {
     }
 
     private fun <T> highlight(selected: T, vararg pairs: Pair<Int, T>) {
-        val onColor = ContextCompat.getColor(this, R.color.accent)
+        val onColor = ContextCompat.getColor(this, R.color.accent_fill)
         val onText = ContextCompat.getColor(this, R.color.on_accent)
         val offColor = ContextCompat.getColor(this, R.color.surface_high)
         val offText = ContextCompat.getColor(this, R.color.text_primary)

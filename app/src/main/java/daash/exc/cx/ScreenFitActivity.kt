@@ -326,7 +326,7 @@ class ScreenFitActivity : AppCompatActivity() {
     }
 
     private fun mark(btn: MaterialButton, on: Boolean) {
-        btn.backgroundTintList = android.content.res.ColorStateList.valueOf(color(if (on) R.color.accent else R.color.surface_high))
+        btn.backgroundTintList = android.content.res.ColorStateList.valueOf(color(if (on) R.color.accent_fill else R.color.surface_high))
         btn.setTextColor(color(if (on) R.color.on_accent else R.color.text_primary))
         btn.isSelected = on
     }

@@ -258,10 +258,6 @@
     <string name="setup_include_secrets_in_shared_logs">Includi i dati sensibili nei log condivisi</string>
     <string name="setup_secrets_on_desc">Attivo — password e numeri di serie restano nei log condivisi</string>
     <string name="setup_off_passwords_and_serials_are_redacted_recommend">Spento — password e numeri di serie vengono oscurati (consigliato)</string>
-    <string name="setup_share_settings">Condividi le impostazioni</string>
-    <string name="setup_export_bike_tuning_only_profile_resolution_fit_m">Esporta solo la regolazione della moto — profilo, risoluzione, adattamento, margini, pulsanti, trasporto Wi‑Fi (niente password, niente preferenze personali). Condividila così altri possono importarla.</string>
-    <string name="setup_share_json">Condividi JSON</string>
-    <string name="setup_import">Importa…</string>
     <string name="setup_supported_bikes">Moto supportate</string>
     <string name="setup_2026_alexandru_opencfmoto_agpl_3_0">DAASH · basata su OpenCfMoto © 2026 Alexandru · AGPL‑3.0</string>
     <string name="trips_export_gpx">Esporta GPX</string>

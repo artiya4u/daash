@@ -5,7 +5,6 @@
     <string name="more_garage_sub">Añadir, cambiar, renombrar, batería</string>
     <string name="home_pair_bike">Vincula tu moto</string>
     <string name="setup_sec_connection">Conexión</string>
-    <string name="setup_sec_privacy">Copia de ajustes</string>
     <string name="setup_sec_compat">Compatibilidad con el cuadro</string>
     <string name="setup_sec_clock">Hora del cuadro</string>
     <string name="setup_advanced">Avanzado</string>
@@ -14,8 +13,7 @@
     <string name="setup_start_missing">Todavía falta algo</string>
     <string name="setup_connection_auto">Se conecta sola</string>
     <string name="setup_connection_manual">Conecta cuando tocas Conectar</string>
-    <string name="setup_ride_sub">Viajes guardados, aparcamiento, lluvia, próximo giro</string>
-    <string name="setup_privacy_sub">Compartir e importar ajustes</string>
+    <string name="setup_ride_sub">Viajes guardados, aparcamiento, próximo giro</string>
     <string name="setup_about_sub">Actualizaciones, registros y licencia</string>
     <string name="setup_handlebar_sub">Doble toque y pulsación larga</string>
     <string name="setup_clock_sub">Si el cuadro marca mal la hora</string>
@@ -63,4 +61,8 @@
     <string name="design_route_for">El próximo giro y a qué distancia está, de Google Maps</string>
     <string name="design_tour_for">Para viajes largos: tiempo desde el último descanso, km de hoy y luz que queda</string>
     <string name="design_route_reconnect">Los giros se verán la próxima vez que conectes</string>
+    <string name="app_theme">Tema de la app</string>
+    <string name="app_theme_phone">Como el móvil</string>
+    <string name="app_theme_light">Claro</string>
+    <string name="app_theme_dark">Oscuro</string>
 </resources>

@@ -3,16 +3,8 @@
     <string name="extras_section">Extres de ruta</string>
     <string name="extras_parking">On he aparcat?</string>
     <string name="extras_parking_desc">Recorda on has deixat la moto quan et desconnectes del quadre. Surt a la pestanya Viatge, amb indicacions per arribar-hi a peu.</string>
-    <string name="extras_rain">Avís de pluja</string>
-    <string name="extras_rain_desc">En connectar, consulta la previsió de les pròximes 3 hores a la teva zona (Open-Meteo, només ubicació aproximada) i t\'avisa al mòbil si és probable que plogui.</string>
     <string name="extras_turns">Proper gir al tauler de dades</string>
     <string name="extras_turns_desc">Mostra a quina distància és el proper gir mentre Android Auto et guia. Experimental.</string>
-    <string name="rain_channel">Avisos de ruta</string>
-    <string name="rain_title">Probable pluja</string>
-    <string name="rain_title_heavy">Probable pluja forta</string>
-    <string name="rain_now">Està plovent o a punt de ploure a la teva zona.</string>
-    <string name="rain_in_minutes">Pluja probable d\'aquí a uns %1$d min a la teva zona.</string>
-    <string name="rain_source">Temps: Open-Meteo.com</string>
     <string name="parked_cleared">Aparcament esborrat</string>
     <string name="open_failed">No s\'ha pogut obrir</string>
     <string name="all_rides_title">Tot el que he rodat</string>

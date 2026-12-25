@@ -3,20 +3,14 @@
 package daash.exc.cx
 
 import android.Manifest
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationManager
 import android.net.Uri
-import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
-import org.json.JSONObject
 import java.util.Locale
-import java.util.concurrent.Executors
 
 /** On/off switches for the v1.2 ride extras (Setup → Ride extras). */
 object RideExtras {
@@ -30,15 +24,11 @@ object RideExtras {
         if (!on) Parking.clear(ctx)
     }
 
-    fun rain(ctx: Context) = prefs(ctx).getBoolean("rain", true)
-    fun setRain(ctx: Context, on: Boolean) = prefs(ctx).edit().putBoolean("rain", on).apply()
-
     /** Called by RideSession.sync when projection to the dash starts / ends. */
     fun onSession(ctx: Context, active: Boolean) {
         val app = ctx.applicationContext
         if (active) {
             Parking.clear(app)
-            if (rain(app)) RainCheck.runSoon(app)
         } else if (parking(app)) {
             Parking.saveNow(app)
         }
@@ -123,126 +113,4 @@ object Parking {
         Intent.ACTION_VIEW,
         Uri.parse("https://www.google.com/maps/dir/?api=1&destination=${spot.lat},${spot.lon}&travelmode=walking"),
     ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-}
-
-/**
- * Rain heads-up when a ride starts: one Open-Meteo request (free, no account) for the next 3 hours at
- * the phone's position, rounded to ~1 km. Shown as a phone notification, which Wear OS also puts on
- * the watch.
- */
-object RainCheck {
-    private const val CHANNEL = "ride_alerts"
-    private const val NOTIF_ID = 4201
-    private const val MIN_INTERVAL_MS = 45 * 60_000L
-    private const val RAIN_MM = 0.2          // per 15 min
-    private const val RAIN_PROBABILITY = 60  // %
-
-    private val io = Executors.newSingleThreadExecutor { r -> Thread(r, "rain-check").apply { isDaemon = true } }
-    @Volatile private var lastRunAt = 0L
-    @Volatile private var tempC = 0.0
-    @Volatile private var tempAt = 0L
-
-    /** Outside temperature from the last check, for [Dashboard]; null once it is over an hour old. */
-    fun outsideC(): Double? = tempC.takeIf { System.currentTimeMillis() - tempAt < 60 * 60_000L }
-
-    @Volatile private var rainAt = 0L
-
-    /** Minutes to the rain in the last forecast (0 = now), for [Dashboard]; null when none is expected or it is over an hour old. */
-    fun minutesToRain(): Int? {
-        val now = System.currentTimeMillis()
-        if (rainAt == 0L || now - tempAt > 60 * 60_000L) return null
-        return ((rainAt - now) / 60_000).toInt().coerceAtLeast(0)
-    }
-
-    fun runSoon(ctx: Context) {
-        val now = System.currentTimeMillis()
-        if (now - lastRunAt < MIN_INTERVAL_MS) return
-        lastRunAt = now
-        io.execute {
-            try {
-                check(ctx.applicationContext)
-            } catch (e: Exception) {
-                LogBus.log("[RAIN] check failed: ${e.message}")
-                lastRunAt = 0L
-            }
-        }
-    }
-
-    private fun check(ctx: Context) {
-        // GPS may still be warming up right after connecting: give it a moment.
-        var loc = RideExtras.lastLocation(ctx, 30 * 60_000L)
-        if (loc == null) {
-            Thread.sleep(20_000)
-            loc = RideExtras.lastLocation(ctx, 30 * 60_000L) ?: run {
-                LogBus.log("[RAIN] no location — skipped")
-                lastRunAt = 0L
-                return
-            }
-        }
-        val lat = String.format(Locale.ROOT, "%.2f", loc.latitude)
-        val lon = String.format(Locale.ROOT, "%.2f", loc.longitude)
-        // minutely_15 precipitation (mm per 15 min) + hourly probability: both are documented
-        // Open-Meteo variables, so the request can't fail on an unknown one.
-        val body = AppHttp.getText(
-            "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
-                "&minutely_15=precipitation&forecast_minutely_15=12" +
-                "&hourly=precipitation_probability&forecast_hours=3&current=temperature_2m&timezone=auto",
-        )
-        val root = JSONObject(body)
-        root.optJSONObject("current")?.optDouble("temperature_2m")?.takeIf { !it.isNaN() }?.let {
-            tempC = it
-            tempAt = System.currentTimeMillis()
-        }
-        val mm = root.optJSONObject("minutely_15")?.optJSONArray("precipitation")
-        val prob = root.optJSONObject("hourly")?.optJSONArray("precipitation_probability")
-        var firstSlot = -1
-        var maxMm = 0.0
-        for (i in 0 until (mm?.length() ?: 0)) {
-            val r = mm!!.optDouble(i, 0.0)
-            if (r > maxMm) maxMm = r
-            if (firstSlot < 0 && r >= RAIN_MM) firstSlot = i
-        }
-        if (firstSlot < 0) {
-            for (h in 0 until (prob?.length() ?: 0)) {
-                if (prob!!.optInt(h, 0) >= RAIN_PROBABILITY) {
-                    firstSlot = h * 4
-                    break
-                }
-            }
-        }
-        LogBus.log("[RAIN] next 3 h: first rain slot=$firstSlot max=${maxMm} mm/15min")
-        rainAt = if (firstSlot < 0) 0L else System.currentTimeMillis() + firstSlot * 15 * 60_000L
-        if (firstSlot < 0) return
-        val text = when {
-            firstSlot == 0 -> ctx.getString(R.string.rain_now)
-            else -> ctx.getString(R.string.rain_in_minutes, firstSlot * 15)
-        }
-        notify(ctx, text, maxMm >= 1.0)
-    }
-
-    private fun notify(ctx: Context, text: String, heavy: Boolean) {
-        val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
-        nm.createNotificationChannel(
-            NotificationChannel(CHANNEL, ctx.getString(R.string.rain_channel), NotificationManager.IMPORTANCE_HIGH)
-        )
-        val open = PendingIntent.getActivity(
-            ctx, 0,
-            Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
-            PendingIntent.FLAG_IMMUTABLE,
-        )
-        val n = NotificationCompat.Builder(ctx, CHANNEL)
-            .setSmallIcon(R.drawable.ic_launcher_monochrome)
-            .setContentTitle(ctx.getString(if (heavy) R.string.rain_title_heavy else R.string.rain_title))
-            .setContentText(text)
-            .setSubText(ctx.getString(R.string.rain_source))
-            .setCategory(NotificationCompat.CATEGORY_REMINDER)
-            .setAutoCancel(true)
-            .setTimeoutAfter(90 * 60_000L)
-            .setContentIntent(open)
-            .build()
-        try {
-            nm.notify(NOTIF_ID, n)
-        } catch (_: SecurityException) {
-        }
-    }
 }

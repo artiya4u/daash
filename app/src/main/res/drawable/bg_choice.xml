@@ -5,7 +5,7 @@
         <selector>
             <item android:state_selected="true">
                 <shape>
-                    <solid android:color="@color/surface_high" />
+                    <solid android:color="@color/accent_soft" />
                     <stroke android:width="2dp" android:color="@color/accent" />
                     <corners android:radius="20dp" />
                 </shape>

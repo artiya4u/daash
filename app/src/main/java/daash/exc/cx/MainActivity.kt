@@ -631,6 +631,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        drawnNight = night(resources.configuration)
         AppSettings.applyToHolder(this)
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
@@ -1108,13 +1109,14 @@ class MainActivity : AppCompatActivity() {
         val stop = phase.busy || phase == Phase.STREAMING || phase == Phase.MIRRORING
         (connectBtn as? MaterialButton)?.apply {
             fun tint(id: Int) = android.content.res.ColorStateList.valueOf(getColor(id))
-            backgroundTintList = tint(if (stop) R.color.surface_high else R.color.accent)
+            backgroundTintList = tint(if (stop) R.color.surface_high else R.color.accent_fill)
             setTextColor(getColor(if (stop) R.color.text_primary else R.color.on_accent))
             iconTint = tint(if (stop) R.color.status_error else R.color.on_accent)
             strokeColor = tint(R.color.control_outline)
             strokeWidth = if (stop) resources.displayMetrics.density.toInt() else 0
         }
         updateButtonStates(phase)
+        if (!phase.busy && drawnNight != night(resources.configuration)) ui.post { if (!isDestroyed) recreateIfThemeChanged() }
     }
 
     /** Enable actions that make sense in the current [phase]. */
@@ -1814,6 +1816,7 @@ class MainActivity : AppCompatActivity() {
         )
         bar.itemIconTintList = colors
         bar.itemTextColor = colors
+        bar.itemActiveIndicatorColor = android.content.res.ColorStateList.valueOf(getColor(R.color.accent_soft))
         bar.setOnItemSelectedListener { item -> openTab(Tab.entries.first { it.item == item.itemId }); true }
         onBackPressedDispatcher.addCallback(this, backToDash)
         val start = saved?.getInt(STATE_TAB, 0) ?: 0
@@ -1845,6 +1848,20 @@ class MainActivity : AppCompatActivity() {
         val name = intent?.getStringExtra(EXTRA_TAB) ?: return
         intent.removeExtra(EXTRA_TAB)
         Tab.entries.firstOrNull { it.name == name }?.let { showTab(it) }
+    }
+
+    /** Light or dark as it was drawn. The manifest keeps uiMode changes here because Android Auto makes some as it connects. */
+    private var drawnNight = 0
+    private fun night(c: android.content.res.Configuration) = c.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        recreateIfThemeChanged()
+    }
+
+    /** Not halfway through connecting: a new screen would lose the permission question it may be waiting on. */
+    private fun recreateIfThemeChanged() {
+        if (night(resources.configuration) != drawnNight && !ConnectionState.phase.busy) recreate()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

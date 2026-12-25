@@ -3,8 +3,8 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
     <path android:pathData="M31,35h46a5,5 0 0,1 5,5v26a5,5 0 0,1 -5,5h-46a5,5 0 0,1 -5,-5v-26a5,5 0 0,1 5,-5z"
-        android:strokeColor="#4DA3FF" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        android:strokeColor="#FFFFFF" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round" />
     <group android:translateX="42" android:translateY="41">
-        <path android:pathData="M3,11L22,2L13,21L11,13Z" android:strokeColor="#F2F4F7" android:strokeWidth="3.2" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M3,11L22,2L13,21L11,13Z" android:strokeColor="#FFFFFF" android:strokeWidth="3.2" android:strokeLineCap="round" android:strokeLineJoin="round" />
     </group>
 </vector>

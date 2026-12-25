@@ -74,8 +74,8 @@ class ConnectWidget : AppWidgetProvider() {
         }
 
         private const val SIZE = 320
-        private const val ACCENT = 0xFF4DA3FF.toInt()
-        private const val GREEN = 0xFF6FBF73.toInt()
+        private const val ACCENT = 0xFF7DB2FF.toInt()
+        private const val GREEN = 0xFF4FD67C.toInt()
 
         private fun draw(ctx: Context, st: St): Bitmap {
             val s = SIZE.toFloat()
@@ -86,7 +86,7 @@ class ConnectWidget : AppWidgetProvider() {
             val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
 
             // Card, with a green tint once connected, and its edge.
-            p.color = if (st == St.CONNECTED) 0xFF14291C.toInt() else 0xFF181B21.toInt()
+            p.color = if (st == St.CONNECTED) 0xFF14291C.toInt() else 0xFF16191C.toInt()
             c.drawRoundRect(rect, r, r, p)
             p.style = Paint.Style.STROKE
             p.strokeWidth = s * 0.018f

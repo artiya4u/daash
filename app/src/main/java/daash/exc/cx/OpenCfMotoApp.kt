@@ -17,8 +17,11 @@ class OpenCfMotoApp : Application() {
         SearchKeyGuard.install(this)
         CrashGuard.hydrateLogBus(this)
         try {
+            AppTheme.apply(this)
             AppSettings.applyToHolder(this)
             NextTurn.load(this)
+            // The rain alert's notification channel, from versions that had it.
+            getSystemService(android.app.NotificationManager::class.java)?.deleteNotificationChannel("ride_alerts")
             // Map pictures kept by versions with OpenStreetMap (up to 512 MB).
             java.io.File(filesDir, "osmdroid").let { if (it.exists()) Thread { it.deleteRecursively() }.start() }
             RideStop.install()

@@ -93,10 +93,10 @@ control it:
 - **Where did I park?** The bike's last GPS position when you disconnect from the dash is stored
   **on the phone**. Nothing leaves your device. Turn
   it off in Settings → Ride extras; turning it off deletes the saved spot.
-- **Rain alert.** When a ride starts, the app asks [Open-Meteo](https://open-meteo.com) for the
-  forecast at your position **rounded to about 1 km** (two decimals). No ID, no history; Open-Meteo
-  receives the request like any website would (including your IP address). Off in Settings → Ride extras.
-  The same answer gives the outside temperature on the dashboard.
+- **Weather on the dashboard.** While the dashboard is on the dash, the app asks [Open-Meteo](https://open-meteo.com)
+  every 45 minutes for the temperature and rain at your position **rounded to about 1 km** (two decimals). No ID, no
+  history; Open-Meteo receives the request like any website would (including your IP address). With Android Auto or the
+  phone mirror on the dash it isn't asked.
 - **Bike battery on the dashboard.** Only if you enter your bike's keyless (PKE) code. The app connects to the bike's
   keyless box over Bluetooth and reads the battery voltage, nothing else. The code and the box's Bluetooth address stay
   on the phone and are left out of Android's backups.

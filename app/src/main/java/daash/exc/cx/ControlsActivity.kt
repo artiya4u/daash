@@ -249,7 +249,7 @@ class ControlsActivity : AppCompatActivity() {
 
     private fun highlightSpeedVolume() {
         val selected = SpeedVolumePrefs.level(this)
-        val onColor = ContextCompat.getColor(this, R.color.accent)
+        val onColor = ContextCompat.getColor(this, R.color.accent_fill)
         val onText = ContextCompat.getColor(this, R.color.on_accent)
         val offColor = ContextCompat.getColor(this, R.color.surface_high)
         val offText = ContextCompat.getColor(this, R.color.text_primary)
@@ -364,7 +364,7 @@ class ControlsActivity : AppCompatActivity() {
 
     /** Paint the selected segment in brand color; the rest stay neutral tonal. */
     private fun highlightTheme(selected: MapTheme) {
-        val onColor = ContextCompat.getColor(this, R.color.accent)
+        val onColor = ContextCompat.getColor(this, R.color.accent_fill)
         val onText = ContextCompat.getColor(this, R.color.on_accent)
         val offColor = ContextCompat.getColor(this, R.color.surface_high)
         val offText = ContextCompat.getColor(this, R.color.text_primary)

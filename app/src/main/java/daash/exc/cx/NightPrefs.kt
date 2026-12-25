@@ -55,11 +55,12 @@ object NightPrefs {
     fun isNightNow(ctx: Context): Boolean = when (theme(ctx)) {
         MapTheme.DAY -> false
         MapTheme.NIGHT -> true
-        MapTheme.AUTO -> phoneInNightMode(ctx) || clockSaysNight()
+        MapTheme.AUTO -> phoneInNightMode() || clockSaysNight()
     }
 
-    private fun phoneInNightMode(ctx: Context): Boolean =
-        (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+    /** The phone's own setting, not the app's ([AppTheme]). */
+    private fun phoneInNightMode(): Boolean =
+        (android.content.res.Resources.getSystem().configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
 
     /** Night between 19:00 and 06:59 local time. */

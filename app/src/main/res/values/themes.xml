@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Dark, with one accent colour (colors.xml). Dark is intentional: it is read on a handlebar and mirrors a head unit. -->
-    <style name="Base.Theme.OpenCfMoto" parent="Theme.Material3.Dark.NoActionBar">
+    <!-- Light and dark have the same names (values/colors.xml, values-night/colors.xml). -->
+    <style name="Base.Theme.OpenCfMoto" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/accent</item>
-        <item name="colorOnPrimary">@color/on_accent</item>
-        <item name="colorPrimaryContainer">@color/accent_dark</item>
+        <item name="colorOnPrimary">@color/on_accent_line</item>
+        <item name="colorPrimaryContainer">@color/accent_soft</item>
         <item name="colorOnPrimaryContainer">@color/text_primary</item>
 
         <item name="android:colorBackground">@color/bg</item>
@@ -15,11 +15,11 @@
         <item name="colorOutline">@color/control_outline</item>
         <item name="colorOutlineVariant">@color/outline</item>
         <item name="colorSecondary">@color/accent</item>
-        <item name="colorOnSecondary">@color/on_accent</item>
+        <item name="colorOnSecondary">@color/on_accent_line</item>
         <item name="colorSecondaryContainer">@color/surface_high</item>
         <item name="colorOnSecondaryContainer">@color/text_primary</item>
         <item name="colorTertiary">@color/accent</item>
-        <item name="colorOnTertiary">@color/on_accent</item>
+        <item name="colorOnTertiary">@color/on_accent_line</item>
         <item name="colorTertiaryContainer">@color/surface_high</item>
         <item name="colorOnTertiaryContainer">@color/text_primary</item>
         <item name="colorSurfaceContainerLowest">@color/bg</item>
@@ -27,6 +27,8 @@
         <item name="colorSurfaceContainer">@color/surface</item>
         <item name="colorSurfaceContainerHigh">@color/surface_high</item>
         <item name="colorSurfaceContainerHighest">@color/surface_high</item>
+        <item name="colorError">@color/status_error</item>
+        <item name="materialButtonStyle">@style/Widget.OpenCfMoto.Button</item>
         <item name="elevationOverlayEnabled">false</item>
 
         <!-- Aun Sans everywhere; its Bold for headline numbers and titles (TextAppearance.Ocm.Display). -->
@@ -49,7 +51,8 @@
 
         <item name="android:statusBarColor">@color/bg</item>
         <item name="android:navigationBarColor">@color/bg</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightStatusBar">@bool/light_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/light_bars</item>
     </style>
 
     <style name="Theme.OpenCfMoto" parent="Base.Theme.OpenCfMoto" />
@@ -104,7 +107,12 @@
     </style>
 
     <!-- Primary CTA: tall, rounded, confident. Height grows with font scale. -->
-    <style name="Widget.OpenCfMoto.Button.Connect" parent="Widget.Material3.Button">
+    <style name="Widget.OpenCfMoto.Button" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/button_bg</item>
+        <item name="android:textColor">@color/button_ink</item>
+        <item name="iconTint">@color/button_ink</item>
+    </style>
+    <style name="Widget.OpenCfMoto.Button.Connect">
         <item name="android:layout_height">wrap_content</item>
         <item name="android:minHeight">@dimen/btn_connect_min_height</item>
         <item name="android:textSize">@dimen/btn_connect_text</item>

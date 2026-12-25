@@ -5,7 +5,6 @@
     <string name="more_garage_sub">Aggiungi, cambia, rinomina, batteria</string>
     <string name="home_pair_bike">Abbina la tua moto</string>
     <string name="setup_sec_connection">Connessione</string>
-    <string name="setup_sec_privacy">Backup delle impostazioni</string>
     <string name="setup_sec_compat">Compatibilità con il cruscotto</string>
     <string name="setup_sec_clock">Ora del cruscotto</string>
     <string name="setup_advanced">Avanzate</string>
@@ -14,8 +13,7 @@
     <string name="setup_start_missing">Manca ancora qualcosa</string>
     <string name="setup_connection_auto">Si collega da sola</string>
     <string name="setup_connection_manual">Si collega quando tocchi Collega</string>
-    <string name="setup_ride_sub">Viaggi salvati, parcheggio, pioggia, prossima svolta</string>
-    <string name="setup_privacy_sub">Condividi e importa impostazioni</string>
+    <string name="setup_ride_sub">Viaggi salvati, parcheggio, prossima svolta</string>
     <string name="setup_about_sub">Aggiornamenti, log e licenza</string>
     <string name="setup_handlebar_sub">Doppio tocco e pressione lunga</string>
     <string name="setup_clock_sub">Se il cruscotto segna l\'ora sbagliata</string>
@@ -63,4 +61,8 @@
     <string name="design_route_for">La prossima svolta e quanto dista, da Google Maps</string>
     <string name="design_tour_for">Per i viaggi lunghi: tempo dall\'ultima pausa, km di oggi e luce rimasta</string>
     <string name="design_route_reconnect">Le svolte si vedranno al prossimo collegamento</string>
+    <string name="app_theme">Tema dell\'app</string>
+    <string name="app_theme_phone">Come il telefono</string>
+    <string name="app_theme_light">Chiaro</string>
+    <string name="app_theme_dark">Scuro</string>
 </resources>

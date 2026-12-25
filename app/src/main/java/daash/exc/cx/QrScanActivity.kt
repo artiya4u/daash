@@ -151,7 +151,7 @@ class QrScanActivity : AppCompatActivity() {
     private fun paintZoom(current: Float) {
         for ((id, ratio) in zooms) findViewById<MaterialButton>(id).apply {
             isSelected = ratio == current
-            backgroundTintList = ColorStateList.valueOf(getColor(if (isSelected) R.color.accent else R.color.surface_high))
+            backgroundTintList = ColorStateList.valueOf(getColor(if (isSelected) R.color.accent_fill else R.color.surface_high))
             setTextColor(getColor(if (isSelected) R.color.on_accent else R.color.text_primary))
         }
     }

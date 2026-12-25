@@ -15,18 +15,15 @@ import android.text.style.RelativeSizeSpan
 import android.view.View
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.result.contract.ActivityResultContracts
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.fragment.app.Fragment
 import androidx.core.content.ContextCompat
-import androidx.core.content.FileProvider
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.materialswitch.MaterialSwitch
-import java.io.File
 
 /**
  * Settings tab. First the checklist of what Android Auto on the dash needs (install, permissions, head-unit mode),
@@ -51,12 +48,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
     private lateinit var btStatus: TextView
     private lateinit var resumeBtn: MaterialButton
 
-    private val importSettingsLauncher = registerForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri: Uri? ->
-        if (uri == null) return@registerForActivityResult
-        importSettingsFromUri(uri)
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         switchSync.clear()
@@ -81,7 +72,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         bindSwitch(R.id.switch_recovery, { AppSettings.autoRecovery(act) }) { AppSettings.setAutoRecovery(act, it) }
         bindSwitch(R.id.switch_log_trips, { AppSettings.logTrips(act) }) { AppSettings.setLogTrips(act, it) }
         bindSwitch(R.id.switch_parking, { RideExtras.parking(act) }) { RideExtras.setParking(act, it) }
-        bindSwitch(R.id.switch_rain, { RideExtras.rain(act) }) { RideExtras.setRain(act, it) }
         bindSwitch(R.id.switch_turns, { NextTurn.enabled }) { NextTurn.setEnabled(act, it); if (it) toastNextConnect() }
         bindSwitch(R.id.switch_holds, { ButtonTimingPrefs.holdsEnabled(act) }) { ButtonTimingPrefs.setHoldsEnabled(act, it) }
         bindSwitch(R.id.switch_keep_wifi, { AppSettings.keepWifiAfterDisconnect(act) }) { AppSettings.setKeepWifiAfterDisconnect(act, it) }
@@ -160,6 +150,10 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         findViewById<MaterialButton>(R.id.theme_auto).setOnClickListener { setMapTheme(MapTheme.AUTO) }
         findViewById<MaterialButton>(R.id.theme_day).setOnClickListener { setMapTheme(MapTheme.DAY) }
         findViewById<MaterialButton>(R.id.theme_night).setOnClickListener { setMapTheme(MapTheme.NIGHT) }
+        for ((id, theme) in APP_THEMES) findViewById<MaterialButton>(id).setOnClickListener {
+            AppTheme.set(act, theme)
+            refreshOptions()
+        }
         findViewById<MaterialButton>(R.id.dbltap_fast).setOnClickListener { setDoubleTap(DoubleTapDelay.FAST) }
         findViewById<MaterialButton>(R.id.dbltap_normal).setOnClickListener { setDoubleTap(DoubleTapDelay.NORMAL) }
         findViewById<MaterialButton>(R.id.dbltap_slow).setOnClickListener { setDoubleTap(DoubleTapDelay.SLOW) }
@@ -186,10 +180,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         findViewById<MaterialButton>(R.id.transport_auto).setOnClickListener { setTransport(WifiTransport.AUTO) }
         findViewById<MaterialButton>(R.id.transport_ap).setOnClickListener { setTransport(WifiTransport.AP) }
         findViewById<MaterialButton>(R.id.transport_p2p).setOnClickListener { setTransport(WifiTransport.P2P) }
-        findViewById<MaterialButton>(R.id.settings_share).setOnClickListener { shareSettingsJson() }
-        findViewById<MaterialButton>(R.id.settings_import).setOnClickListener {
-            importSettingsLauncher.launch(arrayOf("application/json", "text/*", "*/*"))
-        }
         findViewById<MaterialButton>(R.id.bt_settings_btn).setOnClickListener { BluetoothHelper.openBluetoothSettings(act) }
         resumeBtn.setOnClickListener { requestOverlayPermission() }
 
@@ -198,59 +188,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             val show = open?.contains(s.header.id)
                 ?: false
             setOpen(s, show)
-        }
-    }
-
-    /** Write the portable settings JSON and open the system share sheet (Discord, Drive, …). */
-    private fun shareSettingsJson() {
-        try {
-            val json = SettingsBackup.exportJson(act)
-            val dir = File(act.cacheDir, "settings").apply { mkdirs() }
-            val file = File(dir, SettingsBackup.suggestedFileName(act))
-            file.writeText(json, Charsets.UTF_8)
-            val uri = FileProvider.getUriForFile(act, "${act.packageName}.fileprovider", file)
-            val profile = ProfilePrefs.get(act).shortLabel
-            val send = Intent(Intent.ACTION_SEND).apply {
-                type = "application/json"
-                putExtra(Intent.EXTRA_SUBJECT, "DAASH settings for $profile")
-                putExtra(
-                    Intent.EXTRA_TEXT,
-                    "Screen, button and Wi‑Fi settings for $profile, without passwords or personal details.\n" +
-                        "To use them in DAASH: Settings → Settings backup → Import…",
-                )
-                putExtra(Intent.EXTRA_STREAM, uri)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                clipData = android.content.ClipData.newUri(act.contentResolver, file.name, uri)
-            }
-            startActivity(Intent.createChooser(send, "Share settings"))
-        } catch (e: Exception) {
-            Toast.makeText(act, "Couldn't share the settings: $e", Toast.LENGTH_LONG).show()
-        }
-    }
-
-    private fun importSettingsFromUri(uri: Uri) {
-        try {
-            val text = act.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
-            if (text.isNullOrBlank()) {
-                Toast.makeText(act, "That file is empty", Toast.LENGTH_SHORT).show()
-                return
-            }
-            val onto = BikeMemory.lastBikeName(act) ?: "the current bike"
-            MaterialAlertDialogBuilder(act)
-                .setTitle("Import settings?")
-                .setMessage(
-                    "This replaces the screen, power, handlebar button and Wi‑Fi settings of $onto.\n\n" +
-                        "Your map theme, saved places and other personal choices stay as they are."
-                )
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton("Import") { _, _ ->
-                    val result = SettingsBackup.importJson(act, text)
-                    refreshOptions()
-                    Toast.makeText(act, result.message, Toast.LENGTH_LONG).show()
-                }
-                .show()
-        } catch (e: Exception) {
-            Toast.makeText(act, "Couldn't import the settings: $e", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -429,7 +366,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         }
         section(R.id.sec_power_header, R.id.sec_power_body) { getString(VideoPrefs.power(act).labelRes) }
         section(R.id.sec_ride_header, R.id.sec_ride_body) { getString(R.string.setup_ride_sub) }
-        section(R.id.sec_privacy_header, R.id.sec_privacy_body) { getString(R.string.setup_privacy_sub) }
         section(R.id.advanced_header, R.id.advanced_body) { getString(R.string.setup_advanced_sub) }
         section(R.id.sec_compat_header, R.id.sec_compat_body) {
             getString(R.string.setup_bike_profile) + ": " + ProfilePrefs.get(act).shortLabel
@@ -566,6 +502,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             R.id.dpi_240 to 240,
             R.id.dpi_320 to 320,
         )
+        highlight(AppTheme.get(act), *APP_THEMES)
         highlight(theme,
             R.id.theme_auto to MapTheme.AUTO,
             R.id.theme_day to MapTheme.DAY,
@@ -611,7 +548,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
 
     /** Paint the segment matching [selected] in brand color; the rest stay neutral tonal. */
     private fun <T> highlight(selected: T, vararg pairs: Pair<Int, T>) {
-        val onColor = ContextCompat.getColor(act, R.color.accent)
+        val onColor = ContextCompat.getColor(act, R.color.accent_fill)
         val onText = ContextCompat.getColor(act, R.color.on_accent)
         val offColor = ContextCompat.getColor(act, R.color.surface_high)
         val offText = ContextCompat.getColor(act, R.color.text_primary)
@@ -658,5 +595,8 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         }
     }
 
-    private companion object { const val STATE_OPEN = "open_sections" }
+    private companion object {
+        const val STATE_OPEN = "open_sections"
+        val APP_THEMES = arrayOf(R.id.app_theme_phone to AppTheme.PHONE, R.id.app_theme_light to AppTheme.LIGHT, R.id.app_theme_dark to AppTheme.DARK)
+    }
 }

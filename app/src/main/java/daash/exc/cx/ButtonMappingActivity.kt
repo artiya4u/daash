@@ -244,7 +244,7 @@ class ButtonMappingActivity : AppCompatActivity() {
     }
 
     private fun highlightOnOff(onId: Int, offId: Int, on: Boolean) {
-        val onColor = androidx.core.content.ContextCompat.getColor(this, R.color.accent)
+        val onColor = androidx.core.content.ContextCompat.getColor(this, R.color.accent_fill)
         val onText = androidx.core.content.ContextCompat.getColor(this, R.color.on_accent)
         val offColor = androidx.core.content.ContextCompat.getColor(this, R.color.surface_high)
         val offText = androidx.core.content.ContextCompat.getColor(this, R.color.text_primary)

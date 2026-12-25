@@ -198,6 +198,7 @@ object Dashboard {
     // ── readings
 
     private fun collect(ctx: Context): Data {
+        Weather.keepFresh(ctx)
         val fix = lastFix?.takeIf { SystemClock.elapsedRealtimeNanos() - it.elapsedRealtimeNanos < FIX_FRESH_MS * 1_000_000 }
         val trip = TripLogger.current?.snapshot()?.takeIf { it.recording }
         val volt = PkeBattery.freshVolts()
@@ -215,7 +216,7 @@ object Dashboard {
             nextTurn = NextTurn.kind()?.ordinal,
             turnExit = NextTurn.exit(),
             dayKm = dayKm(ctx, trip?.let { it.distanceMeters / 1000.0 }),
-            outsideC = RainCheck.outsideC(),
+            outsideC = Weather.outsideC(),
             volt = volt,
             voltLow = volt?.let { PkeBattery.lowest() },
             voltHigh = volt?.let { PkeBattery.highest() },
@@ -223,7 +224,7 @@ object Dashboard {
             stoppedMin = trip?.let { ((it.elapsedMs - it.movingTimeMs) / 60_000).toInt().coerceAtLeast(0) },
             phoneTempC = phoneTempC,
             gpsM = fix?.takeIf { it.hasAccuracy() }?.accuracy?.let { Math.round(it) },
-            rainMin = RainCheck.minutesToRain(),
+            rainMin = Weather.minutesToRain(),
             sunsetMin = sunset,
             daylightMin = sunset?.let { daylight(it, java.time.LocalTime.now().let { t -> t.hour * 60 + t.minute }) },
         )

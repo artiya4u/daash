@@ -258,10 +258,6 @@
     <string name="setup_include_secrets_in_shared_logs">Include passwords in shared logs</string>
     <string name="setup_secrets_on_desc">On: shared logs contain your bike\'s Wi‑Fi password and serial number. Don\'t post them in public.</string>
     <string name="setup_off_passwords_and_serials_are_redacted_recommend">Off: passwords and serial numbers are removed (recommended)</string>
-    <string name="setup_share_settings">Share or import settings</string>
-    <string name="setup_export_bike_tuning_only_profile_resolution_fit_m">Saves your bike\'s screen, button and Wi‑Fi settings to a file that other riders can import. It never includes passwords or personal details.</string>
-    <string name="setup_share_json">Share</string>
-    <string name="setup_import">Import…</string>
     <string name="setup_supported_bikes">Supported bikes</string>
     <string name="setup_2026_alexandru_opencfmoto_agpl_3_0">DAASH · based on OpenCfMoto © 2026 Alexandru · AGPL‑3.0</string>
     <string name="trips_export_gpx">Export GPX</string>

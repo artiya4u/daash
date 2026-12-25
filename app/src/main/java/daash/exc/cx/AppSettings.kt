@@ -103,7 +103,7 @@ object AppSettings {
 
     /**
      * Zontes clock resync policy ([ClockResyncMode]); only acts on channel 21340. Default SMART:
-     * resync only after a late QUERY_TIME, up to 3 times per dash boot. Not in SettingsBackup.
+     * resync only after a late QUERY_TIME, up to 3 times per dash boot.
      */
     fun clockResyncMode(ctx: Context): ClockResyncMode {
         val p = prefs(ctx)
@@ -128,7 +128,6 @@ object AppSettings {
     /** Sync holder flags from prefs (call on process start / before connect). */
     /**
      * Bonded Bluetooth device that starts Connect when it ACL-connects. Null / blank = off.
-     * Not exported in [SettingsBackup] (device-specific).
      */
     fun btTriggerMac(ctx: Context): String? =
         prefs(ctx).getString(KEY_BT_TRIGGER_MAC, null)?.takeIf { it.isNotBlank() }
