@@ -49,7 +49,7 @@
     <string name="step_phone">Móvil</string>
     <string name="dash_ready_hint">Pon el cuadro en screen mirroring y conecta</string>
     <string name="design_short">Diseño</string>
-    <string name="design_terminal_for">Velocidad, móvil, batería de la moto, km de hoy y el próximo giro, todo a la vez</string>
+    <string name="design_terminal_for">Velocidad, revoluciones, batería, gasolina, presión de neumáticos, viaje y cuentakilómetros, todo a la vez</string>
     <string name="design_speed_for">Solo la velocidad, lo más grande posible. El giro aparece cuando está cerca</string>
     <string name="design_route_for">El próximo giro, a qué distancia está y el nombre de la vía, de Google Maps</string>
     <string name="design_tour_for">Para viajes largos: cuánto llevas conduciendo, luz y batería del móvil que quedan</string>

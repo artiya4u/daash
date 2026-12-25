@@ -77,7 +77,7 @@ globalThis.Dashes = (() => {
     const CELL = [[8, 262], [274, 528], [540, 792]], CY = 236, CH1 = 42, BASE = CY + 32;                                  // key cells
     const TURN = { x: 8, y: 288, h: 36, base: 316 };
     const keyW = (k) => k.length * 28 * CH + 14;
-    const cells = [['TODAY', { bind: 'day_km', unit: 'km' }], ['AVG', { bind: 'avg_kmh', unit: 'km/h' }], ['MAX', { bind: 'max_kmh', unit: 'km/h' }]];
+    const cells = [['ODO', { bind: 'odo', unit: 'km' }], ['TRIP', { bind: 'trip_bike', decimals: 1, unit: 'km' }], ['ECON', { bind: 'econ', decimals: 1, unit: 'L' }]];
     back((g) => {
       fill(g, p.bg, 0, 0, DP.W, DP.H); fill(g, p.bar, 0, 0, DP.W, 37);
       bracket(g, SPD.open, SPD.y - 4, SPD.h + 8, 1); bracket(g, SPD.r, SPD.y - 4, SPD.h + 8, -1); pipes(g, SPD.x, SPD.y, SPD.h, SPD.n, p.faint);
@@ -95,9 +95,9 @@ globalThis.Dashes = (() => {
     const pic = async (name, x, y, h, n, col) => { const f = `${name}_${s}.png`; if (!files.has(f)) files.set(f, await png(x, y, n * PITCH, h, (g) => pipes(g, x, y, h, n, col))); return f; };
     L.push({ type: 'bar', bind: 'speed', x: SPD.x, y: SPD.y, w: SPD.n * PITCH, h: SPD.h, src: await pic('spd', SPD.x, SPD.y, SPD.h, SPD.n, p.cyan), min: 0, max: 240, scale: 'speed', steps: SPD.n });
     const meters = [
+      { k: 'RPM', v: { bind: 'rpm' }, min: 0, max: 11000, bars: [['rpm', p.cyan]] },
       { k: 'VOLT', v: { bind: 'volt', decimals: 1, unit: 'V' }, min: 11, max: 15.2, bars: [['volt_red', p.red], ['volt_yellow', p.yellow], ['volt_green', p.green]] },
-      { k: 'PHONE', v: { bind: 'phone_battery', unit: '%' }, min: 0, max: 100, bars: [['phone_battery', p.green], ['phone_low', p.red]] },
-      { k: 'RIDE', v: { bind: 'ride_min' }, min: 0, max: 120, bars: [['ride_min', p.cyan], ['break_due', p.yellow]] },
+      { k: 'FUEL', v: { bind: 'fuel', unit: '/8' }, min: 0, max: 8, bars: [['fuel', p.green]] },
     ];
     for (const [i, m] of meters.entries()) {
       const y = M.y[i], b = { x: M.bar, y: y + 5, w: M.n * PITCH, h: M.h - 2 };
@@ -105,14 +105,15 @@ globalThis.Dashes = (() => {
       for (const [bind, col] of m.bars) L.push({ type: 'bar', bind, ...b, src: await pic(bind, b.x, b.y, b.h, M.n, col), min: m.min, max: m.max, steps: M.n });
       L.push(value(m.v, M.val, y + 38, 44, p.ink, { maxWidth: 124, missing: '--' }));
     }
+    // A green block by RPM while the engine is running; gone when it is off.
+    L.push(await whileKnown(files, s, 'engine_on', 'eng', { x: M.x + 58, y: M.y[0] + 15, w: 15, h: 15 }, (g) => fill(g, p.green, M.x + 58, M.y[0] + 15, 15, 15)));
     cells.forEach(([k, o], i) => L.push(word(k, CELL[i][0] + 7, BASE, 28, p.keyInk), value(o, CELL[i][1] - 8, BASE + 1, 38, p.ink, { maxWidth: CELL[i][1] - CELL[i][0] - keyW(k) - 16, missing: '--' })));
-    // The turn, on the line under them: which way, how far, and the road.
-    const T = { x: TURN.x + keyW('TURN') + 10, y: TURN.y, w: 676 - TURN.x - keyW('TURN') - 10, h: TURN.h };
-    L.push(word('TURN', TURN.x + 7, TURN.base, 28, p.keyInk), word('no route', T.x + 4, TURN.base, 28, p.label),
-      await pictures(files, s, 'turn', TURNS, T, (g, t) => { fill(g, p.bg, T.x, T.y, T.w, T.h); sign(g, t, T.x + 2, T.y, T.h, p.yellow); }));
-    const d = { x: T.x + 46, y: TURN.base + 1, size: 38, unitSize: 25, font: MONO, color: p.ink, stroke: { color: p.ink, width: 1.3 }, missing: '' };
-    L.push(text({ ...d, bind: 'turn_m', unit: 'm' }), text({ ...d, bind: 'turn_km', decimals: 1, unit: 'km' }),
-      word('', 0, 0, 1, p.label, { text: undefined, bind: 'road', x: T.x + 200, y: TURN.base, size: 28, missing: '', maxWidth: 676 - T.x - 204, stroke: { color: p.label, width: 0.8 } }));
+    // The tyres, on the line under them: front and rear pressure and temperature. The cyan key box is drawn in back().
+    const T = { x: TURN.x + keyW('TURN') + 10 };
+    const tyre = (lab, b, x) => [word(lab, x, TURN.base, 28, p.label),
+      text({ bind: b, x: x + 34, y: TURN.base, size: 32, font: MONO, align: 'left', color: p.ink, decimals: 1, unit: 'psi', unitSize: 20, stroke: { color: p.ink, width: 1.1 }, missing: '--' }),
+      text({ bind: b + '_t', x: x + 176, y: TURN.base, size: 32, font: MONO, align: 'left', color: p.label, unit: '°', unitSize: 22, stroke: { color: p.label, width: 0.8 }, missing: '--' })];
+    L.push(word('TPMS', TURN.x + 7, TURN.base, 28, p.keyInk), ...tyre('F', 'tpms_front', T.x + 4), ...tyre('R', 'tpms_rear', T.x + 300));
     return L;
   }
 
@@ -258,7 +259,8 @@ globalThis.Dashes = (() => {
       alert: v != null && v < 11.8 ? 2 : d.phone_battery != null && d.phone_battery <= 15 ? 1 : null,
       break_due: d.ride_min >= 90 ? d.ride_min : null, daylight_low: d.daylight != null && d.daylight <= 60 ? d.daylight : null };
   };
-  const RIDE = { speed: 87, clock: 754, day_km: 186, avg_kmh: 54, max_kmh: 131, altitude: 640, ride_min: 72, daylight: 328, phone_battery: 76, volt: 14.1, turn: 1, next_turn_m: null, turn_exit: null, road: null };
+  const RIDE = { speed: 87, clock: 754, day_km: 186, avg_kmh: 54, max_kmh: 131, altitude: 640, ride_min: 72, daylight: 328, phone_battery: 76, volt: 14.1, turn: 1, next_turn_m: null, turn_exit: null, road: null,
+    rpm: 5200, engine_on: 1, odo: 33299, trip_bike: 6.9, fuel: 6, econ: 6.2, tpms_front: 28.7, tpms_rear: 29.4, tpms_front_t: 26, tpms_rear_t: 26 };
   const CASES = Object.fromEntries(Object.entries({
     preview: { next_turn_m: 350, road: 'Sukhumvit Rd' }, no_route: {}, far: { turn: 2, next_turn_m: 12400, speed: 118, road: 'ถนนมิตรภาพ' },
     roundabout: { turn: 6, next_turn_m: 250, turn_exit: 3, speed: 42, road: 'Carretera de la Vall d\u2019Uix\u00f3' }, slight: { turn: 4, next_turn_m: 60 }, uturn: { turn: 8, next_turn_m: 950, speed: 9 }, arrive: { turn: 7, next_turn_m: 120 },

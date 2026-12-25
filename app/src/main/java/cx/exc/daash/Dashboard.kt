@@ -43,6 +43,11 @@ object Dashboard {
         val rpm: Double? = null, val coolant: Double? = null, val throttle: Double? = null, val volt: Double? = null,
         val load: Double? = null, val intake: Double? = null, val baro: Double? = null,
         val absoluteLoad: Double? = null, val relativeThrottle: Double? = null,
+        // The bike's own cluster telemetry (Zontes 368G and the like). No in-app feed yet, so these are null on a real
+        // ride, like the other engine readings; they let a design (Terminal) lay the values out. Pressures in psi, temps °C.
+        val odoKm: Double? = null, val tripBikeKm: Double? = null, val fuelBars: Int? = null, val econL100: Double? = null,
+        val tpmsFrontPsi: Double? = null, val tpmsRearPsi: Double? = null,
+        val tpmsFrontTempC: Double? = null, val tpmsRearTempC: Double? = null, val engineOn: Boolean? = null,
         val rideMin: Int? = null, val stoppedMin: Int? = null, val voltLow: Double? = null, val voltHigh: Double? = null,
         val phoneTempC: Double? = null, val gpsM: Int? = null, val sunsetMin: Int? = null,
     )
@@ -90,6 +95,8 @@ object Dashboard {
         clockMs = System.currentTimeMillis(), phoneBatteryPct = 76, volt = 14.1, voltLow = 12.6, voltHigh = 14.3,
         rideMin = 72, stoppedMin = 12, phoneTempC = 36.0, gpsM = 4, sunsetMin = 18 * 60 + 2, daylightMin = 328, dayKm = 186.0,
         nextTurnM = 350, nextTurn = NextTurn.Kind.LEFT.ordinal, road = "Main St",
+        rpm = 5200.0, engineOn = true, odoKm = 33299.0, tripBikeKm = 6.9, fuelBars = 6, econL100 = 6.2,
+        tpmsFrontPsi = 28.7, tpmsRearPsi = 29.4, tpmsFrontTempC = 26.0, tpmsRearTempC = 26.0,
     )
 
     /** Called by [VideoPipeline] each time the bike's canvas is configured: first connection and reconnections. */
@@ -197,6 +204,8 @@ object Dashboard {
             d.clockMs?.div(60_000), d.phoneBatteryPct, d.nextTurnM?.div(10), r(d.volt, 0.1),
             d.rideMin, d.stoppedMin, r(d.voltLow, 0.1), r(d.voltHigh, 0.1), r(d.phoneTempC), d.gpsM, d.sunsetMin,
             d.nextTurn, d.turnExit, r(d.dayKm), d.daylightMin, d.road, d.phoneLow,
+            r(d.rpm, 50.0), d.engineOn, r(d.odoKm), r(d.tripBikeKm, 0.1), d.fuelBars, r(d.econL100, 0.1),
+            r(d.tpmsFrontPsi, 0.1), r(d.tpmsRearPsi, 0.1), r(d.tpmsFrontTempC), r(d.tpmsRearTempC),
         ).joinToString("|")
     }
 

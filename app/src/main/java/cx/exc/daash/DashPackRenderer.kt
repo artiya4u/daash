@@ -113,6 +113,16 @@ internal object DashPackRenderer {
         "baro" -> d.baro
         "absolute_load" -> d.absoluteLoad
         "relative_throttle" -> d.relativeThrottle
+        // The bike's own cluster: its odometer and trip, fuel bars out of 8, L/100 km, tyres in psi and °C.
+        "odo" -> d.odoKm
+        "trip_bike" -> d.tripBikeKm
+        "fuel" -> d.fuelBars?.toDouble()
+        "econ" -> d.econL100
+        "tpms_front" -> d.tpmsFrontPsi
+        "tpms_rear" -> d.tpmsRearPsi
+        "tpms_front_t" -> d.tpmsFrontTempC
+        "tpms_rear_t" -> d.tpmsRearTempC
+        "engine_on" -> if (d.engineOn == true) 1.0 else null
         "clock" -> d.clockMs?.let { ms ->
             val cal = Calendar.getInstance().apply { timeInMillis = ms }
             (cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)).toDouble()

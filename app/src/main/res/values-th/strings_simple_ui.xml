@@ -48,7 +48,7 @@
     <string name="step_phone">มือถือ</string>
     <string name="dash_ready_hint">เปิดหน้าเชื่อมต่อมือถือบนหน้าจอรถ แล้วแตะ “เชื่อมต่อ”</string>
     <string name="design_short">ดีไซน์</string>
-    <string name="design_terminal_for">ความเร็ว มือถือ แบตรถ ระยะทางวันนี้ และจุดเลี้ยวถัดไป ครบในหน้าเดียว</string>
+    <string name="design_terminal_for">ความเร็ว รอบเครื่อง แบตรถ น้ำมัน ลมยาง ระยะทริปและเลขไมล์ ครบในหน้าเดียว</string>
     <string name="design_speed_for">แสดงแค่ความเร็ว ตัวใหญ่ที่สุดเท่าที่จอจะพอ จุดเลี้ยวจะขึ้นเมื่อใกล้ถึง</string>
     <string name="design_route_for">จุดเลี้ยวถัดไป ระยะทางที่เหลือ และชื่อถนน จาก Google Maps</string>
     <string name="design_tour_for">สำหรับขี่ทางไกล: ขี่มานานแค่ไหน อีกนานไหมกว่าจะมืด และแบตมือถือเหลือเท่าไร</string>

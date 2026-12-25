@@ -49,7 +49,7 @@
     <string name="step_phone">Mòbil</string>
     <string name="dash_ready_hint">Posa el quadre en screen mirroring i connecta</string>
     <string name="design_short">Disseny</string>
-    <string name="design_terminal_for">Velocitat, mòbil, bateria de la moto, km d\'avui i el proper gir, tot alhora</string>
+    <string name="design_terminal_for">Velocitat, revolucions, bateria, benzina, pressió dels pneumàtics, viatge i comptaquilòmetres, tot alhora</string>
     <string name="design_speed_for">Només la velocitat, tan gran com hi càpiga. El gir apareix quan és a prop</string>
     <string name="design_route_for">El proper gir, a quina distància és i el nom de la via, de Google Maps</string>
     <string name="design_tour_for">Per a viatges llargs: quant fa que condueixes, llum i bateria del mòbil que queden</string>
