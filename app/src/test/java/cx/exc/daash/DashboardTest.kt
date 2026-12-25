@@ -66,7 +66,7 @@ class DashboardTest {
 
     @Test fun everyDesignIsValidAndComplete() {
         val all = File("src/main/assets/${DashDesign.FOLDER}").listFiles()!!.filter { it.extension == "rsdash" }
-        assertEquals(setOf("terminal", "speed", "route", "tour"), all.map { it.nameWithoutExtension }.toSet())
+        assertEquals(setOf("terminal", "speed", "route", "tour", "classic"), all.map { it.nameWithoutExtension }.toSet())
         for (f in all) {
             val z = f.inputStream().use { DashDesign.unzip(it) }
             val pack = DashPack.parse(String(z.getValue(DashPack.MANIFEST)))

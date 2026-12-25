@@ -106,4 +106,5 @@
     <string name="time_h_min">%1$d h %2$02d min</string>
     <string name="list_close">Cerrar la lista</string>
     <string name="speed_volume_level">Cuánto sube</string>
+    <string name="design_classic_for">Un velocímetro redondo con aguja y un reloj de agujas</string>
 </resources>

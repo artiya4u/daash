@@ -1,6 +1,6 @@
 # The dashboard designs
 
-Four designs, each made to answer one question. Drawn in `design.js`; `node docs/design/build.mjs` builds them into the app, and with `--tests <folder>` draws every case to look at.
+Five designs, each made to answer one question. Drawn in `design.js`; `node docs/design/build.mjs` builds them into the app, and with `--tests <folder>` draws every case to look at.
 
 | Design | The question | How it answers |
 |---|---|---|
@@ -8,15 +8,16 @@ Four designs, each made to answer one question. Drawn in `design.js`; `node docs
 | **Speed** | How fast am I going? | The figure takes all the height. The bar at the edge can be read without looking straight at it. A turn takes the corner over only in its last kilometre |
 | **Route** | Where do I turn? | The arrow is a road sign, with the distance and the road's name. The bar empties over the last 500 m, so the moment to turn is seen, not worked out. Without a route it is a speedometer |
 | **Tour** | How is the day going? | Time since the last break, daylight and phone battery left, and all of today's km |
+| **Classic** | Can I just ride? | A round speedometer with a needle and a clock with hands. The needle says about how fast, the figure exactly. Between them today's km and the ride, or the next turn |
 
 ## Rules
 
 - **Readable on the move.** No reading under 18 minutes of arc on a 7" dash seen from 70 cm (size 25 in the design). 20 is comfortable, 12 the least a glance can read.
-- **Yellow means do something:** a turn in the last 500 m, 90 minutes without a break, the last hour of light, a battery running out. Red is a battery that already has. Nothing is yellow or red when all is well.
+- **Yellow means do something:** a turn in the last 500 m, 90 minutes without a break, the last hour of light, a battery running out. Red is a battery that already has. Nothing is yellow or red when all is well, except Classic's needle.
 - **No GPS says so,** instead of leaving a dash where the speed goes. At night the big figures aren't pure white.
 - **Digits have a fixed width,** so a number doesn't shift as it changes (`scripts/tabular_digits.py`).
 
-Speed, Route and Tour use Barlow Condensed Bold, drawn after road signs and number plates: tall for its width. Terminal uses Share Tech Mono.
+Speed, Route, Tour and Classic use Barlow Condensed Bold, drawn after road signs and number plates: tall for its width. Terminal uses Share Tech Mono.
 
 ## Canvas
 

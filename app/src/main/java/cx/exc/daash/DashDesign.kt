@@ -17,7 +17,7 @@ internal object DashDesign {
     const val DEFAULT = "terminal"
     const val ROUTE = "route"
     /** The order of the list; any other goes after these. */
-    private val ORDER = listOf(DEFAULT, "speed", ROUTE, "tour")
+    private val ORDER = listOf(DEFAULT, "speed", ROUTE, "tour", "classic")
 
     private const val PREFS = "dash_dashboard"
     private const val KEY_DESIGN = "design"
@@ -36,6 +36,7 @@ internal object DashDesign {
         "speed" -> R.string.design_speed_for
         ROUTE -> R.string.design_route_for
         "tour" -> R.string.design_tour_for
+        "classic" -> R.string.design_classic_for
         else -> 0
     }
 

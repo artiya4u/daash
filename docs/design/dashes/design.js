@@ -1,4 +1,4 @@
-// The app's four dashboard designs, each made to answer one question while riding. Runs inside the dash editor's page (../build.mjs puts
+// The app's five dashboard designs, each made to answer one question while riding. Runs inside the dash editor's page (../build.mjs puts
 // it there). Units: 800×416; the readings stay above y = 326, and above y = 284 to the right of x = 676, where the
 // Zontes 125X puts its own strip. Other dashes show the first 334 only, which fills them.
 'use strict';
@@ -9,9 +9,11 @@ globalThis.Dashes = (() => {
   const THEMES = {
     night: { bg: '#07090c', ink: '#ffffff', big: '#d6dbe2', label: '#a3adba', line: '#29313b', dim: '#161b21',
       speed: '#4da3ff', sign: '#0f56b3', signInk: '#ffffff', near: '#ffc93c', nearInk: '#1a1300', quiet: '#5b6675',
+      dial: { face: '#121416', ring: '#8b9198', ink: '#f3ead6', mark: '#a59f91', needle: '#ff4a38' },
       term: { bg: '#090d0b', ink: '#e6eee8', label: '#a9bdb0', faint: '#1d2a23', bar: '#142019', key: '#35c76a', keyInk: '#04140a', cyan: '#3fd2e6', green: '#3fdc74', yellow: '#ffcc33', red: '#ff5548' } },
     day: { bg: '#fbfbf9', ink: '#05070a', big: '#05070a', label: '#46505c', line: '#c3cad2', dim: '#e6eaee',
       speed: '#0b61c9', sign: '#0b4fa8', signInk: '#ffffff', near: '#b35c00', nearInk: '#ffffff', quiet: '#8a94a1',
+      dial: { face: '#f6efdd', ring: '#6d7379', ink: '#17150f', mark: '#6b6455', needle: '#d4281a' },
       term: { bg: '#f6f8f4', ink: '#08100b', label: '#34433a', faint: '#dbe2da', bar: '#e2e9e1', key: '#0b6b30', keyInk: '#ffffff', cyan: '#007a95', green: '#0c8a3c', yellow: '#b36b00', red: '#cf1f1f' } },
   };
 
@@ -179,11 +181,54 @@ globalThis.Dashes = (() => {
     ];
   }
 
+  // ── Classic: "Just let me ride" ─────────────────────────────────────────────────────────────────
+  // Two round instruments, as on an old roadster: a speedometer and a clock with hands. A needle shows at a glance about
+  // how fast; the figure under it says exactly. Between them the day's km and the ride, or the next turn.
+  async function classic(p, s, files, back) {
+    const D = p.dial, SP = { x: 168, y: 167, r: 155 }, CK = { x: 652, y: 140, r: 129 }, M = 419, W = 166;
+    const FROM = 140, OVER = 260, col = { x: M - W / 2, y: 0, w: W, h: 244 };
+    const disc = (g, x, y, rad, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill(); };
+    const dial = (g, d) => { disc(g, d.x, d.y, d.r, D.ring); disc(g, d.x, d.y, d.r - 5, D.face); };
+    const hub = (g, d, rad) => { disc(g, d.x, d.y, rad, D.ink); disc(g, d.x, d.y, rad * 0.4, D.face); };
+    back((g) => {
+      dial(g, SP); dial(g, CK);
+      for (let i = 0; i < 60; i++) {
+        const a = i * Math.PI / 30, long = i % 5 === 0, r1 = CK.r - (long ? 24 : 16), r2 = CK.r - 11;
+        g.strokeStyle = long ? D.ink : D.mark; g.lineWidth = long ? 5 : 2; g.beginPath();
+        g.moveTo(CK.x + r1 * Math.cos(a), CK.y + r1 * Math.sin(a)); g.lineTo(CK.x + r2 * Math.cos(a), CK.y + r2 * Math.sin(a)); g.stroke();
+      }
+      const n = (t, x, y) => text({ text: t, x, y, size: 40, align: 'center', color: D.ink });
+      PR.draw(g, [n('12', CK.x, CK.y - 68), n('3', CK.x + 86, CK.y + 14), n('6', CK.x, CK.y + 97), n('9', CK.x - 86, CK.y + 14)], {}, () => null);
+    });
+    const hand = (o) => ({ type: 'needle', cx: CK.x, cy: CK.y, bind: 'clock', min: 0, max: 1440, start: -90, color: D.ink, ...o });
+    const box = (d, rad) => ({ x: d.x - rad, y: d.y - rad, w: rad * 2, h: rad * 2 });
+    const mid = (o) => text({ x: M, align: 'center', color: p.ink, maxWidth: W, ...o }), due = { color: p.near, missing: '' };
+    return [
+      { type: 'ticks', scale: 'speed', cx: SP.x, cy: SP.y, r: 98, start: FROM, sweep: OVER, size: 34, font: FONT, color: D.ink,
+        tick: { r1: 129, r2: 144, width: 5, color: D.ink }, minor: { r1: 134, r2: 144, width: 2, color: D.mark }, minorPer: 3 },
+      text({ text: 'km/h', x: SP.x, y: 222, size: 25, align: 'center', color: D.mark }),
+      text({ bind: 'speed', x: SP.x, y: 298, size: 80, align: 'center', color: D.ink, maxWidth: 122, missing: NO_GPS }),
+      { type: 'needle', cx: SP.x, cy: SP.y, bind: 'speed', min: 0, max: 240, scale: 'speed', start: FROM, sweep: OVER, length: 124, tail: 26, width: 7, color: D.needle },
+      await whileKnown(files, s, 'speed', 'hub', box(SP, 15), (g) => hub(g, SP, 15)),
+      // The hands: twice round a day, and twenty-four times.
+      hand({ sweep: 720, length: 62, tail: 14, width: 10 }), hand({ sweep: 8640, length: 98, tail: 18, width: 6 }),
+      await whileKnown(files, s, 'clock', 'pin', box(CK, 11), (g) => hub(g, CK, 11)),
+      mid({ text: 'TODAY', y: 50, size: 28, spacing: 0.04, color: p.label }), mid({ bind: 'day_km', unit: 'km', unitSize: 32, y: 108, size: 66 }),
+      mid({ text: 'RIDE', y: 168, size: 28, spacing: 0.04, color: p.label }), mid({ bind: 'ride_min', y: 226, size: 66 }), mid({ bind: 'break_due', y: 226, size: 66, ...due }),
+      await pictures(files, s, 'turn', TURNS, col, (g, t) => { fill(g, p.bg, col.x, col.y, col.w, col.h); sign(g, t, M - 64, 14, 128, p.ink); fill(g, p.dim, col.x, 222, W, 14); }),
+      mid({ bind: 'turn_exit', y: 88, size: 40, missing: '' }),
+      mid({ bind: 'turn_m', unit: 'm', unitSize: 34, y: 206, size: 72, missing: '' }), mid({ bind: 'turn_km', decimals: 1, unit: 'km', unitSize: 34, y: 206, size: 72, missing: '' }),
+      { type: 'bar', bind: 'turn_soon', x: col.x, y: 222, w: W, h: 14, color: p.near, min: 0, max: 500 },
+      await alerts(p, files, s, { x: col.x, y: 248, w: W, h: 78 }),
+    ];
+  }
+
   const DESIGNS = {
     terminal: { make: terminal, names: { en: 'Terminal', es: 'Terminal', ca: 'Terminal', it: 'Terminale', th: 'เทอร์มินัล' } },
     speed: { make: speed, names: { en: 'Speed', es: 'Velocidad', ca: 'Velocitat', it: 'Velocità', th: 'ความเร็ว' } },
     route: { make: route, names: { en: 'Route', es: 'Ruta', ca: 'Ruta', it: 'Percorso', th: 'เส้นทาง' } },
     tour: { make: tour, names: { en: 'Tour', es: 'Viaje', ca: 'Viatge', it: 'Viaggio', th: 'ออกทริป' } },
+    classic: { make: classic, names: { en: 'Classic', es: 'Clásico', ca: 'Clàssic', it: 'Classico', th: 'คลาสสิก' } },
   };
 
   // ── build, open, draw ───────────────────────────────────────────────────────────────────────────
