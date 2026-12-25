@@ -37,7 +37,7 @@ class AboutActivity : AppCompatActivity() {
             openUrl(URL_GITHUB)
         }
         findViewById<MaterialButton>(R.id.btn_about_discord).setOnClickListener {
-            openUrl(URL_ISSUES)
+            openIssues(this)
         }
         findViewById<MaterialButton>(R.id.btn_thanks_kofi).icon(R.drawable.ic_heart)
         findViewById<MaterialButton>(R.id.btn_about_license).setOnClickListener {
@@ -57,13 +57,7 @@ class AboutActivity : AppCompatActivity() {
         }.start()
     }
 
-    private fun openUrl(url: String) {
-        try {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-        } catch (_: Exception) {
-            Toast.makeText(this, "Couldn't open the link", Toast.LENGTH_SHORT).show()
-        }
-    }
+    private fun openUrl(url: String) = open(this, url)
 
     companion object {
         private const val URL_WEBSITE = "https://alexandru.rocks"
@@ -75,6 +69,17 @@ class AboutActivity : AppCompatActivity() {
         private const val URL_KOFI = "https://ko-fi.com/alexandrupopa"
         private const val URL_NOTICE =
             "https://github.com/artiya4u/daash/blob/main/NOTICE"
+
+        /** Where riders tell us what works and what doesn't. */
+        fun openIssues(ctx: Context) = open(ctx, URL_ISSUES)
+
+        private fun open(ctx: Context, url: String) {
+            try {
+                ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            } catch (_: Exception) {
+                Toast.makeText(ctx, "Couldn't open the link", Toast.LENGTH_SHORT).show()
+            }
+        }
 
         fun start(ctx: Context) {
             ctx.startActivity(Intent(ctx, AboutActivity::class.java))

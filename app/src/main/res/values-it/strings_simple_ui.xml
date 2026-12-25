@@ -74,4 +74,14 @@
     <string name="set_adjust_sub">Bordi, adattamento e forma</string>
     <string name="set_bikes_sub">Quali cruscotti funzionano</string>
     <string name="controls_exit_full">Esci</string>
+    <string name="bikes_search">Cerca marca o modello</string>
+    <string name="bikes_clear">Cancella la ricerca</string>
+    <string name="bikes_note">«Funziona»: ci sono motociclisti che la usano, con DAASH o con le app da cui deriva. «Provala»: il cruscotto mostra lo stesso tipo di QR, ma nessuno ce l\'ha ancora detto.</string>
+    <string name="bikes_none">«%1$s» non è nell\'elenco. Se il cruscotto mostra un QR di abbinamento, probabilmente funziona.</string>
+    <string name="bikes_tell">Raccontaci della tua moto</string>
+    <string name="bikes_works">Funziona</string>
+    <string name="bikes_testing">In prova</string>
+    <string name="bikes_try">Provala</string>
+    <string name="bikes_unlikely">Di solito senza QR</string>
+    <string name="bikes_no">Non funziona ancora</string>
 </resources>

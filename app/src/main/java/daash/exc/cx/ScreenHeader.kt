@@ -10,6 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.annotation.LayoutRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.button.MaterialButton
 
 /** Shows [content] under the header every screen shares: back arrow, [title], and the buttons of [content] with [actions] ids. */
@@ -22,7 +23,7 @@ internal fun AppCompatActivity.setScreen(content: View, title: CharSequence, var
     layoutInflater.inflate(R.layout.view_header, root, true)
     root.addView(content, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
     ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
-        val b = insets.getInsets(SafeInsets.BARS)
+        val b = insets.getInsets(SafeInsets.BARS or WindowInsetsCompat.Type.ime())   // above the keyboard too
         v.setPadding(b.left, b.top, b.right, b.bottom)
         insets
     }

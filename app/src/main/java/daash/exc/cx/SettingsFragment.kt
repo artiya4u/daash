@@ -34,7 +34,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             }
             group(R.string.set_help) {
                 if (ready) row(R.drawable.ic_check_circle, R.string.setup_guide, getString(R.string.setup_start_ready)) { OnboardingActivity.start(act, again = true) }
-                row(R.drawable.ic_heart, R.string.setup_supported_bikes, getString(R.string.set_bikes_sub), open = open(SettingsPage.BIKES))
+                row(R.drawable.ic_search, R.string.setup_supported_bikes, getString(R.string.set_bikes_sub), open = open(SettingsPage.BIKES))
                 row(R.drawable.ic_settings, R.string.setup_advanced, getString(R.string.setup_advanced_sub), open = open(SettingsPage.ADVANCED))
                 row(R.drawable.ic_info, R.string.help_about, getString(R.string.setup_about_sub)) { AboutActivity.start(act) }
             }

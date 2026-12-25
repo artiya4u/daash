@@ -74,4 +74,14 @@
     <string name="set_adjust_sub">Vores, ajust i forma</string>
     <string name="set_bikes_sub">Quins quadres funcionen</string>
     <string name="controls_exit_full">Surt</string>
+    <string name="bikes_search">Cerca marca o model</string>
+    <string name="bikes_clear">Esborra la cerca</string>
+    <string name="bikes_note">«Funciona»: hi ha motoristes que la fan servir, amb DAASH o amb les apps d\'on ve. «Prova-la»: el seu quadre mostra el mateix tipus de QR, però encara ningú no ens ho ha dit.</string>
+    <string name="bikes_none">«%1$s» no és a la llista. Si el seu quadre mostra un QR d\'aparellament, segurament funcionarà.</string>
+    <string name="bikes_tell">Explica\'ns de la teva moto</string>
+    <string name="bikes_works">Funciona</string>
+    <string name="bikes_testing">En proves</string>
+    <string name="bikes_try">Prova-la</string>
+    <string name="bikes_unlikely">Sol venir sense QR</string>
+    <string name="bikes_no">Encara no funciona</string>
 </resources>

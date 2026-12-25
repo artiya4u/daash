@@ -11,12 +11,14 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
+import android.widget.EditText
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.LayoutRes
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
@@ -57,7 +59,7 @@ class SettingsPageActivity : AppCompatActivity() {
             SettingsPage.COMPAT -> compat()
             SettingsPage.CLOCK -> clock()
             SettingsPage.WIFI -> wifi()
-            SettingsPage.BIKES -> {}   // only text
+            SettingsPage.BIKES -> bikes()
         }
     }
 
@@ -240,6 +242,30 @@ class SettingsPageActivity : AppCompatActivity() {
             getString(R.string.speed_volume_step_label, SpeedVolumePrefs.customPerStep(this))
         findViewById<TextView>(R.id.spdvol_max_label).text =
             getString(R.string.speed_volume_max_label, SpeedVolumePrefs.customMax(this))
+    }
+
+    private fun bikes() {
+        val all = SupportedBikes.parse(assets.open(SupportedBikes.ASSET).bufferedReader().use { it.readText() })
+        val search = findViewById<EditText>(R.id.bikes_search)
+        val clear = findViewById<MaterialButton>(R.id.bikes_clear)
+        val list = SettingsList(findViewById(R.id.settings_list))
+        fun list() {
+            val query = search.text.toString()
+            val found = all.filter { it.matches(query) }
+            clear.visibility = if (query.isEmpty()) View.GONE else View.VISIBLE
+            findViewById<TextView>(R.id.bikes_note).text =
+                if (found.isEmpty()) getString(R.string.bikes_none, query.trim()) else getString(R.string.bikes_note)
+            list.clear()
+            for ((brand, bikes) in found.groupBy { it.brand }) list.group(brand) {
+                for (b in bikes) fact(b.model, getString(b.state.label), b.state.color)
+            }
+            findViewById<View>(R.id.bikes_scroll).scrollTo(0, 0)
+        }
+        search.doAfterTextChanged { list() }
+        clear.iconOnly(R.drawable.ic_x, getString(R.string.bikes_clear))
+        clear.setOnClickListener { search.text.clear() }
+        findViewById<View>(R.id.bikes_tell).setOnClickListener { AboutActivity.openIssues(this) }
+        list()
     }
 
     private fun advanced() {

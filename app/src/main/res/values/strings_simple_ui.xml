@@ -74,4 +74,14 @@
     <string name="set_adjust_sub">Edges, fit and shape</string>
     <string name="set_bikes_sub">Which dashes work</string>
     <string name="controls_exit_full">Exit</string>
+    <string name="bikes_search">Search brand or model</string>
+    <string name="bikes_clear">Clear the search</string>
+    <string name="bikes_note">“Works”: riders have used it, with DAASH or the apps it comes from. “Try it”: its dash shows the same kind of QR code, but nobody has told us yet.</string>
+    <string name="bikes_none">“%1$s” isn\'t in the list. If its dash shows a pairing QR code, it will probably work.</string>
+    <string name="bikes_tell">Tell us about your bike</string>
+    <string name="bikes_works">Works</string>
+    <string name="bikes_testing">Being tested</string>
+    <string name="bikes_try">Try it</string>
+    <string name="bikes_unlikely">Usually no QR code</string>
+    <string name="bikes_no">Doesn\'t work yet</string>
 </resources>

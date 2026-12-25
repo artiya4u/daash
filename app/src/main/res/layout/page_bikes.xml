@@ -1,54 +1,84 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Which bikes it works with (SettingsPageActivity) -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Which bikes it works with: a search box over the list (SettingsPageActivity fills it from supported_bikes.txt). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:orientation="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingHorizontal="16dp"
-        android:paddingBottom="24dp">
+        android:layout_marginHorizontal="16dp"
+        android:background="@drawable/bg_stat_tile"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="4dp">
 
-        <LinearLayout style="@style/TabCard">
-            <TextView
-                style="@style/SetupHint"
-                android:layout_marginTop="0dp"
-                android:text="@string/supported_bikes_intro" />
-            <TextView
-                style="@style/SetupLabel"
-                android:text="@string/rs_bikes_tested_title" />
-            <TextView
-                style="@style/SetupHint"
-                android:text="@string/rs_bikes_tested" />
-            <TextView
-                style="@style/SetupLabel"
-                android:text="@string/supported_bikes_confirmed_title" />
-            <TextView
-                style="@style/SetupHint"
-                android:text="@string/supported_bikes_confirmed" />
-            <TextView
-                style="@style/SetupLabel"
-                android:text="@string/supported_bikes_other_title" />
-            <TextView
-                style="@style/SetupHint"
-                android:text="@string/supported_bikes_other" />
-            <TextView
-                style="@style/SetupLabel"
-                android:text="@string/supported_bikes_full_title" />
-            <TextView
-                style="@style/SetupHint"
-                android:text="@string/supported_bikes_full" />
-            <TextView
-                style="@style/SetupLabel"
-                android:text="@string/supported_bikes_unlikely_title" />
-            <TextView
-                style="@style/SetupHint"
-                android:text="@string/supported_bikes_unlikely" />
-            <TextView
-                style="@style/SetupHint"
-                android:text="@string/supported_bikes_footer" />
-        </LinearLayout>
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_search"
+            android:tint="@color/text_secondary" />
+
+        <EditText
+            android:id="@+id/bikes_search"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:background="@null"
+            android:hint="@string/bikes_search"
+            android:imeOptions="actionSearch"
+            android:importantForAutofill="no"
+            android:inputType="textNoSuggestions"
+            android:maxLines="1"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_secondary"
+            android:textSize="16sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/bikes_clear"
+            style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:visibility="gone" />
     </LinearLayout>
-</ScrollView>
+
+    <ScrollView
+        android:id="@+id/bikes_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="24dp">
+
+            <TextView
+                android:id="@+id/bikes_note"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/bikes_note"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp" />
+
+            <LinearLayout
+                android:id="@+id/settings_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/bikes_tell"
+                style="@style/SetupButton"
+                android:layout_marginTop="20dp"
+                android:text="@string/bikes_tell" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

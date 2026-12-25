@@ -22,9 +22,11 @@ internal class SettingsList(private val into: LinearLayout) {
 
     fun clear() = into.removeAllViews()
 
-    fun group(@StringRes title: Int = 0, rows: SettingsList.() -> Unit) {
-        if (title != 0) into.addView(TextView(android.view.ContextThemeWrapper(ctx, R.style.TabSection)).apply {
-            setText(title)
+    fun group(@StringRes title: Int = 0, rows: SettingsList.() -> Unit) = group(if (title == 0) "" else ctx.getString(title), rows)
+
+    fun group(title: String, rows: SettingsList.() -> Unit) {
+        if (title.isNotEmpty()) into.addView(TextView(android.view.ContextThemeWrapper(ctx, R.style.TabSection)).apply {
+            text = title
             setTextColor(ctx.getColor(R.color.text_secondary))
             textSize = 14f
             typeface = semibold()
@@ -40,10 +42,7 @@ internal class SettingsList(private val into: LinearLayout) {
     }
 
     fun row(@DrawableRes icon: Int, @StringRes title: Int, value: CharSequence, @ColorRes tint: Int = R.color.accent, open: () -> Unit) {
-        if (card.childCount > 0) card.addView(
-            View(ctx).apply { setBackgroundColor(ctx.getColor(R.color.outline)) },
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply { marginStart = dp(54) },
-        )
+        line(54)
         card.addView(LinearLayout(ctx).apply {
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = dp(64)
@@ -58,6 +57,27 @@ internal class SettingsList(private val into: LinearLayout) {
             addView(iconView(ctx, R.drawable.ic_chevron_right, ctx.getColor(R.color.text_secondary)), LinearLayout.LayoutParams(dp(20), dp(20)))
             setOnClickListener { open() }
         }, margins())
+    }
+
+    /** A row that only says something: [name], and what about it at the end. */
+    fun fact(name: String, value: String, @ColorRes color: Int) {
+        line(16)
+        card.addView(LinearLayout(ctx).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(48)
+            setPadding(dp(16), dp(8), dp(16), dp(8))
+            addView(text(name, 16f, R.color.text_primary), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(12) })
+            addView(text(value, 14f, color))
+            isFocusable = true   // read out as one: "368G, Works"
+            contentDescription = "$name, $value"
+        }, margins())
+    }
+
+    private fun line(start: Int) {
+        if (card.childCount > 0) card.addView(
+            View(ctx).apply { setBackgroundColor(ctx.getColor(R.color.outline)) },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply { marginStart = dp(start) },
+        )
     }
 
     private fun text(s: CharSequence, size: Float, color: Int) = TextView(ctx).apply {

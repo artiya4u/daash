@@ -1,0 +1,78 @@
+# brand | model | state | other names to find it by
+# works: riders have used it (OpenCfMoto, RideScreen AA or DAASH) · testing: works in part, or not confirmed
+# try: same kind of QR code, nobody has said yet · unlikely: usually sold without the QR code · no: another system, no picture yet
+
+Zontes | 125X | works | ZT125T-X
+Zontes | 125V | works
+Zontes | 125D | works
+Zontes | 125E | works
+Zontes | 125M | works
+Zontes | 150X | works
+Zontes | 150V | works
+Zontes | 350D | works
+Zontes | 350E | works
+Zontes | T350X | works
+Zontes | 368G | works
+Zontes | 368K | works
+Zontes | 368E | works
+Zontes | 703F | works
+Zontes | 703T | works
+Zontes | 703RR | works
+CFMOTO | 150SC | works
+CFMOTO | 450CL-C | works | CL-C450
+CFMOTO | 450MT | works | Ibex 450
+CFMOTO | 450NK | works
+CFMOTO | 450SR | works
+CFMOTO | 450SR-S | works
+CFMOTO | 450SR TC | works
+CFMOTO | 675NK | works
+CFMOTO | 675SR-R | works
+CFMOTO | 700MT Adventure | works
+CFMOTO | 800MT Explore | works | Ibex 800
+CFMOTO | 800MT Explore GT | works
+CFMOTO | 800MT-X | works
+CFMOTO | 800NK | works | US CRCP
+CFMOTO | 800NK Advanced | works
+CFMOTO | 1000 MT-X | works
+CFMOTO | CFORCE 850 | works
+CFMOTO | CFORCE 1000 | works
+CFMOTO | 125NK | try
+CFMOTO | 300SR | try
+CFMOTO | 500SR VOOM | try
+CFMOTO | 675SR | try
+CFMOTO | 700MT | try
+CFMOTO | 800NK Sport | try
+CFMOTO | CFORCE 800 | try
+CFMOTO | U10 Pro | try
+CFMOTO | 450SR World Champion Edition | unlikely
+CFMOTO | 700CL-X | unlikely
+CFMOTO | 800MT Sport | unlikely
+CFMOTO | 800MT Touring | unlikely
+CFMOTO | PAPIO | unlikely
+Benelli | TRK 702 | works
+Benelli | TRK 702 X | works
+GOES / Gladiator | Terrox 1000 | works
+GOES / Gladiator | Gladiator G3 1000 | works
+GPX | DZ2 | works
+GPX | DZ3 | works
+Kove | 450 RR | no
+Kove | 800X Pro | no
+Longjia | V-Bob 650 | try
+Morbidelli | T1002VX | works | MBP
+Morbidelli | T352X | works | MBP
+Moto Morini | X-Cape 649 | works | Xcape
+Moto Morini | X-Cape 700 | works | Xcape
+Moto Morini | Seiemmezzo | works | 6 1/2
+Moto Morini | X-Cape 1200 | testing | Xcape
+QJ Motor | SRK 250 RD | works
+QJ Motor | SRK 450 RR | works
+QJ Motor | SRK 800 RR | works
+QJ Motor | SRT 600 | works
+QJ Motor | SRV 600 | works
+QJ Motor | 550 SX | testing
+QJ Motor | 600 SX | testing
+QJ Motor | Fort 4.0 | try
+Rieju | 307 | works
+UM | DSR 250 Rally | works
+Voge | DS800 Rally | works
+Voge | DS900X | works | 900 DSX

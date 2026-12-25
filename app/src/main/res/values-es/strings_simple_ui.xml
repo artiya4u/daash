@@ -74,4 +74,14 @@
     <string name="set_adjust_sub">Bordes, ajuste y forma</string>
     <string name="set_bikes_sub">Qué cuadros funcionan</string>
     <string name="controls_exit_full">Salir</string>
+    <string name="bikes_search">Busca marca o modelo</string>
+    <string name="bikes_clear">Borrar la búsqueda</string>
+    <string name="bikes_note">«Funciona»: hay moteros que la usan, con DAASH o con las apps de las que viene. «Pruébala»: su cuadro muestra el mismo tipo de QR, pero nadie nos lo ha contado aún.</string>
+    <string name="bikes_none">«%1$s» no está en la lista. Si su cuadro muestra un QR de emparejamiento, seguramente funcione.</string>
+    <string name="bikes_tell">Cuéntanos de tu moto</string>
+    <string name="bikes_works">Funciona</string>
+    <string name="bikes_testing">En pruebas</string>
+    <string name="bikes_try">Pruébala</string>
+    <string name="bikes_unlikely">Suele venir sin QR</string>
+    <string name="bikes_no">Aún no funciona</string>
 </resources>
