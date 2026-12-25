@@ -41,8 +41,12 @@ object DashPack {
     )
     /** Readings of a group ride, new in format 2: missing without an active group. */
     val GROUP_BINDS = setOf("group_count", "group_last_km", "group_first_km", "group_stop_km")
-    /** The newest format this app reads. Format 2 adds [GROUP_BINDS] and the "group_list" layer. */
-    const val FORMAT_MAX = 2
+    /** What the phone works out about the ride, new in format 3. */
+    val RIDE_BINDS = setOf("ride_min", "stopped_min", "volt_low", "volt_high", "phone_temp", "gps_m", "rain_min", "sunset")
+    /** Minutes, shown as HH:mm. */
+    private val TIMES = setOf("clock", "ride_min", "stopped_min", "sunset")
+    /** The newest format this app reads. Format 2 adds [GROUP_BINDS] and the "group_list" layer, format 3 [RIDE_BINDS]. */
+    const val FORMAT_MAX = 3
     /** Fonts a pack may use: the ones this app ships (a pack can't bring its own). */
     val FONTS = setOf(
         "archivo-black", "archivo-extrabold", "archivo-semibold", "archivo-medium", "archivo-regular", "share-tech-mono",
@@ -224,10 +228,10 @@ object DashPack {
     /** Fill of a bar in [steps] whole steps (0 = smooth). */
     fun stepped(fraction: Float, steps: Int): Float = if (steps <= 0) fraction else (fraction * steps).toInt() / steps.toFloat()
 
-    /** Text of a reading. "clock" is minutes since midnight and shows as HH:mm. */
+    /** Text of a reading. The [TIMES] are in minutes and show as HH:mm. */
     fun format(bind: String, v: Double?, decimals: Int, div: Double, missing: String): String {
         if (v == null || v.isNaN()) return missing
-        if (bind == "clock") {
+        if (bind in TIMES) {
             val m = v.toInt().coerceIn(0, 24 * 60 - 1)
             return String.format(Locale.US, "%02d:%02d", m / 60, m % 60)
         }
@@ -460,6 +464,7 @@ object DashPack {
 
     private fun checkBind(b: String) {
         if (b in GROUP_BINDS) { if (parsingFormat < 2) throw Invalid("bind \"$b\" needs \"format\": 2"); return }
+        if (b in RIDE_BINDS) { if (parsingFormat < 3) throw Invalid("bind \"$b\" needs \"format\": 3"); return }
         if (b !in BINDS) throw Invalid("unknown bind \"$b\"")
     }
     private fun bind(l: JSONObject): String = l.optString("bind").also { checkBind(it) }

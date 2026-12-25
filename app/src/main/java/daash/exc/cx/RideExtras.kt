@@ -145,6 +145,15 @@ object RainCheck {
     /** Outside temperature from the last check, for [Dashboard]; null once it is over an hour old. */
     fun outsideC(): Double? = tempC.takeIf { System.currentTimeMillis() - tempAt < 60 * 60_000L }
 
+    @Volatile private var rainAt = 0L
+
+    /** Minutes to the rain in the last forecast (0 = now), for [Dashboard]; null when none is expected or it is over an hour old. */
+    fun minutesToRain(): Int? {
+        val now = System.currentTimeMillis()
+        if (rainAt == 0L || now - tempAt > 60 * 60_000L) return null
+        return ((rainAt - now) / 60_000).toInt().coerceAtLeast(0)
+    }
+
     fun runSoon(ctx: Context) {
         val now = System.currentTimeMillis()
         if (now - lastRunAt < MIN_INTERVAL_MS) return
@@ -202,6 +211,7 @@ object RainCheck {
             }
         }
         LogBus.log("[RAIN] next 3 h: first rain slot=$firstSlot max=${maxMm} mm/15min")
+        rainAt = if (firstSlot < 0) 0L else System.currentTimeMillis() + firstSlot * 15 * 60_000L
         if (firstSlot < 0) return
         val text = when {
             firstSlot == 0 -> ctx.getString(R.string.rain_now)

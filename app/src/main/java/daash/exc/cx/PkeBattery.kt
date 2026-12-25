@@ -119,9 +119,16 @@ object PkeBattery {
 
     private var poll: ScheduledThreadPoolExecutor? = null
     @Volatile private var now: Reading? = null
+    /** Lowest and highest of this ride: they start again after [NEW_RIDE_MS] without a reading. */
+    @Volatile private var low = 0f
+    @Volatile private var high = 0f
+    private const val NEW_RIDE_MS = 30 * 60_000L
 
     /** Volts for the dashboard; null without a recent reading. */
     fun freshVolts(): Double? = now?.takeIf { System.currentTimeMillis() - it.atMs in 0..FRESH_MS }?.volts?.let { Math.round(it * 10) / 10.0 }
+
+    fun lowest(): Double = Math.round(low * 10) / 10.0
+    fun highest(): Double = Math.round(high * 10) / 10.0
 
     /** Read every [EVERY_S] seconds until [stopPolling]. Does nothing without a code. */
     @Synchronized
@@ -176,6 +183,9 @@ object PkeBattery {
             val volts = ask(link, pke, 6_000)?.let { voltsFrom(it) } ?: return Result(null, Failure.NO_ANSWER)
             val r = Reading(volts, System.currentTimeMillis())
             save(ctx, r)
+            val fresh = now?.let { r.atMs - it.atMs > NEW_RIDE_MS } ?: true
+            low = if (fresh) volts else minOf(low, volts)
+            high = if (fresh) volts else maxOf(high, volts)
             now = r
             log("battery ${"%.1f".format(volts)} V")
             return Result(r, null)

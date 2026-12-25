@@ -4,7 +4,7 @@
 'use strict';
 
 const DP = {
-  FORMAT: 1, FORMAT_MAX: 2, W: 800, H: 416,
+  FORMAT: 1, FORMAT_MAX: 3, W: 800, H: 416,
   SAFE_BOTTOM: 326, SAFE_RIGHT_X: 676, SAFE_RIGHT_BOTTOM: 284,
   MAX_ZIP: 16 * 1024 * 1024, MAX_UNZIPPED: 32 * 1024 * 1024, MAX_JSON: 512 * 1024, MAX_IMAGE_BYTES: 6 * 1024 * 1024, MAX_SIDE: 2048,
   MAX_ENTRIES: 128, MAX_LAYERS: 200, MAX_LAMPS: 64, MAX_TEXT: 40,
@@ -12,7 +12,10 @@ const DP = {
   IMAGE_NAME: /^[a-z0-9_-]{1,48}(\/[a-z0-9_-]{1,48})?\.(png|webp|jpg|jpeg)$/,
   BINDS: ['speed', 'rpm', 'coolant', 'throttle', 'volt', 'load', 'intake', 'baro', 'absolute_load', 'relative_throttle',
     'clock', 'trip_km', 'avg_kmh', 'max_kmh', 'phone_battery', 'altitude', 'heading', 'outside', 'next_turn_m',
+    'ride_min', 'stopped_min', 'volt_low', 'volt_high', 'phone_temp', 'gps_m', 'rain_min', 'sunset',
     'group_count', 'group_last_km', 'group_first_km', 'group_stop_km'],
+  /** What the phone works out about the ride: what makes a design format 3 (DAASH only). */
+  RIDE_BINDS: ['ride_min', 'stopped_min', 'volt_low', 'volt_high', 'phone_temp', 'gps_m', 'rain_min', 'sunset'],
   /** Readings of a group ride: with the "group_list" layer, what makes a design format 2. */
   GROUP_BINDS: ['group_count', 'group_last_km', 'group_first_km', 'group_stop_km'],
   FONTS: {
@@ -169,7 +172,7 @@ const needText = (...variants) => {
   return L.some(usesGroup) ? 'need_group' : null;
 };
 /** The oldest format that can hold these layers, so a design without the group still opens in older apps. */
-const formatFor = (...variants) => (variants.some((L) => (L || []).some(usesGroup)) ? 2 : 1);
+const formatFor = (...variants) => (variants.some((L) => (L || []).some((l) => DP.RIDE_BINDS.includes(l.bind))) ? 3 : variants.some((L) => (L || []).some(usesGroup)) ? 2 : 1);
 /** Height of a row of a group list. */
 const groupRowH = (l) => (l.h - (l.gap ?? DP.GROUP_GAP) * (l.rows - 1)) / l.rows;
 /** The same in 32-bit floats. Android checks it like this and iPhone apps up to 1.4 in 64 bits: a design must pass both. */
@@ -203,6 +206,7 @@ function checkPack(m, pictureNames) {
       const bad = (what) => err.push(`${where}: ${what}`);
       if (!DP.TYPES.includes(l.type)) return bad(T('err_type'));
       if (m.format < 2 && usesGroup(l)) bad('format 2');
+      if (m.format < 3 && DP.RIDE_BINDS.includes(l.bind)) bad('format 3');
       const num = (k, req = true) => { if (!has(l, k)) { if (req) bad(`"${k}"`); return; } if (typeof l[k] !== 'number' || !isFinite(l[k]) || Math.abs(l[k]) > 1e5) bad(`"${k}"`); };
       const posn = (k) => { num(k); if (has(l, k) && !(l[k] > 0)) bad(`"${k}" > 0`); };
       const col = (c, k) => { if (!COLOUR.test(c || '')) bad(`${T('err_colour')} ${k}`); };

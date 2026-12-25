@@ -1,6 +1,6 @@
 # Terminal: a dash that looks like htop
 
-One screen, no map, every reading the `.rsdash` format has. Night is a dark terminal, day is the same one with a light theme for sunlight.
+One screen, no map, everything DAASH can read without extra hardware. Night is a dark terminal, day is the same one with a light theme for sunlight.
 
 | File | What it is |
 |---|---|
@@ -9,7 +9,7 @@ One screen, no map, every reading the `.rsdash` format has. Night is a dark term
 | `design.js` | The design: colours, positions, layers and test values |
 | `build.mjs` | Builds the two above. `node build.mjs`, or `node build.mjs --tests <folder>` to also draw the edge cases |
 
-It also opens in RideScreen AA 3.1 and RideScreen 1.5 for iPhone, where the format comes from. The font is Share Tech Mono (SIL Open Font License, already in `tools/dash-editor/fonts`).
+Since version 3 it only opens in DAASH: it uses readings that other apps don't have (format 3). The font is Share Tech Mono (SIL Open Font License, already in `tools/dash-editor/fonts`).
 
 ## Layout
 
@@ -18,21 +18,18 @@ The canvas is 800×416. The bike's own dash covers everything below y = 326, and
 | Where | Shown as | Reading (`bind`) |
 |---|---|---|
 | Header | clock | `clock` |
-| Header | OBD ok / OBD off | on when any of `rpm`, `coolant`, `throttle`, `load` has a value |
 | Left | big figure and SPD meter | `speed` |
-| Right meters | RPM (×1000), THR, LOAD, TEMP, VOLT | `rpm`, `throttle`, `load`, `coolant`, `volt` |
-| RIDE | TRIP, AVG, MAX, TURN IN | `trip_km`, `avg_kmh`, `max_kmh`, `next_turn_m` |
-| ENGINE | INTAKE, BARO, ABS LOAD, REL THR | `intake`, `baro`, `absolute_load`, `relative_throttle` |
-| GROUP | riders, FIRST, LAST, STOP IN | `group_count`, `group_first_km`, `group_last_km`, `group_stop_km` |
-| Bottom bar | ALT, HDG with compass point, OUT, BAT (phone) | `altitude`, `heading`, `outside`, `phone_battery` |
+| Right meters | VOLT, AVG, MAX, ALT, OUT | `volt`, `avg_kmh`, `max_kmh`, `altitude`, `outside` |
+| RIDE | TRIP, MOVING, STOPPED, TURN IN | `trip_km`, `ride_min`, `stopped_min`, `next_turn_m` |
+| BIKE | BATTERY (LOW, OK or CHARGING), LOWEST, HIGHEST | `volt`, `volt_low`, `volt_high` |
+| PHONE | BATTERY, TEMP, GPS (accuracy) | `phone_battery`, `phone_temp`, `gps_m` |
+| Bottom bar | HDG with compass point, RAIN IN, SUNSET | `heading`, `rain_min`, `sunset` |
 
 ## When something is missing
 
-- No OBD: the right-hand meters change to AVG, MAX, ALT, HDG and BAT, and ENGINE says "no OBD link".
-- Only `volt` (DAASH reads it from the keyless box): VOLT takes the place of the BAT meter; the phone's battery stays in the bottom bar.
-- No group ride: GROUP says "no group ride".
-- One reading missing: `--` in its place, with an empty meter.
+- No voltage (no keyless code, or the box is out of reach): BIKE says "no keyless reading".
+- Any other reading: `--` in its place, with an empty meter. RAIN IN is also `--` when no rain is expected in the next 3 hours.
 
 ## Meter ranges
 
-SPD and RPM follow the full scale set for the bike. RPM turns yellow at 70 % of it and red at 85 %: that is a share of the scale, not the bike's real redline. TEMP runs from 40 to 130 °C (blue to about 60, green to about 106, yellow to about 116, then red) and VOLT from 10 to 16 V.
+SPD, AVG and MAX follow the full scale set for the bike. VOLT runs from 11 to 15.2 V: red under 11.8, yellow to 12.4, green to 14.9. BATTERY says LOW under 12 V and CHARGING from 13.2 V, when the engine is running. OUT runs from -10 to 45 °C.

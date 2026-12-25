@@ -123,6 +123,14 @@ internal object DashPackRenderer {
         "heading" -> d.headingDeg
         "outside" -> d.outsideC
         "next_turn_m" -> d.nextTurnM?.toDouble()
+        "ride_min" -> d.rideMin?.toDouble()
+        "stopped_min" -> d.stoppedMin?.toDouble()
+        "volt_low" -> d.voltLow
+        "volt_high" -> d.voltHigh
+        "phone_temp" -> d.phoneTempC
+        "gps_m" -> d.gpsM?.toDouble()
+        "rain_min" -> d.rainMin?.toDouble()
+        "sunset" -> d.sunsetMin?.toDouble()
         else -> null
     }
 

@@ -34,4 +34,17 @@ class DashboardTest {
         assertNotEquals(sig(0.0), sig(null))
         assertNotEquals(sig(50.0), sig(50.0, day = true))
     }
+
+    @Test fun sunsetIsRightWithinMinutes() {
+        fun near(expected: Int, got: Int?) = assertTrue("$got", got != null && kotlin.math.abs(got - expected) <= 4)
+        near(17 * 60 + 54, Dashboard.sunsetMinutes(18.79, 98.98, 359, 7 * 60))    // Chiang Mai, 25 December
+        near(21 * 60 + 21, Dashboard.sunsetMinutes(51.5, -0.13, 172, 60))         // London, 21 June
+        assertNull(Dashboard.sunsetMinutes(70.0, 25.0, 172, 180))                 // North Cape, 21 June: it doesn't set
+    }
+
+    @Test fun timesShowAsHoursAndMinutes() {
+        assertEquals("01:23", DashPack.format("ride_min", 83.0, 0, 1.0, "--"))
+        assertEquals("--", DashPack.format("sunset", null, 0, 1.0, "--"))
+        assertEquals("45", DashPack.format("rain_min", 45.0, 0, 1.0, "--"))
+    }
 }

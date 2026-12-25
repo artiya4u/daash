@@ -29,7 +29,8 @@ const S = {
   images: new Map(),            // name → {bytes: Uint8Array, bmp: ImageBitmap}
   data: { speed: 87, rpm: 6420, coolant: 88, volt: 14.3, throttle: 34, load: 52, intake: 24, baro: 101, absolute_load: 48,
     relative_throttle: 34, clock: 10 * 60 + 42, trip_km: 123.4, avg_kmh: 54, max_kmh: 131, phone_battery: 76, altitude: 640,
-    heading: 270, outside: 18, next_turn_m: 350 },
+    heading: 270, outside: 18, next_turn_m: 350, ride_min: 83, stopped_min: 12, volt_low: 12.6, volt_high: 14.3, phone_temp: 36, gps_m: 4,
+    rain_min: 45, sunset: 18 * 60 + 2 },
   riders: 6,                    // invented riders of the group in the preview; 0 = no group
   noObd: false, safe: true, dirty: false, idAuto: true,
   savedId: null,                // id of the installed design being edited; null while it is not one yet
@@ -44,6 +45,9 @@ const BIND = {
   absolute_load: { min: 0, max: 100, unit: '%' }, relative_throttle: { min: 0, max: 100, unit: '%' }, clock: { min: 0, max: 1439, unit: '' },
   trip_km: { min: 0, max: 500, unit: 'km', decimals: 1 }, avg_kmh: { min: 0, max: 200, unit: 'km/h' }, max_kmh: { min: 0, max: 300, unit: 'km/h' },
   phone_battery: { min: 0, max: 100, unit: '%' }, altitude: { min: 0, max: 3000, unit: 'm' }, heading: { min: 0, max: 360, unit: '°' },
+  ride_min: { min: 0, max: 600, unit: '' }, stopped_min: { min: 0, max: 600, unit: '' }, volt_low: { min: 10, max: 16, unit: 'V', decimals: 1 },
+  volt_high: { min: 10, max: 16, unit: 'V', decimals: 1 }, phone_temp: { min: 20, max: 50, unit: '°C' }, gps_m: { min: 0, max: 50, unit: 'm' },
+  rain_min: { min: 0, max: 180, unit: 'min' }, sunset: { min: 0, max: 1439, unit: '' },
   outside: { min: -10, max: 45, unit: '°C' }, next_turn_m: { min: 0, max: 1000, unit: 'm' },
   group_count: { min: 0, max: 40, unit: '' }, group_last_km: { min: 0, max: 10, unit: 'km', decimals: 1 },
   group_first_km: { min: 0, max: 10, unit: 'km', decimals: 1 }, group_stop_km: { min: 0, max: 100, unit: 'km', decimals: 1 },

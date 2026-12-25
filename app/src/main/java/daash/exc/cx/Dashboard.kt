@@ -18,6 +18,10 @@ import android.os.BatteryManager
 import android.os.Bundle
 import android.os.Looper
 import android.os.SystemClock
+import kotlin.math.acos
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.tan
 
 /**
  * The app's own dashboard on the bike's dash ([DashDesign]) instead of the Android Auto picture. Android Auto keeps
@@ -36,6 +40,8 @@ object Dashboard {
         val rpm: Double? = null, val coolant: Double? = null, val throttle: Double? = null, val volt: Double? = null,
         val load: Double? = null, val intake: Double? = null, val baro: Double? = null,
         val absoluteLoad: Double? = null, val relativeThrottle: Double? = null,
+        val rideMin: Int? = null, val stoppedMin: Int? = null, val voltLow: Double? = null, val voltHigh: Double? = null,
+        val phoneTempC: Double? = null, val gpsM: Int? = null, val rainMin: Int? = null, val sunsetMin: Int? = null,
     )
 
     private const val PREFS = "dash_dashboard"
@@ -160,6 +166,7 @@ object Dashboard {
         return listOf(
             day, r(d.speedKmh), r(d.altitudeM), r(d.headingDeg), r(d.tripKm, 0.1), r(d.avgKmh), r(d.maxKmh),
             d.clockMs?.div(60_000), d.phoneBatteryPct, d.nextTurnM?.div(10), r(d.outsideC), r(d.volt, 0.1),
+            d.rideMin, d.stoppedMin, r(d.voltLow, 0.1), r(d.voltHigh, 0.1), r(d.phoneTempC), d.gpsM, d.rainMin, d.sunsetMin,
         ).joinToString("|")
     }
 
@@ -168,6 +175,7 @@ object Dashboard {
     private fun collect(ctx: Context): Data {
         val fix = lastFix?.takeIf { SystemClock.elapsedRealtimeNanos() - it.elapsedRealtimeNanos < FIX_FRESH_MS * 1_000_000 }
         val trip = TripLogger.current?.snapshot()?.takeIf { it.recording }
+        val volt = PkeBattery.freshVolts()
         return Data(
             speedKmh = fix?.takeIf { it.hasSpeed() }?.let { cleanSpeed(it.speed * 3.6) },
             altitudeM = fix?.takeIf { it.hasAltitude() }?.altitude,
@@ -179,7 +187,15 @@ object Dashboard {
             phoneBatteryPct = battery(ctx),
             nextTurnM = NextTurn.meters(),
             outsideC = RainCheck.outsideC(),
-            volt = PkeBattery.freshVolts(),
+            volt = volt,
+            voltLow = volt?.let { PkeBattery.lowest() },
+            voltHigh = volt?.let { PkeBattery.highest() },
+            rideMin = trip?.let { (it.movingTimeMs / 60_000).toInt() },
+            stoppedMin = trip?.let { ((it.elapsedMs - it.movingTimeMs) / 60_000).toInt().coerceAtLeast(0) },
+            phoneTempC = phoneTempC,
+            gpsM = fix?.takeIf { it.hasAccuracy() }?.accuracy?.let { Math.round(it) },
+            rainMin = RainCheck.minutesToRain(),
+            sunsetMin = fix?.let { sunset(it.latitude, it.longitude) },
         )
     }
 
@@ -191,6 +207,7 @@ object Dashboard {
 
     @Volatile private var batteryAt = 0L
     @Volatile private var batteryPct: Int? = null
+    @Volatile private var phoneTempC: Double? = null
     private fun battery(ctx: Context): Int? {
         val now = SystemClock.elapsedRealtime()
         if (batteryAt == 0L || now - batteryAt >= BATTERY_POLL_MS) {
@@ -199,8 +216,29 @@ object Dashboard {
             val level = i?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
             val scale = i?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
             batteryPct = if (level >= 0 && scale > 0) level * 100 / scale else null
+            phoneTempC = i?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0)?.takeIf { it > 0 }?.let { it / 10.0 }
         }
         return batteryPct
+    }
+
+    /** Today's sunset at this place, in minutes of the phone's own time; null where the sun doesn't set today. */
+    private fun sunset(lat: Double, lon: Double): Int? {
+        val now = System.currentTimeMillis()
+        val zone = java.util.TimeZone.getDefault()
+        val day = java.util.Calendar.getInstance(zone).get(java.util.Calendar.DAY_OF_YEAR)
+        return sunsetMinutes(lat, lon, day, zone.getOffset(now) / 60_000)
+    }
+
+    /** NOAA's short formula, good to a minute or two. [offsetMin] is the time zone, east positive. */
+    internal fun sunsetMinutes(lat: Double, lon: Double, dayOfYear: Int, offsetMin: Int): Int? {
+        val g = 2 * Math.PI / 365 * (dayOfYear - 1 + 0.25)
+        val equation = 229.18 * (0.000075 + 0.001868 * cos(g) - 0.032077 * sin(g) - 0.014615 * cos(2 * g) - 0.040849 * sin(2 * g))
+        val tilt = 0.006918 - 0.399912 * cos(g) + 0.070257 * sin(g) - 0.006758 * cos(2 * g) + 0.000907 * sin(2 * g) - 0.002697 * cos(3 * g) + 0.00148 * sin(3 * g)
+        val la = Math.toRadians(lat)
+        val c = cos(Math.toRadians(90.833)) / (cos(la) * cos(tilt)) - tan(la) * tan(tilt)
+        if (c < -1 || c > 1) return null
+        val utc = 720 - 4 * (lon - Math.toDegrees(acos(c))) - equation
+        return Math.floorMod(Math.round(utc + offsetMin).toInt(), 24 * 60)
     }
 
     // Its own GPS updates: rides may not be being saved, and then nobody else asks for them.

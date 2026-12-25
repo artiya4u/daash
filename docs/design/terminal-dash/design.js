@@ -22,30 +22,23 @@ globalThis.TerminalDash = (() => {
   const HEAD = { y: 190, h: 19 }, ROW = { y: 210, h: 23 };
   const base = (i) => ROW.y + i * ROW.h + 18.5;                                                     // baseline of a table row
   const FOOT = { y: 304, h: 21, base: 322 };
-  const KEYS = [['ALT', 8], ['HDG', 174], ['OUT', 354], ['BAT', 516]].map(([k, x], i) => ({ k, x, c: x + 38, w: [120, 134, 116, 116][i] }));
+  const KEYS = [{ k: 'HDG', x: 8, c: 46, w: 134 }, { k: 'RAIN IN', x: 202, c: 281, w: 116 }, { k: 'SUNSET', x: 418, c: 487, w: 111 }];
   const SPD = { x: 64, n: 31, y: 167, h: 15, open: 54, r: 336 };                                  // meter under the speed
-  const OBD_BOX = { x: 350, y: 30, w: 450, h: 159 }, ENG_BOX = { x: 274, y: 210, w: 254, h: 92 }, LINK_BOX = { x: 250, y: 3, w: 110, h: 22 };
-  const VOLT_BOX = { x: 350, y: ROWS[4].y, w: 450, h: ROWS[4].h };
-  const ENGINE_LINK = ['rpm', 'coolant', 'throttle', 'load'];   // any of these: the engine's readings are there
-  const GRP_BOX = { x: 540, y: 210, w: 252, h: 69 };
+  const BIKE_BOX = { x: 274, y: 210, w: 254, h: 69 };
 
-  const OBD_METERS = (p) => [
-    { k: 'RPM', bind: 'rpm', scale: 'rpm', min: 0, max: 14000, div: 1000, decimals: 1, unit: 'k', zones: [[0.7, p.green], [0.85, p.yellow], [1, p.red]] },
-    { k: 'THR', bind: 'throttle', min: 0, max: 100, unit: '%', zones: [[1, p.green]] },
-    { k: 'LOAD', bind: 'load', min: 0, max: 100, unit: '%', zones: [[1, p.blue]] },
-    { k: 'TEMP', bind: 'coolant', min: 40, max: 130, unit: '°C', zones: [[0.23, p.blue], [0.73, p.green], [0.84, p.yellow], [1, p.red]] },
-    { k: 'VOLT', bind: 'volt', min: 10, max: 16, decimals: 1, unit: 'V', zones: [[1, p.violet]] },
-  ];
-  const PHONE_METERS = (p) => [
+  const METERS = (p) => [
+    { k: 'VOLT', bind: 'volt', min: 11, max: 15.2, decimals: 1, unit: 'V', zones: [[0.19, p.red], [0.33, p.yellow], [0.93, p.green], [1, p.red]] },   // 11.8, 12.4, 14.9 V
     { k: 'AVG', bind: 'avg_kmh', scale: 'speed', min: 0, max: 240, unit: 'km/h', zones: [[1, p.green]] },
     { k: 'MAX', bind: 'max_kmh', scale: 'speed', min: 0, max: 240, unit: 'km/h', zones: [[1, p.yellow]] },
     { k: 'ALT', bind: 'altitude', min: 0, max: 3000, unit: 'm', zones: [[1, p.blue]] },
-    { k: 'HDG', bind: 'heading', min: 0, max: 360, unit: '°', zones: [[1, p.violet]] },
-    { k: 'BAT', bind: 'phone_battery', min: 0, max: 100, unit: '%', zones: [[1, p.green]] },
+    { k: 'OUT', bind: 'outside', min: -10, max: 45, unit: '°C', zones: [[0.37, p.blue], [0.73, p.green], [0.87, p.yellow], [1, p.red]] },   // 10, 30, 38 °C
   ];
-  const TRIP = [['TRIP', { bind: 'trip_km', decimals: 1, unit: 'km' }], ['AVG', { bind: 'avg_kmh', unit: 'km/h' }], ['MAX', { bind: 'max_kmh', unit: 'km/h' }], ['TURN IN', { bind: 'next_turn_m', unit: 'm' }]];
-  const ENGINE = [['INTAKE', { bind: 'intake', unit: '°C' }], ['BARO', { bind: 'baro', unit: 'kPa' }], ['ABS LOAD', { bind: 'absolute_load', unit: '%' }], ['REL THR', { bind: 'relative_throttle', unit: '%' }]];
-  const GROUP = [['FIRST', { bind: 'group_first_km', decimals: 1, unit: 'km' }], ['LAST', { bind: 'group_last_km', decimals: 1, unit: 'km' }], ['STOP IN', { bind: 'group_stop_km', decimals: 1, unit: 'km' }]];
+  const RIDE = [['TRIP', { bind: 'trip_km', decimals: 1, unit: 'km' }], ['MOVING', { bind: 'ride_min' }], ['STOPPED', { bind: 'stopped_min' }], ['TURN IN', { bind: 'next_turn_m', unit: 'm' }]];
+  const PHONE = [['BATTERY', { bind: 'phone_battery', unit: '%' }], ['TEMP', { bind: 'phone_temp', unit: '°C' }], ['GPS', { bind: 'gps_m', unit: 'm' }]];
+  // The bike's battery. Above 13.2 V something is charging it: the engine is running.
+  const BIKE = [['BATTERY', null], ['LOWEST', { bind: 'volt_low', decimals: 1, unit: 'V' }], ['HIGHEST', { bind: 'volt_high', decimals: 1, unit: 'V' }]];
+  const STATES = [['low', 'LOW', 'red'], ['okay', 'OK', 'ok'], ['charge', 'CHARGING', 'ok']];
+  const stateAt = (v) => (v >= 13.2 ? 'charge' : v >= 12 ? 'okay' : 'low');
   const POINTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
   // ── pictures ────────────────────────────────────────────────────────────────────────────────────
@@ -88,12 +81,10 @@ globalThis.TerminalDash = (() => {
 
   async function variant(name, files) {
     const p = THEMES[name], s = name === 'night' ? 'n' : 'd', L = [];
-    const obd = OBD_METERS(p), phone = PHONE_METERS(p);
+    const list = METERS(p);
     const add = async (file, ...a) => { files.set(file, await png(...a)); return file; };
     const row = (list, c, col = p.label) => list.map(([k], i) => word(k, COL[c].x + 6, base(i), 19, col));
-    const dashes = (g, list, spot) => layersIn(g, list.map((_, i) => { const q = spot(i); return word('--', q.x, q.y, q.size, p.label, { align: 'right' }); }));
     const meterSpot = (i) => ({ x: MX.val, y: ROWS[i].y + ROWS[i].h / 2 + (i ? 24 : 35) * 0.35, size: i ? 24 : 35 });
-    const cellSpot = (c) => (i) => ({ x: COL[c].r - 6, y: base(i), size: 23 });
 
     // Everything that never changes: frames, header and footer cells, unlit pipes.
     await add(`bg_${s}.png`, 0, 0, DP.W, DP.H, (g) => {
@@ -103,61 +94,47 @@ globalThis.TerminalDash = (() => {
       meterFrame(g, p);
       for (const c of COL) fill(g, p.head, c.x, HEAD.y, c.r - c.x, HEAD.h);
       for (const f of KEYS) fill(g, p.key, f.c, FOOT.y, f.w, FOOT.h);
-      stripes(g, p, 0, 4); stripes(g, p, 1, 4); stripes(g, p, 2, 3);
+      stripes(g, p, 0, 4); stripes(g, p, 1, 3); stripes(g, p, 2, 3);
       // Under the visible part (the bike's dash covers it): only decoration.
       layersIn(g, [word('moto@road:~$ ridetop --no-map', 8, 352, 19, p.prompt), word('_', 326, 352, 19, p.prompt)]);
     });
     L.push({ type: 'image', src: `bg_${s}.png`, x: 0, y: 0, w: DP.W, h: DP.H });
 
     // Header line.
-    L.push(word('ridetop', 8, 20, 21, p.ok, { stroke: { color: p.ok, width: 0.9 } }), word('moto@road:~$', 98, 20, 19, p.label), word('OBD off', LINK_BOX.x + 4, 20, 19, p.off));
+    L.push(word('ridetop', 8, 20, 21, p.ok, { stroke: { color: p.ok, width: 0.9 } }), word('moto@road:~$', 98, 20, 19, p.label));
     // Speed.
     L.push(word('SPD', 8, 181, 21, p.label), word('km/h', 328, 181, 19, p.label, { align: 'right' }));
     await add(`spd_${s}.png`, SPD.x, SPD.y, SPD.n * PITCH, SPD.h, (g) => pipes(g, SPD.x, SPD.y, SPD.h, SPD.n, () => p.cyan));
     L.push({ type: 'bar', bind: 'speed', x: SPD.x, y: SPD.y, w: SPD.n * PITCH, h: SPD.h, src: `spd_${s}.png`, min: 0, max: 240, scale: 'speed', steps: SPD.n });
     L.push({ type: 'text', bind: 'speed', x: 172, y: 156, size: 164, spacing: -0.03, font: MONO, align: 'center', color: p.ink, stroke: { color: p.ink, width: 8 }, maxWidth: 320, missing: '--' });
 
-    // Tables and what they say without a bike link or a group.
-    for (const [i, k] of ['RIDE', 'ENGINE', 'GROUP'].entries()) L.push(word(k, COL[i].x + 6, HEAD.y + 16, 18, p.headInk));
-    L.push(...row(TRIP, 0));
-    TRIP.forEach(([, o], i) => L.push(value(o, COL[0].r - 6, base(i), 23, o.bind === 'next_turn_m' ? p.turn : p.ink, 130)));
-    L.push(word('no OBD link', COL[1].x + 6, base(0), 19, p.off), word('no group ride', COL[2].x + 6, base(0), 19, p.off));
+    // Tables. BIKE says so when the keyless box gives no reading.
+    for (const [i, k] of ['RIDE', 'BIKE', 'PHONE'].entries()) L.push(word(k, COL[i].x + 6, HEAD.y + 16, 18, p.headInk));
+    const cell = (c) => (i) => [COL[c].r - 6, base(i), 23];
+    L.push(...row(RIDE, 0), ...row(PHONE, 2), word('no keyless reading', COL[1].x + 6, base(0), 19, p.off));
+    RIDE.forEach(([, o], i) => L.push(value(o, ...cell(0)(i), o.bind === 'next_turn_m' ? p.turn : p.ink, 130)));
+    PHONE.forEach(([, o], i) => L.push(value(o, ...cell(2)(i), p.ink, 130)));
+    await add(`bike_${s}.png`, BIKE_BOX.x, BIKE_BOX.y, BIKE_BOX.w, BIKE_BOX.h, (g) => { stripes(g, p, 1, 3); layersIn(g, row(BIKE, 1)); });
+    L.push(when('volt', at(BIKE_BOX, `bike_${s}.png`)));
+    // The state is one opaque picture per 0.2 V, each over the last.
+    const st = { x: COL[1].r - 126, y: ROW.y, w: 126, h: ROW.h };
+    for (const [id, text, col] of STATES) await add(`${id}_${s}.png`, st.x, st.y, st.w, st.h, (g) => { fill(g, shade(p, 0), st.x, st.y, st.w, st.h); layersIn(g, [word(text, COL[1].r - 6, base(0), 23, p[col], { align: 'right', ...bold(p[col], 23) })]); });
+    L.push({ type: 'lamps', bind: 'volt', min: 9, max: 16, items: Array.from({ length: 35 }, (_, j) => at(st, `${stateAt(9 + (j + 1) / 5)}_${s}.png`)) });
+    BIKE.forEach(([, o], i) => o && L.push(value(o, ...cell(1)(i), p.ink, 120, { missing: '' })));
 
-    // Right-hand meters. First the phone's readings; with a bike link, the engine's go on top of them.
-    const meters = async (list, tag, missing) => {
-      for (const [i, m] of list.entries()) {
-        const b = meterBar(ROWS[i]), w = MX.n * PITCH, src = await add(`${tag}${i}_${s}.png`, MX.bar, b.y, w, b.h, (g) => pipes(g, MX.bar, b.y, b.h, MX.n, zoned(m.zones)));
-        L.push({ type: 'bar', bind: m.bind, x: MX.bar, y: b.y, w, h: b.h, src, min: m.min, max: m.max, steps: MX.n, ...(m.scale && { scale: m.scale }) });
-      }
-      list.forEach((m, i) => { const q = meterSpot(i), { bind, unit, div, decimals } = m; L.push(value({ bind, unit, ...(div && { div }), ...(decimals && { decimals }) }, q.x, q.y, q.size, p.ink, 92, { missing })); });
-    };
-    L.push(...meterLabels(p, phone));
-    await meters(phone, 'tel', '--');
-
-    // Hides the "--" under a value: [i] is its table row, whose shade it takes.
-    for (const i of [0, 1]) await add(`dot${i}_${s}.png`, 0, 0, 4, 4, (g) => fill(g, shade(p, i), 0, 0, 4, 4));
-    const patch = (q, i = 0) => ({ x: q.x - q.size * 1.2, y: q.y - q.size * 0.6, w: q.size * 1.24, h: q.size * 0.5, on: `dot${i % 2}_${s}.png` });
-    await add(`obd_${s}.png`, OBD_BOX.x, OBD_BOX.y, OBD_BOX.w, OBD_BOX.h, (g) => { fill(g, p.bg, OBD_BOX.x, OBD_BOX.y, OBD_BOX.w, OBD_BOX.h); meterFrame(g, p); layersIn(g, meterLabels(p, obd)); dashes(g, obd, meterSpot); });
-    await add(`eng_${s}.png`, ENG_BOX.x, ENG_BOX.y, ENG_BOX.w, ENG_BOX.h, (g) => { stripes(g, p, 1, 4); layersIn(g, row(ENGINE, 1)); dashes(g, ENGINE, cellSpot(1)); });
-    await add(`link_${s}.png`, LINK_BOX.x, LINK_BOX.y, LINK_BOX.w, LINK_BOX.h, (g) => { fill(g, p.bar, LINK_BOX.x, LINK_BOX.y, LINK_BOX.w, LINK_BOX.h); layersIn(g, [word('OBD ok', LINK_BOX.x + 4, 20, 19, p.ok)]); });
-    // The bike's voltage alone (from a keyless box, say) takes the last meter, where the phone's battery is: that is in the footer too.
-    await add(`vlt_${s}.png`, VOLT_BOX.x, VOLT_BOX.y, VOLT_BOX.w, VOLT_BOX.h, (g) => { fill(g, p.bg, VOLT_BOX.x, VOLT_BOX.y, VOLT_BOX.w, VOLT_BOX.h); meterFrame(g, p); layersIn(g, meterLabels(p, obd)); });
-    L.push(when('volt', at(VOLT_BOX, `vlt_${s}.png`)));
-    for (const b of ENGINE_LINK) for (const [box, k] of [[OBD_BOX, 'obd'], [ENG_BOX, 'eng'], [LINK_BOX, 'link']]) L.push(when(b, at(box, `${k}_${s}.png`)));
-    obd.forEach((m, i) => L.push(when(m.bind, patch(meterSpot(i)))));
-    await meters(obd, 'obd', '');
-    ENGINE.forEach(([, o], i) => L.push(when(o.bind, patch(cellSpot(1)(i), i)), value(o, COL[1].r - 6, base(i), 23, p.ink, 120, { missing: '' })));
-
-    // Group ride.
-    await add(`grp_${s}.png`, GRP_BOX.x, GRP_BOX.y, GRP_BOX.w, GRP_BOX.h, (g) => { stripes(g, p, 2, 3); layersIn(g, row(GROUP, 2)); dashes(g, GROUP, cellSpot(2)); });
-    L.push(when('group_count', at(GRP_BOX, `grp_${s}.png`)));
-    L.push(value({ bind: 'group_count', unit: ' riders' }, COL[2].r - 6, HEAD.y + 16, 19, p.headInk, 130, { missing: '', unitSize: 17 }));
-    GROUP.forEach(([, o], i) => L.push(when(o.bind, patch(cellSpot(2)(i), i)), value(o, COL[2].r - 6, base(i), 23, p.ink, 130, { missing: '' })));
+    // Right-hand meters.
+    L.push(...meterLabels(p, list));
+    for (const [i, m] of list.entries()) {
+      const b = meterBar(ROWS[i]), w = MX.n * PITCH, src = await add(`met${i}_${s}.png`, MX.bar, b.y, w, b.h, (g) => pipes(g, MX.bar, b.y, b.h, MX.n, zoned(m.zones)));
+      L.push({ type: 'bar', bind: m.bind, x: MX.bar, y: b.y, w, h: b.h, src, min: m.min, max: m.max, steps: MX.n, ...(m.scale && { scale: m.scale }) });
+      const q = meterSpot(i);
+      L.push(value({ bind: m.bind, unit: m.unit, ...(m.decimals && { decimals: m.decimals }) }, q.x, q.y, q.size, p.ink, 92));
+    }
 
     // Function-key bar: black key name, value in its cell.
-    const foot = [{ bind: 'altitude', unit: 'm' }, { bind: 'heading', unit: '°' }, { bind: 'outside', unit: '°C' }, { bind: 'phone_battery', unit: '%' }];
-    KEYS.forEach((f, i) => L.push(word(f.k, f.x, FOOT.base, 19, p.label), value(foot[i], f.c + (i === 1 ? 82 : f.w - 8), FOOT.base, 21, p.keyInk, i === 1 ? 74 : 100)));
-    const h = KEYS[1];
+    const foot = [{ bind: 'heading', unit: '°' }, { bind: 'rain_min', unit: 'min' }, { bind: 'sunset' }];
+    KEYS.forEach((f, i) => L.push(word(f.k, f.x, FOOT.base, 19, p.label), value(foot[i], f.c + (i ? f.w - 8 : 82), FOOT.base, 21, p.keyInk, i ? 100 : 74)));
+    const h = KEYS[0];
     for (const [i, k] of POINTS.entries()) await add(`${k.toLowerCase()}_${s}.png`, h.c + 88, FOOT.y, 40, FOOT.h, (g) => { fill(g, p.key, h.c + 88, FOOT.y, 40, FOOT.h); layersIn(g, [word(k, h.c + 124, FOOT.base, 21, p.keyInk, { align: 'right' })]); });
     // One opaque picture per 22.5°, each over the last. From -360 because iPhone apps up to 1.5 give west as -90.
     L.push({ type: 'lamps', bind: 'heading', min: -360, max: 360, items: Array.from({ length: 32 }, (_, j) => ({ x: h.c + 88, y: FOOT.y, w: 40, h: FOOT.h, on: `${POINTS[Math.floor((j + 2) / 2) % 8].toLowerCase()}_${s}.png` })) });
@@ -170,7 +147,7 @@ globalThis.TerminalDash = (() => {
   async function build() {
     const files = new Map();
     const night = await variant('night', files), day = await variant('day', files);
-    const m = { format: formatFor(night, day), id: 'terminal', name: 'Terminal', version: 2, night: { layers: night }, day: { layers: day } };
+    const m = { format: formatFor(night, day), id: 'terminal', name: 'Terminal', version: 3, night: { layers: night }, day: { layers: day } };
     const r = checkPack(m, new Set(files.keys()));
     const zip = await writeZip([{ name: 'dash.json', data: new TextEncoder().encode(JSON.stringify(m)) }, ...[...r.used].map((n) => ({ name: n, data: files.get(n) }))]);
     return { zip: b64(zip), errors: r.errors, warnings: r.warnings, format: m.format, night: night.length, day: day.length };
@@ -180,22 +157,20 @@ globalThis.TerminalDash = (() => {
     return { dialog: $('#dialog').hidden ? null : $('#dialog-body').textContent, id: S.meta.id, pictures: S.images.size, night: S.night.length, day: S.day?.length };
   }
 
-  const ENGINE_BINDS = ['rpm', 'coolant', 'throttle', 'volt', 'load', 'intake', 'baro', 'absolute_load', 'relative_throttle'];
-  const RIDE = { speed: 87, rpm: 6420, coolant: 88, volt: 14.3, throttle: 34, load: 52, intake: 24, baro: 101, absolute_load: 48, relative_throttle: 31, clock: 754,
-    trip_km: 23.4, avg_kmh: 54, max_kmh: 131, phone_battery: 76, altitude: 640, heading: 274, outside: 18, next_turn_m: 350,
-    group_count: 7, group_first_km: 1.24, group_last_km: 5.3, group_stop_km: 12.4 };
-  const none = (...k) => Object.fromEntries(k.map((x) => [x, null])), solo = none('group_count', 'group_first_km', 'group_last_km', 'group_stop_km');
+  const FULL = { speed: 87, clock: 754, volt: 14.1, volt_low: 12.6, volt_high: 14.3, trip_km: 23.4, avg_kmh: 54, max_kmh: 131, ride_min: 83, stopped_min: 12, next_turn_m: 350,
+    altitude: 640, heading: 274, outside: 18, phone_battery: 76, phone_temp: 36, gps_m: 4, rain_min: 45, sunset: 1082 };
+  const none = (...k) => Object.fromEntries(k.map((x) => [x, null]));
   const CASES = {
-    preview: RIDE,
-    solo: { ...RIDE, ...solo, next_turn_m: null },
-    volt_only: { ...RIDE, ...none(...ENGINE_BINDS), ...solo, volt: 14.1, next_turn_m: null },
-    no_obd: { ...RIDE, ...none(...ENGINE_BINDS), ...solo, next_turn_m: null },
-    nothing: Object.fromEntries(Object.keys(RIDE).map((k) => [k, null])),
-    zero: { ...Object.fromEntries(Object.keys(RIDE).map((k) => [k, 0])), volt: 12.1 },
-    max: { speed: 288, rpm: 14000, coolant: 130, volt: 16, throttle: 100, load: 100, intake: 118, baro: 110, absolute_load: 100, relative_throttle: 100, clock: 1439,
-      trip_km: 12345.6, avg_kmh: 188, max_kmh: 299, phone_battery: 100, altitude: 4810, heading: 359, outside: 45, next_turn_m: 125000, group_count: 40, group_first_km: 128.8, group_last_km: 128.8, group_stop_km: 1288.8 },
-    no_obd_max: { ...none(...ENGINE_BINDS), speed: 199, clock: 1439, trip_km: 999.9, avg_kmh: 188, max_kmh: 299, phone_battery: 100, altitude: 4810, heading: 359, outside: -20, next_turn_m: 12500, ...solo },
-    cold: { ...RIDE, speed: 4, coolant: -12, intake: -15, outside: -18, altitude: -400, heading: -90, group_first_km: null, load: null, baro: null, relative_throttle: null, volt: 9.8, phone_battery: 5 },
+    preview: FULL,
+    usual: { ...FULL, ...none('next_turn_m', 'rain_min'), volt: 12.9, volt_low: 12.9, volt_high: 13.0 },
+    no_keyless: { ...FULL, ...none('volt', 'volt_low', 'volt_high', 'next_turn_m') },
+    low: { ...FULL, volt: 11.4, volt_low: 11.4, volt_high: 12.1, phone_battery: 9 },
+    start: { ...none(...Object.keys(FULL)), speed: 0, clock: 480, phone_battery: 88, phone_temp: 31 },
+    nothing: none(...Object.keys(FULL)),
+    zero: Object.fromEntries(Object.keys(FULL).map((k) => [k, 0])),
+    max: { speed: 288, clock: 1439, volt: 16, volt_low: 15.9, volt_high: 16.4, trip_km: 12345.6, avg_kmh: 188, max_kmh: 299, ride_min: 1439, stopped_min: 1439, next_turn_m: 125000,
+      altitude: 4810, heading: 359, outside: 45, phone_battery: 100, phone_temp: 58, gps_m: 1500, rain_min: 180, sunset: 1439 },
+    cold: { ...FULL, speed: 4, outside: -18, altitude: -400, heading: -90, volt: 9.1, volt_low: 9.1, volt_high: 9.8, phone_temp: 3 },
   };
   function shot(v, name, k) {
     const c = document.createElement('canvas'); c.width = DP.W * k; c.height = DP.H * k;
@@ -207,15 +182,12 @@ globalThis.TerminalDash = (() => {
   function overlaps() {
     const g = document.createElement('canvas').getContext('2d'), found = [];
     for (const [name, data] of Object.entries(CASES)) {
-      const engine = ENGINE_LINK.some((b) => data[b] != null), box = [];
+      const box = [];
       for (const l of S.night) {
         if (l.type !== 'text' || l.y > DP.SAFE_BOTTOM) continue;
-        // Left out: what is under an engine or group picture at that moment.
-        const under = (b) => l.x >= b.x && l.x <= b.x + b.w && l.y > b.y && l.y < b.y + b.h;
-        const isEngine = ENGINE_BINDS.includes(l.bind), isGroup = (l.bind || '').startsWith('group_');
-        if (engine && !isEngine && [OBD_BOX, ENG_BOX, LINK_BOX].some(under)) continue;
-        if (data.volt != null && l.bind !== 'volt' && under(VOLT_BOX)) continue;
-        if (data.group_count != null && !isGroup && under(GRP_BOX)) continue;
+        // Left out: what is under the bike's picture at that moment.
+        const b0 = BIKE_BOX, under = l.x >= b0.x && l.x <= b0.x + b0.w && l.y > b0.y && l.y < b0.y + b0.h;
+        if (data.volt != null && !l.bind && under) continue;
         const v = l.bind ? data[l.bind] : null, main = l.bind ? PR.format(l.bind, v, l.decimals || 0, l.div || 1, l.missing) : l.text, unit = l.bind && v != null ? l.unit || '' : '';
         if (!main) continue;
         g.font = PR.fontCss(l.font, l.size); let w = g.measureText(main).width;

@@ -32,6 +32,8 @@ class TripRecorder(private val appContext: Context) : LocationListener {
         val maxSpeedMs: Float,
         val hasFix: Boolean,
         val accuracyM: Int,
+        /** Since the ride began, stops included. */
+        val elapsedMs: Long = 0L,
     )
 
     @Volatile var onStats: ((Stats) -> Unit)? = null
@@ -95,6 +97,7 @@ class TripRecorder(private val appContext: Context) : LocationListener {
         maxSpeedMs = maxSpeedMs,
         hasFix = hasFix,
         accuracyM = lastAccuracy,
+        elapsedMs = if (startTime > 0) (System.currentTimeMillis() - startTime).coerceAtLeast(0) else 0L,
     )
 
     override fun onLocationChanged(location: Location) {
