@@ -49,7 +49,7 @@
     <string name="step_phone">Telefono</string>
     <string name="dash_ready_hint">Metti il cruscotto su screen mirroring e collega</string>
     <string name="design_short">Design</string>
-    <string name="design_terminal_for">Velocità, giri, batteria, carburante, pressione gomme, viaggio e contachilometri, tutto insieme</string>
+    <string name="design_terminal_for">Velocità, giri, batteria, carburante, temperatura motore, pressione gomme, viaggio e contachilometri, tutto insieme</string>
     <string name="design_speed_for">Solo la velocità, più grande possibile. La svolta appare quando è vicina</string>
     <string name="design_route_for">La prossima svolta, quanto dista e il nome della strada, da Google Maps</string>
     <string name="design_tour_for">Per i viaggi lunghi: da quanto guidi, luce e batteria del telefono rimaste</string>

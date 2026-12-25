@@ -4,7 +4,7 @@ Five designs, each made to answer one question. Drawn in `design.js`; `node docs
 
 | Design | The question | How it answers |
 |---|---|---|
-| **Terminal** | How is everything? | A monospaced terminal with speed, three meters (revs, battery, fuel), the odometer, trip and economy, and tyre pressures |
+| **Terminal** | How is everything? | A monospaced terminal with speed, four meters (revs, battery, fuel, coolant temperature), the odometer, trip and economy, and tyre pressures |
 | **Speed** | How fast am I going? | The figure takes all the height. The bar at the edge can be read without looking straight at it. A turn takes the corner over only in its last kilometre |
 | **Route** | Where do I turn? | The arrow is a road sign, with the distance and the road's name. The bar empties over the last 500 m, so the moment to turn is seen, not worked out. Without a route it is a speedometer |
 | **Tour** | How is the day going? | Time since the last break, daylight and phone battery left, and all of today's km |

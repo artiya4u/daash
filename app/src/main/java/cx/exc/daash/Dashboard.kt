@@ -95,7 +95,7 @@ object Dashboard {
         clockMs = System.currentTimeMillis(), phoneBatteryPct = 76, volt = 14.1, voltLow = 12.6, voltHigh = 14.3,
         rideMin = 72, stoppedMin = 12, phoneTempC = 36.0, gpsM = 4, sunsetMin = 18 * 60 + 2, daylightMin = 328, dayKm = 186.0,
         nextTurnM = 350, nextTurn = NextTurn.Kind.LEFT.ordinal, road = "Main St",
-        rpm = 5200.0, engineOn = true, odoKm = 33299.0, tripBikeKm = 6.9, fuelBars = 6, econL100 = 6.2,
+        rpm = 5200.0, coolant = 88.0, engineOn = true, odoKm = 33299.0, tripBikeKm = 6.9, fuelBars = 6, econL100 = 6.2,
         tpmsFrontPsi = 28.7, tpmsRearPsi = 29.4, tpmsFrontTempC = 26.0, tpmsRearTempC = 26.0,
     )
 

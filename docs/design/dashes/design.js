@@ -72,7 +72,7 @@ globalThis.Dashes = (() => {
     const pipes = (g, x, y, h, n, col) => { for (let i = 0; i < n; i++) fill(g, col, x + i * PITCH + (PITCH - PIPE) / 2, y, PIPE, h); };
     const bracket = (g, x, y, h, d) => { fill(g, p.label, d > 0 ? x : x - 2.5, y, 2.5, h); for (const yy of [y, y + h - 2.5]) fill(g, p.label, d > 0 ? x : x - 7, yy, 7, 2.5); };
     const prompt = 'bike@road:~$ ', HEAD = 27;
-    const M = { x: 350, open: 438, bar: 448, n: 29, val: 778, r: 792, h: 38, y: [46, 106, 166] };                       // meters
+    const M = { x: 350, open: 438, bar: 448, n: 29, val: 778, r: 792, h: 32, y: [42, 89, 136, 183] };                       // meters
     const SPD = { x: 22, y: 206, h: 18, n: 32, open: 10, r: 258 };
     const CELL = [[8, 262], [274, 528], [540, 792]], CY = 236, CH1 = 42, BASE = CY + 32;                                  // key cells
     const TURN = { x: 8, y: 288, h: 36, base: 316 };
@@ -98,15 +98,17 @@ globalThis.Dashes = (() => {
       { k: 'RPM', v: { bind: 'rpm' }, min: 0, max: 11000, bars: [['rpm', p.cyan]] },
       { k: 'VOLT', v: { bind: 'volt', decimals: 1, unit: 'V' }, min: 11, max: 15.2, bars: [['volt_red', p.red], ['volt_yellow', p.yellow], ['volt_green', p.green]] },
       { k: 'FUEL', v: { bind: 'fuel', unit: '/8' }, min: 0, max: 8, bars: [['fuel', p.green]] },
+      // The engine's coolant, up to where the 368G's own scale ends.
+      { k: 'TEMP', v: { bind: 'coolant', unit: '°' }, min: 40, max: 120, bars: [['coolant', p.cyan]] },
     ];
     for (const [i, m] of meters.entries()) {
       const y = M.y[i], b = { x: M.bar, y: y + 5, w: M.n * PITCH, h: M.h - 2 };
-      L.push(word(m.k, M.x, y + 33, 28, p.label));
+      L.push(word(m.k, M.x, y + 29, 28, p.label));
       for (const [bind, col] of m.bars) L.push({ type: 'bar', bind, ...b, src: await pic(bind, b.x, b.y, b.h, M.n, col), min: m.min, max: m.max, steps: M.n });
-      L.push(value(m.v, M.val, y + 38, 44, p.ink, { maxWidth: 124, missing: '--' }));
+      L.push(value(m.v, M.val, y + 33, 40, p.ink, { maxWidth: 124, missing: '--' }));
     }
     // A green block by RPM while the engine is running; gone when it is off.
-    L.push(await whileKnown(files, s, 'engine_on', 'eng', { x: M.x + 58, y: M.y[0] + 15, w: 15, h: 15 }, (g) => fill(g, p.green, M.x + 58, M.y[0] + 15, 15, 15)));
+    L.push(await whileKnown(files, s, 'engine_on', 'eng', { x: M.x + 58, y: M.y[0] + 12, w: 15, h: 15 }, (g) => fill(g, p.green, M.x + 58, M.y[0] + 12, 15, 15)));
     cells.forEach(([k, o], i) => L.push(word(k, CELL[i][0] + 7, BASE, 28, p.keyInk), value(o, CELL[i][1] - 8, BASE + 1, 38, p.ink, { maxWidth: CELL[i][1] - CELL[i][0] - keyW(k) - 16, missing: '--' })));
     // The tyres, on the line under them: front and rear pressure and temperature. The cyan key box is drawn in back().
     const T = { x: TURN.x + keyW('TURN') + 10 };
@@ -260,13 +262,13 @@ globalThis.Dashes = (() => {
       break_due: d.ride_min >= 90 ? d.ride_min : null, daylight_low: d.daylight != null && d.daylight <= 60 ? d.daylight : null };
   };
   const RIDE = { speed: 87, clock: 754, day_km: 186, avg_kmh: 54, max_kmh: 131, altitude: 640, ride_min: 72, daylight: 328, phone_battery: 76, volt: 14.1, turn: 1, next_turn_m: null, turn_exit: null, road: null,
-    rpm: 5200, engine_on: 1, odo: 33299, trip_bike: 6.9, fuel: 6, econ: 6.2, tpms_front: 28.7, tpms_rear: 29.4, tpms_front_t: 26, tpms_rear_t: 26 };
+    rpm: 5200, coolant: 88, engine_on: 1, odo: 33299, trip_bike: 6.9, fuel: 6, econ: 6.2, tpms_front: 28.7, tpms_rear: 29.4, tpms_front_t: 26, tpms_rear_t: 26 };
   const CASES = Object.fromEntries(Object.entries({
     preview: { next_turn_m: 350, road: 'Sukhumvit Rd' }, no_route: {}, far: { turn: 2, next_turn_m: 12400, speed: 118, road: 'ถนนมิตรภาพ' },
     roundabout: { turn: 6, next_turn_m: 250, turn_exit: 3, speed: 42, road: 'Carretera de la Vall d\u2019Uix\u00f3' }, slight: { turn: 4, next_turn_m: 60 }, uturn: { turn: 8, next_turn_m: 950, speed: 9 }, arrive: { turn: 7, next_turn_m: 120 },
     low: { phone_battery: 9, volt: 12.9 }, bike_low: { volt: 11.4, next_turn_m: 800 }, weak: { volt: 12.1 }, late: { ride_min: 104, daylight: 38, phone_battery: 12 },
     start: { ...none(...Object.keys(RIDE)), clock: 480, phone_battery: 88 }, nothing: none(...Object.keys(RIDE)),
-    max: { speed: 288, clock: 1439, day_km: 1288, avg_kmh: 188, max_kmh: 299, altitude: 4810, ride_min: 599, daylight: 1000, phone_battery: 100, volt: 16, turn: 5, next_turn_m: 188800, road: 'Autopista de la Mediterr\u00e0nia' },
+    max: { speed: 288, clock: 1439, day_km: 1288, avg_kmh: 188, max_kmh: 299, altitude: 4810, ride_min: 599, daylight: 1000, phone_battery: 100, volt: 16, rpm: 10950, coolant: 118, turn: 5, next_turn_m: 188800, road: 'Autopista de la Mediterr\u00e0nia' },
   }).map(([k, v]) => [k, derived({ ...RIDE, ...v })]));
   function shot(v, name, k) {
     const c = document.createElement('canvas'); c.width = DP.W * k; c.height = CONTENT * k;
