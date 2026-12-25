@@ -127,6 +127,13 @@ class GarageActivity : AppCompatActivity() {
             )
             textSize = 13f
         })
+        batteryText(bike)?.let { battery ->
+            col.addView(TextView(this).apply {
+                text = battery
+                setTextColor(ContextCompat.getColor(this@GarageActivity, R.color.text_secondary))
+                textSize = 13f
+            })
+        }
         row.addView(col)
 
         card.addView(row)
@@ -138,6 +145,7 @@ class GarageActivity : AppCompatActivity() {
             if (!isActive) add("Use this bike")
             add("Rename")
             add(getString(R.string.bike_picker_menu))
+            add(getString(R.string.pke_menu))
             add("Remove bike")
         }.toTypedArray()
 
@@ -153,10 +161,74 @@ class GarageActivity : AppCompatActivity() {
                     }
                     "Rename" -> promptRename(bike)
                     getString(R.string.bike_picker_menu) -> BikePicker.show(this, bike.raw) { refresh() }
+                    getString(R.string.pke_menu) -> askKeylessCode(bike)
                     "Remove bike" -> confirmRemove(bike)
                 }
             }
             .show()
+    }
+
+    // ── battery voltage, from the bike's keyless box
+
+    /** What the test after entering a code is doing, or why it failed; by bike. */
+    private val batteryNote = HashMap<String, Int>()
+
+    private fun batteryText(bike: SavedBike): String? {
+        if (PkeBattery.code(this, bike.raw).length < 8) return null
+        batteryNote[bike.raw]?.let { return getString(it) }
+        val last = PkeBattery.last(this, bike.raw) ?: return getString(R.string.pke_ready)
+        val ago = android.text.format.DateUtils.getRelativeTimeSpanString(last.atMs, System.currentTimeMillis(), 60_000L)
+        return getString(R.string.pke_last, "%.1f".format(last.volts), ago)
+    }
+
+    /** The code once, then a first reading to show that it works. Empty removes it. */
+    private fun askKeylessCode(bike: SavedBike) {
+        val input = EditText(this).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            setText(PkeBattery.code(this@GarageActivity, bike.raw))
+            setSelection(text.length)
+        }
+        val pad = dp(24)
+        val wrap = LinearLayout(this).apply {
+            setPadding(pad, dp(8), pad, 0)
+            addView(input, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.pke_code_title)
+            .setMessage(R.string.pke_code_body)
+            .setView(wrap)
+            .setPositiveButton(R.string.dest_save) { _, _ ->
+                val code = PkeBattery.cleanCode(input.text.toString())
+                if (code.length in 1..7) {
+                    Toast.makeText(this, R.string.pke_code_invalid, Toast.LENGTH_LONG).show()
+                    return@setPositiveButton
+                }
+                PkeBattery.setCode(this, code, bike.raw)
+                batteryNote.remove(bike.raw)
+                if (code.isEmpty()) { PkeBattery.stopPolling(); refresh() } else testKeylessBox(bike)
+            }
+            .setNegativeButton(R.string.dash_cancel, null)
+            .show()
+    }
+
+    private fun testKeylessBox(bike: SavedBike) {
+        batteryNote[bike.raw] = R.string.pke_reading
+        refresh()
+        val app = applicationContext
+        Thread({
+            val failure = try { PkeBattery.read(app, bike.raw).failure } catch (_: Exception) { PkeBattery.Failure.NO_LINK }
+            if (Dashboard.shown) PkeBattery.startPolling(app)
+            runOnUiThread {
+                when (failure) {
+                    null -> batteryNote.remove(bike.raw)
+                    PkeBattery.Failure.NO_PERMISSION -> batteryNote[bike.raw] = R.string.pke_need_nearby
+                    PkeBattery.Failure.BLUETOOTH_OFF -> batteryNote[bike.raw] = R.string.pke_bt_off
+                    PkeBattery.Failure.NO_ANSWER -> batteryNote[bike.raw] = R.string.pke_fail_no_answer
+                    else -> batteryNote[bike.raw] = R.string.pke_fail_not_found
+                }
+                if (!isFinishing && !isDestroyed) refresh()
+            }
+        }, "pke-test").start()
     }
 
     private fun promptRename(bike: SavedBike) {
@@ -187,6 +259,7 @@ class GarageActivity : AppCompatActivity() {
             .setMessage("This deletes its pairing and settings. You can add it again later with the QR code on the dash.")
             .setPositiveButton("Remove") { _, _ ->
                 if (BikeMemory.lastRaw(this) == bike.raw) RideStop.forget(this)
+                PkeBattery.setCode(this, "", bike.raw)
                 BikeMemory.remove(this, bike.raw)
                 refresh()
             }

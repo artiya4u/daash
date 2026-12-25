@@ -2,7 +2,7 @@
 <!-- Simplified home, settings and help. -->
 <resources>
     <string name="more_controls_sub">Botons del manillar, comandament i volum</string>
-    <string name="more_garage_sub">Afegir, canviar o reanomenar</string>
+    <string name="more_garage_sub">Afegir, canviar, reanomenar, bateria</string>
     <string name="home_pair_bike">Vincula la teva moto</string>
     <string name="setup_sec_connection">Connexió</string>
     <string name="setup_sec_privacy">Còpia d\'ajustos</string>
@@ -14,7 +14,7 @@
     <string name="setup_start_missing">Encara falta alguna cosa</string>
     <string name="setup_connection_auto">Es connecta sola</string>
     <string name="setup_connection_manual">Connecta quan toques Connecta</string>
-    <string name="setup_ride_sub">Viatges desats, aparcament, pluja, proper gir, bateria de la moto</string>
+    <string name="setup_ride_sub">Viatges desats, aparcament, pluja, proper gir</string>
     <string name="setup_privacy_sub">Compartir i importar ajustos</string>
     <string name="setup_about_sub">Actualitzacions, registres i llicència</string>
     <string name="setup_handlebar_sub">Doble toc i pulsació llarga</string>

@@ -92,23 +92,41 @@ object PkeBattery {
 
     // ── storage
 
-    fun code(ctx: Context): String = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_CODE, "").orEmpty()
+    // Each bike has its own code. [raw] is the bike's pairing code ([SavedBike.raw]); without it, the bike in use.
 
-    fun setCode(ctx: Context, code: String) {
-        val c = cleanCode(code)
-        val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        if (c != p.getString(KEY_CODE, "")) p.edit().putString(KEY_CODE, c).remove(KEY_MAC).remove(KEY_AT).apply()
+    private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    private fun key(base: String, raw: String?) = base + "#" + (raw?.let { BikeScope.idFor(it) } ?: "")
+
+    fun code(ctx: Context, raw: String? = BikeMemory.lastRaw(ctx)): String {
+        val p = prefs(ctx)
+        // The first version had one code for every bike: it belongs to the bike in use.
+        p.getString(KEY_CODE, null)?.let { old ->
+            val inUse = BikeMemory.lastRaw(ctx) ?: return@let
+            p.edit().remove(KEY_CODE).remove(KEY_MAC).remove(KEY_AT).remove(KEY_VOLTS).putString(key(KEY_CODE, inUse), old).apply()
+        }
+        return p.getString(key(KEY_CODE, raw), "").orEmpty()
     }
 
-    fun last(ctx: Context): Reading? {
-        val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val at = p.getLong(KEY_AT, 0L).takeIf { it > 0 } ?: return null
-        val v = p.getFloat(KEY_VOLTS, -1f).takeIf { it > 0 } ?: return null
+    /** An empty [code] removes it, with everything read with it. */
+    fun setCode(ctx: Context, code: String, raw: String? = BikeMemory.lastRaw(ctx)) {
+        val c = cleanCode(code)
+        if (c == code(ctx, raw)) return
+        val e = prefs(ctx).edit().remove(key(KEY_MAC, raw)).remove(key(KEY_AT, raw)).remove(key(KEY_VOLTS, raw))
+        if (c.isEmpty()) e.remove(key(KEY_CODE, raw)) else e.putString(key(KEY_CODE, raw), c)
+        e.apply()
+        if (raw == BikeMemory.lastRaw(ctx)) forgetReading()
+    }
+
+    fun last(ctx: Context, raw: String? = BikeMemory.lastRaw(ctx)): Reading? {
+        val p = prefs(ctx)
+        val at = p.getLong(key(KEY_AT, raw), 0L).takeIf { it > 0 } ?: return null
+        val v = p.getFloat(key(KEY_VOLTS, raw), -1f).takeIf { it > 0 } ?: return null
         return Reading(v, at)
     }
 
-    private fun save(ctx: Context, r: Reading) =
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong(KEY_AT, r.atMs).putFloat(KEY_VOLTS, r.volts).apply()
+    /** Another bike, or another code: what the dashboard was showing isn't this one's. */
+    fun forgetReading() { now = null }
 
     // ── while the dashboard is up
 
@@ -159,10 +177,10 @@ object PkeBattery {
 
     private val oneAtATime = Any()
 
-    fun read(ctx: Context): Result = synchronized(oneAtATime) { readNow(ctx) }
+    fun read(ctx: Context, raw: String? = BikeMemory.lastRaw(ctx)): Result = synchronized(oneAtATime) { readNow(ctx, raw) }
 
-    private fun readNow(ctx: Context): Result {
-        val pke = code(ctx)
+    private fun readNow(ctx: Context, raw: String?): Result {
+        val pke = code(ctx, raw)
         if (pke.length < 8) return Result(null, Failure.NO_CODE)
         if (Build.VERSION.SDK_INT >= 31 && listOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
                 .any { ContextCompat.checkSelfPermission(ctx, it) != PackageManager.PERMISSION_GRANTED }) {
@@ -171,22 +189,24 @@ object PkeBattery {
         val adapter = ctx.getSystemService(BluetoothManager::class.java)?.adapter
         if (adapter == null || !adapter.isEnabled) return Result(null, Failure.BLUETOOTH_OFF)
         log("reading the battery from the keyless box (read only) for PKE …${pke.takeLast(4)}")
-        val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val known = prefs.getString(KEY_MAC, null)?.let { runCatching { adapter.getRemoteDevice(it) }.getOrNull() }
+        val prefs = prefs(ctx)
+        val known = prefs.getString(key(KEY_MAC, raw), null)?.let { runCatching { adapter.getRemoteDevice(it) }.getOrNull() }
         var link = known?.let { open(ctx, it, pke, 8_000) }
         if (link == null) {
             val dev = scan(ctx, pke) ?: return Result(null, Failure.NOT_FOUND)
-            prefs.edit().putString(KEY_MAC, dev.address).apply()
+            prefs.edit().putString(key(KEY_MAC, raw), dev.address).apply()
             link = open(ctx, dev, pke, 12_000) ?: return Result(null, Failure.NO_LINK)
         }
         try {
             val volts = ask(link, pke, 6_000)?.let { voltsFrom(it) } ?: return Result(null, Failure.NO_ANSWER)
             val r = Reading(volts, System.currentTimeMillis())
-            save(ctx, r)
-            val fresh = now?.let { r.atMs - it.atMs > NEW_RIDE_MS } ?: true
-            low = if (fresh) volts else minOf(low, volts)
-            high = if (fresh) volts else maxOf(high, volts)
-            now = r
+            prefs.edit().putLong(key(KEY_AT, raw), r.atMs).putFloat(key(KEY_VOLTS, raw), r.volts).apply()
+            if (raw == BikeMemory.lastRaw(ctx)) {
+                val newRide = now?.let { r.atMs - it.atMs > NEW_RIDE_MS } ?: true
+                low = if (newRide) volts else minOf(low, volts)
+                high = if (newRide) volts else maxOf(high, volts)
+                now = r
+            }
             log("battery ${"%.1f".format(volts)} V")
             return Result(r, null)
         } finally {

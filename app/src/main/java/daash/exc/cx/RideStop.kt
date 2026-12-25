@@ -38,6 +38,7 @@ object RideStop {
         LogBus.log("→ stopping everything (this bike was removed or switched)")
         try { BikeWatchService.stop(app) } catch (_: Exception) {}
         endSession(app)
+        PkeBattery.forgetReading()
         try { BikeWifiP2p.stop(LogBus::log) } catch (_: Exception) {}
     }
 
