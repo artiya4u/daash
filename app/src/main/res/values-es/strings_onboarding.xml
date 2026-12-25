@@ -35,12 +35,12 @@
     <string name="ob_aa_missing">Este móvil aún no tiene Android Auto. Instálalo desde Play Store y vuelve aquí.</string>
     <string name="ob_aa_open">Abre los ajustes de Android Auto</string>
     <string name="ob_aa_open_sub">Con el botón de abajo</string>
-    <string name="ob_aa_version">Toca «Versión» 10 veces</string>
+    <string name="ob_aa_version">Toca «%1$s» 10 veces</string>
     <string name="ob_aa_version_sub">Está al final. Así se activan los ajustes para desarrolladores</string>
     <string name="ob_aa_sources">Permite fuentes desconocidas</string>
-    <string name="ob_aa_sources_sub">Toca ⋮, luego Ajustes para desarrolladores, y activa «Fuentes desconocidas»</string>
+    <string name="ob_aa_sources_sub">Toca ⋮, luego «%2$s», y activa «%3$s»</string>
     <string name="ob_aa_server">Inicia el servidor de la unidad principal</string>
-    <string name="ob_aa_server_sub">Toca ⋮ y luego «Iniciar servidor de la unidad principal». Repítelo cada vez que reinicies el móvil</string>
+    <string name="ob_aa_server_sub">Toca ⋮ y luego «%4$s». Repítelo cada vez que reinicies el móvil</string>
     <string name="ob_aa_button">Abrir ajustes de Android Auto</string>
     <string name="ob_aa_button_again">Abrir los ajustes otra vez</string>
     <string name="ob_aa_did_it">Ya lo he hecho</string>

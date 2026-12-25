@@ -468,7 +468,7 @@ class YunmoLink(
             if (!sendAccessUnit(out, toSend, encW, encH, metaW, metaH, port, force = false)) break
         }
         if (running) {
-            ConnectionState.set(Phase.ERROR, "Lost the connection to the bike")
+            ConnectionState.set(Phase.ERROR, str(R.string.conn_lost))
         }
     }
 

@@ -5,26 +5,29 @@
 package cx.exc.daash
 
 import android.content.Context
+import androidx.annotation.StringRes
 
 /**
  * Something a handlebar gesture can be made to do. Everything here is reachable with a live Android
  * Auto session and no touchscreen.
  */
-enum class ButtonAction(val id: String, val label: String) {
-    NONE("none", "Do nothing"),
-    KNOB_FORWARD("knobFwd", "Next item"),
-    KNOB_BACK("knobBack", "Previous item"),
-    SELECT("select", "OK"),
-    BACK("back", "Back"),
-    HOME("home", "Home (app list)"),
-    ASSISTANT("assistant", "Voice assistant"),
-    DPAD_UP("up", "Jump up"),
-    DPAD_DOWN("down", "Jump down"),
-    DPAD_LEFT("left", "Jump left"),
-    DPAD_RIGHT("right", "Jump right"),
-    NAV_1("nav1", "Navigate to saved place 1"),
-    NAV_2("nav2", "Navigate to saved place 2"),
-    NAV_3("nav3", "Navigate to saved place 3");
+enum class ButtonAction(val id: String, @StringRes private val labelRes: Int) {
+    NONE("none", R.string.act_none),
+    KNOB_FORWARD("knobFwd", R.string.act_next),
+    KNOB_BACK("knobBack", R.string.act_previous),
+    SELECT("select", R.string.act_ok),
+    BACK("back", R.string.act_back),
+    HOME("home", R.string.act_home),
+    ASSISTANT("assistant", R.string.act_voice),
+    DPAD_UP("up", R.string.act_up),
+    DPAD_DOWN("down", R.string.act_down),
+    DPAD_LEFT("left", R.string.act_left),
+    DPAD_RIGHT("right", R.string.act_right),
+    NAV_1("nav1", R.string.act_place),
+    NAV_2("nav2", R.string.act_place),
+    NAV_3("nav3", R.string.act_place);
+
+    val label get() = str(labelRes)
 
     /** Nav actions read better as the place's own name once one is saved. */
     fun displayLabel(context: Context): String = when (this) {
@@ -57,20 +60,23 @@ enum class ButtonAction(val id: String, val label: String) {
  */
 enum class ButtonGesture(
     val id: String,
-    val label: String,
-    val hint: String,
+    @StringRes private val labelRes: Int,
+    @StringRes private val hintRes: Int,
     val default: ButtonAction,
 ) {
     // Universal 3-control model: single = knob, ×2 = D-pad left/right, Select = OK / ×2 Back.
-    NAV_BACK("navBack", "Back  ◀ / ▲", "Press ◀, or volume ▲ on dashes without touch", ButtonAction.KNOB_BACK),
-    NAV_FWD("navFwd", "Forward  ▶ / ▼", "Press ▶, or volume ▼ on dashes without touch", ButtonAction.KNOB_FORWARD),
-    SELECT_PRESS("selectPress", "OK  Enter / ★", "Press OK or ★ once", ButtonAction.SELECT),
-    NAV_BACK_LONG("navBackLong", "Hold back  ◀", "Hold ◀ (only on bikes with track buttons)", ButtonAction.NONE),
-    NAV_FWD_LONG("navFwdLong", "Hold forward  ▶", "Hold ▶ (only on bikes with track buttons)", ButtonAction.NONE),
-    SELECT_LONG("selectLong", "Hold OK  Enter / ★", "Hold OK or ★", ButtonAction.HOME),
-    NAV_BACK_DOUBLE("navBackDouble", "Back twice", "Press back twice quickly", ButtonAction.DPAD_LEFT),
-    NAV_FWD_DOUBLE("navFwdDouble", "Forward twice", "Press forward twice quickly", ButtonAction.DPAD_RIGHT),
-    SELECT_DOUBLE("selectDouble", "OK twice", "Press OK or ★ twice quickly", ButtonAction.BACK),
+    NAV_BACK("navBack", R.string.g_back, R.string.g_back_how, ButtonAction.KNOB_BACK),
+    NAV_FWD("navFwd", R.string.g_forward, R.string.g_forward_how, ButtonAction.KNOB_FORWARD),
+    SELECT_PRESS("selectPress", R.string.g_ok, R.string.g_ok_how, ButtonAction.SELECT),
+    NAV_BACK_LONG("navBackLong", R.string.g_back_hold, R.string.g_back_hold_how, ButtonAction.NONE),
+    NAV_FWD_LONG("navFwdLong", R.string.g_forward_hold, R.string.g_forward_hold_how, ButtonAction.NONE),
+    SELECT_LONG("selectLong", R.string.g_ok_hold, R.string.g_ok_hold_how, ButtonAction.HOME),
+    NAV_BACK_DOUBLE("navBackDouble", R.string.g_back_twice, R.string.g_back_twice_how, ButtonAction.DPAD_LEFT),
+    NAV_FWD_DOUBLE("navFwdDouble", R.string.g_forward_twice, R.string.g_forward_twice_how, ButtonAction.DPAD_RIGHT),
+    SELECT_DOUBLE("selectDouble", R.string.g_ok_twice, R.string.g_ok_twice_how, ButtonAction.BACK);
+
+    val label get() = str(labelRes)
+    val hint get() = str(hintRes)
 }
 
 /**

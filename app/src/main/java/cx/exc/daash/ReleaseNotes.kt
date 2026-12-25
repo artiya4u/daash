@@ -21,17 +21,17 @@ object ReleaseNotes {
     /** Offer [release]: download it, skip it, or decide later. */
     fun show(activity: Activity, release: UpdateChecker.Release) {
         val dialog = MaterialAlertDialogBuilder(activity)
-            .setTitle("Version ${release.version} is available")
+            .setTitle(str(R.string.update_available, release.version))
             .setMessage(toSpanned(release.notes))
-            .setPositiveButton("Download") { _, _ ->
+            .setPositiveButton(str(R.string.download)) { _, _ ->
                 try {
                     activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(release.downloadUrl)))
                 } catch (_: Exception) {
                     Toast.makeText(activity, R.string.main_download_failed, Toast.LENGTH_SHORT).show()
                 }
             }
-            .setNegativeButton("Skip this version") { _, _ -> UpdateChecker.skip(activity, release.version) }
-            .setNeutralButton("Later", null)
+            .setNegativeButton(str(R.string.update_skip)) { _, _ -> UpdateChecker.skip(activity, release.version) }
+            .setNeutralButton(str(R.string.later), null)
             .show()
         // Make the links in the notes tappable.
         dialog.findViewById<TextView>(android.R.id.message)?.movementMethod = LinkMovementMethod.getInstance()

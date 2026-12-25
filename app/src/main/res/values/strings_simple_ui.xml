@@ -106,4 +106,7 @@
     <string name="dest_saved">Saved</string>
     <string name="map_slow">Slow</string>
     <string name="map_fast">Fast</string>
+    <string name="qr_photo_failed">Couldn\'t read that photo</string>
+    <string name="time_min">%1$d min</string>
+    <string name="time_h_min">%1$d h %2$02d min</string>
 </resources>

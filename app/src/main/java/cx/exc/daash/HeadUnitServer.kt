@@ -118,7 +118,7 @@ object HeadUnitServer {
     fun showHowTo(activity: Activity) {
         MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.hus_how_title)
-            .setMessage(R.string.hus_how_steps)
+            .setMessage(AaMenu.text(activity, R.string.hus_how_steps))
             .setPositiveButton(R.string.hus_open) { _, _ -> openSettings(activity) }
             .setNegativeButton(android.R.string.ok, null)
             .show()

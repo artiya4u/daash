@@ -77,7 +77,7 @@ class AboutActivity : AppCompatActivity() {
             try {
                 ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
             } catch (_: Exception) {
-                Toast.makeText(ctx, "Couldn't open the link", Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, str(R.string.link_failed), Toast.LENGTH_SHORT).show()
             }
         }
 

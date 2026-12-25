@@ -35,12 +35,12 @@
     <string name="ob_aa_missing">This phone doesn\'t have Android Auto yet. Install it from the Play Store, then come back here.</string>
     <string name="ob_aa_open">Open Android Auto\'s settings</string>
     <string name="ob_aa_open_sub">With the button below</string>
-    <string name="ob_aa_version">Tap “Version” 10 times</string>
+    <string name="ob_aa_version">Tap “%1$s” 10 times</string>
     <string name="ob_aa_version_sub">It\'s at the bottom. This turns on the developer settings</string>
     <string name="ob_aa_sources">Allow unknown sources</string>
-    <string name="ob_aa_sources_sub">Tap ⋮, then Developer settings, and turn on “Unknown sources”</string>
+    <string name="ob_aa_sources_sub">Tap ⋮, then “%2$s”, and turn on “%3$s”</string>
     <string name="ob_aa_server">Start the head unit server</string>
-    <string name="ob_aa_server_sub">Tap ⋮, then “Start head unit server”. Do this again whenever you restart the phone</string>
+    <string name="ob_aa_server_sub">Tap ⋮, then “%4$s”. Do this again whenever you restart the phone</string>
     <string name="ob_aa_button">Open Android Auto settings</string>
     <string name="ob_aa_button_again">Open the settings again</string>
     <string name="ob_aa_did_it">I\'ve done this</string>

@@ -39,10 +39,10 @@ object BluetoothHelper {
 
         /** Short line for the mapping screen header. */
         fun shortLine(): String = when {
-            !supported -> "Bluetooth: not available"
-            !enabled -> "Bluetooth: off — tap to open settings"
-            connected -> "Bluetooth connected: ${deviceName ?: "audio device"}"
-            else -> "Bluetooth is on, but no audio device is connected. Tap to pair"
+            !supported -> str(R.string.bt_none)
+            !enabled -> str(R.string.bt_off)
+            connected -> str(R.string.bt_connected, deviceName ?: str(R.string.setup_bt_audio_device))
+            else -> str(R.string.bt_no_audio)
         }
     }
 

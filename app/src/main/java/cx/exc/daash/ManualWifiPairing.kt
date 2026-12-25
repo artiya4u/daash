@@ -48,19 +48,18 @@ object ManualWifiPairing {
             return et
         }
 
-        val ssid = field("Wi‑Fi name")
-        val pwd = field("Password", password = true)
-        val name = field("Bike name (optional)")
+        val ssid = field(str(R.string.wifi_name))
+        val pwd = field(str(R.string.password), password = true)
+        val name = field(str(R.string.bike_name_optional))
 
         val dialog = MaterialAlertDialogBuilder(activity)
-            .setTitle("Enter the bike's Wi‑Fi")
+            .setTitle(str(R.string.wifi_enter))
             .setMessage(
-                "For dashes that show a Wi‑Fi name and password instead of a QR code (such as the Benelli TRK). " +
-                    "Type them exactly as they appear on the dash.",
+                str(R.string.wifi_enter_about),
             )
             .setView(col)
-            .setPositiveButton("Add bike", null)
-            .setNegativeButton("Cancel", null)
+            .setPositiveButton(str(R.string.bike_add), null)
+            .setNegativeButton(R.string.dash_cancel, null)
             .create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
@@ -70,7 +69,7 @@ object ManualWifiPairing {
                     displayName = name.text?.toString(),
                 )
                 if (built == null) {
-                    Toast.makeText(activity, "Enter the Wi‑Fi name and password", Toast.LENGTH_SHORT)
+                    Toast.makeText(activity, str(R.string.wifi_enter_both), Toast.LENGTH_SHORT)
                         .show()
                     return@setOnClickListener
                 }

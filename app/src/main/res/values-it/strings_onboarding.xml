@@ -35,12 +35,12 @@
     <string name="ob_aa_missing">Questo telefono non ha ancora Android Auto. Installalo dal Play Store e torna qui.</string>
     <string name="ob_aa_open">Apri le impostazioni di Android Auto</string>
     <string name="ob_aa_open_sub">Con il pulsante qui sotto</string>
-    <string name="ob_aa_version">Tocca «Versione» 10 volte</string>
+    <string name="ob_aa_version">Tocca «%1$s» 10 volte</string>
     <string name="ob_aa_version_sub">È in fondo. Così si attivano le impostazioni sviluppatore</string>
     <string name="ob_aa_sources">Consenti origini sconosciute</string>
-    <string name="ob_aa_sources_sub">Tocca ⋮, poi Impostazioni sviluppatore, e attiva «Origini sconosciute»</string>
+    <string name="ob_aa_sources_sub">Tocca ⋮, poi «%2$s», e attiva «%3$s»</string>
     <string name="ob_aa_server">Avvia il server dell\'unità principale</string>
-    <string name="ob_aa_server_sub">Tocca ⋮, poi la voce che avvia il server (head unit server). Ripetilo ogni volta che riavvii il telefono</string>
+    <string name="ob_aa_server_sub">Tocca ⋮, poi «%4$s». Ripetilo ogni volta che riavvii il telefono</string>
     <string name="ob_aa_button">Apri impostazioni di Android Auto</string>
     <string name="ob_aa_button_again">Riapri le impostazioni</string>
     <string name="ob_aa_did_it">L\'ho fatto</string>

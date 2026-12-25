@@ -723,7 +723,7 @@ class MediaButtonBridge(private val context: Context, private val log: (String) 
     private fun run(gesture: ButtonGesture) {
         if (!ButtonMode.isControlAa(context)) return   // media mode: leave the buttons to music
         val action = ButtonMap.get(context, gesture)
-        log("[BTN] ${gesture.label} → ${action.label}")
+        log("[BTN] ${gesture.id} → ${action.id}")
         perform(action)
     }
 

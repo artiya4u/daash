@@ -100,7 +100,7 @@ class PickPlaceActivity : AppCompatActivity() {
     }
 
     private fun save(spot: String) {
-        SavedPlaces.set(this, slot, if (spot.isEmpty()) "" else name, spot, spot)
+        SavedPlaces.set(this, slot, if (spot.isEmpty()) "" else SavedPlaces.name(this, slot), spot, spot)
         setResult(RESULT_OK)
         finish()
     }

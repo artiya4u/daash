@@ -4,6 +4,7 @@
 package cx.exc.daash
 
 import android.content.Context
+import androidx.annotation.StringRes
 
 /**
  * Small on/off app preferences (kept apart from the video-tuning [VideoPrefs]).
@@ -161,11 +162,12 @@ object AppSettings {
 }
 
 /** How to join the bike Wi‑Fi. [AUTO] prefers AP when the QR advertises it, else P2P. */
-enum class WifiTransport(val id: String, val label: String) {
-    AUTO("auto", "Auto (from QR)"),
-    AP("ap", "Force Wi‑Fi AP"),
-    P2P("p2p", "Force Wi‑Fi Direct"),
-    ;
+enum class WifiTransport(val id: String, @StringRes private val labelRes: Int) {
+    AUTO("auto", R.string.transport_auto),
+    AP("ap", R.string.transport_ap),
+    P2P("p2p", R.string.transport_p2p);
+
+    val label get() = str(labelRes)
 
     companion object {
         fun byId(id: String?): WifiTransport =

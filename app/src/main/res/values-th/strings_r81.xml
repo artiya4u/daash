@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="bike_gone_channel">ไม่พบรถ</string>
+    <string name="bike_gone_title">หยุดรอรถแล้ว</string>
+    <string name="bike_gone_text">รถปิดอยู่นาน 20 นาที แอปเลยหยุดค้นหาเพื่อประหยัดแบต กลับมาที่รถแล้วแตะ “เชื่อมต่อ” ได้เลย</string>
+</resources>

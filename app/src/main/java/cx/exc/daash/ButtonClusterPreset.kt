@@ -4,6 +4,7 @@
 package cx.exc.daash
 
 import android.content.Context
+import androidx.annotation.StringRes
 
 /**
  * Recommended handlebar mappings for the common CFMOTO left-switch clusters. Physical hardware
@@ -19,8 +20,8 @@ import android.content.Context
  */
 enum class ButtonClusterPreset(
     val id: String,
-    val title: String,
-    val summary: String,
+    @StringRes private val titleRes: Int,
+    @StringRes private val summaryRes: Int,
     /**
      * When true, [MediaButtonBridge] fires singles immediately (no double-tap wait). Use for
      * clusters that cannot express discrete ×2 — waiting only adds lag.
@@ -29,24 +30,26 @@ enum class ButtonClusterPreset(
 ) {
     FIVE_WAY(
         id = "five_way",
-        title = "5-way joystick (Fn / ★ / voice)",
-        summary = "◀/▶: move through the list\n◀◀/▶▶: jump left or right\n★: OK\n★★: Back\nHold ★: Home",
+        titleRes = R.string.preset_five_way,
+        summaryRes = R.string.preset_five_way_about,
         // Eager singles: waiting for ×2 made every BT echo look like D-pad and felt "dead".
         instantSingles = true,
     ),
     MODE_ENT(
         id = "mode_ent",
-        title = "MODE / ENT buttons",
-        summary = "Works like the 5-way joystick: press once to move, twice to jump left or right, and ★★ to go back.",
+        titleRes = R.string.preset_mode_ent,
+        summaryRes = R.string.preset_mode_ent_about,
         instantSingles = true,
     ),
     BACK_SET(
         id = "back_set",
-        title = "BACK / SET diamond (fewer actions)",
-        summary = "Single presses only: these buttons don't usually send long or double presses. " +
-            "A quick ▲▲ or ▼▼ often works as Back or Home. For anything else, use the on-screen buttons.",
+        titleRes = R.string.preset_back_set,
+        summaryRes = R.string.preset_back_set_about,
         instantSingles = true,
     );
+
+    val title get() = str(titleRes)
+    val summary get() = str(summaryRes)
 
     /**
      * Mapping this preset writes. Always covers all nine gestures so [ButtonMap.resetAll] + apply

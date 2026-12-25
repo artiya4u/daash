@@ -35,12 +35,12 @@
     <string name="ob_aa_missing">Aquest mòbil encara no té Android Auto. Instal·la\'l des de Play Store i torna aquí.</string>
     <string name="ob_aa_open">Obre els ajustos d\'Android Auto</string>
     <string name="ob_aa_open_sub">Amb el botó de sota</string>
-    <string name="ob_aa_version">Toca «Versió» 10 vegades</string>
+    <string name="ob_aa_version">Toca «%1$s» 10 vegades</string>
     <string name="ob_aa_version_sub">És al final. Així s\'activen els ajustos per a desenvolupadors</string>
     <string name="ob_aa_sources">Permet fonts desconegudes</string>
-    <string name="ob_aa_sources_sub">Toca ⋮, després els ajustos per a desenvolupadors, i activa «Fonts desconegudes»</string>
+    <string name="ob_aa_sources_sub">Toca ⋮, després «%2$s», i activa «%3$s»</string>
     <string name="ob_aa_server">Inicia el servidor de la unitat principal</string>
-    <string name="ob_aa_server_sub">Toca ⋮ i després l\'opció d\'iniciar el servidor (head unit server). Repeteix-ho cada vegada que reiniciïs el mòbil</string>
+    <string name="ob_aa_server_sub">Toca ⋮ i després «%4$s». Repeteix-ho cada vegada que reiniciïs el mòbil</string>
     <string name="ob_aa_button">Obre els ajustos d\'Android Auto</string>
     <string name="ob_aa_button_again">Torna a obrir els ajustos</string>
     <string name="ob_aa_did_it">Ja ho he fet</string>

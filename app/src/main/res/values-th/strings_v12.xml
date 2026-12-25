@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extras_section">ตัวช่วยเวลาขี่</string>
+    <string name="extras_parking">จำที่จอดรถ</string>
+    <string name="extras_parking_desc">บันทึกจุดที่จอดเมื่อรถตัดการเชื่อมต่อ ดูได้ในแท็บ “ทริป” พร้อมเส้นทางเดินไปที่รถ</string>
+    <string name="extras_turns">จุดเลี้ยวถัดไปบนแดชบอร์ด</string>
+    <string name="extras_turns_desc">แสดงระยะถึงจุดเลี้ยวถัดไประหว่างที่ Android Auto นำทาง (ทดลอง)</string>
+    <string name="parked_cleared">ลบที่จอดรถแล้ว</string>
+    <string name="open_failed">เปิดไม่ได้</string>
+    <string name="all_rides_title">ทุกเส้นทางที่เคยขี่</string>
+    <string name="trips_loading_all">กำลังโหลดทริปทั้งหมด…</string>
+    <string name="all_rides_stats">%1$d ทริป · %2$s km</string>
+</resources>

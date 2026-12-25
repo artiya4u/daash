@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rs_about_tagline">Android Auto บนหน้าจอมอเตอร์ไซค์ของคุณผ่าน Wi‑Fi (หน้าจอระบบ Carbit/EasyConnect)</string>
+    <string name="rs_about_community">มีคำถาม อยากส่งบันทึกการทำงาน หรือมีรถรุ่นใหม่ เปิด issue ได้ที่ GitHub</string>
+    <string name="rs_about_issues">GitHub</string>
+    <string name="rs_about_copyright">© 2026 Alexandru (zanderp), OpenCfMoto\n© 2026 Manel (mgb1982), RideScreen AA\n© 2026 artiya4u, DAASH</string>
+    <string name="rs_about_copyright_body">DAASH ดัดแปลงจาก RideScreen AA ของ Manel (mgb1982) ซึ่งพัฒนาต่อจาก OpenCfMoto ของ Alexandru (zanderp) และเป็นซอฟต์แวร์เสรีเช่นเดียวกัน ภายใต้ GNU AGPL v3 หรือใหม่กว่า ดูไฟล์ LICENSE และ NOTICE ได้ในคลังโค้ด</string>
+    <string name="rs_about_source">ซอร์สโค้ดของ DAASH</string>
+    <string name="rs_about_credits">• Alexandru (zanderp) — ผู้สร้าง OpenCfMoto แอปต้นทางของแอปนี้ ขอบคุณมาก!\n• Manel (mgb1982) — RideScreen AA: แก้นาฬิกาหน้าจอรถ แอป Wear OS ดีไซน์ใหม่ และตัวช่วยเวลาขี่\n\nOpenCfMoto เองก็ต่อยอดจากชุมชน open-cfmoto:\n• dcoletto / coletz — งานตั้งต้นเรื่อง QR &amp; EasyConn\n• BojanJ — เชื่อมระบบตัวรับ Android Auto\n• richardbizik — รองรับ 1000 MT‑X\n• ionutradu252 / open-cflink — ปุ่มที่แฮนด์ ขอบภาพ การเชื่อมต่อใหม่ &amp; เก็บรายละเอียด\n• eugen0309 — การเชื่อมต่อ Wi‑Fi Direct / CL‑C450\n• Martin Escudero (martinescudero) — การเชื่อมต่อผ่าน head unit server ของ Android Auto 17.4+\n• Glifaus — รักษาการเชื่อมต่อ Wi‑Fi Direct\n• sashop2001 — DPI ของ AA, เชื่อมต่อเมื่อ Bluetooth ติด, ภาษาบัลแกเรีย\n• Authoritt — บันทึกข้อมูลจากรถที่เก็บจากการใช้งานจริง\n• headunit-revived — ระบบส่งภาพ Android Auto (AGPL)\n\nและทุกคนที่ช่วยทดสอบกับรถ แชร์บันทึกการทำงาน และแจ้งปัญหา\n\nผู้สนับสนุนบน Ko-fi — ขอบคุณมาก!\n• Francisco Javier S.\n• José Antonio R.\n• Raul\n• ผู้สนับสนุนไม่ประสงค์ออกนาม 3 คน</string>
+    <string name="rs_thanks_title">ขอบคุณ Alexandru</string>
+    <string name="rs_thanks_body">DAASH มีขึ้นได้เพราะ OpenCfMoto ที่สร้างโดย Alexandru (zanderp) การเชื่อมต่อกับหน้าจอรถ Android Auto แบบไร้สาย แผนที่ ปุ่มควบคุม และความสามารถส่วนใหญ่ของแอปนี้เป็นผลงานของเขาและชุมชน open-cfmoto ที่เขารวบรวมขึ้นมา ถ้าแอปนี้มีประโยชน์กับคุณ ช่วยสนับสนุนเขาด้วย</string>
+    <string name="rs_thanks_kofi">สนับสนุน Alexandru (Ko-fi)</string>
+    <string name="rs_thanks_github">OpenCfMoto บน GitHub</string>
+    <string name="rs_thanks_discord">Discord ของ OpenCfMoto</string>
+</resources>

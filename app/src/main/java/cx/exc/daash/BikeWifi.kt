@@ -296,7 +296,7 @@ object BikeWifi {
             if (ConnectionState.phase != Phase.WAITING_FOR_BIKE) {
                 // Before the first join nothing was lost: it is still connecting, and any advice stays up.
                 if (!firstDelivered) ConnectionState.set(Phase.JOINING_WIFI, ConnectionState.detail)
-                else ConnectionState.set(Phase.RECONNECTING, "Waiting for the bike's Wi‑Fi")
+                else ConnectionState.set(Phase.RECONNECTING, str(R.string.conn_waiting_wifi))
             }
             registerCallback()
         }, delay)

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pke_menu">แรงดันแบตรถ (รหัสกุญแจรีโมต)</string>
+    <string name="pke_code_title">รหัสกุญแจรีโมต (PKE)</string>
+    <string name="pke_code_body">สำหรับรถ Zontes ที่ใช้กุญแจรีโมต (keyless) ใส่รหัส PKE ของรถเพื่อดูแรงดันแบตเตอรี่รถบนแดชบอร์ด ดูรหัสได้ในแอปทางการ Zontes Smart ที่เมนูจัดการรถ\n\nDAASH อ่านได้แค่แรงดันแบต สั่งล็อก ปลดล็อก หรือเปลี่ยนอะไรที่รถไม่ได้ ถ้าไม่ต้องการใช้ ให้เว้นว่างไว้</string>
+    <string name="pke_code_invalid">ใส่รหัส PKE ให้ครบ (ตัวเลขเท่านั้น)</string>
+    <string name="pke_reading">กำลังอ่านแบตรถผ่าน Bluetooth… อยู่ใกล้รถไว้</string>
+    <string name="pke_need_nearby">อนุญาต “อุปกรณ์ใกล้เคียง” ในสิทธิ์ของแอป แล้วลองอีกครั้ง</string>
+    <string name="pke_bt_off">Bluetooth ปิดอยู่ เปิดแล้วลองอีกครั้ง</string>
+    <string name="pke_fail_not_found">หารถไม่เจอ เช็กรหัส ขยับเข้าใกล้รถ ปิดแอป Zontes แล้วลองอีกครั้ง</string>
+    <string name="pke_fail_no_answer">รถตอบกลับมาแต่ไม่ได้บอกแรงดันแบต ช่วยแชร์บันทึกการทำงานให้เราด้วย</string>
+    <string name="pke_last">แบตรถ %1$s V · %2$s</string>
+    <string name="pke_ready">พร้อมแล้ว แรงดันแบตจะขึ้นเมื่อหน้าจอรถแสดงแดชบอร์ดอยู่</string>
+</resources>

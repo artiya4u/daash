@@ -153,7 +153,7 @@ class ControlsActivity : AppCompatActivity() {
         if (on) {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             insetsController.hide(SafeInsets.BARS)
-            Toast.makeText(this, "The screen stays on. Press Back to leave full screen.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, str(R.string.screen_stays_on), Toast.LENGTH_SHORT).show()
         } else {
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             insetsController.show(SafeInsets.BARS)
@@ -177,7 +177,7 @@ class ControlsActivity : AppCompatActivity() {
     private fun key(code: Int) {
         val sink = AaVideoBridge.keySink
         if (sink == null) {
-            Toast.makeText(this, "Connect to the bike first", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, str(R.string.connect_first), Toast.LENGTH_SHORT).show()
         } else {
             sink(code)
         }
@@ -186,7 +186,7 @@ class ControlsActivity : AppCompatActivity() {
     private fun scroll(delta: Int) {
         val sink = AaVideoBridge.scrollSink
         if (sink == null) {
-            Toast.makeText(this, "Connect to the bike first", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, str(R.string.connect_first), Toast.LENGTH_SHORT).show()
         } else {
             sink(delta)
         }

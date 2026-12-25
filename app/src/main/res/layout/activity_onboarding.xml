@@ -56,8 +56,8 @@
 
             <ImageView
                 android:id="@+id/ob_icon"
-                android:layout_width="72dp"
-                android:layout_height="72dp"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
                 android:layout_marginBottom="20dp"
                 android:importantForAccessibility="no" />
 

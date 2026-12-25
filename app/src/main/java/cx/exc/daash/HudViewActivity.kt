@@ -146,7 +146,7 @@ class HudViewActivity : AppCompatActivity() {
         findViewById<View>(R.id.hud_controls).visibility = if (on) View.GONE else View.VISIBLE
         if (on) {
             insetsController.hide(SafeInsets.BARS)
-            Toast.makeText(this, "Press Back to leave full screen", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, str(R.string.leave_full), Toast.LENGTH_SHORT).show()
         } else {
             insetsController.show(SafeInsets.BARS)
         }
@@ -159,7 +159,7 @@ class HudViewActivity : AppCompatActivity() {
             val now = System.currentTimeMillis()
             if (now - noSessionToastAt > 3000) {
                 noSessionToastAt = now
-                Toast.makeText(this, "Connect to the bike first", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, str(R.string.connect_first), Toast.LENGTH_SHORT).show()
             }
             return
         }
@@ -215,7 +215,7 @@ class HudViewActivity : AppCompatActivity() {
     private fun key(code: Int) {
         val sink = AaVideoBridge.keySink
         if (sink == null) {
-            Toast.makeText(this, "Connect to the bike first", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, str(R.string.connect_first), Toast.LENGTH_SHORT).show()
         } else {
             sink(code)
         }
@@ -224,7 +224,7 @@ class HudViewActivity : AppCompatActivity() {
     private fun scroll(delta: Int) {
         val sink = AaVideoBridge.scrollSink
         if (sink == null) {
-            Toast.makeText(this, "Connect to the bike first", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, str(R.string.connect_first), Toast.LENGTH_SHORT).show()
         } else {
             sink(delta)
         }

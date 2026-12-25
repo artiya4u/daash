@@ -59,7 +59,7 @@ class TripMapActivity : AppCompatActivity() {
         val id = intent.getStringExtra(EXTRA_ID)
         val trip = id?.let { TripStore.get(this, it) }
         if (trip == null) {
-            Toast.makeText(this, "Ride not found", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, str(R.string.ride_not_found), Toast.LENGTH_SHORT).show()
             finish()
             return
         }
@@ -134,8 +134,8 @@ class TripMapActivity : AppCompatActivity() {
                 .addAllSpans(drawn.zipWithNext { a, b -> StyleSpan(StrokeStyle.gradientBuilder(scale.color(a), scale.color(b)).build()) }),
         )
 
-        addMarker(geo.first(), "Start", BitmapDescriptorFactory.HUE_GREEN)
-        if (geo.size > 1) addMarker(geo.last(), "End", BitmapDescriptorFactory.HUE_RED)
+        addMarker(geo.first(), str(R.string.ride_start), BitmapDescriptorFactory.HUE_GREEN)
+        if (geo.size > 1) addMarker(geo.last(), str(R.string.ride_end), BitmapDescriptorFactory.HUE_RED)
         frame(geo)
     }
 

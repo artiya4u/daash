@@ -2,7 +2,7 @@
 
 The app follows the **phone language** (and Android 13+ *Settings → Apps → DAASH → Language*).
 
-It comes in four languages:
+It comes in five languages:
 
 | Folder | Language |
 |--------|----------|
@@ -10,6 +10,7 @@ It comes in four languages:
 | `values-it/` | Italiano |
 | `values-es/` | Español |
 | `values-ca/` | Català |
+| `values-th/` | ไทย |
 
 ## How to improve a translation
 

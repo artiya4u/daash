@@ -63,7 +63,7 @@ object LogShare {
                 }
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            activity.startActivity(Intent.createChooser(send, "Share log").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+            activity.startActivity(Intent.createChooser(send, str(R.string.log_share)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
             LogBus.log("log saved: ${file.absolutePath} (${file.length()} bytes)")
         } catch (e: Exception) {
             LogBus.log("share failed: $e")

@@ -45,7 +45,7 @@ object QuickDestinations {
         )) {
             val set = SavedPlaces.isSet(activity, slot)
             // The same places as the handlebar buttons', where they can have another name.
-            val name = SavedPlaces.name(activity, slot).takeIf { it.isNotBlank() && set } ?: activity.getString(nameRes)
+            val name = if (set) SavedPlaces.label(activity, slot) else activity.getString(nameRes)
             fun change() = if (PickPlaceActivity.available(activity)) PickPlaceActivity.start(activity, slot, name) else editPlace(activity, slot, name) { again() }
             if (set) tile(icon, name, about(activity, slot), ::change) { navigate(SavedPlaces.destination(activity, slot), name) }
             else tile(icon, name, activity.getString(R.string.dest_add)) { change() }

@@ -54,7 +54,7 @@ class QrScanActivity : AppCompatActivity() {
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) startCamera() else {
-            Toast.makeText(this, "Allow the camera to scan the QR code", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, str(R.string.qr_allow_camera), Toast.LENGTH_LONG).show()
             finish()
         }
     }
@@ -173,11 +173,11 @@ class QrScanActivity : AppCompatActivity() {
                 }
                 .addOnFailureListener {
                     handled.set(false)
-                    Toast.makeText(this, it.message ?: "QR photo failed", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, it.message ?: str(R.string.qr_photo_failed), Toast.LENGTH_LONG).show()
                 }
         } catch (e: Exception) {
             handled.set(false)
-            Toast.makeText(this, e.message ?: "QR photo failed", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, e.message ?: str(R.string.qr_photo_failed), Toast.LENGTH_LONG).show()
         }
     }
 

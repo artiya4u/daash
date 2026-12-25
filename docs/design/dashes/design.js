@@ -180,10 +180,10 @@ globalThis.Dashes = (() => {
   }
 
   const DESIGNS = {
-    terminal: { make: terminal, names: { en: 'Terminal', es: 'Terminal', ca: 'Terminal', it: 'Terminale' } },
-    speed: { make: speed, names: { en: 'Speed', es: 'Velocidad', ca: 'Velocitat', it: 'Velocità' } },
-    route: { make: route, names: { en: 'Route', es: 'Ruta', ca: 'Ruta', it: 'Percorso' } },
-    tour: { make: tour, names: { en: 'Tour', es: 'Viaje', ca: 'Viatge', it: 'Viaggio' } },
+    terminal: { make: terminal, names: { en: 'Terminal', es: 'Terminal', ca: 'Terminal', it: 'Terminale', th: 'เทอร์มินัล' } },
+    speed: { make: speed, names: { en: 'Speed', es: 'Velocidad', ca: 'Velocitat', it: 'Velocità', th: 'ความเร็ว' } },
+    route: { make: route, names: { en: 'Route', es: 'Ruta', ca: 'Ruta', it: 'Percorso', th: 'เส้นทาง' } },
+    tour: { make: tour, names: { en: 'Tour', es: 'Viaje', ca: 'Viatge', it: 'Viaggio', th: 'ออกทริป' } },
   };
 
   // ── build, open, draw ───────────────────────────────────────────────────────────────────────────

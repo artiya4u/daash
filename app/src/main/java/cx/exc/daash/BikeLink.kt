@@ -124,7 +124,7 @@ object BikeLink {
             p.start(bikeNetwork, gatewayOverride = p2pGatewayIp, bindIpOverride = p2pBindIp)
         } catch (e: Exception) {
             LogBus.log("prober start failed: $e")
-            ConnectionState.set(Phase.ERROR, "Couldn't start the connection. Tap Connect to try again")
+            ConnectionState.set(Phase.ERROR, str(R.string.conn_start_failed))
         }
     }
 
@@ -161,14 +161,14 @@ object BikeLink {
             // error, keep waiting. Only a later drop without video is worth telling the rider.
             val sinceStart = android.os.SystemClock.elapsedRealtime() - connectStartedAt
             if (connectStartedAt > 0 && sinceStart < 45_000L) {
-                ConnectionState.set(Phase.STARTING_AA, "Waiting for Android Auto")
+                ConnectionState.set(Phase.STARTING_AA, str(R.string.conn_waiting_aa))
             } else {
-                ConnectionState.set(Phase.ERROR, "Android Auto isn't sending the picture. Tap Connect")
+                ConnectionState.set(Phase.ERROR, str(R.string.conn_no_picture))
             }
             return
         }
         LogBus.log("→ restarting bike link on re-acquired Wi-Fi")
-        ConnectionState.set(Phase.PXC_CONNECTING, "Reconnecting")
+        ConnectionState.set(Phase.PXC_CONNECTING, str(R.string.conn_again))
         try { p.stop() } catch (_: Exception) {}
         bikeNetwork = network
         networkReady = true
@@ -178,7 +178,7 @@ object BikeLink {
             p.start(network)
         } catch (e: Exception) {
             LogBus.log("prober restart failed: $e")
-            ConnectionState.set(Phase.ERROR, "Couldn't reconnect. Tap Connect to try again")
+            ConnectionState.set(Phase.ERROR, str(R.string.conn_again_failed))
         }
     }
 }

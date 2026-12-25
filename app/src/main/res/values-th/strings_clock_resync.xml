@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="setup_clock_resync">ตั้งนาฬิกาหน้าจอรถใหม่ (Zontes)</string>
+    <string name="setup_clock_resync_desc">ตัดแล้วเชื่อมต่อใหม่ในไม่กี่วินาที เพื่อให้หน้าจอรถรับเวลาอีกครั้ง “เมื่อเวลาเพี้ยน” จะทำเฉพาะตอนที่นาฬิกาดูไม่ตรง สูงสุด 3 ครั้ง “ทุกครั้งที่เปิดรถ” จะทำหนึ่งครั้งเมื่อเชื่อมต่อครั้งแรกหลังเปิดสวิตช์รถ ใช้ได้กับหน้าจอ Zontes เท่านั้น</string>
+    <string name="setup_clock_resync_smart">เมื่อเวลาเพี้ยน</string>
+    <string name="setup_clock_resync_once">ทุกครั้งที่เปิดรถ</string>
+    <string name="clock_resyncing">กำลังตั้งนาฬิกาหน้าจอรถ</string>
+</resources>

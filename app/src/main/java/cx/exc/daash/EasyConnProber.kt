@@ -219,7 +219,7 @@ class EasyConnProber(
             if (BikeWifi.isVpnBindBlocked(context, bindErr)) {
                 log("!! VPN kill-switch is blocking bike Wi-Fi (EPERM on Network.bindSocket). " +
                     "Disable Always-on VPN → 'Block connections without VPN', allow LAN, or turn the VPN off.")
-                ConnectionState.set(Phase.ERROR, "Your VPN (kill-switch) is blocking the bike's Wi‑Fi")
+                ConnectionState.set(Phase.ERROR, str(R.string.conn_vpn))
                 stop()
                 return
             }
@@ -252,7 +252,7 @@ class EasyConnProber(
         if (bindConflict) {
             log("!! link ports are held by another app (usually the official CFMoto/EasyConnect app). " +
                 "Close it (force-stop) and reconnect — DAASH needs ports ${LISTEN_PORTS.toList()}.")
-            ConnectionState.set(Phase.ERROR, "Close the official CFMoto app, then connect again")
+            ConnectionState.set(Phase.ERROR, str(R.string.conn_close_official))
             stop()
             return
         }
@@ -402,7 +402,7 @@ class EasyConnProber(
             val bindErr = BikeWifi.testBikeSocketBind(context)
             if (BikeWifi.isVpnBindBlocked(context, bindErr)) {
                 log("!! VPN kill-switch blocked bike bind after probe failure: ${bindErr?.message}")
-                ConnectionState.set(Phase.ERROR, "Your VPN (kill-switch) is blocking the bike's Wi‑Fi")
+                ConnectionState.set(Phase.ERROR, str(R.string.conn_vpn))
             } else if (BikeWifi.isVpnActive(context)) {
                 log("!! probe never reached the bike; an internet VPN is also active " +
                     "(${BikeWifi.vpnNetworksSummary(context)}). If this keeps happening, turn the VPN " +
@@ -501,7 +501,7 @@ class EasyConnProber(
                 if (everConnected) {
                     log("!! ignoring VPN bind blip — bike already linked this session; will retry")
                 } else {
-                    ConnectionState.set(Phase.ERROR, "Your VPN (kill-switch) is blocking the bike's Wi‑Fi")
+                    ConnectionState.set(Phase.ERROR, str(R.string.conn_vpn))
                     return
                 }
             } catch (e: Exception) {
@@ -614,16 +614,16 @@ class EasyConnProber(
         }
         if (emptySessions >= MAX_EMPTY_SESSIONS) {
             log("[reconnect] dash hung up $emptySessions times without getting a single frame — no video source (Android Auto not running?). Stopping the re-probe loop.")
-            ConnectionState.set(Phase.ERROR, "Android Auto isn't sending the picture. Tap Connect")
+            ConnectionState.set(Phase.ERROR, str(R.string.conn_no_picture))
             return
         }
         if (reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
             log("[reconnect] gave up after $reconnectAttempts attempts — tap Connect to retry")
-            ConnectionState.set(Phase.ERROR, "Lost the connection to the bike")
+            ConnectionState.set(Phase.ERROR, str(R.string.conn_lost))
             return
         }
         reprobing = true
-        if (controlOnlySessions == 0) ConnectionState.set(Phase.RECONNECTING, "Attempt ${reconnectAttempts + 1}")
+        if (controlOnlySessions == 0) ConnectionState.set(Phase.RECONNECTING, str(R.string.conn_attempt, reconnectAttempts + 1))
         thread(name = "ec-reprobe", isDaemon = true) {
             try {
                 while (running && liveConns.get() == 0 && reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {

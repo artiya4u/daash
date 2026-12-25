@@ -244,7 +244,7 @@ class OnboardingActivity : AppCompatActivity() {
     // ── what each page is made of
 
     private fun header(@DrawableRes icon: Int, @StringRes title: Int, @StringRes body: Int) {
-        val pad = (20 * resources.displayMetrics.density).toInt()
+        val pad = (14 * resources.displayMetrics.density).toInt()
         findViewById<ImageView>(R.id.ob_icon).apply {
             setImageResource(icon)
             imageTintList = ColorStateList.valueOf(getColor(R.color.accent))
@@ -272,7 +272,7 @@ class OnboardingActivity : AppCompatActivity() {
     private fun row(@DrawableRes icon: Int, @StringRes title: Int, @StringRes sub: Int) = row(icon, getString(title), getString(sub))
 
     private fun step(number: Int, @StringRes title: Int, @StringRes sub: Int, done: Boolean = false) =
-        row(0, getString(title), getString(sub), done, number)
+        row(0, AaMenu.text(this, title), AaMenu.text(this, sub), done, number)
 
     private fun note(@StringRes text: Int) = findViewById<TextView>(R.id.ob_note).run {
         setText(text)

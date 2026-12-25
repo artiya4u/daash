@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- The three parts of the app: what the bike's screen shows, the ride itself, and the settings. -->
-<menu xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:id="@+id/tab_dash_item" android:icon="@drawable/ic_monitor" android:title="@string/tab_dash" />
-    <item android:id="@+id/tab_ride_item" android:icon="@drawable/ic_navigation" android:title="@string/tab_ride" />
-    <item android:id="@+id/tab_settings_item" android:icon="@drawable/ic_settings" android:title="@string/tab_settings" />
-</menu>

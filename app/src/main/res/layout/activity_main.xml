@@ -155,10 +155,10 @@
                                     android:textStyle="bold" />
 
                                 <TextView
+                                    android:id="@+id/hus_text"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="4dp"
-                                    android:text="@string/hus_body"
                                     android:textColor="@color/text_secondary"
                                     android:textSize="13sp" />
 
@@ -299,9 +299,15 @@
             android:visibility="gone" />
     </FrameLayout>
 
-    <com.google.android.material.bottomnavigation.BottomNavigationView
+    <!-- The tabs: a floating bar, with the open one as a solid block (MainActivity.setupTabs). -->
+    <LinearLayout
         android:id="@+id/tabs"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/surface" />
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/bg_tabs"
+        android:orientation="horizontal"
+        android:padding="6dp" />
 </LinearLayout>

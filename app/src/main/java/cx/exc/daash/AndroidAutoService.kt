@@ -218,11 +218,11 @@ class AndroidAutoService : Service() {
         if (aaParked) return
         aaParked = true
         LogBus.log("[AA] bike Wi-Fi gone > ${GRACE_MS / 1000}s — parking Android Auto to save battery; watching for the bike")
-        ConnectionState.set(Phase.WAITING_FOR_BIKE, "It carries on when the bike is back")
+        ConnectionState.set(Phase.WAITING_FOR_BIKE, str(R.string.conn_carries_on))
         tearDownAaKeepService()
         updateNotification(
-            "Waiting for bike",
-            "Projection paused to save battery — resumes when the bike is back",
+            str(R.string.notif_waiting_bike),
+            str(R.string.notif_paused),
         )
     }
 
@@ -275,7 +275,7 @@ class AndroidAutoService : Service() {
         if (!isRunning || resumeSteadyReached) return
         aaParked = true
         LogBus.log("[AA] background AA relaunch blocked — parking + prompting tap-to-resume")
-        ConnectionState.set(Phase.WAITING_FOR_BIKE, "Tap to carry on")
+        ConnectionState.set(Phase.WAITING_FOR_BIKE, str(R.string.conn_tap_carry_on))
         tearDownAaKeepService()
         postResumeFallbackNotification()
     }
@@ -370,7 +370,7 @@ class AndroidAutoService : Service() {
     private fun postResumeFallbackNotification() {
         LogBus.log("[AA] auto-resume couldn't relaunch Android Auto in the background — prompting to tap")
         val hint = if (!SetupHelper.canAutoResume(this))
-            "Tap to resume — or enable “Display over other apps” in Setup for hands-free resume"
+            str(R.string.notif_resume_overlay)
         else
             getString(R.string.notif_tap_resume)
         updateNotification(getString(R.string.notif_bike_reconnected), hint, resume = true)

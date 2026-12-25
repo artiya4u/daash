@@ -48,10 +48,9 @@ data class Trip(
 
     companion object {
         /** "1 h 05 min" */
-        fun duration(ms: Long): String {
-            val min = ms / 60_000
-            return if (min < 60) "$min min" else String.format(Locale.US, "%d h %02d min", min / 60, min % 60)
-        }
+        fun duration(ms: Long): String = hoursAndMinutes(ms).let { (h, min) -> if (h == 0) str(R.string.time_min, min) else str(R.string.time_h_min, h, min) }
+
+        internal fun hoursAndMinutes(ms: Long): Pair<Int, Int> = (ms / 60_000).toInt().let { it / 60 to it % 60 }
 
         private val DAY_FMT = SimpleDateFormat("EEE d MMM", Locale.getDefault())
         private val MONTH_FMT = SimpleDateFormat("LLLL yyyy", Locale.getDefault())

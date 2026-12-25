@@ -14,9 +14,24 @@ import android.content.Context
 object SavedPlaces {
     const val COUNT = 3
     private const val PREF = "saved_places"
+    private val LANGUAGES = listOf("en", "es", "ca", "it", "th")
 
     fun name(context: Context, slot: Int): String =
         prefs(context).getString("name$slot", "") ?: ""
+
+    /** What to call it: the rider's own name for it, or else [usual]. */
+    fun label(context: Context, slot: Int): String = ownName(context, slot).ifEmpty { usual(context, slot) }
+
+    /** Home, Work or just a place, in the language the app is in now. */
+    fun usual(context: Context, slot: Int): String = context.getString(usualRes(slot))
+    private fun usualRes(slot: Int) = when (slot) { 0 -> R.string.dest_home; 1 -> R.string.dest_work; else -> R.string.pick_place }
+
+    /** Empty if the rider hasn't named it. Older versions saved the word "Home" itself, in the language of that moment. */
+    fun ownName(context: Context, slot: Int): String =
+        name(context, slot).takeUnless { n -> LANGUAGES.any { n.equals(context.inLanguage(it).getString(usualRes(slot)), ignoreCase = true) } }.orEmpty()
+
+    private fun Context.inLanguage(tag: String) =
+        createConfigurationContext(android.content.res.Configuration().apply { setLocale(java.util.Locale.forLanguageTag(tag)) })
 
     fun query(context: Context, slot: Int): String =
         prefs(context).getString("query$slot", "") ?: ""
@@ -42,9 +57,8 @@ object SavedPlaces {
 
     /** How this slot reads in the action picker — its own name once there is one. */
     fun actionLabel(context: Context, slot: Int): String {
-        if (!isSet(context, slot)) return "Navigate to saved place ${slot + 1} (not set yet)"
-        val n = name(context, slot)
-        return "Navigate: ${n.ifBlank { query(context, slot) }}"
+        if (!isSet(context, slot)) return str(R.string.act_place_unset, slot + 1)
+        return str(R.string.act_place_named, label(context, slot))
     }
 
     private fun prefs(context: Context) =

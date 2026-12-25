@@ -9,6 +9,7 @@ import android.app.Application
 class OpenCfMotoApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        stringsFrom = this
         try {
             LogBus.includeSecrets = AppSettings.includeSecretsInLogs(this)
         } catch (_: Exception) {

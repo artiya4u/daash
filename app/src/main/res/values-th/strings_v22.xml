@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_channel">กำลังรอรถ</string>
+    <string name="watch_title">กำลังรอ %1$s</string>
+    <string name="watch_text">จะเชื่อมต่อเมื่อเปิดสวิตช์รถ ใช้แบตน้อยมาก</string>
+    <string name="watch_stop">หยุดรอ</string>
+    <string name="watch_setting">คอยหารถต่อไป</string>
+    <string name="watch_setting_desc">ถ้าไม่เจอรถเกิน 20 นาที แอปจะยังคอยเช็กเป็นระยะโดยใช้แบตน้อยมาก และเชื่อมต่อเมื่อคุณเปิดสวิตช์รถ</string>
+    <string name="qr_camera_failed">เปิดกล้องบนมือถือเครื่องนี้ไม่ได้ ถ่ายรูปคิวอาร์โค้ดบนหน้าจอรถ แล้วใช้ “สแกนคิวอาร์โค้ดจากรูป”</string>
+    <string name="home_settings_short">ตั้งค่า</string>
+    <string name="home_parked_sub">จอดไว้ %1$s</string>
+    <string name="help_view_logs">ดูบันทึกการทำงาน</string>
+    <string name="help_about">เกี่ยวกับและเครดิต</string>
+    <string name="help_check_update">ตรวจหาอัปเดต</string>
+    <string name="bt_trigger_wifi_off_title">%1$s เปิดอยู่ แต่ Wi‑Fi ของมือถือปิดอยู่</string>
+    <string name="bt_trigger_wifi_off_text">แตะเพื่อเปิด Wi‑Fi แล้ว DAASH จะเชื่อมต่อเอง</string>
+    <string name="dest_home">บ้าน</string>
+    <string name="dest_work">ที่ทำงาน</string>
+    <string name="dest_address_hint">ที่อยู่หรือสถานที่ (พิมพ์แบบเดียวกับใน Maps)</string>
+    <string name="dest_set_title">ตั้งตำแหน่ง%1$s</string>
+    <string name="dest_save">บันทึก</string>
+    <string name="dest_clear">ลบ</string>
+</resources>

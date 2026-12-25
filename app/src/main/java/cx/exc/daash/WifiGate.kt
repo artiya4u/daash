@@ -151,8 +151,8 @@ object WifiGate {
             )
             val n = Notification.Builder(app, CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.ic_dialog_alert)
-                .setContentTitle("Turn on Wi‑Fi")
-                .setContentText("The app can’t reach the bike. Tap to open the Wi‑Fi settings.")
+                .setContentTitle(str(R.string.notif_wifi))
+                .setContentText(str(R.string.notif_wifi_about))
                 .setContentIntent(pi)
                 .setAutoCancel(true)
                 .setOnlyAlertOnce(true)
@@ -170,10 +170,10 @@ object WifiGate {
         nm.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ID,
-                "Wi‑Fi required",
+                str(R.string.notif_wifi_channel),
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply {
-                description = "Alerts when phone Wi‑Fi is off during Connect"
+                description = str(R.string.notif_wifi_channel_about)
             }
         )
     }

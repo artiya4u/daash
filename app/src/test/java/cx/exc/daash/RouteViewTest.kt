@@ -22,6 +22,6 @@ class RouteViewTest {
     }
 
     @Test fun time() {
-        assertEquals("5 min", Trip.duration(5 * 60_000L)); assertEquals("1 h 05 min", Trip.duration(65 * 60_000L)); assertEquals("0 min", Trip.duration(20_000))
+        assertEquals(0 to 5, Trip.hoursAndMinutes(5 * 60_000L)); assertEquals(1 to 5, Trip.hoursAndMinutes(65 * 60_000L)); assertEquals(0 to 0, Trip.hoursAndMinutes(20_000))
     }
 }

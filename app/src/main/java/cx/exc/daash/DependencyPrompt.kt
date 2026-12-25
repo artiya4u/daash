@@ -48,7 +48,7 @@ object DependencyPrompt {
                 Issue(
                     id = "aa",
                     title = "Google Android Auto",
-                    detail = "Shows Google Maps and your music on the dash. Install it from the Play Store.",
+                    detail = str(R.string.need_aa_about),
                     required = true,
                     action = Action.INSTALL_ANDROID_AUTO,
                 ),
@@ -59,7 +59,7 @@ object DependencyPrompt {
                 Issue(
                     id = "gms",
                     title = "Google Play services",
-                    detail = "Android Auto needs them. Install or update them from the Play Store.",
+                    detail = str(R.string.need_play_about),
                     required = true,
                     action = Action.INSTALL_PLAY_SERVICES,
                 ),
@@ -74,8 +74,8 @@ object DependencyPrompt {
             add(
                 Issue(
                     id = "perms",
-                    title = "App permissions",
-                    detail = "Still needed: ${missing.joinToString(", ") { permLabel(it) }}.",
+                    title = str(R.string.need_permissions),
+                    detail = str(R.string.need_still, missing.joinToString(", ") { permLabel(it) }),
                     required = true,
                     action = Action.GRANT_PERMISSIONS,
                 ),
@@ -86,8 +86,8 @@ object DependencyPrompt {
             add(
                 Issue(
                     id = "wifi",
-                    title = "Your phone's Wi‑Fi is off",
-                    detail = "The app connects to the bike over Wi‑Fi. Turn it on first.",
+                    title = str(R.string.need_wifi),
+                    detail = str(R.string.need_wifi_about),
                     required = false,
                     action = Action.ENABLE_WIFI,
                 ),
@@ -99,8 +99,8 @@ object DependencyPrompt {
             add(
                 Issue(
                     id = "mic",
-                    title = "Microphone (optional)",
-                    detail = "For voice commands. You can allow it later.",
+                    title = str(R.string.need_mic),
+                    detail = str(R.string.need_mic_about),
                     required = false,
                     action = Action.GRANT_PERMISSIONS,
                 ),
@@ -110,8 +110,8 @@ object DependencyPrompt {
             add(
                 Issue(
                     id = "overlay",
-                    title = "Display over other apps (optional)",
-                    detail = "Lets the app bring Android Auto back after a long stop by itself.",
+                    title = str(R.string.need_overlay),
+                    detail = str(R.string.need_overlay_about),
                     required = false,
                     action = Action.OPEN_OVERLAY,
                 ),
@@ -153,13 +153,13 @@ object DependencyPrompt {
             emptyList()
         }
         val body = buildString {
-            append("Before you can connect to the bike, this phone needs:\n")
+            append(str(R.string.need_before)).append("\n")
             for (issue in required) {
                 append("\n• ").append(issue.title)
                 append("\n  ").append(issue.detail)
             }
             if (optional.isNotEmpty()) {
-                append("\n\nRecommended:")
+                append("\n\n").append(str(R.string.need_recommended))
                 for (issue in optional) {
                     append("\n• ").append(issue.title)
                     append("\n  ").append(issue.detail)
@@ -168,22 +168,22 @@ object DependencyPrompt {
         }
         val primary = required.firstOrNull() ?: optional.firstOrNull()
         val positiveLabel = when (primary?.action) {
-            Action.INSTALL_ANDROID_AUTO -> "Install Android Auto"
-            Action.INSTALL_PLAY_SERVICES -> "Install Play services"
-            Action.GRANT_PERMISSIONS -> "Grant permissions"
-            Action.ENABLE_WIFI -> "Wi‑Fi settings"
-            Action.OPEN_OVERLAY -> "Open settings"
-            Action.OPEN_SETUP, null -> "Open Settings"
+            Action.INSTALL_ANDROID_AUTO -> str(R.string.need_install_aa)
+            Action.INSTALL_PLAY_SERVICES -> str(R.string.need_install_play)
+            Action.GRANT_PERMISSIONS -> str(R.string.need_grant)
+            Action.ENABLE_WIFI -> str(R.string.need_wifi_settings)
+            Action.OPEN_OVERLAY -> str(R.string.open_settings)
+            Action.OPEN_SETUP, null -> str(R.string.open_settings)
         }
         try {
             MaterialAlertDialogBuilder(activity)
-                .setTitle("Almost ready")
+                .setTitle(str(R.string.almost_ready))
                 .setMessage(body)
                 .setPositiveButton(positiveLabel) { _, _ ->
                     primary?.let { fix(activity, it) } ?: MainActivity.open(activity, MainActivity.Tab.SETTINGS)
                 }
                 .setNeutralButton(R.string.setup_guide) { _, _ -> OnboardingActivity.start(activity, again = true) }
-                .setNegativeButton("Later", null)
+                .setNegativeButton(str(R.string.later), null)
                 .show()
         } catch (e: Exception) {
             LogBus.log("[deps] dialog failed: $e")
@@ -217,10 +217,10 @@ object DependencyPrompt {
     }
 
     private fun permLabel(perm: String): String = when (perm) {
-        Manifest.permission.CAMERA -> "Camera (to scan the QR code)"
-        Manifest.permission.ACCESS_FINE_LOCATION -> "Location (to join the bike's Wi‑Fi)"
-        Manifest.permission.POST_NOTIFICATIONS -> "Notifications"
-        Manifest.permission.RECORD_AUDIO -> "Microphone"
+        Manifest.permission.CAMERA -> str(R.string.perm_camera)
+        Manifest.permission.ACCESS_FINE_LOCATION -> str(R.string.perm_location)
+        Manifest.permission.POST_NOTIFICATIONS -> str(R.string.perm_notifications)
+        Manifest.permission.RECORD_AUDIO -> str(R.string.perm_mic)
         else -> perm.substringAfterLast('.')
     }
 
@@ -237,7 +237,7 @@ object DependencyPrompt {
                     ),
                 )
             } catch (_: Exception) {
-                Toast.makeText(activity, "Couldn't open the Play Store", Toast.LENGTH_SHORT).show()
+                Toast.makeText(activity, str(R.string.play_failed), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -251,7 +251,7 @@ object DependencyPrompt {
                 ),
             )
         } catch (_: Exception) {
-            Toast.makeText(activity, "Couldn't open the app's settings", Toast.LENGTH_SHORT).show()
+            Toast.makeText(activity, str(R.string.app_settings_failed), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -267,7 +267,7 @@ object DependencyPrompt {
             try {
                 activity.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
             } catch (_: Exception) {
-                Toast.makeText(activity, "Couldn't open that setting", Toast.LENGTH_SHORT).show()
+                Toast.makeText(activity, str(R.string.setting_failed), Toast.LENGTH_SHORT).show()
             }
         }
     }

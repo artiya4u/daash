@@ -4,7 +4,8 @@
 package cx.exc.daash
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.bottomnavigation.BottomNavigationView
+import androidx.annotation.StringRes
+import androidx.annotation.DrawableRes
 import androidx.lifecycle.Lifecycle
 import android.widget.LinearLayout
 import android.Manifest
@@ -255,11 +256,11 @@ class MainActivity : AppCompatActivity() {
                 // Still no AA after retries — stop thrashing (bike SoftAP may already be up).
                 log("[AA] Android Auto never attached — stopping silent retry")
                 val detail = if (AaVideoBridge.husWedged) {
-                    getString(R.string.conn_detail_hus_wedged)
+                    AaMenu.text(this, R.string.conn_detail_hus_wedged)
                 } else if (AaVideoBridge.aaSessionSeen) {
                     getString(R.string.conn_detail_aa_dropped)
                 } else {
-                    getString(R.string.conn_detail_aa_not_started)
+                    AaMenu.text(this, R.string.conn_detail_aa_not_started)
                 }
                 ConnectionState.set(Phase.ERROR, detail)
             }, 18_000)
@@ -567,11 +568,11 @@ class MainActivity : AppCompatActivity() {
             MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.main_crash_title)
                 .setMessage(
-                    "The log was saved. Share it so the problem can be found and fixed.",
+                    str(R.string.crash_about),
                 )
-                .setPositiveButton("Share logs") { _, _ -> LogShare.share(this) }
-                .setNegativeButton("Later") { _, _ -> }
-                .setNeutralButton("Delete report") { _, _ -> CrashGuard.clearCrash(this) }
+                .setPositiveButton(str(R.string.crash_share)) { _, _ -> LogShare.share(this) }
+                .setNegativeButton(str(R.string.later)) { _, _ -> }
+                .setNeutralButton(str(R.string.crash_delete)) { _, _ -> CrashGuard.clearCrash(this) }
                 .show()
         } catch (e: Exception) {
             log("crash recovery UI failed: $e")
@@ -604,12 +605,9 @@ class MainActivity : AppCompatActivity() {
                         MaterialAlertDialogBuilder(this@MainActivity)
                             .setTitle(R.string.main_mirror_ready_title)
                             .setMessage(
-                                "Entire screen: best for riding. The dash shows whatever the phone shows.\n\n" +
-                                    "Single app: keep that app open on the phone, or the dash stops updating.\n\n" +
-                                    "Touching the dash doesn't control the phone. When you continue, DAASH " +
-                                    "connects and moves to the background.",
+                                str(R.string.mirror_about),
                             )
-                            .setPositiveButton("Continue") { _, _ -> startMirrorLink() }
+                            .setPositiveButton(str(R.string.continue_)) { _, _ -> startMirrorLink() }
                             .setCancelable(false)
                             .show()
                     } catch (e: Exception) {
@@ -978,7 +976,7 @@ class MainActivity : AppCompatActivity() {
 
     /** AA 17.4 HUS banner — the head unit server isn't running. */
     private fun isHusConnectNoise(detail: String): Boolean {
-        if (detail == getString(R.string.conn_detail_aa_not_started)) return true
+        if (detail == AaMenu.text(this, R.string.conn_detail_aa_not_started)) return true
         val d = detail.lowercase()
         return d.contains("head unit server") || d.contains("start head unit")
     }
@@ -995,6 +993,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun checkHeadUnitServer() {
         val banner = findViewById<View?>(R.id.hus_banner) ?: return
+        findViewById<TextView>(R.id.hus_text).text = AaMenu.text(this, R.string.hus_body)
         if (!HeadUnitServer.androidAutoInstalled(this)) return
         Thread({
             val running = HeadUnitServer.probe(this)
@@ -1129,9 +1128,9 @@ class MainActivity : AppCompatActivity() {
         // server (stopped, or hung after the last session). Put the shortcut right under the error
         // instead of waiting for the 15 s probe, which can't see the hung case at all.
         val aaFailed = phase == Phase.ERROR && (
-            ConnectionState.detail == getString(R.string.conn_detail_aa_not_started) ||
+            ConnectionState.detail == AaMenu.text(this, R.string.conn_detail_aa_not_started) ||
                 ConnectionState.detail == getString(R.string.conn_detail_aa_dropped) ||
-                ConnectionState.detail == getString(R.string.conn_detail_hus_wedged) ||
+                ConnectionState.detail == AaMenu.text(this, R.string.conn_detail_hus_wedged) ||
                 isHusConnectNoise(ConnectionState.detail))
         findViewById<View?>(R.id.hus_banner)?.let { banner ->
             if (aaFailed) {
@@ -1172,24 +1171,22 @@ class MainActivity : AppCompatActivity() {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.main_rival_title)
             .setMessage(
-                "The official CFMoto / EasyConnect app is using the connection, so the dash stays blank.\n\n" +
-                    "\"Close and retry\" tries to close it for you. If the dash is still blank, open " +
-                    "\"App settings\" and tap Force stop."
+                str(R.string.rival_about)
             )
-            .setPositiveButton("Close and retry") { _, _ ->
+            .setPositiveButton(str(R.string.rival_close)) { _, _ ->
                 val killed = RivalClient.closeBestEffort(this)
                 log(if (killed) "→ asked Android to close the official CFMoto app; retrying…"
                     else "→ couldn't auto-close the official CFMoto app — open its settings to Force stop.")
                 connectBtn.postDelayed({ reconnectSavedBike() }, 1500)
             }
-            .setNeutralButton("App settings") { _, _ ->
+            .setNeutralButton(str(R.string.app_settings)) { _, _ ->
                 if (!RivalClient.openAppInfo(this)) {
                     Toast.makeText(this, R.string.main_settings_failed, Toast.LENGTH_SHORT).show()
                 }
             }
-            .setNegativeButton("Not now", null)
+            .setNegativeButton(str(R.string.not_now), null)
             .setCancelable(true)
-            .apply { if (!installed) setMessage("Another app is using the connection to the bike. Close any other CFMoto or EasyConnect app and connect again.") }
+            .apply { if (!installed) setMessage(str(R.string.rival_unknown)) }
             .show()
     }
 
@@ -1199,25 +1196,22 @@ class MainActivity : AppCompatActivity() {
      */
     private fun promptVpnKillSwitch() {
         MaterialAlertDialogBuilder(this)
-            .setTitle("VPN is blocking the bike")
+            .setTitle(str(R.string.vpn_title))
             .setMessage(
-                "Your VPN is blocking the bike's Wi‑Fi. Do one of these and tap Connect again:\n\n" +
-                    "• Turn the VPN off for this ride\n" +
-                    "• In the VPN settings, turn off \"Block connections without VPN\"\n" +
-                    "• In the VPN app, allow access to the local network"
+                str(R.string.vpn_about)
             )
-            .setPositiveButton("VPN settings") { _, _ ->
+            .setPositiveButton(str(R.string.vpn_settings)) { _, _ ->
                 try {
                     startActivity(Intent("android.net.vpn.SETTINGS"))
                 } catch (_: Exception) {
                     try {
                         startActivity(Intent(android.provider.Settings.ACTION_SETTINGS))
                     } catch (_: Exception) {
-                        Toast.makeText(this, "Look for VPN in Android's network settings", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, str(R.string.vpn_look), Toast.LENGTH_LONG).show()
                     }
                 }
             }
-            .setNegativeButton("Not now", null)
+            .setNegativeButton(str(R.string.not_now), null)
             .setCancelable(true)
             .show()
     }
@@ -1393,7 +1387,7 @@ class MainActivity : AppCompatActivity() {
                     hotspotHandOff(bind, peer, gateOnAaSteady)
                 } catch (e: Exception) {
                     LogBus.log("[HOTSPOT] direct hand-off failed: $e")
-                    runOnUiThread { ConnectionState.set(Phase.ERROR, "Couldn't connect through the hotspot. Try again") }
+                    runOnUiThread { ConnectionState.set(Phase.ERROR, str(R.string.hotspot_failed)) }
                 }
             }, "phone-hotspot-direct").apply { isDaemon = true }.start()
             return
@@ -1476,7 +1470,7 @@ class MainActivity : AppCompatActivity() {
             } catch (e: Exception) {
                 LogBus.log("[HOTSPOT] failed: $e")
                 runOnUiThread {
-                    ConnectionState.set(Phase.ERROR, "Couldn't find the bike on your hotspot. Try again")
+                    ConnectionState.set(Phase.ERROR, str(R.string.hotspot_not_found))
                 }
             }
         }, "phone-hotspot-scan").apply { isDaemon = true }.start()
@@ -1598,7 +1592,7 @@ class MainActivity : AppCompatActivity() {
                     }
                     if (seen.isEmpty()) LogBus.log("[P2P] no network from the dash in the scan cache (name '${qr.name ?: qr.ssid}', address ${qr.mac})")
                     LogBus.log("P2P join failed: $reason — no SoftAP credentials to fall back to")
-                    ConnectionState.set(Phase.ERROR, "Couldn't connect over Wi‑Fi Direct. Try again")
+                    ConnectionState.set(Phase.ERROR, str(R.string.p2p_failed))
                     return@connect
                 }
                 LogBus.log("P2P join failed: $reason — falling back to AP join")
@@ -1725,7 +1719,7 @@ class MainActivity : AppCompatActivity() {
             log("→ Mirror: already mirroring (last frame ${ms}ms ago) — ignore duplicate tap")
             Toast.makeText(
                 this,
-                "Already mirroring. Wait for the dash, or tap Stop first",
+                str(R.string.mirror_already),
                 Toast.LENGTH_SHORT,
             ).show()
             return
@@ -1741,7 +1735,7 @@ class MainActivity : AppCompatActivity() {
             } else {
                 Toast.makeText(
                     this,
-                    "Sharing a single app needs Android 14 or newer, so the whole screen will be shown.",
+                    str(R.string.mirror_whole),
                     Toast.LENGTH_LONG,
                 ).show()
                 mpm.createScreenCaptureIntent()
@@ -1792,12 +1786,12 @@ class MainActivity : AppCompatActivity() {
 
     // ── tabs
 
-    enum class Tab(val item: Int, val container: Int) {
+    enum class Tab(@StringRes val title: Int, @DrawableRes val icon: Int, val container: Int) {
         /** Connect, and what the bike's screen shows. */
-        DASH(R.id.tab_dash_item, R.id.tab_dash),
+        DASH(R.string.tab_dash, R.drawable.ic_monitor, R.id.tab_dash),
         /** Where to, this ride's numbers, the parked bike, saved rides. */
-        RIDE(R.id.tab_ride_item, R.id.tab_ride),
-        SETTINGS(R.id.tab_settings_item, R.id.tab_settings),
+        RIDE(R.string.tab_ride, R.drawable.ic_navigation, R.id.tab_ride),
+        SETTINGS(R.string.tab_settings, R.drawable.ic_settings, R.id.tab_settings),
     }
 
     private var tab = Tab.DASH
@@ -1806,29 +1800,30 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupTabs(saved: Bundle?) {
-        val bar = findViewById<BottomNavigationView>(R.id.tabs)
-        bar.inflateMenu(R.menu.tabs)
-        val colors = android.content.res.ColorStateList(
-            arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-            intArrayOf(getColor(R.color.accent), getColor(R.color.text_secondary)),
-        )
-        bar.itemIconTintList = colors
-        bar.itemTextColor = colors
-        bar.itemActiveIndicatorColor = android.content.res.ColorStateList.valueOf(getColor(R.color.accent_soft))
-        bar.setOnItemSelectedListener { item -> openTab(Tab.entries.first { it.item == item.itemId }); true }
+        val bar = findViewById<LinearLayout>(R.id.tabs)
+        for (t in Tab.entries) {
+            val v = layoutInflater.inflate(R.layout.tab_item, bar, false)
+            v.findViewById<ImageView>(R.id.tab_icon).setImageResource(t.icon)
+            v.findViewById<TextView>(R.id.tab_name).setText(t.title)
+            v.setOnClickListener { if (tab != t) showTab(t) }
+            bar.addView(v)
+        }
+        markTab()
         onBackPressedDispatcher.addCallback(this, backToDash)
         val start = saved?.getInt(STATE_TAB, 0) ?: 0
         if (start != 0) showTab(Tab.entries[start])
     }
 
-    fun showTab(to: Tab) {
-        val bar = findViewById<BottomNavigationView>(R.id.tabs)
-        if (bar.selectedItemId != to.item) bar.selectedItemId = to.item else openTab(to)
+    /** The open one, in the bar. A screen reader says it is selected. */
+    private fun markTab() {
+        val bar = findViewById<LinearLayout>(R.id.tabs)
+        for (t in Tab.entries) bar.getChildAt(t.ordinal).isSelected = t == tab
     }
 
     /** The two fragments are created when first opened, and only run (resumed) while they are on screen. */
-    private fun openTab(to: Tab) {
+    fun showTab(to: Tab) {
         tab = to
+        markTab()
         val change = supportFragmentManager.beginTransaction()
         for (t in Tab.entries) {
             findViewById<View>(t.container).visibility = if (t == to) View.VISIBLE else View.GONE

@@ -64,9 +64,9 @@ object ButtonPresencePrefs {
 
     fun summarize(ctx: Context): String {
         fun label(p: ButtonPresence) = when (p) {
-            ButtonPresence.UNKNOWN -> "untested"
-            ButtonPresence.PRESENT -> "works"
-            ButtonPresence.ABSENT -> "absent"
+            ButtonPresence.UNKNOWN -> str(R.string.presence_untested)
+            ButtonPresence.PRESENT -> str(R.string.presence_works)
+            ButtonPresence.ABSENT -> str(R.string.presence_absent)
         }
         return "▲/▼ ${label(volumeRocker(ctx))} · ◀/▶ ${label(trackKeys(ctx))}"
     }
