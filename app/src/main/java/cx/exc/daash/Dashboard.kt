@@ -111,6 +111,7 @@ object Dashboard {
         shown = false
         stopGps()
         PkeBattery.stopPolling()
+        BikeCluster.stopPolling()
     }
 
     /** The rider stopped or started again: the next connection follows the setting. */
@@ -126,10 +127,12 @@ object Dashboard {
         if (design == null) {
             stopGps()
             PkeBattery.stopPolling()
+            BikeCluster.stopPolling()
             vp.setLiveLayer(null, null)
         } else {
             startGps(app)
             PkeBattery.startPolling(app)
+            BikeCluster.startPolling(app)
             val renderer = Renderer(app, design)
             vp.setLiveLayer({ w, h -> renderer.render(w, h) }, { renderer.signature() })
         }
@@ -215,6 +218,7 @@ object Dashboard {
         val fix = lastFix?.takeIf { SystemClock.elapsedRealtimeNanos() - it.elapsedRealtimeNanos < FIX_FRESH_MS * 1_000_000 }
         val trip = TripLogger.current?.snapshot()?.takeIf { it.recording }
         val volt = PkeBattery.freshVolts()
+        val cluster = BikeCluster.fresh()
         val day = today(ctx, trip)
         val sunset = fix?.let { sunset(it.latitude, it.longitude) }
         return Data(
@@ -241,6 +245,16 @@ object Dashboard {
             gpsM = fix?.takeIf { it.hasAccuracy() }?.accuracy?.let { Math.round(it) },
             sunsetMin = sunset,
             daylightMin = sunset?.let { daylight(it, java.time.LocalTime.now().let { t -> t.hour * 60 + t.minute }) },
+            rpm = cluster?.rpm,
+            engineOn = cluster?.engineOn,
+            odoKm = cluster?.odoKm,
+            tripBikeKm = cluster?.tripKm,
+            fuelBars = cluster?.fuelBars,
+            econL100 = cluster?.econL100,
+            tpmsFrontPsi = cluster?.tpmsFrontPsi,
+            tpmsRearPsi = cluster?.tpmsRearPsi,
+            tpmsFrontTempC = cluster?.tpmsFrontTempC,
+            tpmsRearTempC = cluster?.tpmsRearTempC,
         )
     }
 

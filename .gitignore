@@ -56,3 +56,7 @@ docs/**/*discord-ops*
 agent-tools/
 **/mcp.json
 
+# Reverse-engineering dumps kept locally, never committed (firmware/memory snapshots).
+/Launcher.bin
+/*.bin
+
