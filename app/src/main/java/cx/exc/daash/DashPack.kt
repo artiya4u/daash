@@ -47,7 +47,7 @@ object DashPack {
         "turn", "turn_near", "turn_near_m", "turn_m", "turn_km", "turn_exit", "day_km", "daylight",
         // Worked out from the others, so a design can change with what matters: there only while it is so.
         "turn_near_exit", "turn_soon", "speed_nav", "clock_nav", "road", "volt_red", "volt_yellow", "volt_green",
-        "phone_low", "bike_low", "alert", "break_due", "daylight_low")
+        "tpms_front_low", "tpms_rear_low", "phone_low", "bike_low", "alert", "break_due", "daylight_low")
     /** Minutes, shown as HH:mm. */
     private val TIMES = setOf("clock", "clock_nav", "ride_min", "break_due", "stopped_min", "sunset", "daylight", "daylight_low")
     /** The newest format this app reads. Format 2 adds [GROUP_BINDS] and the "group_list" layer, format 3 [RIDE_BINDS]. */

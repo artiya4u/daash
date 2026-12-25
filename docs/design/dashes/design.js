@@ -112,8 +112,9 @@ globalThis.Dashes = (() => {
     cells.forEach(([k, o], i) => L.push(word(k, CELL[i][0] + 7, BASE, 28, p.keyInk), value(o, CELL[i][1] - 8, BASE + 1, 38, p.ink, { maxWidth: CELL[i][1] - CELL[i][0] - keyW(k) - 16, missing: '--' })));
     // The tyres, on the line under them: front and rear pressure and temperature. The cyan key box is drawn in back().
     const T = { x: TURN.x + keyW('TURN') + 10 };
-    const tyre = (lab, b, x) => [word(lab, x, TURN.base, 28, p.label),
-      text({ bind: b, x: x + 34, y: TURN.base, size: 32, font: MONO, align: 'left', color: p.ink, decimals: 1, unit: 'psi', unitSize: 20, stroke: { color: p.ink, width: 1.1 }, missing: '--' }),
+    // A soft tyre's pressure is written again in yellow over the white, a little heavier so no white shows round it.
+    const psi = (bind, x, color, width, missing) => text({ bind, x, y: TURN.base, size: 32, font: MONO, align: 'left', color, decimals: 1, unit: 'psi', unitSize: 20, stroke: { color, width }, missing });
+    const tyre = (lab, b, x) => [word(lab, x, TURN.base, 28, p.label), psi(b, x + 34, p.ink, 1.1, '--'), psi(b + '_low', x + 34, p.yellow, 2, ''),
       text({ bind: b + '_t', x: x + 176, y: TURN.base, size: 32, font: MONO, align: 'left', color: p.label, unit: '°', unitSize: 22, stroke: { color: p.label, width: 0.8 }, missing: '--' })];
     L.push(word('TPMS', TURN.x + 7, TURN.base, 28, p.keyInk), ...tyre('F', 'tpms_front', T.x + 4), ...tyre('R', 'tpms_rear', T.x + 300));
     return L;
@@ -257,16 +258,17 @@ globalThis.Dashes = (() => {
     return { ...d, turn: kind, turn_m: near ? m : null, turn_km: m != null && !near ? m / 1000 : null, turn_near: near ? kind : null, turn_near_m: near ? m : null, turn_near_exit: near ? d.turn_exit : null,
       turn_soon: m != null && m <= 500 ? m : null, speed_nav: kind == null ? null : d.speed, clock_nav: kind == null ? null : d.clock,
       volt_red: v != null && (v < 11.8 || v > 14.9) ? v : null, volt_yellow: v >= 11.8 && v < 12.4 ? v : null, volt_green: v >= 12.4 && v <= 14.9 ? v : null,
+      tpms_front_low: d.tpms_front != null && d.tpms_front < 30 ? d.tpms_front : null, tpms_rear_low: d.tpms_rear != null && d.tpms_rear < 30 ? d.tpms_rear : null,
       phone_low: d.phone_battery != null && d.phone_battery <= 15 ? d.phone_battery : null, bike_low: v != null && v < 11.8 ? 1 : null,
       alert: v != null && v < 11.8 ? 2 : d.phone_battery != null && d.phone_battery <= 15 ? 1 : null,
       break_due: d.ride_min >= 90 ? d.ride_min : null, daylight_low: d.daylight != null && d.daylight <= 60 ? d.daylight : null };
   };
   const RIDE = { speed: 87, clock: 754, day_km: 186, avg_kmh: 54, max_kmh: 131, altitude: 640, ride_min: 72, daylight: 328, phone_battery: 76, volt: 14.1, turn: 1, next_turn_m: null, turn_exit: null, road: null,
-    rpm: 5200, coolant: 88, engine_on: 1, odo: 33299, trip_bike: 6.9, fuel: 6, econ: 6.2, tpms_front: 28.7, tpms_rear: 29.4, tpms_front_t: 26, tpms_rear_t: 26 };
+    rpm: 5200, coolant: 88, engine_on: 1, odo: 33299, trip_bike: 6.9, fuel: 6, econ: 6.2, tpms_front: 32.5, tpms_rear: 36, tpms_front_t: 26, tpms_rear_t: 26 };
   const CASES = Object.fromEntries(Object.entries({
     preview: { next_turn_m: 350, road: 'Sukhumvit Rd' }, no_route: {}, far: { turn: 2, next_turn_m: 12400, speed: 118, road: 'ถนนมิตรภาพ' },
     roundabout: { turn: 6, next_turn_m: 250, turn_exit: 3, speed: 42, road: 'Carretera de la Vall d\u2019Uix\u00f3' }, slight: { turn: 4, next_turn_m: 60 }, uturn: { turn: 8, next_turn_m: 950, speed: 9 }, arrive: { turn: 7, next_turn_m: 120 },
-    low: { phone_battery: 9, volt: 12.9 }, bike_low: { volt: 11.4, next_turn_m: 800 }, weak: { volt: 12.1 }, late: { ride_min: 104, daylight: 38, phone_battery: 12 },
+    low: { phone_battery: 9, volt: 12.9 }, bike_low: { volt: 11.4, next_turn_m: 800 }, weak: { volt: 12.1 }, soft_tyre: { tpms_front: 29.9, tpms_rear: 30 }, soft_tyres: { tpms_front: 28.7, tpms_rear: 29.4 }, late: { ride_min: 104, daylight: 38, phone_battery: 12 },
     start: { ...none(...Object.keys(RIDE)), clock: 480, phone_battery: 88 }, nothing: none(...Object.keys(RIDE)),
     max: { speed: 288, clock: 1439, day_km: 1288, avg_kmh: 188, max_kmh: 299, altitude: 4810, ride_min: 599, daylight: 1000, phone_battery: 100, volt: 16, rpm: 10950, coolant: 118, turn: 5, next_turn_m: 188800, road: 'Autopista de la Mediterr\u00e0nia' },
   }).map(([k, v]) => [k, derived({ ...RIDE, ...v })]));

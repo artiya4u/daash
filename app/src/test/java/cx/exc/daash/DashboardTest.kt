@@ -121,6 +121,11 @@ class DashboardTest {
         assertEquals(2.0, v(bad, "alert")!!, 0.0); assertEquals(9.0, v(bad, "phone_low")!!, 0.0); assertEquals(104.0, v(bad, "break_due")!!, 0.0)
         assertEquals(38.0, v(bad, "daylight_low")!!, 0.0); assertEquals(420.0, v(bad, "turn_soon")!!, 0.0); assertEquals(50.0, v(bad, "speed_nav")!!, 0.0)
         // Every voltage has exactly one colour.
+        // A tyre under 30 psi, each on its own.
+        val soft = Dashboard.Data(tpmsFrontPsi = 29.9, tpmsRearPsi = 30.0)
+        assertEquals(29.9, v(soft, "tpms_front_low")!!, 0.0)
+        assertEquals(null, v(soft, "tpms_rear_low"))
+        assertEquals(null, v(Dashboard.Data(), "tpms_front_low"))
         for (i in 90..160) assertEquals("${i / 10.0} V", 1, listOf("volt_red", "volt_yellow", "volt_green").count { v(Dashboard.Data(volt = i / 10.0), it) != null })
     }
 

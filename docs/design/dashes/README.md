@@ -13,7 +13,7 @@ Five designs, each made to answer one question. Drawn in `design.js`; `node docs
 ## Rules
 
 - **Readable on the move.** No reading under 18 minutes of arc on a 7" dash seen from 70 cm (size 25 in the design). 20 is comfortable, 12 the least a glance can read.
-- **Yellow means do something:** a turn in the last 500 m, 90 minutes without a break, the last hour of light, a battery running out. Red is a battery that already has. Nothing is yellow or red when all is well, except Classic's needle.
+- **Yellow means do something:** a turn in the last 500 m, 90 minutes without a break, the last hour of light, a battery running out, a tyre under 30 psi. Red is a battery that already has. Nothing is yellow or red when all is well, except Classic's needle.
 - **No GPS says so,** instead of leaving a dash where the speed goes. At night the big figures aren't pure white.
 - **Digits have a fixed width,** so a number doesn't shift as it changes (`scripts/tabular_digits.py`).
 

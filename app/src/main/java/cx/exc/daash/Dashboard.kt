@@ -96,7 +96,7 @@ object Dashboard {
         rideMin = 72, stoppedMin = 12, phoneTempC = 36.0, gpsM = 4, sunsetMin = 18 * 60 + 2, daylightMin = 328, dayKm = 186.0,
         nextTurnM = 350, nextTurn = NextTurn.Kind.LEFT.ordinal, road = "Main St",
         rpm = 5200.0, coolant = 88.0, engineOn = true, odoKm = 33299.0, tripBikeKm = 6.9, fuelBars = 6, econL100 = 6.2,
-        tpmsFrontPsi = 28.7, tpmsRearPsi = 29.4, tpmsFrontTempC = 26.0, tpmsRearTempC = 26.0,
+        tpmsFrontPsi = 32.5, tpmsRearPsi = 36.0, tpmsFrontTempC = 26.0, tpmsRearTempC = 26.0,
     )
 
     /** Called by [VideoPipeline] each time the bike's canvas is configured: first connection and reconnections. */

@@ -24,6 +24,8 @@ internal object DashPackRenderer {
     private val rect = RectF()
     private val fonts = HashMap<String, Typeface>()
     private const val VOLT_LOW = 11.8
+    /** A tyre under this many psi needs air. */
+    private const val TYRE_LOW = 30.0
     private const val VOLT_WEAK = 12.4
     private const val VOLT_HIGH = 14.9
 
@@ -160,6 +162,8 @@ internal object DashPackRenderer {
         "volt_yellow" -> d.volt?.takeIf { it >= VOLT_LOW && it < VOLT_WEAK }
         "volt_green" -> d.volt?.takeIf { it in VOLT_WEAK..VOLT_HIGH }
         // What needs doing something about.
+        "tpms_front_low" -> d.tpmsFrontPsi?.takeIf { it < TYRE_LOW }
+        "tpms_rear_low" -> d.tpmsRearPsi?.takeIf { it < TYRE_LOW }
         "phone_low" -> if (d.phoneLow) d.phoneBatteryPct?.toDouble() else null
         "bike_low" -> if ((d.volt ?: 99.0) < VOLT_LOW) 1.0 else null
         "alert" -> if ((d.volt ?: 99.0) < VOLT_LOW) 2.0 else if (d.phoneLow) 1.0 else null
