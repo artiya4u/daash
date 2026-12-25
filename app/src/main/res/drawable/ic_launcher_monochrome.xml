@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One colour: themed launcher icon and notifications. -->
+<!-- One colour, for themed icons: the same D, the road is a real hole. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:pathData="M31,35h46a5,5 0 0,1 5,5v26a5,5 0 0,1 -5,5h-46a5,5 0 0,1 -5,-5v-26a5,5 0 0,1 5,-5z"
-        android:strokeColor="#FFFFFF" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round" />
-    <group android:translateX="42" android:translateY="41">
-        <path android:pathData="M3,11L22,2L13,21L11,13Z" android:strokeColor="#FFFFFF" android:strokeWidth="3.2" android:strokeLineCap="round" android:strokeLineJoin="round" />
-    </group>
+    <path android:pathData="M36,28.5H53.5A25.5,25.5 0 0,1 79,54A25.5,25.5 0 0,1 53.5,79.5V59.5A3.5,3.5 0 0,1 57,56H59V65L73.5,51.5L59,38V47H57A12.5,12.5 0 0,0 44.5,59.5V79.5H36A3.5,3.5 0 0,1 32.5,76V32A3.5,3.5 0 0,1 36,28.5z" android:fillColor="#FFFFFF" />
 </vector>
