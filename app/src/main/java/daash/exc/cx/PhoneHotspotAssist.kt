@@ -63,13 +63,6 @@ object PhoneHotspotAssist {
             .filterNot { sn -> listOf("rmnet", "ccmni", "v4-", "clat", "tun", "ppp", "dummy").any { sn.interfaceName.lowercase().startsWith(it) } }
     }
 
-    /** The Wi‑Fi hotspot is on. Sharing over USB or Bluetooth doesn't count: only this uses the Wi‑Fi radio. */
-    fun isWifiHotspotOn(ctx: Context): Boolean = try { subnets(ctx).any { isWifiHotspot(it.interfaceName) } } catch (_: Exception) { false }
-
-    /** wlan0 is the phone's own Wi‑Fi, and p2p… is Wi‑Fi Direct, which some bikes use. */
-    internal fun isWifiHotspot(name: String): Boolean =
-        name != "wlan0" && listOf("wlan", "swlan", "ap", "softap").any { name.lowercase().startsWith(it) }
-
     /**
      * Best-effort open of the system hotspot / tethering UI. Returns true if an activity started.
      */

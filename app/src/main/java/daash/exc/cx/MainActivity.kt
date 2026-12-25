@@ -1181,24 +1181,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * The phone's own hotspot and the bike's Wi‑Fi at the same time: on some phones almost nothing gets through to the
-     * dash (Zontes 368G with a POCO, 25 Dec 2026: 215 of 227 joins failed with it on, none of 11 with it off). Others
-     * manage, so this only warns, and connecting goes on.
-     */
-    private fun warnIfHotspotOn() {
-        if (!PhoneHotspotAssist.isWifiHotspotOn(this)) { hotspotWarned = false; return }
-        log("[HOTSPOT] the phone's Wi‑Fi hotspot is on: the link to the dash may be bad")
-        if (hotspotWarned || isFinishing || isDestroyed) return
-        hotspotWarned = true
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.hotspot_on_title)
-            .setMessage(R.string.hotspot_on_body)
-            .setPositiveButton(R.string.main_phone_hotspot_open_settings) { _, _ -> PhoneHotspotAssist.openHotspotSettings(this) }
-            .setNegativeButton(R.string.hotspot_on_keep, null)
-            .show()
-    }
-
-    /**
      * Join the bike Wi-Fi and start the PXC prober.
      *
      * When [gateOnAaSteady] is true (Android Auto path), the prober start is handed to [BikeLink],
@@ -1218,7 +1200,6 @@ class MainActivity : AppCompatActivity() {
             joinPhoneHotspot(qr, gateOnAaSteady)
             return
         }
-        warnIfHotspotOn()
         // AUTO: P2P when the QR is P2P-only (incl. non-DIRECT SSIDs — join by MAC), or DIRECT-*.
         // SoftAP fallback remains in joinWifiP2p.onFailed for SoftAP-capable units.
         // Never force P2P when the QR is SoftAP-only (action bit3 clear) — Setup→P2P on those
@@ -1945,10 +1926,6 @@ class MainActivity : AppCompatActivity() {
         internal const val KEY_MIC_ASKED = "mic_asked"
         internal const val KEY_MIC_DECLINED = "mic_declined_at"
         private const val REQ_MIC_FOR_AA = 7342
-        /** Latched once an auto-connect attempt actually starts, so it fires only once per process. */
-        @Volatile private var autoConnectStarted = false
-        /** Said once each time the hotspot is found on. */
-        private var hotspotWarned = false
         /** So the "idle/not-in-range" reason is logged once, not on every onResume retry. */
         @Volatile private var autoConnectSkipLogged = false
     }

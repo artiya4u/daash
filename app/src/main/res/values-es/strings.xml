@@ -360,7 +360,4 @@
     <string name="widget_connect_no_bike">Aún no hay moto guardada: conecta una vez desde la app</string>
     <string name="widget_connect_already">Ya está conectado</string>
     <string name="main_no_google_maps">No se ha podido abrir Google Maps</string>
-    <string name="hotspot_on_title">El punto de acceso del móvil está activado</string>
-    <string name="hotspot_on_body">Puede bloquear el Wi‑Fi de la moto: el cuadro puede no conectarse o cortarse todo el rato. Desactívalo mientras conduces.</string>
-    <string name="hotspot_on_keep">Dejarlo activado</string>
 </resources>
