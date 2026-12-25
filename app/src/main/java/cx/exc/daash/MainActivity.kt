@@ -1838,7 +1838,7 @@ class MainActivity : AppCompatActivity() {
         }
         change.commitNowAllowingStateLoss()
         backToDash.isEnabled = to != Tab.DASH
-        if (to == Tab.DASH) renderDashTab()
+        if (to == Tab.DASH) { renderDashTab(); renderDesign() }   // "Light or dark" may have been changed in Settings
     }
 
     private fun maybeShowTab(intent: Intent?) {
