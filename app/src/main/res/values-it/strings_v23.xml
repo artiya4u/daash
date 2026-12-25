@@ -13,7 +13,7 @@
     <string name="conn_detail_hus_wedged">Android Auto sul telefono si è bloccato: ha accettato il collegamento ma non risponde. Riavvia il suo server dell\'unità principale (pulsante qui sotto: ⋮ → Arresta server unità principale, poi Avvia server unità principale) e tocca di nuovo Collega.</string>
     <string name="bike_picker_title">Che moto è?</string>
     <string name="bike_picker_other">Un\'altra moto (configurazione automatica)</string>
-    <string name="bike_picker_menu">Modello di moto…</string>
+    <string name="bike_picker_menu">Modello di moto</string>
     <string name="remote_dedicated_title">Telecomando solo per Android Auto</string>
     <string name="remote_dedicated_pick">Scegli il telecomando…</string>
     <string name="remote_dedicated_none">Nessun telecomando scelto.</string>
@@ -24,7 +24,7 @@
     <string name="nearby_upfront_body">Per raggiungere il cruscotto (il suo Wi‑Fi e il Bluetooth), Android chiede «Dispositivi nelle vicinanze». L\'app non lo usa per nient\'altro.</string>
     <string name="nearby_upfront_ok">Continua</string>
     <string name="nearby_upfront_later">Più tardi</string>
-    <string name="conn_detail_dash_no_media">Il cruscotto non chiede l\'immagine: mettilo sull\'interfaccia di screen mirroring (la schermata 3 sulla 125X) e tocca Collega (se ancora non va, spegni e riaccendi il quadro)</string>
+    <string name="conn_detail_dash_no_media">Il cruscotto non chiede l\'immagine: mettilo sull\'interfaccia di screen mirroring e tocca Collega (se ancora non va, spegni e riaccendi il quadro)</string>
     <string name="conn_detail_dash_no_media_retry">In attesa del cruscotto: mettilo sull\'interfaccia di screen mirroring</string>
     <string name="ext_control_title">Telecomando con Key Mapper o Tasker</string>
     <string name="ext_control_desc">Per un telecomando al manubrio che controlli solo Android Auto (l\'interfono tiene la musica): in Key Mapper (Play Store), attiva la modalità Expert con Shizuku così funziona a schermo spento, e assegna a ogni pulsante l\'azione Intent → Broadcast receiver con uno di questi nomi. DAASH li esegue solo mentre Android Auto è sul cruscotto. Funzionano anche Tasker e MacroDroid.</string>

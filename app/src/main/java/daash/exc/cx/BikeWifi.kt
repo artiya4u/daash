@@ -85,6 +85,9 @@ object BikeWifi {
      */
     private const val FIRST_JOIN_TIMEOUT_MS = 90_000
     private const val REJOIN_TIMEOUT_MS = 12_000
+    private const val STUCK_AFTER = 3
+    @Volatile private var requestedAt = 0L
+    private var quickFailures = 0
 
     fun join(
         context: Context,
@@ -110,6 +113,7 @@ object BikeWifi {
         this.active = true
         this.firstDelivered = false
         this.rejoinAttempts = 0
+        this.quickFailures = 0
         this.downSince = android.os.SystemClock.elapsedRealtime()
 
         val specifier = WifiNetworkSpecifier.Builder()
@@ -208,32 +212,26 @@ object BikeWifi {
             }
 
             override fun onUnavailable() {
-                val timeoutSec = (if (firstDelivered) REJOIN_TIMEOUT_MS else FIRST_JOIN_TIMEOUT_MS) / 1000
-                logCb?.invoke(
-                    "Wi-Fi join unavailable after ${timeoutSec}s " +
-                        "(bike off, out of range, declined, or system picker timed out) — will retry",
-                )
-                // First join often means the system Wi‑Fi / Nearby picker was ignored — surface it.
-                if (!firstDelivered) {
-                    logCb?.invoke(
-                        "→ TAP the phone's Wi‑Fi / device picker NOW (SSID of the bike), " +
-                            "or join that network in Settings → Wi‑Fi, then Connect again",
-                    )
-                    try {
-                        // Tell the two cases apart: picker ignored vs. the bike's Wi‑Fi not around.
-                        val ctx = appContext
-                        val inRange = if (ctx != null) isSsidInRange(ctx, ssid) else null
-                        val detail = when {
-                            ctx == null -> "approve the Wi‑Fi / device picker, then Connect again"
-                            inRange == false -> {
-                                logCb?.invoke("[WIFI] bike Wi‑Fi $ssid not in a fresh scan — bike off / dash not on the phone screen?")
-                                ctx.getString(R.string.conn_detail_bike_wifi_not_found)
-                            }
-                            else -> ctx.getString(R.string.conn_detail_wifi_picker)
+                val tookMs = android.os.SystemClock.elapsedRealtime() - requestedAt
+                logCb?.invoke("Wi-Fi join unavailable after ${tookMs / 1000}s (bike off, out of range, declined, or no answer) — will retry")
+                if (!firstDelivered) try {
+                    val ctx = appContext
+                    val inRange = if (ctx != null) isSsidInRange(ctx, ssid) else null
+                    when {
+                        ctx == null -> {}
+                        inRange == false -> {
+                            logCb?.invoke("[WIFI] bike Wi‑Fi $ssid not in a fresh scan — bike off / dash not on the phone screen?")
+                            ConnectionState.set(Phase.ERROR, ctx.getString(R.string.conn_detail_bike_wifi_not_found))
                         }
-                        ConnectionState.set(Phase.ERROR, detail)
-                    } catch (_: Exception) {
+                        // The whole wait went by: Android's own question was left open.
+                        tookMs > FIRST_JOIN_TIMEOUT_MS * 2 / 3 -> ConnectionState.set(Phase.ERROR, ctx.getString(R.string.conn_detail_wifi_picker))
+                        // It is there but doesn't let the phone in (25 Dec 2026: a phone whose Wi‑Fi was stuck until restarted).
+                        ++quickFailures >= STUCK_AFTER -> {
+                            logCb?.invoke("[WIFI] $quickFailures quick failures in a row with the bike's Wi‑Fi in range")
+                            ConnectionState.set(Phase.JOINING_WIFI, ctx.getString(R.string.conn_wifi_stuck))
+                        }
                     }
+                } catch (_: Exception) {
                 }
                 // Join timed out with no live Network — make sure we aren't still pinned to a
                 // previous dead bike AP (resume / auto-connect path).
@@ -250,6 +248,7 @@ object BikeWifi {
                     "(do not leave it open past ${FIRST_JOIN_TIMEOUT_MS / 1000}s)",
             )
         }
+        requestedAt = android.os.SystemClock.elapsedRealtime()
         cm.requestNetwork(req, cb, timeoutMs)
     }
 
@@ -293,7 +292,9 @@ object BikeWifi {
             logCb?.invoke("re-requesting bike Wi-Fi (attempt $rejoinAttempts) …")
             // Don't stomp the WAITING_FOR_BIKE state the service sets once AA is parked.
             if (ConnectionState.phase != Phase.WAITING_FOR_BIKE) {
-                ConnectionState.set(Phase.RECONNECTING, "Waiting for the bike's Wi‑Fi")
+                // Before the first join nothing was lost: it is still connecting, and any advice stays up.
+                if (!firstDelivered) ConnectionState.set(Phase.JOINING_WIFI, ConnectionState.detail)
+                else ConnectionState.set(Phase.RECONNECTING, "Waiting for the bike's Wi‑Fi")
             }
             registerCallback()
         }, delay)

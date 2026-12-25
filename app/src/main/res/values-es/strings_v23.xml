@@ -13,7 +13,7 @@
     <string name="conn_detail_hus_wedged">Android Auto se ha quedado colgado en el móvil: acepta la conexión pero no responde. Reinicia su servidor (botón de abajo: ⋮ → Stop head unit server y luego Start head unit server) y vuelve a Conectar.</string>
     <string name="bike_picker_title">¿Qué moto es?</string>
     <string name="bike_picker_other">Otra moto (ajuste automático)</string>
-    <string name="bike_picker_menu">Modelo de moto…</string>
+    <string name="bike_picker_menu">Modelo de moto</string>
     <string name="remote_dedicated_title">Mando solo para Android Auto</string>
     <string name="remote_dedicated_pick">Elegir mando…</string>
     <string name="remote_dedicated_none">Ningún mando elegido.</string>
@@ -24,7 +24,7 @@
     <string name="nearby_upfront_body">Para llegar al cuadro (su Wi‑Fi y su Bluetooth), Android pide el permiso «Dispositivos cercanos». La app no lo usa para nada más.</string>
     <string name="nearby_upfront_ok">Continuar</string>
     <string name="nearby_upfront_later">Más tarde</string>
-    <string name="conn_detail_dash_no_media">El cuadro no pide la imagen: ponlo en la interfaz de screen mirroring (en la 125X, la 3) y toca Conectar (si sigue igual, apaga y enciende el contacto)</string>
+    <string name="conn_detail_dash_no_media">El cuadro no pide la imagen: ponlo en la interfaz de screen mirroring y toca Conectar (si sigue igual, apaga y enciende el contacto)</string>
     <string name="conn_detail_dash_no_media_retry">Esperando al cuadro: ponlo en la interfaz de screen mirroring</string>
     <string name="ext_control_title">Mando con Key Mapper o Tasker</string>
     <string name="ext_control_desc">Para un mando de manillar que solo maneje Android Auto (y el intercomunicador siga con la música): en Key Mapper (Play Store) activa el modo experto con Shizuku para que funcione con la pantalla apagada, y asigna a cada botón la acción Intent → Broadcast receiver con uno de estos nombres. DAASH solo los obedece mientras Android Auto está en el cuadro. También sirven Tasker y MacroDroid.</string>

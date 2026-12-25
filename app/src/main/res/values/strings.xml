@@ -275,16 +275,16 @@
 
     <!-- Connection phases (Main status line) -->
     <string name="conn_ready">Ready</string>
-    <string name="conn_starting_aa">Starting Android Auto…</string>
-    <string name="conn_aa_video_live">Android Auto is ready. Joining the bike…</string>
-    <string name="conn_joining_wifi">Connecting to the bike\'s Wi‑Fi…</string>
-    <string name="conn_pxc_connecting">Connecting to the dash…</string>
-    <string name="conn_streaming">Connected: showing on the dash</string>
-    <string name="conn_mirroring">Mirroring the phone on the dash</string>
-    <string name="conn_reconnecting">Connection lost. Reconnecting…</string>
-    <string name="conn_waiting_for_bike">Bike out of range. Waiting…</string>
-    <string name="conn_stopped">Stopped</string>
-    <string name="conn_error">Something went wrong</string>
+    <string name="conn_starting_aa">Connecting</string>
+    <string name="conn_aa_video_live">Connecting</string>
+    <string name="conn_joining_wifi">Connecting</string>
+    <string name="conn_pxc_connecting">Connecting</string>
+    <string name="conn_streaming">Connected</string>
+    <string name="conn_mirroring">Mirroring the phone</string>
+    <string name="conn_reconnecting">Reconnecting</string>
+    <string name="conn_waiting_for_bike">Looking for the bike</string>
+    <string name="conn_stopped">Disconnected</string>
+    <string name="conn_error">Not connected</string>
     <string name="conn_detail_connect_failed">Couldn\'t connect. Try again, or share the logs from Settings → About</string>
     <string name="conn_detail_auto_connect_failed">Couldn\'t connect automatically. Tap Connect to try again</string>
     <string name="conn_detail_aa_not_started">Android Auto didn\'t start. On version 17.4 or newer, open Android Auto\'s settings, tap Version 10 times, then ⋮ → Start head unit server, and tap Connect again.</string>
@@ -301,7 +301,7 @@
     <string name="main_paired">%1$s saved · tap Connect</string>
     <string name="main_invalid_qr">That QR code isn\'t from a supported dash</string>
     <string name="main_phone_hotspot_hint">Turn on your phone\'s hotspot with the name and password shown on the dash, then wait for the bike to join</string>
-    <string name="main_phone_hotspot_status">Waiting for the bike to join your hotspot…</string>
+    <string name="main_phone_hotspot_status">Waiting for the bike to join your hotspot</string>
     <string name="main_phone_hotspot_no_iface">Your phone\'s hotspot is off. Turn it on with the name and password shown on the dash, then tap Connect again</string>
     <string name="main_phone_hotspot_no_peer">The hotspot is on, but the bike hasn\'t joined. Keep the pairing screen open on the dash and try again</string>
     <string name="main_phone_hotspot_dialog_title">Set up your hotspot</string>

@@ -51,4 +51,7 @@
     <string name="rides_none">Encara no hi ha viatges desats.</string>
     <string name="rides_show_more">Mostra\'n més</string>
     <string name="settings_bikes">Motos</string>
+    <string name="step_wifi">Wi‑Fi moto</string>
+    <string name="step_dash">Quadre</string>
+    <string name="conn_wifi_stuck">El mòbil no aconsegueix entrar al Wi‑Fi de la moto. Ho continua provant. Si no canvia, reinicia el mòbil.</string>
 </resources>

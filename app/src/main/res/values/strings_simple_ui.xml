@@ -51,4 +51,7 @@
     <string name="rides_none">No saved rides yet.</string>
     <string name="rides_show_more">Show more</string>
     <string name="settings_bikes">Bikes</string>
+    <string name="step_wifi">Bike Wi‑Fi</string>
+    <string name="step_dash">Dash</string>
+    <string name="conn_wifi_stuck">Your phone can\'t join the bike\'s Wi‑Fi. Still trying. If this goes on, restart the phone.</string>
 </resources>

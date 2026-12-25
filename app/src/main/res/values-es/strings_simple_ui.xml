@@ -51,4 +51,7 @@
     <string name="rides_none">Aún no hay viajes guardados.</string>
     <string name="rides_show_more">Ver más</string>
     <string name="settings_bikes">Motos</string>
+    <string name="step_wifi">Wi‑Fi moto</string>
+    <string name="step_dash">Cuadro</string>
+    <string name="conn_wifi_stuck">El móvil no consigue entrar en el Wi‑Fi de la moto. Sigue intentándolo. Si no cambia, reinicia el móvil.</string>
 </resources>

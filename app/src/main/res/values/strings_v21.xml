@@ -5,7 +5,7 @@
     <string name="conn_detail_need_nearby">Allow Nearby devices: Android Auto needs it to start on the dash</string>
     <string name="conn_detail_need_bt_on">Turn on Bluetooth: Android Auto needs it to start on the dash</string>
     <string name="conn_detail_wifi_off">Your phone\'s Wi‑Fi is off. Turn it on to connect</string>
-    <string name="conn_detail_bike_wifi_not_found">Can\'t find the bike\'s Wi‑Fi. Switch the bike on, put the dash on its screen mirroring screen (screen 3 on the 125X) and tap Connect</string>
+    <string name="conn_detail_bike_wifi_not_found">Can\'t find the bike\'s Wi‑Fi. Switch the bike on, open phone mirroring on the dash and tap Connect</string>
     <string name="wifi_picker_hint">If Android asks to connect to %1$s, tap Connect: that\'s your bike</string>
     <string name="wifi_off_title">Turn on Wi‑Fi</string>
     <string name="wifi_off_message">DAASH connects to the bike over Wi‑Fi, and your phone\'s Wi‑Fi is off. Turn it on and the app carries on by itself. You don\'t need to join any network.</string>

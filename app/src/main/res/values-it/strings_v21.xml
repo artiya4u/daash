@@ -5,7 +5,7 @@
     <string name="conn_detail_need_nearby">Consenti «Dispositivi nelle vicinanze»: Android Auto ne ha bisogno per avviarsi sul cruscotto</string>
     <string name="conn_detail_need_bt_on">Attiva il Bluetooth: Android Auto ne ha bisogno per avviarsi sul cruscotto</string>
     <string name="conn_detail_wifi_off">Il Wi‑Fi del telefono è spento: attivalo per collegarti</string>
-    <string name="conn_detail_bike_wifi_not_found">Non trovo il Wi‑Fi della moto: accendi la moto e metti il cruscotto sull\'interfaccia di screen mirroring (la schermata 3 sulla 125X), poi tocca Collega</string>
+    <string name="conn_detail_bike_wifi_not_found">Non trovo il Wi‑Fi della moto: accendi la moto e metti il cruscotto sull\'interfaccia di screen mirroring, poi tocca Collega</string>
     <string name="wifi_picker_hint">Se Android chiede di collegarsi a %1$s, tocca Collega: è il Wi‑Fi della tua moto</string>
     <string name="wifi_off_title">Attiva il Wi‑Fi</string>
     <string name="wifi_off_message">DAASH si collega alla moto via Wi‑Fi e il Wi‑Fi del telefono è spento. Attivalo (non serve collegarsi a nessuna rete) e Collega prosegue da solo.</string>

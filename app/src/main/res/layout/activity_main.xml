@@ -59,7 +59,6 @@
                             android:orientation="vertical"
                             android:padding="16dp">
 
-                            <!-- Always two lines high, so the card doesn't jump while the status changes. -->
                             <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
@@ -79,10 +78,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_marginStart="12dp"
                                     android:layout_weight="1"
-                                    android:ellipsize="end"
                                     android:fontFamily="@font/aun_sans_semibold"
-                                    android:gravity="center_vertical"
-                                    android:lines="2"
                                     android:text="@string/main_ready"
                                     android:textColor="@color/text_primary"
                                     android:textSize="17sp" />
@@ -104,8 +100,32 @@
                                 android:layout_marginTop="2dp"
                                 android:text="@string/main_no_bike_paired_yet"
                                 android:textColor="@color/text_secondary"
-                                android:textSize="13sp" />
+                                android:textSize="14sp" />
 
+                            <!-- Only while connecting: what is done and what it is waiting for. -->
+                            <LinearLayout
+                                android:id="@+id/status_steps"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
+                                android:orientation="horizontal"
+                                android:visibility="gone">
+
+                                <TextView
+                                    android:id="@+id/step_aa"
+                                    style="@style/StatusStep"
+                                    android:text="@string/dash_android_auto" />
+
+                                <TextView
+                                    android:id="@+id/step_wifi"
+                                    style="@style/StatusStep"
+                                    android:text="@string/step_wifi" />
+
+                                <TextView
+                                    android:id="@+id/step_dash"
+                                    style="@style/StatusStep"
+                                    android:text="@string/step_dash" />
+                            </LinearLayout>
                         </LinearLayout>
 
                         <!-- Android Auto's head unit server isn't running (RideScreen AA v2). -->

@@ -51,4 +51,7 @@
     <string name="rides_none">Ancora nessun viaggio salvato.</string>
     <string name="rides_show_more">Mostra altri</string>
     <string name="settings_bikes">Moto</string>
+    <string name="step_wifi">Wi‑Fi moto</string>
+    <string name="step_dash">Cruscotto</string>
+    <string name="conn_wifi_stuck">Il telefono non riesce a entrare nel Wi‑Fi della moto. Continua a provare. Se non cambia, riavvia il telefono.</string>
 </resources>

@@ -1004,17 +1004,56 @@ class MainActivity : AppCompatActivity() {
 
     // ---- v2.2 home (proposal A) ----
 
+    /** The line under the status: which bike, or what to do about it. */
+    private fun statusDetail(phase: Phase, detail: String): String {
+        val bike = BikeMemory.lastBikeName(this).orEmpty()
+        return when {
+            phase == Phase.STREAMING || phase == Phase.MIRRORING ->
+                if (ClockLab.resyncInProgress()) getString(R.string.clock_resyncing) else bike
+            phase == Phase.ERROR || phase == Phase.WAITING_FOR_BIKE -> detail.ifBlank { bike }
+            // While connecting the steps say how far it is; only what the rider can do something about goes here.
+            phase.busy -> detail.takeIf { d ->
+                d.isNotBlank() && intArrayOf(
+                    R.string.conn_wifi_stuck, R.string.conn_detail_bike_wifi_not_found, R.string.conn_detail_wifi_picker,
+                    R.string.conn_detail_dash_no_media_retry, R.string.main_phone_hotspot_status,
+                ).any { getString(it) == d }
+            } ?: bike
+            else -> bikeLabelText()   // "tap Connect"
+        }
+    }
+
+    /** Android Auto and the bike's Wi‑Fi start together; the dash comes once both are there. */
+    private fun renderSteps(phase: Phase) {
+        val connecting = phase.busy && phase != Phase.WAITING_FOR_BIKE
+        findViewById<View>(R.id.status_steps).visibility = if (connecting) View.VISIBLE else View.GONE
+        if (!connecting) return
+        val mirror = ProjectionHolder.projection != null
+        val aa = mirror || AaVideoBridge.aaDecoding
+        val wifi = BikeWifi.currentNetwork != null || BikeWifiP2p.isConnected
+        findViewById<View>(R.id.step_aa).visibility = if (mirror) View.GONE else View.VISIBLE
+        renderStep(R.id.step_aa, done = aa, current = true)
+        renderStep(R.id.step_wifi, done = wifi, current = true)
+        renderStep(R.id.step_dash, done = false, current = aa && wifi)
+    }
+
+    private fun renderStep(id: Int, done: Boolean, current: Boolean) = findViewById<TextView>(id).run {
+        val color = getColor(if (done) R.color.status_live else if (current) R.color.status_busy else R.color.text_secondary)
+        val icon = androidx.appcompat.content.res.AppCompatResources.getDrawable(context, if (done) R.drawable.ic_check else R.drawable.ic_status_dot)!!.mutate()
+        icon.setTint(color)
+        // The same box for both, so the words don't move when a step is done.
+        val dp = resources.displayMetrics.density
+        val boxed = android.graphics.drawable.InsetDrawable(icon, if (done) 0 else (3 * dp).toInt())
+        boxed.setBounds(0, 0, (16 * dp).toInt(), (16 * dp).toInt())
+        setCompoundDrawablesRelative(boxed, null, null, null)
+        setTextColor(getColor(if (done || current) R.color.text_primary else R.color.text_secondary))
+        alpha = if (done || current) 1f else 0.6f
+    }
+
     /** Update the big status header + Connect button label from a [ConnectionState] transition. */
     private fun renderStatus(phase: Phase, detail: String) {
-        statusView.text = getString(phase.labelRes) +
-            (if (ClockLab.resyncInProgress() && phase != Phase.STOPPED && phase != Phase.IDLE)
-                " · " + getString(R.string.clock_resyncing) else "")
-        bikeView.text = when {
-            detail.isNotBlank() -> detail
-            // "tap Connect" only makes sense while there is something to connect.
-            phase.busy || sessionAlive(phase) -> BikeMemory.lastBikeName(this).orEmpty()
-            else -> bikeLabelText()
-        }
+        statusView.setText(phase.labelRes)
+        bikeView.text = statusDetail(phase, detail)
+        renderSteps(phase)
         val color = when (phase) {
             Phase.STREAMING, Phase.MIRRORING -> ContextCompat.getColor(this, R.color.status_live)
             Phase.ERROR -> ContextCompat.getColor(this, R.color.status_error)

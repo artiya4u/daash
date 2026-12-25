@@ -275,16 +275,16 @@
     
     <!-- Connection phases (Main status line) -->
     <string name="conn_ready">Llest</string>
-    <string name="conn_starting_aa">Iniciant Android Auto…</string>
-    <string name="conn_aa_video_live">Android Auto en directe: unint-se a la moto...</string>
-    <string name="conn_joining_wifi">Connectant-se al Wi-Fi de la moto...</string>
-    <string name="conn_pxc_connecting">Vinculant al panell...</string>
-    <string name="conn_streaming">Connectat: projectant al quadre</string>
-    <string name="conn_mirroring">Duplicant pantalla per al quadre</string>
-    <string name="conn_reconnecting">Enllaç caigut - reconectant...</string>
-    <string name="conn_waiting_for_bike">Moto fora d\'abast - esperant...</string>
-    <string name="conn_stopped">Aturat</string>
-    <string name="conn_error">Error: vegeu registres</string>
+    <string name="conn_starting_aa">Connectant</string>
+    <string name="conn_aa_video_live">Connectant</string>
+    <string name="conn_joining_wifi">Connectant</string>
+    <string name="conn_pxc_connecting">Connectant</string>
+    <string name="conn_streaming">Connectat</string>
+    <string name="conn_mirroring">Duplicant el mòbil</string>
+    <string name="conn_reconnecting">Reconnectant</string>
+    <string name="conn_waiting_for_bike">Buscant la moto</string>
+    <string name="conn_stopped">Desconnectat</string>
+    <string name="conn_error">Sense connexió</string>
     <string name="conn_detail_connect_failed">Error de connexió: consulteu Registres/Compartir registres</string>
     <string name="conn_detail_auto_connect_failed">Error de connexió automàtica: consulteu Registres</string>
     <string name="conn_detail_aa_not_started">Android Auto no s\'ha connectat. A Android Auto 17.4 o superior, Google ha bloquejat l\'inici automàtic: obre Android Auto, prem Versió 10 vegades, després ⋮ → Inicia el servidor de la unitat principal, i torna-ho a intentar. SoftAP/Mirror continua confirmant la connexió Wi‑Fi amb la moto.</string>
@@ -301,7 +301,7 @@
     <string name="main_paired">%1$s desada · toca Connecta</string>
     <string name="main_invalid_qr">QR no vàlid</string>
     <string name="main_phone_hotspot_hint">Activa el punt d\'accés d\'Android amb l\'SSID i la contrasenya que es mostren al quadre de comandament i espera: la moto es connectarà al teu telèfon</string>
-    <string name="main_phone_hotspot_status">Esperant la moto al punt d\'accés del telèfon…</string>
+    <string name="main_phone_hotspot_status">Esperant la moto al punt d\'accés del telèfon</string>
     <string name="main_phone_hotspot_no_iface">No s\'ha trobat cap punt d\'accés del telèfon — activa el punt d\'accés d\'Android amb l\'SSID i la contrasenya del quadre i torna a prémer Connecta</string>
     <string name="main_phone_hotspot_no_peer">El punt d\'accés està actiu, però no s\'ha trobat el quadre — mantén oberta la pantalla d\'aparellament i torna-ho a provar</string>
     <string name="main_phone_hotspot_dialog_title">Configuració del punt d\'accés del telèfon</string>
