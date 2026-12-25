@@ -34,22 +34,18 @@ enum class ScreenFit(val label: String, @StringRes val labelRes: Int) {
 }
 
 /**
- * Caps how many frames per second the [AaCompositor] pushes into the H.264 encoder. Every capped
- * frame is one fewer GPU composite + hardware encode + Wi-Fi transmit, so lowering it directly cuts
- * heat and battery drain. Below the cap the map still looks fluid; the trade is a touch less
- * smoothness on fast pans. Independent of the idle keep-alive (which drops far lower still).
+ * How many pictures per second go to the dash, named for what the rider notices. Each one is a GPU composite, a hardware
+ * encode and a Wi-Fi transmit, so fewer means less battery and heat. The idle keep-alive is slower still.
  *
- * [AUTO] hands frame rate AND bitrate to [AdaptiveVideoController]: it starts smooth and steps both
- * down as the phone heats up (thermal status) or the bike Wi-Fi link congests (dropped frames),
- * then recovers as conditions ease — so the dash stays connected and smooth-at-a-lower-rate instead
- * of stuttering or dropping. [fps] here is the *starting* cap the controller adapts from. The fixed
- * modes disable the controller entirely and pin the rate, exactly as before.
+ * [SMOOTH] adapts ([AdaptiveVideoController]): it steps down as the phone heats up and recovers as it cools. In the
+ * others the rate is fixed.
  */
-enum class PowerMode(val fps: Int, val label: String, @StringRes val labelRes: Int) {
-    AUTO(30, "Auto — adapts to heat & signal", R.string.pref_power_auto),
-    SMOOTH(30, "Smooth — 30 fps (most battery)", R.string.pref_power_smooth),
-    BALANCED(24, "Balanced — 24 fps (recommended)", R.string.pref_power_balanced),
-    SAVER(20, "Battery saver — 20 fps (coolest)", R.string.pref_power_saver),
+enum class PowerMode(val fps: Int, @StringRes val labelRes: Int, @StringRes val descRes: Int) {
+    SMOOTH(30, R.string.power_smooth, R.string.power_smooth_desc),
+    /** What riders had as "24 fps", which really gave about 16 (see [FramePacer]). */
+    BALANCED(15, R.string.power_balanced, R.string.power_balanced_desc),
+    SAVER(10, R.string.power_saver, R.string.power_saver_desc),
+    LOWEST(5, R.string.power_lowest, R.string.power_lowest_desc),
 }
 
 /**
@@ -153,8 +149,8 @@ object VideoPrefs {
     }
 
     fun power(ctx: Context): PowerMode {
-        // Default stays BALANCED until AUTO has more on-bike soak; riders can opt into Auto in Setup.
         val name = BikeScope.getString(prefs(ctx), ctx, KEY_POWER, PowerMode.BALANCED.name)
+        if (name == "AUTO") return PowerMode.SMOOTH   // its name before
         return runCatching { PowerMode.valueOf(name!!) }.getOrDefault(PowerMode.BALANCED)
     }
 

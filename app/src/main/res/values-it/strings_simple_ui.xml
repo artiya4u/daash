@@ -65,4 +65,13 @@
     <string name="app_theme_phone">Come il telefono</string>
     <string name="app_theme_light">Chiaro</string>
     <string name="app_theme_dark">Scuro</string>
+    <string name="power_intro">Più è fluida l\'immagine sul cruscotto, più batteria usa il telefono. Il pannello dati di DAASH ne usa poca con qualsiasi scelta.</string>
+    <string name="power_smooth">Fluida</string>
+    <string name="power_smooth_desc">La mappa si muove in modo fluido. Usa più batteria, e rallenta da sola se il telefono si scalda.</string>
+    <string name="power_balanced">Bilanciata</string>
+    <string name="power_balanced_desc">Abbastanza fluida per guidare, senza scaldare il telefono. Consigliata.</string>
+    <string name="power_saver">Risparmia batteria</string>
+    <string name="power_saver_desc">La mappa avanza a piccoli passi. Il telefono resta più fresco.</string>
+    <string name="power_lowest">Risparmia al massimo</string>
+    <string name="power_lowest_desc">La mappa va a scatti e risponde lenta al tocco. Per quando la batteria è quasi scarica.</string>
 </resources>

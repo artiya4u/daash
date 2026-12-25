@@ -7,7 +7,7 @@ import android.content.Context
 import android.os.PowerManager
 
 /**
- * Pure adaptation math for [PowerMode.AUTO] (no Android dependencies, so it is unit-testable).
+ * Pure adaptation math for [PowerMode.SMOOTH] (no Android dependencies, so it is unit-testable).
  *
  * Two independent pressures pull the video quality down, and the more aggressive one wins:
  *  - **Thermal** (idea 1): the phone's `PowerManager` thermal status maps to a bitrate factor and an
@@ -80,7 +80,7 @@ object AdaptivePolicy {
 
 /**
  * Runs [AdaptivePolicy] against the live [VideoPipeline] once per watchdog tick (see
- * [AndroidAutoService]). With [PowerMode.AUTO] it adapts bitrate and fps (thermal + link); in the
+ * [AndroidAutoService]). With [PowerMode.SMOOTH] it adapts bitrate and fps (thermal + link); in the
  * fixed power modes (v2.3) only the link back-off runs, which leaves a clean link untouched.
  */
 class AdaptiveVideoController(
@@ -132,14 +132,14 @@ class AdaptiveVideoController(
         if (bitrate != appliedBitrate) {
             pipe.setEncoderBitrate(bitrate)
             appliedBitrate = bitrate
-            log("[adaptive-link] drops/tick=$drops link=${pct(linkFactor)} → ${bitrate / 1000}kbps (power ${VideoPrefs.power(context).label})")
+            log("[adaptive-link] drops/tick=$drops link=${pct(linkFactor)} → ${bitrate / 1000}kbps (power ${VideoPrefs.power(context).name})")
         }
     }
 
     fun onTick(pipeline: VideoPipeline?) {
         val pipe = pipeline ?: return
 
-        if (VideoPrefs.power(context) != PowerMode.AUTO) {
+        if (VideoPrefs.power(context) != PowerMode.SMOOTH) {
             // Rider switched to a fixed mode mid-session: hand the rate back once.
             if (adapting && autoAdapted) restoreFixed(pipe)
             linkOnly(pipe)
@@ -160,7 +160,7 @@ class AdaptiveVideoController(
 
         val d = AdaptivePolicy.decide(
             baseBitrate = base,
-            baseFps = PowerMode.AUTO.fps,
+            baseFps = PowerMode.SMOOTH.fps,
             thermalStatus = status,
             prevLinkFactor = linkFactor,
             dropsThisTick = dropsThisTick,
@@ -186,7 +186,7 @@ class AdaptiveVideoController(
         val base = pipe.targetBitrate()
         if (base > 0) pipe.setEncoderBitrate(base)
         pipe.setFrameCap(VideoPrefs.power(context).fps)
-        log("[adaptive] AUTO off — restored to ${VideoPrefs.power(context).label}")
+        log("[adaptive] fixed rate again: ${VideoPrefs.power(context).name}")
         reset()
     }
 

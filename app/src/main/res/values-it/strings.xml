@@ -180,11 +180,7 @@
     <string name="setup_turn_on_if_handlebar_buttons_do_nothing_android_">Attivalo se i pulsanti del manubrio non fanno nulla: Android Auto funziona in modalità focus/manopola (senza touchscreen dichiarato) così ▲/▼/Invio funzionano. Vale dal prossimo Collega — prima tocca Ferma se stai già proiettando.</string>
     <string name="setup_force_touchscreen">Forza il touchscreen</string>
     <string name="setup_turn_on_for_a_touch_panel_on_a_focus_knob_profil">Attivalo per un pannello touch su un profilo a focus/manopola (es. 1000 MT‑X): Android Auto dichiara un touchscreen così puoi toccare il cruscotto. Disattiva Disattiva il touchscreen. Sblocca il blocco touch della moto se serve. Vale dal prossimo Collega — prima tocca Ferma se stai già proiettando.</string>
-    <string name="setup_battery_power">Batteria ed energia</string>
-    <string name="setup_balanced_24_fps_recommended">Bilanciata — 24 fps (consigliata)</string>
-    <string name="setup_smooth">Fluida</string>
-    <string name="setup_saver">Risparmio</string>
-    <string name="setup_this_app_runs_a_live_video_transcoder_it_always_">Questa app esegue una transcodifica video in tempo reale — consuma sempre energia e scalda il telefono. Tienilo sul caricatore USB della moto e spegni lo schermo del telefono mentre guidi (la proiezione continua).</string>
+    <string name="setup_battery_power">Batteria del telefono</string>
     <string name="setup_bike_profile">Profilo della moto</string>
     <string name="setup_auto_detect_from_the_bike_recommended">Auto — rileva dalla moto (consigliato)</string>
     <string name="setup_legacy">Legacy</string>
@@ -331,10 +327,6 @@
     <string name="pref_fit_fill">Riempi — da bordo a bordo (taglia un po\')</string>
     <string name="pref_fit_fit">Adatta — senza tagli (bande nere)</string>
     <string name="pref_fit_stretch">Allunga — riempie, leggera deformazione</string>
-    <string name="pref_power_auto">Auto — si adatta a calore e segnale</string>
-    <string name="pref_power_smooth">Fluida — 30 fps (più batteria)</string>
-    <string name="pref_power_balanced">Bilanciata — 24 fps (consigliata)</string>
-    <string name="pref_power_saver">Risparmio batteria — 20 fps (più fresco)</string>
     <string name="pref_res_auto">Auto — come la tua moto (consigliato)</string>
     <string name="pref_res_land_sd">Orizzontale · 800×480</string>
     <string name="pref_res_land_hd">Orizzontale · 1280×720 (HD)</string>
@@ -348,7 +340,7 @@
     <string name="setup_toast_video_quality">Qualità video: %1$s</string>
     <string name="setup_toast_screen_fit">Adatta schermo: %1$s</string>
     <string name="setup_toast_mirror_orient">Orientamento dello specchio: %1$s</string>
-    <string name="setup_toast_power_mode">Modalità energetica: %1$s</string>
+    <string name="setup_toast_power_mode">Batteria del telefono: %1$s</string>
     <string name="setup_toast_resolution">Risoluzione: %1$s</string>
     <string name="setup_toast_map_theme">Cruscotto: %1$s</string>
     <string name="setup_toast_dbl_tap">Ritardo del doppio tocco: %1$s</string>

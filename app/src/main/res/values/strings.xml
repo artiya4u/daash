@@ -181,10 +181,6 @@
     <string name="setup_force_touchscreen">Dash with touch</string>
     <string name="setup_turn_on_for_a_touch_panel_on_a_focus_knob_profil">Turn on if your dash is a touchscreen but tapping it does nothing in Android Auto (for example, 1000 MT‑X). Check that the bike\'s own touch lock is off.</string>
     <string name="setup_battery_power">Phone battery</string>
-    <string name="setup_balanced_24_fps_recommended">Balanced: 24 fps (recommended)</string>
-    <string name="setup_smooth">Smooth</string>
-    <string name="setup_saver">Saver</string>
-    <string name="setup_this_app_runs_a_live_video_transcoder_it_always_">Sending video to the dash uses battery and warms the phone. Keep the phone on the bike\'s USB charger and turn its screen off while you ride: the dash keeps working.</string>
     <string name="setup_bike_profile">Bike profile</string>
     <string name="setup_auto_detect_from_the_bike_recommended">Auto: detected from the bike (recommended)</string>
     <string name="setup_legacy">Legacy</string>
@@ -339,10 +335,6 @@
     <string name="pref_fit_fill">Fill: edge to edge, crops a little</string>
     <string name="pref_fit_fit">Fit: nothing cropped, black bars</string>
     <string name="pref_fit_stretch">Stretch: fills the dash, slightly distorted</string>
-    <string name="pref_power_auto">Auto: adapts to heat and signal</string>
-    <string name="pref_power_smooth">Smooth: 30 fps, uses the most battery</string>
-    <string name="pref_power_balanced">Balanced: 24 fps (recommended)</string>
-    <string name="pref_power_saver">Saver: 20 fps, runs coolest</string>
     <string name="pref_res_auto">Auto: matches your bike (recommended)</string>
     <string name="pref_res_land_sd">Landscape · 800×480</string>
     <string name="pref_res_land_hd">Landscape · 1280×720 (HD)</string>

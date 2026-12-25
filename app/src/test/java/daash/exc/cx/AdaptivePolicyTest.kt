@@ -5,7 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Unit tests for [AdaptivePolicy] — the pure adaptation math behind [PowerMode.AUTO]. The thermal
+ * Unit tests for [AdaptivePolicy] — the pure adaptation math behind [PowerMode.SMOOTH]. The thermal
  * status ints are the real `PowerManager.THERMAL_STATUS_*` values (0=NONE … 6=SHUTDOWN), which are
  * compile-time constants so this runs on the host JVM with no Android runtime.
  */

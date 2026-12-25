@@ -180,11 +180,7 @@
     <string name="setup_turn_on_if_handlebar_buttons_do_nothing_android_">Activeu si els botons del manillar no fan res: Android Auto s\'executa en mode d\'enfocament/perilla (no s\'anuncia pantalla tàctil), de manera que ▲/▼/Enter funciona. Es necessita la següent connexió: atureu-vos primer si ja esteu projectant.</string>
     <string name="setup_force_touchscreen">Força la pantalla tàctil</string>
     <string name="setup_turn_on_for_a_touch_panel_on_a_focus_knob_profil">Activeu per a un panell tàctil en un perfil d\'enfocament/perilla (p. ex., 1000 MT‑X): Android Auto anuncia una pantalla tàctil perquè puguis tocar el quadre. Desactiveu &quot;Desactiva pantalla tàctil&quot;. Desbloqueja el bloqueig tàctil de la moto si cal. S\'aplica a la següent connexió: atureu-vos primer si ja esteu projectant.</string>
-    <string name="setup_battery_power">Bateria i energia</string>
-    <string name="setup_balanced_24_fps_recommended">Equilibrat: 24 fps (recomanat)</string>
-    <string name="setup_smooth">Suau</string>
-    <string name="setup_saver">Estalviador</string>
-    <string name="setup_this_app_runs_a_live_video_transcoder_it_always_">Aquesta aplicació executa un transcodificador de vídeo en directe: sempre consumeix energia i escalfa el telèfon. Mantingueu-lo al carregador USB de la moto i apagueu la pantalla del telèfon mentre conduïu (la projecció continua funcionant).</string>
+    <string name="setup_battery_power">Bateria del mòbil</string>
     <string name="setup_bike_profile">Perfil de moto</string>
     <string name="setup_auto_detect_from_the_bike_recommended">Auto: detecció des de la moto (recomanat)</string>
     <string name="setup_legacy">Llegat</string>
@@ -339,10 +335,6 @@
     <string name="pref_fit_fill">Omple: vora a vora (retalla una mica)</string>
     <string name="pref_fit_fit">Ajusta: sense retall (barres negres)</string>
     <string name="pref_fit_stretch">Estira: omple, lleugera distorsió</string>
-    <string name="pref_power_auto">Automàtic: s\'adapta a la calor i el senyal</string>
-    <string name="pref_power_smooth">Suau: 30 fps (la major part de la bateria)</string>
-    <string name="pref_power_balanced">Equilibrat: 24 fps (recomanat)</string>
-    <string name="pref_power_saver">Estalvi de bateria: 20 fps (més fred)</string>
     <string name="pref_res_auto">Auto: coincideix amb la teva moto (recomanat)</string>
     <string name="pref_res_land_sd">Horitzontal · 800×480</string>
     <string name="pref_res_land_hd">Horitzontal · 1280×720 (HD)</string>
@@ -355,7 +347,7 @@
     <string name="pref_hold_ignored">Ignorat mentre la detecció de retenció està desactivada</string>
     <string name="setup_toast_video_quality">Qualitat de vídeo: %1$s</string>
     <string name="setup_toast_screen_fit">Ajust de pantalla: %1$s</string>
-    <string name="setup_toast_power_mode">Mode d\'energia: %1$s</string>
+    <string name="setup_toast_power_mode">Bateria del mòbil: %1$s</string>
     <string name="setup_toast_resolution">Resolució: %1$s</string>
     <string name="setup_toast_map_theme">Quadre: %1$s</string>
     <string name="setup_toast_dbl_tap">Retard de doble toc: %1$s</string>

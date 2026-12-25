@@ -47,7 +47,7 @@ class AndroidAutoService : Service() {
     private val watchdogHandler = Handler(Looper.getMainLooper())
     private var lastRecoveryAt = 0L
 
-    // Adaptive video tuning (PowerMode.AUTO): thermal + link-driven bitrate/fps, run each watchdog tick.
+    // Adaptive video tuning (PowerMode.SMOOTH): thermal + link-driven bitrate/fps, run each watchdog tick.
     private val adaptive by lazy { AdaptiveVideoController(applicationContext, LogBus::log) }
 
     // Hybrid reconnect supervisor state (see tickReconnectSupervisor / parkAa / doResume).

@@ -98,10 +98,10 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         findViewById<MaterialButton>(R.id.mirror_orient_port).setOnClickListener {
             setMirrorOrientation(MirrorOrientation.PORTRAIT)
         }
-        findViewById<MaterialButton>(R.id.power_auto).setOnClickListener { setPower(PowerMode.AUTO) }
         findViewById<MaterialButton>(R.id.power_smooth).setOnClickListener { setPower(PowerMode.SMOOTH) }
         findViewById<MaterialButton>(R.id.power_balanced).setOnClickListener { setPower(PowerMode.BALANCED) }
         findViewById<MaterialButton>(R.id.power_saver).setOnClickListener { setPower(PowerMode.SAVER) }
+        findViewById<MaterialButton>(R.id.power_lowest).setOnClickListener { setPower(PowerMode.LOWEST) }
         findViewById<MaterialButton>(R.id.res_auto).setOnClickListener { setResolution(ResolutionMode.AUTO) }
         findViewById<MaterialButton>(R.id.res_land_sd).setOnClickListener { setResolution(ResolutionMode.LANDSCAPE_SD) }
         findViewById<MaterialButton>(R.id.res_land_hd).setOnClickListener { setResolution(ResolutionMode.LANDSCAPE_HD) }
@@ -211,6 +211,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
 
     private fun setPower(m: PowerMode) {
         VideoPrefs.setPower(act, m)
+        AaVideoBridge.pipeline?.setFrameCap(m.fps)   // now, if the dash is on
         refreshOptions()
         toast(getString(R.string.setup_toast_power_mode, getString(m.labelRes)))
     }
@@ -450,7 +451,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         fitDesc.text = getString(fit.labelRes)
         mirrorOrientDesc.text = getString(R.string.setup_mirror_orientation_desc) +
             "\n" + getString(mirrorOrient.labelRes)
-        powerDesc.text = getString(power.labelRes)
+        powerDesc.text = getString(power.descRes)
         resDesc.text = getString(res.labelRes)
         val dpi = VideoPrefs.dpiOverride(act)
         dpiDesc.text = if (dpi == null) getString(R.string.setup_aa_dpi_desc)
@@ -484,9 +485,9 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             R.id.mirror_orient_land to MirrorOrientation.LANDSCAPE,
             R.id.mirror_orient_port to MirrorOrientation.PORTRAIT)
         highlight(power,
-            R.id.power_auto to PowerMode.AUTO,
             R.id.power_smooth to PowerMode.SMOOTH,
             R.id.power_balanced to PowerMode.BALANCED,
+            R.id.power_lowest to PowerMode.LOWEST,
             R.id.power_saver to PowerMode.SAVER)
         highlight(res,
             R.id.res_auto to ResolutionMode.AUTO,

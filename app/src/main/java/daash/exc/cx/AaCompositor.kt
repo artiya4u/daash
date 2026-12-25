@@ -210,14 +210,14 @@ class AaCompositor(private val log: (String) -> Unit) {
         GLES20.glDisableVertexAttribArray(liveTc)
     }
 
-    // Frame pacing (battery): the compositor throttles live AA frames to [minFrameIntervalMs] (set
+    // Frame pacing (battery): the compositor throttles live AA frames with [pacer] (set
     // from the user's PowerMode) so we don't GPU-composite + hardware-encode + Wi-Fi-transmit more
     // often than needed. A frame that arrives too soon is coalesced (its texture is still latched)
     // and flushed by the keep-alive tick, so no motion is lost — we just cap the rate.
     @Volatile private var hasContent = false
     @Volatile private var pendingFrame = false
     private var lastDrawMs = 0L
-    @Volatile private var minFrameIntervalMs = 42L  // default 24 fps; overridden by setFrameCap()
+    private val pacer = FramePacer(PowerMode.BALANCED.fps)   // set by setFrameCap()
 
     // Keep-alive cadence. The tick is fast enough to promptly flush a coalesced trailing frame after
     // motion stops; the idle re-draw is deliberately slow — the bike only needs a frame every ~9s
@@ -527,9 +527,9 @@ class AaCompositor(private val log: (String) -> Unit) {
 
     /** Set the live-frame cap (frames/sec) from the user's [daash.exc.cx.PowerMode]. */
     fun setFrameCap(fps: Int) {
-        val clamped = fps.coerceIn(10, 60)
-        minFrameIntervalMs = (1000L / clamped)
-        log("[COMPOSITOR] frame cap → ${clamped}fps (min ${minFrameIntervalMs}ms/frame)")
+        val clamped = fps.coerceIn(5, 60)
+        pacer.setRate(clamped)
+        log("[COMPOSITOR] frame cap → ${clamped}fps")
     }
 
     private fun onFrame() {
@@ -542,8 +542,7 @@ class AaCompositor(private val log: (String) -> Unit) {
         if (liveOn()) return   // latched for when Android Auto comes back, but the dash shows the dashboard
         // Throttle live frames to the power-mode cap. A too-soon frame is kept (texture already
         // latched above) and drawn by the keep-alive tick, so we cap the rate without losing motion.
-        val idleMs = android.os.SystemClock.uptimeMillis() - lastDrawMs
-        if (idleMs >= minFrameIntervalMs) drawFrame() else pendingFrame = true
+        if (pacer.take(android.os.SystemClock.uptimeMillis())) drawFrame() else pendingFrame = true
     }
 
     /**
@@ -557,8 +556,9 @@ class AaCompositor(private val log: (String) -> Unit) {
     private val keepAlive = object : Runnable {
         override fun run() {
             if (hasContent && (windowSurface != EGL14.EGL_NO_SURFACE || previewSurface != EGL14.EGL_NO_SURFACE)) {
-                val idleMs = android.os.SystemClock.uptimeMillis() - lastDrawMs
-                if (pendingFrame && idleMs >= minFrameIntervalMs) {
+                val now = android.os.SystemClock.uptimeMillis()
+                val idleMs = now - lastDrawMs
+                if (pendingFrame && pacer.take(now)) {
                     // Flush the last coalesced live frame so motion doesn't stall at the cap.
                     drawFrame()
                 } else if (idleMs >= IDLE_REDRAW_MS) {

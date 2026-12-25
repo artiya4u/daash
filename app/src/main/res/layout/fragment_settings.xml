@@ -220,32 +220,33 @@
                 android:id="@+id/sec_power_body"
                 style="@style/SetupBody">
                 <TextView
-                    android:id="@+id/power_desc"
                     style="@style/SetupHint"
-                    android:text="@string/setup_balanced_24_fps_recommended" />
+                    android:text="@string/power_intro" />
                 <LinearLayout style="@style/SetupRow">
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/power_auto"
-                        style="@style/SetupSegment"
-                        android:text="@string/controls_auto" />
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/power_smooth"
                         style="@style/SetupSegment"
-                        android:text="@string/setup_smooth" />
-                </LinearLayout>
-                <LinearLayout style="@style/SetupRow">
+                        android:text="@string/power_smooth" />
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/power_balanced"
                         style="@style/SetupSegment"
-                        android:text="@string/setup_balanced" />
+                        android:text="@string/power_balanced" />
+                </LinearLayout>
+                <LinearLayout style="@style/SetupRow">
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/power_saver"
                         style="@style/SetupSegment"
-                        android:text="@string/setup_saver" />
+                        android:text="@string/power_saver" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/power_lowest"
+                        style="@style/SetupSegment"
+                        android:text="@string/power_lowest" />
                 </LinearLayout>
                 <TextView
+                    android:id="@+id/power_desc"
                     style="@style/SetupHint"
-                    android:text="@string/setup_this_app_runs_a_live_video_transcoder_it_always_" />
+                    android:layout_marginTop="8dp"
+                    android:text="@string/power_balanced_desc" />
             </LinearLayout>
         </LinearLayout>
 

@@ -65,4 +65,13 @@
     <string name="app_theme_phone">Com el mòbil</string>
     <string name="app_theme_light">Clar</string>
     <string name="app_theme_dark">Fosc</string>
+    <string name="power_intro">Com més fluida és la imatge del quadre, més bateria gasta el mòbil. El tauler de dades de DAASH en gasta poca amb qualsevol d\'aquestes opcions.</string>
+    <string name="power_smooth">Fluida</string>
+    <string name="power_smooth_desc">El mapa es mou amb fluïdesa. És la que més bateria gasta, i baixa el ritme sola si el mòbil s\'escalfa.</string>
+    <string name="power_balanced">Equilibrada</string>
+    <string name="power_balanced_desc">Prou fluida per anar en moto, sense escalfar el mòbil. Recomanada.</string>
+    <string name="power_saver">Estalviar bateria</string>
+    <string name="power_saver_desc">El mapa avança a petits passos. El mòbil s\'escalfa menys.</string>
+    <string name="power_lowest">Estalviar al màxim</string>
+    <string name="power_lowest_desc">El mapa va a salts i respon lent al tacte. Per quan queda poca bateria.</string>
 </resources>

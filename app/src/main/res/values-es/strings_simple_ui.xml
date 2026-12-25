@@ -65,4 +65,13 @@
     <string name="app_theme_phone">Como el móvil</string>
     <string name="app_theme_light">Claro</string>
     <string name="app_theme_dark">Oscuro</string>
+    <string name="power_intro">Cuanto más fluida es la imagen del cuadro, más batería gasta el móvil. El panel de datos de DAASH gasta poca con cualquiera de estas opciones.</string>
+    <string name="power_smooth">Fluida</string>
+    <string name="power_smooth_desc">El mapa se mueve con fluidez. Es la que más batería gasta, y baja el ritmo sola si el móvil se calienta.</string>
+    <string name="power_balanced">Equilibrada</string>
+    <string name="power_balanced_desc">Lo bastante fluida para ir en moto, sin calentar el móvil. Recomendada.</string>
+    <string name="power_saver">Ahorrar batería</string>
+    <string name="power_saver_desc">El mapa avanza a pequeños pasos. El móvil se calienta menos.</string>
+    <string name="power_lowest">Ahorrar al máximo</string>
+    <string name="power_lowest_desc">El mapa va a saltos y responde lento al tacto. Para cuando queda poca batería.</string>
 </resources>
