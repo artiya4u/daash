@@ -28,6 +28,20 @@ object RideStop {
         // v2.2: keep waiting for the bike's Wi-Fi in low-power mode (started before the AA service
         // stops, while we're still allowed to start a foreground service).
         val watching = AppSettings.waitForBike(app) && BikeWatchService.start(app, BikeWatchService.Mode.LONG)
+        endSession(app)
+        if (!watching) notifyStopped(app)
+    }
+
+    /** The rider removed the bike in use or switched to another: end its connection, and don't wait for it any more. */
+    fun forget(ctx: Context) {
+        val app = ctx.applicationContext
+        LogBus.log("→ stopping everything (this bike was removed or switched)")
+        try { BikeWatchService.stop(app) } catch (_: Exception) {}
+        endSession(app)
+        try { BikeWifiP2p.stop(LogBus::log) } catch (_: Exception) {}
+    }
+
+    private fun endSession(app: Context) {
         try { AaVideoBridge.onSteadyVideo = null } catch (_: Exception) {}
         Dashboard.reset()
         try { AndroidAutoService.stop(app) } catch (_: Exception) {}
@@ -38,7 +52,6 @@ object RideStop {
         try { DashClockBle.stop() } catch (_: Exception) {}
         try { BikeWifi.leave(app, LogBus::log) } catch (_: Exception) {}
         ConnectionState.set(Phase.STOPPED, "")
-        if (!watching) notifyStopped(app)
     }
 
     private fun notifyStopped(ctx: Context) {

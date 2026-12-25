@@ -754,6 +754,8 @@ class MainActivity : AppCompatActivity() {
             OnboardingActivity.start(this, again = false)
             return
         }
+        // A connection waiting for a permission, to a bike that has since been removed or switched.
+        if (pendingAaQr?.ssid != BikeMemory.lastQr(this)?.ssid) pendingAaQr = null
         // Back from the app's permission page / Bluetooth / Wi‑Fi settings: carry on with Connect.
         if (pendingAaQr != null && daash.exc.cx.aa.AaSelfMode.canAttemptHur(this) &&
             WifiGate.isWifiEnabled(this)

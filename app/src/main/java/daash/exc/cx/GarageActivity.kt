@@ -146,6 +146,7 @@ class GarageActivity : AppCompatActivity() {
             .setItems(items) { _, which ->
                 when (items[which]) {
                     "Use this bike" -> {
+                        RideStop.forget(this)   // still connected to the other one, or trying to
                         BikeMemory.select(this, bike.raw)
                         Toast.makeText(this, "Now using ${bike.name}", Toast.LENGTH_SHORT).show()
                         refresh()
@@ -185,6 +186,7 @@ class GarageActivity : AppCompatActivity() {
             .setTitle("Remove ${bike.name}?")
             .setMessage("This deletes its pairing and settings. You can add it again later with the QR code on the dash.")
             .setPositiveButton("Remove") { _, _ ->
+                if (BikeMemory.lastRaw(this) == bike.raw) RideStop.forget(this)
                 BikeMemory.remove(this, bike.raw)
                 refresh()
             }
