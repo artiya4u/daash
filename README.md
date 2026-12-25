@@ -21,6 +21,8 @@ You need the Android SDK and a recent JDK. With the phone connected by USB:
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
+The map of saved rides needs a Google Maps key: put `MAPS_API_KEY=…` in `local.properties`. The rest works without one.
+
 ## First ride
 
 1. Open the app. A short guide asks for the permissions and helps you prepare Android Auto.

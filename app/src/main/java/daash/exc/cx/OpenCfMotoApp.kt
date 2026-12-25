@@ -19,6 +19,8 @@ class OpenCfMotoApp : Application() {
         try {
             AppSettings.applyToHolder(this)
             NextTurn.load(this)
+            // Map pictures kept by versions with OpenStreetMap (up to 512 MB).
+            java.io.File(filesDir, "osmdroid").let { if (it.exists()) Thread { it.deleteRecursively() }.start() }
             RideStop.install()
         } catch (_: Exception) {
         }

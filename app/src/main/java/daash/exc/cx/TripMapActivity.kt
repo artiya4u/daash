@@ -6,9 +6,6 @@ package daash.exc.cx
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
-import android.graphics.ColorMatrix
-import android.graphics.ColorMatrixColorFilter
-import android.graphics.Paint
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
@@ -17,25 +14,30 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.GoogleMap
+import com.google.android.gms.maps.SupportMapFragment
+import com.google.android.gms.maps.model.BitmapDescriptorFactory
+import com.google.android.gms.maps.model.JointType
+import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.LatLngBounds
+import com.google.android.gms.maps.model.MapColorScheme
+import com.google.android.gms.maps.model.MarkerOptions
+import com.google.android.gms.maps.model.PolylineOptions
+import com.google.android.gms.maps.model.RoundCap
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import org.osmdroid.tileprovider.tilesource.TileSourceFactory
-import org.osmdroid.util.BoundingBox
-import org.osmdroid.util.GeoPoint
-import org.osmdroid.views.MapView
-import org.osmdroid.views.overlay.Marker
-import org.osmdroid.views.overlay.Polyline
 import java.util.Calendar
 import java.util.Locale
 import kotlin.math.max
 
 /**
  * One saved ride's route (coloured by speed), or "everything I've ridden": every trip as
- * a route, for this month / this year / ever. OpenStreetMap tiles via osmdroid (no API key).
+ * a route, for this month / this year / ever. On Google Maps (key: app/build.gradle.kts).
  */
 class TripMapActivity : AppCompatActivity() {
 
-    private lateinit var map: MapView
+    private lateinit var map: GoogleMap
     private val density get() = resources.displayMetrics.density
 
     // "All" mode state.
@@ -47,9 +49,6 @@ class TripMapActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // osmdroid needs a non-default user agent or OSM tile servers reject the requests.
-        MapTiles.configure(this)  // v2.3 · shared persistent tile cache (90 days), so maps load instantly after an update
-
         enableEdgeToEdge()
         setContentView(R.layout.activity_trip_map)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.trip_map_root)) { v, insets ->
@@ -58,13 +57,8 @@ class TripMapActivity : AppCompatActivity() {
             insets
         }
 
-        map = findViewById(R.id.map)
-        map.setTileSource(TileSourceFactory.MAPNIK)
-        map.setMultiTouchControls(true)
-        map.setUseDataConnection(true)
-
         if (intent.getBooleanExtra(EXTRA_ALL, false)) {
-            showAll()
+            withMap { showAll() }
             return
         }
         val id = intent.getStringExtra(EXTRA_ID)
@@ -80,7 +74,7 @@ class TripMapActivity : AppCompatActivity() {
             "${trip.distanceText()} · ${trip.durationText()} · avg ${trip.avgKmh} · max ${trip.maxKmh} km/h\n" +
             getString(R.string.map_speed_legend)
 
-        renderRoute(trip)
+        withMap { renderRoute(trip) }
         findViewById<MaterialButton>(R.id.map_share).apply {
             visibility = View.VISIBLE
             icon(R.drawable.ic_upload)
@@ -90,6 +84,18 @@ class TripMapActivity : AppCompatActivity() {
             visibility = View.VISIBLE
             icon(R.drawable.ic_trash_2)
             setOnClickListener { confirmDelete(trip) }
+        }
+    }
+
+    /** Runs [then] once the map is there and has its size, which the framing needs. */
+    private fun withMap(then: () -> Unit) {
+        (supportFragmentManager.findFragmentById(R.id.map) as SupportMapFragment).getMapAsync { m ->
+            map = m
+            m.mapColorScheme = MapColorScheme.DARK
+            m.uiSettings.isMapToolbarEnabled = false
+            m.uiSettings.isRotateGesturesEnabled = false
+            m.uiSettings.isTiltGesturesEnabled = false
+            findViewById<View>(R.id.map).post { if (!isDestroyed) then() }
         }
     }
 
@@ -108,17 +114,16 @@ class TripMapActivity : AppCompatActivity() {
     private fun renderRoute(trip: Trip) {
         val pts = trip.points
         if (pts.isEmpty()) {
-            map.controller.setZoom(4.0)
             return
         }
-        val geo = pts.map { GeoPoint(it.lat, it.lon) }
-        map.overlays.add(casing(geo))
+        val geo = pts.map { LatLng(it.lat, it.lon) }
+        casing(geo)
         val top = max(trip.maxSpeedMs, 1f)
         // Group consecutive points into runs of the same colour bucket (few overlays, smooth look).
-        var run = ArrayList<GeoPoint>()
+        var run = ArrayList<LatLng>()
         var bucket = -1
         fun flush() {
-            if (run.size >= 2) map.overlays.add(line(run, speedColor(bucket / 9f), LINE_DP))
+            if (run.size >= 2) line(run, speedColor(bucket / 9f), LINE_DP)
         }
         for (i in pts.indices) {
             val b = ((pts[i].speedMs / top).coerceIn(0f, 1f) * 9).toInt()
@@ -133,9 +138,9 @@ class TripMapActivity : AppCompatActivity() {
         }
         flush()
 
-        addMarker(geo.first(), "Start", Color.GREEN)
-        if (geo.size > 1) addMarker(geo.last(), "End", Color.RED)
-        frame(geo, 1.4f)
+        addMarker(geo.first(), "Start", BitmapDescriptorFactory.HUE_GREEN)
+        if (geo.size > 1) addMarker(geo.last(), "End", BitmapDescriptorFactory.HUE_RED)
+        frame(geo)
     }
 
     // ---------------------------------------------------------------- everything I've ridden
@@ -144,7 +149,6 @@ class TripMapActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.map_title).setText(R.string.all_rides_title)
         findViewById<TextView>(R.id.map_stats).setText(R.string.trips_loading_all)
         findViewById<View>(R.id.map_controls).visibility = View.VISIBLE
-        dimBaseMap()
         mapOf<Int, () -> Unit>(
             R.id.map_period_month to { period = Period.MONTH; framed = false },
             R.id.map_period_year to { period = Period.YEAR; framed = false },
@@ -187,44 +191,29 @@ class TripMapActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.map_stats).text =
             getString(R.string.all_rides_stats, trips.size, String.format(Locale.getDefault(), "%.0f", km))
 
-        map.overlays.clear()
-        val all = ArrayList<GeoPoint>()
+        map.clear()
+        val all = ArrayList<LatLng>()
         val accent = ContextCompat.getColor(this, R.color.accent)
         val lines = trips.map { t ->
             val step = maxOf(1, t.points.size / 500)
             t.points.filterIndexed { i, _ -> i % step == 0 || i == t.points.lastIndex }
-                .map { GeoPoint(it.lat, it.lon) }
+                .map { LatLng(it.lat, it.lon) }
         }
         lines.forEach { all.addAll(it) }
-        lines.forEach { map.overlays.add(casing(it)) } // all casings first so lines sit on top
-        lines.forEach { map.overlays.add(line(it, accent, LINE_DP)) }
-        map.invalidate()
+        lines.forEach { casing(it) } // all casings first so lines sit on top
+        lines.forEach { line(it, accent, LINE_DP) }
         if (all.isEmpty()) {
             Toast.makeText(this, R.string.all_rides_none, Toast.LENGTH_SHORT).show()
         } else if (!framed) {
             framed = true
-            frame(all, 1.2f)
+            frame(all)
         }
     }
 
-    private fun highlight(id: Int, on: Boolean) {
-        findViewById<MaterialButton>(id).alpha = if (on) 1f else 0.5f
-    }
-
-    /** Desaturate and darken the OSM tiles a bit so our routes / heat are what stands out. */
-    private fun dimBaseMap() {
-        val m = ColorMatrix().apply { setSaturation(0.25f) }
-        m.postConcat(
-            ColorMatrix(
-                floatArrayOf(
-                    0.82f, 0f, 0f, 0f, 0f,
-                    0f, 0.82f, 0f, 0f, 0f,
-                    0f, 0f, 0.82f, 0f, 0f,
-                    0f, 0f, 0f, 1f, 0f,
-                )
-            )
-        )
-        map.overlayManager.tilesOverlay.setColorFilter(ColorMatrixColorFilter(m))
+    private fun highlight(id: Int, on: Boolean) = findViewById<MaterialButton>(id).run {
+        backgroundTintList = android.content.res.ColorStateList.valueOf(getColor(if (on) R.color.accent else R.color.surface_high))
+        setTextColor(getColor(if (on) R.color.on_accent else R.color.text_primary))
+        isSelected = on
     }
 
     // ---------------------------------------------------------------- helpers
@@ -237,53 +226,31 @@ class TripMapActivity : AppCompatActivity() {
         return androidx.core.graphics.ColorUtils.blendARGB(stops[i], stops[i + 1], x - i)
     }
 
-    private fun casing(points: List<GeoPoint>) = line(points, Color.parseColor("#0A0C0F"), LINE_DP + 3.5f)
+    private fun casing(points: List<LatLng>) = line(points, Color.parseColor("#0A0C0F"), LINE_DP + 3.5f)
 
-    private fun line(points: List<GeoPoint>, color: Int, widthDp: Float) = Polyline(map).apply {
-        setPoints(points)
-        outlinePaint.color = color
-        outlinePaint.strokeWidth = widthDp * density
-        outlinePaint.strokeCap = Paint.Cap.ROUND
-        outlinePaint.strokeJoin = Paint.Join.ROUND
-        infoWindow = null
+    private fun line(points: List<LatLng>, color: Int, widthDp: Float) {
+        map.addPolyline(
+            PolylineOptions().addAll(points).color(color).width(widthDp * density)
+                .startCap(RoundCap()).endCap(RoundCap()).jointType(JointType.ROUND),
+        )
     }
 
-    private fun frame(points: List<GeoPoint>, scale: Float) {
-        val bbox = BoundingBox.fromGeoPoints(points)
-        map.post {
-            try {
-                map.zoomToBoundingBox(bbox.increaseByScale(scale), false, (24 * density).toInt())
-            } catch (_: Exception) {
-                map.controller.setZoom(15.0)
-                map.controller.setCenter(points.first())
-            }
-        }
+    private fun frame(points: List<LatLng>) {
+        val bounds = LatLngBounds.builder().apply { points.forEach { include(it) } }.build()
+        map.moveCamera(CameraUpdateFactory.newLatLngBounds(bounds, (40 * density).toInt()))
+        // A ride around the block would fill the screen with one street.
+        if (map.cameraPosition.zoom > MAX_ZOOM) map.moveCamera(CameraUpdateFactory.zoomTo(MAX_ZOOM))
     }
 
-    private fun addMarker(point: GeoPoint, label: String, tint: Int) {
-        val marker = Marker(map).apply {
-            position = point
-            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
-            title = label
-            icon?.setTint(tint)
-        }
-        map.overlays.add(marker)
-    }
-
-    override fun onResume() {
-        super.onResume()
-        if (this::map.isInitialized) map.onResume()
-    }
-
-    override fun onPause() {
-        super.onPause()
-        if (this::map.isInitialized) map.onPause()
+    private fun addMarker(point: LatLng, label: String, hue: Float) {
+        map.addMarker(MarkerOptions().position(point).title(label).icon(BitmapDescriptorFactory.defaultMarker(hue)))
     }
 
     companion object {
         private const val EXTRA_ID = "trip_id"
         private const val EXTRA_ALL = "all_trips"
         private const val LINE_DP = 4f
+        private const val MAX_ZOOM = 17f
 
         fun start(ctx: Context, id: String) {
             ctx.startActivity(Intent(ctx, TripMapActivity::class.java).putExtra(EXTRA_ID, id))

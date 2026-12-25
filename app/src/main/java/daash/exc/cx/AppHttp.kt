@@ -172,12 +172,6 @@ object AppHttp {
         return conn as HttpURLConnection
     }
 
-    /**
-     * Public open for callers that need a raw [HttpURLConnection] on the internet-capable network
-     * (e.g. osmdroid tile downloads while the process is bound to bike Wi‑Fi).
-     */
-    fun openUrl(url: String): HttpURLConnection = open(url)
-
     private val lastCallByHost = ConcurrentHashMap<String, Long>()
 
     /** Block just enough so this host is hit at most once per [minIntervalMs]. */

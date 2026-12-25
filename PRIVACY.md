@@ -20,7 +20,7 @@ This document explains what the app can access, why, and where data goes.
 - **Your ride data stays on the device** (bike profiles and trip GPS logs). The few features that do contact a server are listed in
   [Data that leaves the phone](#data-that-leaves-the-phone-other) and each one can be left unused.
 - Other traffic that leaves the phone (not to us as “who you are”):
-  - **Map tiles** for the trip map are fetched from **OpenStreetMap** servers.
+  - The **map of a saved ride** is Google Maps, loaded from **Google**.
   - **Android Auto** content (Google Maps, media) is handled by Google's Android
     Auto app under Google's own terms — this app only relays its video to the
     dash.
@@ -131,10 +131,9 @@ Google's terms, not on any server of this project. After a restore you scan the 
 
 ## Data that leaves the phone (other)
 
-- **OpenStreetMap tiles:** Opening a trip's map downloads map imagery from
-  OpenStreetMap tile servers for the area of your route. Those requests reach
-  OSM's infrastructure and are subject to OpenStreetMap's own policies. Map data
-  is © OpenStreetMap contributors (ODbL).
+- **Google Maps:** Opening a saved ride's map loads it from Google for the area
+  you look at, under [Google's privacy policy](https://policies.google.com/privacy).
+  The route is drawn on top of it by the app.
 - **Android Auto:** Navigation and media run inside Google's Android Auto app;
   DAASH only receives and relays its video/audio to the dash. Anything
   Android Auto or its apps send is governed by Google's and those apps' terms.

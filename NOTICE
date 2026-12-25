@@ -13,7 +13,7 @@ icons; many features removed. The history of those changes is in
 https://github.com/artiya4u/ridescreen-aa. DAASH is not endorsed by the authors above.
 
 DAASH no longer has the Map / GPX feature, or the OSRM, Overpass and Valhalla services, that the notice
-below mentions. It still uses OpenStreetMap for saved rides, place names and search.
+below mentions. It still uses OpenStreetMap for place names and search; saved rides are shown on Google Maps.
 
 The notice of OpenCfMoto, which also covers DAASH, follows. The code it calls
 `dev.zanderp.opencfmoto` is now in the package `daash.exc.cx`.
@@ -95,7 +95,7 @@ Third-party dependencies (fetched at build time, not vendored)
 
   * AndroidX libraries (core-ktx, appcompat, activity-ktx, camera-x, test) ....................................... Apache License 2.0
   * Material Components for Android ....................... Apache License 2.0
-  * osmdroid (maps) ......................... Apache License 2.0
+  * Maps SDK for Android ................................ Google Maps Platform Terms of Service
   * Conscrypt (TLS provider) ............................. Apache License 2.0
   * Google ML Kit — Barcode Scanning .................... Google APIs Terms of Service
   * Protocol Buffers (protobuf-java) .................... BSD-3-Clause

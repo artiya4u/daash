@@ -36,6 +36,12 @@ android {
             val t = text.trim()
             if (t.matches(Regex("[0-9a-f]{4,40}"))) t else "unknown"
         }.orElse("unknown")
+        // Google Maps key for the saved-rides map: MAPS_API_KEY in local.properties (not in git) or the environment.
+        // It only works for this package and signing certificate. Without one the map is blank, but the route shows.
+        val mapsKey = providers.fileContents(rootProject.layout.projectDirectory.file("local.properties")).asText
+            .map { text -> text.lineSequence().firstOrNull { it.startsWith("MAPS_API_KEY=") }?.substringAfter("=")?.trim().orEmpty() }
+            .orElse("").get().ifEmpty { providers.environmentVariable("MAPS_API_KEY").getOrElse("") }
+        manifestPlaceholders["MAPS_API_KEY"] = mapsKey
         buildConfigField("String", "GIT_HASH", "\"${gitHash.get()}\"")
 
         if (slimApk || abiFilter.isNotEmpty()) {
@@ -90,7 +96,7 @@ dependencies {
     implementation(libs.androidx.camera.view)
     implementation(libs.protobuf.java)
     implementation(libs.conscrypt.android)
-    implementation(libs.osmdroid)
+    implementation(libs.play.services.maps)
     testImplementation(libs.junit)
     testImplementation("org.json:json:20240303") // real org.json for JVM unit tests (Android's is a stub)
     androidTestImplementation(libs.androidx.espresso.core)
