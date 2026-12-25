@@ -8,7 +8,7 @@ Terminal shows everything. These three each answer one question, and leave out w
 | **Route** | Where do I turn? | The arrow is a road sign, and the distance is next to it. The bar empties over the last 500 m, so the moment to turn is seen, not worked out |
 | **Tour** | How is the day going? | Time since the last break, with a bar that fills in two hours. Daylight left, sunset, rain, and all of today's km |
 
-All three use Barlow Condensed Bold, drawn after road signs and number plates: its figures are tall for their width. Colour always means the same: blue is speed or a road sign, yellow is what to act on.
+All three use Barlow Condensed Bold, drawn after road signs and number plates: its figures are tall for their width, and all as wide as each other (`scripts/tabular_digits.py`), so a number doesn't shift as it changes. Colour always means the same: blue is speed or a road sign, yellow is what to act on.
 
 The turns come from Google Maps through Android Auto (`NextTurn.kt`). Choosing Route switches them on, and they start with the next connection. A break is a stop of 3 minutes, when the ride is saved (`TripRecorder.kt`).
 

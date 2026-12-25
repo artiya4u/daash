@@ -100,7 +100,8 @@ globalThis.TerminalDash = (() => {
     L.push({ type: 'image', src: `bg_${s}.png`, x: 0, y: 0, w: DP.W, h: DP.H });
 
     // Header line.
-    L.push(word('bike@road:~$', 8, 20, 20, p.label), word('ridetop', 149, 20, 20, p.ok, { stroke: { color: p.ok, width: 0.9 } }));
+    const prompt = 'bike@road:~$ ', ADVANCE = 0.54;   // Share Tech Mono: every character is this wide
+    L.push(word(prompt.trim(), 8, 20, 20, p.label), word('ridetop', 8 + prompt.length * 20 * ADVANCE, 20, 20, p.ok, { stroke: { color: p.ok, width: 0.9 } }));
     // Speed.
     L.push(word('SPD', 8, 181, 21, p.label), word('km/h', 328, 181, 19, p.label, { align: 'right' }));
     await add(`spd_${s}.png`, SPD.x, SPD.y, SPD.n * PITCH, SPD.h, (g) => pipes(g, SPD.x, SPD.y, SPD.h, SPD.n, () => p.cyan));

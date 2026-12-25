@@ -90,4 +90,25 @@ class DashboardTest {
     @Test fun daylightRunsOutAtSunset() {
         assertEquals(328, Dashboard.daylight(1082, 754)); assertEquals(0, Dashboard.daylight(1082, 1200))
     }
+
+    /** Read from the font files themselves (cmap format 4 and hmtx): a figure must not move as its digits change. */
+    @Test fun dashFontsHaveFixedWidthDigits() {
+        for (name in listOf("share_tech_mono", "barlow_condensed_bold")) {
+            val b = java.nio.ByteBuffer.wrap(File("src/main/res/font/$name.ttf").readBytes())
+            fun u16(at: Int) = b.getShort(at).toInt() and 0xFFFF
+            val table = (0 until u16(4)).associate { i -> String(b.array(), 12 + i * 16, 4) to b.getInt(12 + i * 16 + 8) }
+            val cmap = table.getValue("cmap")
+            val sub = (0 until u16(cmap + 2)).map { cmap + b.getInt(cmap + 4 + it * 8 + 4) }.first { u16(it) == 4 }
+            val segs = u16(sub + 6) / 2
+            fun glyph(c: Int): Int {
+                val s = (0 until segs).first { u16(sub + 14 + it * 2) >= c }
+                val start = u16(sub + 16 + segs * 2 + s * 2); val delta = u16(sub + 16 + segs * 4 + s * 2)
+                val at = sub + 16 + segs * 6 + s * 2; val range = u16(at)
+                return if (range == 0) (c + delta) and 0xFFFF else (u16(at + range + (c - start) * 2) + delta) and 0xFFFF
+            }
+            val metrics = u16(table.getValue("hhea") + 34)
+            val widths = ('0'..'9').map { u16(table.getValue("hmtx") + minOf(glyph(it.code), metrics - 1) * 4) }.toSet()
+            assertEquals("$name: $widths", 1, widths.size)
+        }
+    }
 }

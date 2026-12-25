@@ -85,7 +85,7 @@ globalThis.RideDashes = (() => {
   // ── Tour: "How is the day going?" ───────────────────────────────────────────────────────────────
   // For a day out: when to stop, and whether light and weather will last. The break bar fills in two hours.
   async function tour(p, s, files, back) {
-    const C = [372, 588], Y = [0, 101, 202], V = 58;
+    const C = [372, 588], Y = [0, 100, 199], V = 58;
     back((g) => { fill(g, p.line, 340, 14, 2, CONTENT - 28); for (const y of [Y[1], Y[2]]) fill(g, p.line, 372, y - 1, 412, 2); fill(g, p.dim, 16, 296, 300, 16); });
     const cell = (c, r, name, o) => [label(name, C[c], Y[r] + 32, p.label, { size: 23 }), text({ x: C[c], y: Y[r] + 84, size: V, unitSize: 28, color: p.ink, maxWidth: 196, ...o })];
     return [
