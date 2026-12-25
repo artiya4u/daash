@@ -61,10 +61,6 @@
     <string name="design_route_for">El proper gir i a quina distància és, de Google Maps</string>
     <string name="design_tour_for">Per a viatges llargs: temps des de l\'últim descans, km d\'avui i llum que queda</string>
     <string name="design_route_reconnect">Els girs es veuran la propera vegada que connectis</string>
-    <string name="app_theme">Tema de l\'app</string>
-    <string name="app_theme_phone">Com el mòbil</string>
-    <string name="app_theme_light">Clar</string>
-    <string name="app_theme_dark">Fosc</string>
     <string name="power_intro">Com més fluida és la imatge del quadre, més bateria gasta el mòbil. El tauler de dades de DAASH en gasta poca amb qualsevol d\'aquestes opcions.</string>
     <string name="power_smooth">Fluida</string>
     <string name="power_smooth_desc">El mapa es mou amb fluïdesa. És la que més bateria gasta, i baixa el ritme sola si el mòbil s\'escalfa.</string>

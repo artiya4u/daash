@@ -58,7 +58,7 @@ object NightPrefs {
         MapTheme.AUTO -> phoneInNightMode() || clockSaysNight()
     }
 
-    /** The phone's own setting, not the app's ([AppTheme]). */
+    /** The phone's own setting, not the app's, which is always dark. */
     private fun phoneInNightMode(): Boolean =
         (android.content.res.Resources.getSystem().configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES

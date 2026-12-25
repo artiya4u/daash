@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Light and dark have the same names (values/colors.xml, values-night/colors.xml). -->
-    <style name="Base.Theme.OpenCfMoto" parent="Theme.Material3.DayNight.NoActionBar">
+    <!-- Always dark, whatever the phone's setting (OpenCfMotoApp tells AppCompat, for the system bars and dialogs). -->
+    <style name="Base.Theme.OpenCfMoto" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/accent</item>
         <item name="colorOnPrimary">@color/on_accent_line</item>
         <item name="colorPrimaryContainer">@color/accent_soft</item>
@@ -51,8 +51,8 @@
 
         <item name="android:statusBarColor">@color/bg</item>
         <item name="android:navigationBarColor">@color/bg</item>
-        <item name="android:windowLightStatusBar">@bool/light_bars</item>
-        <item name="android:windowLightNavigationBar">@bool/light_bars</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
     </style>
 
     <style name="Theme.OpenCfMoto" parent="Base.Theme.OpenCfMoto" />

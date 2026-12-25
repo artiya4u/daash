@@ -150,10 +150,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         findViewById<MaterialButton>(R.id.theme_auto).setOnClickListener { setMapTheme(MapTheme.AUTO) }
         findViewById<MaterialButton>(R.id.theme_day).setOnClickListener { setMapTheme(MapTheme.DAY) }
         findViewById<MaterialButton>(R.id.theme_night).setOnClickListener { setMapTheme(MapTheme.NIGHT) }
-        for ((id, theme) in APP_THEMES) findViewById<MaterialButton>(id).setOnClickListener {
-            AppTheme.set(act, theme)
-            refreshOptions()
-        }
         findViewById<MaterialButton>(R.id.dbltap_fast).setOnClickListener { setDoubleTap(DoubleTapDelay.FAST) }
         findViewById<MaterialButton>(R.id.dbltap_normal).setOnClickListener { setDoubleTap(DoubleTapDelay.NORMAL) }
         findViewById<MaterialButton>(R.id.dbltap_slow).setOnClickListener { setDoubleTap(DoubleTapDelay.SLOW) }
@@ -503,7 +499,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             R.id.dpi_240 to 240,
             R.id.dpi_320 to 320,
         )
-        highlight(AppTheme.get(act), *APP_THEMES)
         highlight(theme,
             R.id.theme_auto to MapTheme.AUTO,
             R.id.theme_day to MapTheme.DAY,
@@ -598,6 +593,5 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
 
     private companion object {
         const val STATE_OPEN = "open_sections"
-        val APP_THEMES = arrayOf(R.id.app_theme_phone to AppTheme.PHONE, R.id.app_theme_light to AppTheme.LIGHT, R.id.app_theme_dark to AppTheme.DARK)
     }
 }

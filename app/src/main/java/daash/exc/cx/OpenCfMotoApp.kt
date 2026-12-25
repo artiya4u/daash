@@ -17,7 +17,7 @@ class OpenCfMotoApp : Application() {
         SearchKeyGuard.install(this)
         CrashGuard.hydrateLogBus(this)
         try {
-            AppTheme.apply(this)
+            androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES)
             AppSettings.applyToHolder(this)
             NextTurn.load(this)
             // The rain alert's notification channel, from versions that had it.

@@ -61,10 +61,6 @@
     <string name="design_route_for">The next turn and how far it is, from Google Maps</string>
     <string name="design_tour_for">For long rides: time since your last break, km today and daylight left</string>
     <string name="design_route_reconnect">Turns will show the next time you connect</string>
-    <string name="app_theme">App theme</string>
-    <string name="app_theme_phone">Same as phone</string>
-    <string name="app_theme_light">Light</string>
-    <string name="app_theme_dark">Dark</string>
     <string name="power_intro">The smoother the picture on the dash, the more battery the phone uses. DAASH\'s own dashboard uses little with any of these.</string>
     <string name="power_smooth">Smooth</string>
     <string name="power_smooth_desc">The map moves smoothly. Uses the most battery, and slows down by itself if the phone gets hot.</string>

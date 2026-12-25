@@ -37,20 +37,6 @@
             android:id="@+id/setup_controls"
             style="@style/SetupLink" />
 
-        <LinearLayout
-            style="@style/SetupCard"
-            android:padding="16dp">
-            <TextView
-                style="@style/SetupLabel"
-                android:layout_marginTop="0dp"
-                android:text="@string/app_theme" />
-            <LinearLayout style="@style/SetupRow">
-                <com.google.android.material.button.MaterialButton android:id="@+id/app_theme_phone" style="@style/SetupSegment" android:text="@string/app_theme_phone" />
-                <com.google.android.material.button.MaterialButton android:id="@+id/app_theme_light" style="@style/SetupSegment" android:text="@string/app_theme_light" />
-                <com.google.android.material.button.MaterialButton android:id="@+id/app_theme_dark" style="@style/SetupSegment" android:text="@string/app_theme_dark" />
-            </LinearLayout>
-        </LinearLayout>
-
         <!-- Everyday settings -->
         <LinearLayout style="@style/SetupCard">
             <TextView

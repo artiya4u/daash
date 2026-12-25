@@ -61,10 +61,6 @@
     <string name="design_route_for">La prossima svolta e quanto dista, da Google Maps</string>
     <string name="design_tour_for">Per i viaggi lunghi: tempo dall\'ultima pausa, km di oggi e luce rimasta</string>
     <string name="design_route_reconnect">Le svolte si vedranno al prossimo collegamento</string>
-    <string name="app_theme">Tema dell\'app</string>
-    <string name="app_theme_phone">Come il telefono</string>
-    <string name="app_theme_light">Chiaro</string>
-    <string name="app_theme_dark">Scuro</string>
     <string name="power_intro">Più è fluida l\'immagine sul cruscotto, più batteria usa il telefono. Il pannello dati di DAASH ne usa poca con qualsiasi scelta.</string>
     <string name="power_smooth">Fluida</string>
     <string name="power_smooth_desc">La mappa si muove in modo fluido. Usa più batteria, e rallenta da sola se il telefono si scalda.</string>
