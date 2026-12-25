@@ -21,7 +21,8 @@
             android:id="@+id/tab_dash"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/tab_bar_space">
 
             <TextView
                 android:id="@+id/brand_title"
@@ -297,14 +298,21 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:visibility="gone" />
-    </FrameLayout>
 
-    <!-- The tabs: a bar as wide as the screen, 80dp tall, with the open one as a block (MainActivity.setupTabs). -->
-    <LinearLayout
-        android:id="@+id/tabs"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/surface"
-        android:orientation="horizontal"
-        android:padding="8dp" />
+        <!-- The tabs: a bar that floats over the page, 80dp tall, with the open one as a block (MainActivity.setupTabs).
+             Each page leaves tab_bar_space free at its end. -->
+        <LinearLayout
+            android:id="@+id/tabs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_tabs"
+            android:clickable="true"
+            android:elevation="8dp"
+            android:focusable="false"
+            android:orientation="horizontal"
+            android:padding="8dp" />
+    </FrameLayout>
 </LinearLayout>

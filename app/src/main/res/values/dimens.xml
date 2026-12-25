@@ -5,4 +5,7 @@
     <dimen name="btn_connect_text">16sp</dimen>
     <dimen name="btn_segment_text">12sp</dimen>
     <dimen name="btn_icon_padding">6dp</dimen>
+    <!-- Under what is pinned above the floating tab bar, and at the end of what scrolls under it. -->
+    <dimen name="tab_bar_space">88dp</dimen>
+    <dimen name="tab_bar_scroll_space">112dp</dimen>
 </resources>

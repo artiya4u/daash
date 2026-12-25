@@ -10,7 +10,7 @@
         android:orientation="vertical"
         android:paddingHorizontal="16dp"
         android:paddingTop="16dp"
-        android:paddingBottom="24dp">
+        android:paddingBottom="@dimen/tab_bar_scroll_space">
 
         <TextView
             style="@style/TabTitle"
