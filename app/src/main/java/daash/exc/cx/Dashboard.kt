@@ -120,11 +120,14 @@ object Dashboard {
         private var frame: Bitmap? = null
         private val speedMax: Int
         private val rpmMax: Int
+        /** The Zontes 125X puts its own speed and fuel strip over the bottom of the picture: there, that part stays empty. */
+        private val height: Float
 
         init {
             val small = try { BikePicker.selected(app)?.dashKey == "125x" } catch (_: Exception) { false }
             speedMax = if (small) 140 else 240
             rpmMax = if (small) 10_000 else 14_000
+            height = if (KnownDashes.coversBottom(app)) DashPack.H else design.pack.content
         }
 
         fun signature(): String = signatureOf(collect(app), day())
@@ -132,11 +135,12 @@ object Dashboard {
         fun render(w: Int, h: Int): Bitmap = render(w, h, collect(app), day())
 
         fun render(w: Int, h: Int, d: Data, day: Boolean): Bitmap {
-            val k = minOf(w / DashPack.W, h / DashPack.H)
+            val fit = DashFit(w, h, height)
             fun Canvas.inDesign(block: () -> Unit) {
                 save()
-                translate((w - DashPack.W * k) / 2f, (h - DashPack.H * k) / 2f)
-                scale(k, k)
+                translate(fit.dx, fit.dy)
+                scale(fit.kx, fit.ky)
+                clipRect(0f, 0f, DashPack.W, fit.height)
                 block()
                 restore()
             }
@@ -144,7 +148,7 @@ object Dashboard {
             val base = still?.takeIf { stillKey == key } ?: Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { b ->
                 val c = Canvas(b)
                 c.drawColor(Color.BLACK)
-                DashPackRenderer.bleed(c, design, w, h, day)
+                DashPackRenderer.bleed(c, design, w, h, day, fit)
                 c.inDesign { DashPackRenderer.draw(app, c, design, d, day, still = true, speedMax, rpmMax) }
                 still = b
                 stillKey = key

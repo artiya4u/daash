@@ -47,4 +47,20 @@ class DashboardTest {
         assertEquals("--", DashPack.format("sunset", null, 0, 1.0, "--"))
         assertEquals("45", DashPack.format("rain_min", 45.0, 0, 1.0, "--"))
     }
+
+    @Test fun fillsTheScreenWhenTheShapeIsClose() {
+        val zontes368 = DashFit(1280, 528, 334f)
+        assertEquals(0f, zontes368.dx, 0.5f); assertEquals(0f, zontes368.dy, 0.5f)
+        assertEquals(1f, zontes368.kx / zontes368.ky, 0.03f)
+        val zontes125 = DashFit(800, 416, 416f)      // its own strip covers the bottom: nothing changes there
+        assertEquals(1f, zontes125.kx, 0.001f); assertEquals(1f, zontes125.ky, 0.001f)
+        for ((w, h) in listOf(800 to 480, 800 to 400, 800 to 384, 1024 to 425, 720 to 712, 800 to 951)) {
+            val f = DashFit(w, h, 334f)
+            assertTrue("$w×$h", f.dx >= -0.01f && f.dy >= -0.01f && minOf(f.dx, f.dy) < 0.5f)
+            assertTrue("$w×$h", maxOf(f.kx / f.ky, f.ky / f.kx) <= DashFit.STRETCH + 0.001f)
+        }
+    }
+
+    @Test fun terminalReadingsEndAboveItsDecoration() =
+        assertEquals(334f, DashPack.parse(String(files.getValue(DashPack.MANIFEST))).content, 0f)
 }

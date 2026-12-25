@@ -60,14 +60,13 @@ internal object DashPackRenderer {
     }
 
     /**
-     * A dash wider (or taller) than 800×416 shows the design centred. Instead of plain bars, the sides carry on the
+     * A dash of a very different shape than the design still shows it centred ([DashFit]). Instead of plain bars, the sides carry on the
      * pack's full background: its outer edge (a 3% strip) stretched over the bar and softened through a tiny
      * bitmap, so sky, sea or snow just continue. Static pass, real canvas pixels.
      */
-    fun bleed(c: Canvas, inst: DashDesign.Loaded, w: Int, h: Int, day: Boolean) {
-        val k = minOf(w / DashPack.W, h / DashPack.H)
-        val dx = (w - DashPack.W * k) / 2f
-        val dy = (h - DashPack.H * k) / 2f
+    fun bleed(c: Canvas, inst: DashDesign.Loaded, w: Int, h: Int, day: Boolean, fit: DashFit) {
+        val dx = fit.dx
+        val dy = fit.dy
         if (dx < 1f && dy < 1f) return
         val bg = with(DashPack) { inst.pack.backdrop(day) } ?: return
         val src = bitmap(inst, bg.src) ?: return
@@ -76,7 +75,7 @@ internal object DashPackRenderer {
         val vx0 = ((0f - bg.x) * kx).toInt().coerceIn(0, src.width - 1)
         val vy0 = ((0f - bg.y) * ky).toInt().coerceIn(0, src.height - 1)
         val vx1 = ((DashPack.W - bg.x) * kx).toInt().coerceIn(vx0 + 1, src.width)
-        val vy1 = ((DashPack.H - bg.y) * ky).toInt().coerceIn(vy0 + 1, src.height)
+        val vy1 = ((fit.height - bg.y) * ky).toInt().coerceIn(vy0 + 1, src.height)
         val sw = ((vx1 - vx0) * .03f).toInt().coerceAtLeast(1)
         val sh = ((vy1 - vy0) * .03f).toInt().coerceAtLeast(1)
         fun strip(x: Int, y: Int, sw0: Int, sh0: Int, dst: RectF) {
@@ -86,7 +85,7 @@ internal object DashPackRenderer {
             c.drawBitmap(small, null, dst, paint)
             small.recycle(); if (part !== src) part.recycle()
         }
-        val top = dy; val bottom = dy + DashPack.H * k
+        val top = dy; val bottom = dy + fit.height * fit.ky
         if (dx >= 1f) {
             strip(vx0, vy0, sw, vy1 - vy0, RectF(0f, top, dx + 1f, bottom))
             strip(vx1 - sw, vy0, sw, vy1 - vy0, RectF(w - dx - 1f, top, w.toFloat(), bottom))

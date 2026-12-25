@@ -13,7 +13,7 @@ Since version 3 it only opens in DAASH: it uses readings that other apps don't h
 
 ## Layout
 
-The canvas is 800×416. The bike's own dash covers everything below y = 326, and below y = 284 to the right of x = 676, so all the readings are above that. The prompt line under them is decoration.
+The canvas is 800×416, but the readings end at y = 334 (`content` in the pack), and the app leaves out what is under it and makes the rest bigger. On a Zontes 368G (1280×528) that fills the screen. The Zontes 125X puts its own strip over everything below y = 326, and below y = 284 to the right of x = 676, so there the whole canvas is used and the prompt line is hidden.
 
 | Where | Shown as | Reading (`bind`) |
 |---|---|---|

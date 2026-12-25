@@ -39,6 +39,7 @@ globalThis.TerminalDash = (() => {
   const BIKE = [['BATTERY', null], ['LOWEST', { bind: 'volt_low', decimals: 1, unit: 'V' }], ['HIGHEST', { bind: 'volt_high', decimals: 1, unit: 'V' }]];
   const STATES = [['low', 'LOW', 'red'], ['okay', 'OK', 'ok'], ['charge', 'CHARGING', 'ok']];
   const stateAt = (v) => (v >= 13.2 ? 'charge' : v >= 12 ? 'okay' : 'low');
+  const CONTENT = 334;   // the last reading ends at 325; under this there is only the prompt
   const POINTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
   // ── pictures ────────────────────────────────────────────────────────────────────────────────────
@@ -147,7 +148,7 @@ globalThis.TerminalDash = (() => {
   async function build() {
     const files = new Map();
     const night = await variant('night', files), day = await variant('day', files);
-    const m = { format: formatFor(night, day), id: 'terminal', name: 'Terminal', version: 3, night: { layers: night }, day: { layers: day } };
+    const m = { format: formatFor(night, day), id: 'terminal', name: 'Terminal', version: 4, content: CONTENT, night: { layers: night }, day: { layers: day } };
     const r = checkPack(m, new Set(files.keys()));
     const zip = await writeZip([{ name: 'dash.json', data: new TextEncoder().encode(JSON.stringify(m)) }, ...[...r.used].map((n) => ({ name: n, data: files.get(n) }))]);
     return { zip: b64(zip), errors: r.errors, warnings: r.warnings, format: m.format, night: night.length, day: day.length };

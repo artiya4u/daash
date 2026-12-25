@@ -912,6 +912,7 @@ function manifest() {
   if (S.meta.author) m.author = S.meta.author;
   m.version = S.meta.version || 1;
   if (S.meta.available) m.available = S.meta.available;
+  if (S.meta.content) m.content = S.meta.content;
   m.night = { layers: S.night };
   if (S.day) m.day = { layers: S.day };
   return m;
@@ -974,7 +975,7 @@ async function openBytes(bytes, installed = false) {
     for (const [n, b] of Object.entries(files)) if (n !== 'dash.json' && DP.IMAGE_NAME.test(n)) await addImageBytes(n, b, images);
     S.images.clear();
     for (const [n, v] of images) S.images.set(n, v);
-    S.meta = { id: m.id, name: m.name, names: m.names, author: m.author || '', version: (m.version || 1) + 1, available: m.available };
+    S.meta = { id: m.id, name: m.name, names: m.names, author: m.author || '', version: (m.version || 1) + 1, available: m.available, content: m.content };
     S.night = m.night.layers; S.day = m.day ? m.day.layers : null;
     S.savedId = installed ? m.id : null;
     S.idAuto = false; S.sel = -1; S.variant = 'night';

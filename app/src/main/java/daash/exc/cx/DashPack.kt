@@ -207,6 +207,8 @@ object DashPack {
     data class Pack(
         val id: String, val name: String, val names: Map<String, String>, val author: String, val version: Int,
         val window: Window?, val night: List<Layer>, val day: List<Layer>?, val images: Set<String>,
+        /** How far down the readings go: what is under it is only decoration, and can be left out to make the rest bigger. */
+        val content: Float = H,
     ) {
         fun layers(day: Boolean): List<Layer> = if (day) this.day ?: night else night
         /** The projected-screen rectangle of this variant, if the design has one. */
@@ -267,7 +269,9 @@ object DashPack {
         val images = HashSet<String>()
         val night = variant(o.optJSONObject("night") ?: throw Invalid("\"night\" is required"), images)
         val day = o.optJSONObject("day")?.let { variant(it, images) }
-        return Pack(id, name, names, author, version, window, night, day, images)
+        val content = o.optDouble("content", H.toDouble()).toFloat()
+        if (!(content >= H / 2 && content <= H)) throw Invalid("\"content\" must be between ${H / 2} and $H")
+        return Pack(id, name, names, author, version, window, night, day, images, content)
     }
 
     private fun window(from: String, until: String): Window {

@@ -823,6 +823,7 @@ internal object KnownDashes {
         val panel: Pair<Int, Int>,
         /** Default "match aspect" when the rider never chose one; null = the app's usual AUTO. */
         val matchMode: MatchAspectMode? = null,
+        val coversBottom: Boolean = false,
     )
 
     private val byModelId = mapOf(
@@ -831,7 +832,7 @@ internal object KnownDashes {
         // Zontes 125X (Manel's, 17 Oct logs): panel 800×416. AA at a plain 800×480 with no margins +
         // Fill keeps Android Auto's icon bar at the bottom, where it hides under the dash's own
         // speed/fuel strip; "match aspect" margins make AA put the bar on the left instead.
-        "21340" to Dash("Zontes 125X", null, 800 to 416, MatchAspectMode.OFF),
+        "21340" to Dash("Zontes 125X", null, 800 to 416, MatchAspectMode.OFF, coversBottom = true),
     )
 
     /** Same setups by the model the rider picked ([BikePicker]) when the QR's modelId is unknown. */
@@ -842,6 +843,8 @@ internal object KnownDashes {
             ?: ctx?.let { c -> BikePicker.selected(c)?.dashKey?.let { byPickedKey[it] } }
 
     fun panelFor(modelId: String?, ctx: Context? = null): Pair<Int, Int>? = find(modelId, ctx)?.panel
+    /** The dash draws its own strip over the bottom of the picture (Zontes 125X). */
+    fun coversBottom(ctx: Context): Boolean = find(BikeMemory.lastQr(ctx)?.modelId, ctx)?.coversBottom == true
     fun profileFor(modelId: String?): BikeProfile? = find(modelId, null)?.profile?.invoke()
     fun matchModeFor(modelId: String?, ctx: Context? = null): MatchAspectMode? = find(modelId, ctx)?.matchMode
 }
