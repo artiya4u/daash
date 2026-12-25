@@ -12,10 +12,10 @@ const DP = {
   IMAGE_NAME: /^[a-z0-9_-]{1,48}(\/[a-z0-9_-]{1,48})?\.(png|webp|jpg|jpeg)$/,
   BINDS: ['speed', 'rpm', 'coolant', 'throttle', 'volt', 'load', 'intake', 'baro', 'absolute_load', 'relative_throttle',
     'clock', 'trip_km', 'avg_kmh', 'max_kmh', 'phone_battery', 'altitude', 'heading', 'outside', 'next_turn_m',
-    'ride_min', 'stopped_min', 'volt_low', 'volt_high', 'phone_temp', 'gps_m', 'rain_min', 'sunset',
+    'ride_min', 'stopped_min', 'volt_low', 'volt_high', 'phone_temp', 'gps_m', 'rain_min', 'sunset', 'turn', 'turn_near', 'turn_near_m', 'turn_m', 'turn_km', 'turn_exit', 'day_km', 'daylight',
     'group_count', 'group_last_km', 'group_first_km', 'group_stop_km'],
   /** What the phone works out about the ride: what makes a design format 3 (DAASH only). */
-  RIDE_BINDS: ['ride_min', 'stopped_min', 'volt_low', 'volt_high', 'phone_temp', 'gps_m', 'rain_min', 'sunset'],
+  RIDE_BINDS: ['ride_min', 'stopped_min', 'volt_low', 'volt_high', 'phone_temp', 'gps_m', 'rain_min', 'sunset', 'turn', 'turn_near', 'turn_near_m', 'turn_m', 'turn_km', 'turn_exit', 'day_km', 'daylight'],
   /** Readings of a group ride: with the "group_list" layer, what makes a design format 2. */
   GROUP_BINDS: ['group_count', 'group_last_km', 'group_first_km', 'group_stop_km'],
   FONTS: {

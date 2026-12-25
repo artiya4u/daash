@@ -32,7 +32,6 @@
     <string name="dash_mirror_sub">Quello che c\'è sul telefono</string>
     <string name="dash_adjust">Adatta immagine</string>
     <string name="dash_clock">Regola ora</string>
-    <string name="dash_on_connect">Lo vedrai quando ti connetti</string>
     <string name="ride_where_to">Dove vai?</string>
     <string name="ride_this">Questo viaggio</string>
     <string name="ride_saved">Viaggi salvati</string>
@@ -56,4 +55,12 @@
     <string name="conn_wifi_stuck">Il telefono non riesce a entrare nel Wi‑Fi della moto. Continua a provare. Se non cambia, riavvia il telefono.</string>
     <string name="design_title">Design del pannello</string>
     <string name="design_in_use">In uso</string>
+    <string name="step_phone">Telefono</string>
+    <string name="dash_ready_hint">Metti il cruscotto su screen mirroring e collega</string>
+    <string name="design_short">Design</string>
+    <string name="design_terminal_for">Tutto insieme</string>
+    <string name="design_speed_for">Solo la velocità, più grande possibile. La svolta appare quando è vicina</string>
+    <string name="design_route_for">La prossima svolta e quanto dista, da Google Maps</string>
+    <string name="design_tour_for">Per i viaggi lunghi: tempo dall\'ultima pausa, km di oggi e luce rimasta</string>
+    <string name="design_route_reconnect">Le svolte si vedranno al prossimo collegamento</string>
 </resources>

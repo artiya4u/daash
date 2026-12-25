@@ -66,7 +66,7 @@ class DashboardTest {
 
     @Test fun everyDesignIsValidAndComplete() {
         val all = File("src/main/assets/${DashDesign.FOLDER}").listFiles()!!.filter { it.extension == "rsdash" }
-        assertTrue(all.size >= 11)
+        assertEquals(setOf("terminal", "speed", "route", "tour"), all.map { it.nameWithoutExtension }.toSet())
         for (f in all) {
             val z = f.inputStream().use { DashDesign.unzip(it) }
             val pack = DashPack.parse(String(z.getValue(DashPack.MANIFEST)))
@@ -74,5 +74,20 @@ class DashboardTest {
             assertEquals(f.name, emptySet<String>(), pack.images - z.keys)
             assertEquals(f.name, 334f, pack.content, 0f)
         }
+    }
+
+    @Test fun turnsHaveTheUnitAndTheArrowTheyNeed() {
+        fun v(d: Dashboard.Data, bind: String) = DashPackRenderer.value(d, bind)
+        val near = Dashboard.Data(nextTurn = NextTurn.Kind.RIGHT.ordinal, nextTurnM = 347)
+        assertEquals(340.0, v(near, "turn_m")!!, 0.0); assertEquals(null, v(near, "turn_km")); assertEquals(2.0, v(near, "turn_near")!!, 0.0)
+        val far = Dashboard.Data(nextTurn = NextTurn.Kind.RIGHT.ordinal, nextTurnM = 12_400)
+        assertEquals(null, v(far, "turn_m")); assertEquals(12.4, v(far, "turn_km")!!, 0.0); assertEquals(null, v(far, "turn_near")); assertEquals(2.0, v(far, "turn")!!, 0.0)
+        // Eight pictures, one per kind: the nth is the one on top.
+        for (k in NextTurn.Kind.entries.drop(1)) assertEquals(k.ordinal, DashPack.litCount(DashPack.fraction(k.ordinal.toDouble(), 0.0, 8.0), 8))
+        assertEquals(9, NextTurn.Kind.entries.size)
+    }
+
+    @Test fun daylightRunsOutAtSunset() {
+        assertEquals(328, Dashboard.daylight(1082, 754)); assertEquals(0, Dashboard.daylight(1082, 1200))
     }
 }

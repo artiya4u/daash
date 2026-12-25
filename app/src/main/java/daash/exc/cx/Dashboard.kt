@@ -36,7 +36,8 @@ object Dashboard {
     class Data(
         val speedKmh: Double? = null, val altitudeM: Double? = null, val headingDeg: Double? = null,
         val tripKm: Double? = null, val avgKmh: Double? = null, val maxKmh: Double? = null,
-        val clockMs: Long? = null, val phoneBatteryPct: Int? = null, val nextTurnM: Int? = null, val outsideC: Double? = null,
+        val clockMs: Long? = null, val phoneBatteryPct: Int? = null, val nextTurnM: Int? = null, val nextTurn: Int? = null, val turnExit: Int? = null,
+        val dayKm: Double? = null, val daylightMin: Int? = null, val outsideC: Double? = null,
         val rpm: Double? = null, val coolant: Double? = null, val throttle: Double? = null, val volt: Double? = null,
         val load: Double? = null, val intake: Double? = null, val baro: Double? = null,
         val absoluteLoad: Double? = null, val relativeThrottle: Double? = null,
@@ -84,7 +85,8 @@ object Dashboard {
     internal fun example() = Data(
         speedKmh = 87.0, altitudeM = 310.0, headingDeg = 274.0, tripKm = 23.4, avgKmh = 54.0, maxKmh = 131.0,
         clockMs = System.currentTimeMillis(), phoneBatteryPct = 76, outsideC = 28.0, volt = 14.1, voltLow = 12.6, voltHigh = 14.3,
-        rideMin = 83, stoppedMin = 12, phoneTempC = 36.0, gpsM = 4, sunsetMin = 18 * 60 + 2,
+        rideMin = 72, stoppedMin = 12, phoneTempC = 36.0, gpsM = 4, sunsetMin = 18 * 60 + 2, daylightMin = 328, dayKm = 186.0,
+        nextTurnM = 350, nextTurn = NextTurn.Kind.LEFT.ordinal, rainMin = 45,
     )
 
     /** Called by [VideoPipeline] each time the bike's canvas is configured: first connection and reconnections. */
@@ -143,12 +145,9 @@ object Dashboard {
             height = if (KnownDashes.coversBottom(app)) DashPack.H else design.pack.content
         }
 
-        /** RideScreen's designs take a voltage for an engine adapter and make room for its other readings. */
-        private fun readings() = collect(app, withVolt = design.pack.format >= 3)
+        fun signature(): String = signatureOf(collect(app), day())
 
-        fun signature(): String = signatureOf(readings(), day())
-
-        fun render(w: Int, h: Int): Bitmap = render(w, h, readings(), day())
+        fun render(w: Int, h: Int): Bitmap = render(w, h, collect(app), day())
 
         /** One at a time: [DashPackRenderer] keeps its paints, and the previews on the phone use it too. */
         fun render(w: Int, h: Int, d: Data, day: Boolean): Bitmap = synchronized(DashPackRenderer) { paint(w, h, d, day) }
@@ -192,15 +191,17 @@ object Dashboard {
             day, r(d.speedKmh), r(d.altitudeM), r(d.headingDeg), r(d.tripKm, 0.1), r(d.avgKmh), r(d.maxKmh),
             d.clockMs?.div(60_000), d.phoneBatteryPct, d.nextTurnM?.div(10), r(d.outsideC), r(d.volt, 0.1),
             d.rideMin, d.stoppedMin, r(d.voltLow, 0.1), r(d.voltHigh, 0.1), r(d.phoneTempC), d.gpsM, d.rainMin, d.sunsetMin,
+            d.nextTurn, d.turnExit, r(d.dayKm), d.daylightMin,
         ).joinToString("|")
     }
 
     // ── readings
 
-    private fun collect(ctx: Context, withVolt: Boolean): Data {
+    private fun collect(ctx: Context): Data {
         val fix = lastFix?.takeIf { SystemClock.elapsedRealtimeNanos() - it.elapsedRealtimeNanos < FIX_FRESH_MS * 1_000_000 }
         val trip = TripLogger.current?.snapshot()?.takeIf { it.recording }
-        val volt = if (withVolt) PkeBattery.freshVolts() else null
+        val volt = PkeBattery.freshVolts()
+        val sunset = fix?.let { sunset(it.latitude, it.longitude) }
         return Data(
             speedKmh = fix?.takeIf { it.hasSpeed() }?.let { cleanSpeed(it.speed * 3.6) },
             altitudeM = fix?.takeIf { it.hasAltitude() }?.altitude,
@@ -211,6 +212,9 @@ object Dashboard {
             clockMs = System.currentTimeMillis(),
             phoneBatteryPct = battery(ctx),
             nextTurnM = NextTurn.meters(),
+            nextTurn = NextTurn.kind()?.ordinal,
+            turnExit = NextTurn.exit(),
+            dayKm = dayKm(ctx, trip?.let { it.distanceMeters / 1000.0 }),
             outsideC = RainCheck.outsideC(),
             volt = volt,
             voltLow = volt?.let { PkeBattery.lowest() },
@@ -220,8 +224,30 @@ object Dashboard {
             phoneTempC = phoneTempC,
             gpsM = fix?.takeIf { it.hasAccuracy() }?.accuracy?.let { Math.round(it) },
             rainMin = RainCheck.minutesToRain(),
-            sunsetMin = fix?.let { sunset(it.latitude, it.longitude) },
+            sunsetMin = sunset,
+            daylightMin = sunset?.let { daylight(it, java.time.LocalTime.now().let { t -> t.hour * 60 + t.minute }) },
         )
+    }
+
+    /** Minutes until sunset; 0 once it is dark. */
+    internal fun daylight(sunsetMin: Int, nowMin: Int): Int = (sunsetMin - nowMin).coerceAtLeast(0)
+
+    @Volatile private var savedKm: Double? = null
+    @Volatile private var savedKmAt = 0L
+    @Volatile private var lastLegKm = 0.0
+
+    /** Today's rides, the one in progress included. Each stop of 3 minutes saves one and starts another. */
+    private fun dayKm(ctx: Context, leg: Double?): Double? {
+        val now = SystemClock.elapsedRealtime()
+        if (savedKmAt == 0L || now - savedKmAt > 60_000 || (leg ?: 0.0) < lastLegKm) {
+            savedKmAt = now
+            Thread({
+                val midnight = java.time.LocalDate.now().atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+                savedKm = try { TripStore.summaries(ctx).filter { it.start >= midnight }.sumOf { it.distanceMeters } / 1000.0 } catch (_: Exception) { null }
+            }, "day-km").start()
+        }
+        lastLegKm = leg ?: 0.0
+        return savedKm?.let { it + (leg ?: 0.0) } ?: leg
     }
 
     internal fun cleanSpeed(kmh: Double): Double = if (kmh < STILL_KMH) 0.0 else kmh

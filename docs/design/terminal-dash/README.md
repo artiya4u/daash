@@ -2,14 +2,9 @@
 
 One screen, no map, everything DAASH can read without extra hardware. Night is a dark terminal, day is the same one with a light theme for sunlight.
 
-| File | What it is |
-|---|---|
-| `terminal.rsdash` | The design. Open it in `tools/dash-editor/` or import it in the app |
-| `terminal-noche.jpg`, `terminal-dia.jpg` (and `-2x`) | Previews, 800×416 and 1600×832, drawn by `tools/dash-editor/render.js` from the finished file |
-| `design.js` | The design: colours, positions, layers and test values |
-| `build.mjs` | Builds the two above. `node build.mjs`, or `node build.mjs --tests <folder>` to also draw the edge cases |
+`design.js` has the colours, positions, layers and test values. `node docs/design/build.mjs` builds it into the app, and with `--tests <folder>` also draws the edge cases.
 
-Since version 3 it only opens in DAASH: it uses readings that other apps don't have (format 3). The font is Share Tech Mono (SIL Open Font License, already in `tools/dash-editor/fonts`).
+It only opens in DAASH: it uses readings that other apps don't have (format 3). The font is Share Tech Mono (SIL Open Font License, already in `tools/dash-editor/fonts`).
 
 ## Layout
 

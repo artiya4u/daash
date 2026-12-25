@@ -34,17 +34,23 @@ object QuickDestinations {
         for ((slot, icon, nameRes) in listOf(
             Triple(0, R.drawable.ic_home, R.string.dest_home), Triple(1, R.drawable.ic_briefcase, R.string.dest_work),
         )) {
-            val label = activity.getString(nameRes)
+            // The same places as the handlebar buttons', where they can have another name.
+            val label = SavedPlaces.name(activity, slot).takeIf { it.isNotBlank() && SavedPlaces.isSet(activity, slot) } ?: activity.getString(nameRes)
             if (SavedPlaces.isSet(activity, slot)) {
-                chip(icon, label, { navigate(SavedPlaces.query(activity, slot)) }, { editPlace(activity, slot, nameRes) { again() } })
+                chip(icon, label, { navigate(SavedPlaces.query(activity, slot)) }, { editPlace(activity, slot, label) { again() } })
+                val dp = activity.resources.displayMetrics.density
+                row.addView(MaterialButton(activity, null, com.google.android.material.R.attr.materialIconButtonStyle).apply {
+                    iconOnly(R.drawable.ic_edit, activity.getString(R.string.dest_set_title, label))
+                    setOnClickListener { editPlace(activity, slot, label) { again() } }
+                }, LinearLayout.LayoutParams((48 * dp).toInt(), (48 * dp).toInt()).apply { marginEnd = (8 * dp).toInt() })
             } else {
-                chip(icon, "$label +", { editPlace(activity, slot, nameRes) { again() } })
+                chip(icon, "$label +", { editPlace(activity, slot, label) { again() } })
             }
         }
     }
 
     /** Set or change Home / Work: an address or place name, whatever Maps understands. */
-    private fun editPlace(activity: Activity, slot: Int, nameRes: Int, done: () -> Unit) {
+    private fun editPlace(activity: Activity, slot: Int, name: String, done: () -> Unit) {
         val input = EditText(activity).apply {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_POSTAL_ADDRESS
             hint = activity.getString(R.string.dest_address_hint)
@@ -52,10 +58,10 @@ object QuickDestinations {
         }
         val pad = (20 * activity.resources.displayMetrics.density).toInt()
         MaterialAlertDialogBuilder(activity)
-            .setTitle(activity.getString(R.string.dest_set_title, activity.getString(nameRes)))
+            .setTitle(activity.getString(R.string.dest_set_title, name))
             .setView(FrameLayout(activity).apply { setPadding(pad, pad / 2, pad, 0); addView(input) })
             .setPositiveButton(R.string.dest_save) { _, _ ->
-                SavedPlaces.set(activity, slot, activity.getString(nameRes), input.text.toString())
+                SavedPlaces.set(activity, slot, name, input.text.toString())
                 done()
             }
             .setNeutralButton(R.string.dest_clear) { _, _ -> SavedPlaces.set(activity, slot, "", ""); done() }

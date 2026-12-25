@@ -125,10 +125,8 @@ Fonts (visual test build)
     app/src/main/res/font/. Source: https://github.com/artiya4u/fontlab
   * Share Tech Mono, licensed under the SIL Open Font License 1.1
     (licenses/OFL-ShareTechMono.txt). Used by the dashboard.
-  * Archivo by Omnibus-Type and Barlow Condensed by Jeremy Tribby, licensed under the SIL Open Font
-    License 1.1 (licenses/OFL-Archivo.txt, licenses/OFL-Barlow.txt). Used by some dashboard designs.
-  * The dashboard designs in app/src/main/assets/dashpacks/, except Terminal, are from RideScreen AA,
-    Copyright (C) 2026 Manel (mgb1982), under the same licence as the app. Changed: smaller pictures.
+  * Barlow Condensed by Jeremy Tribby, licensed under the SIL Open Font License 1.1
+    (licenses/OFL-Barlow.txt). Used by some dashboard designs.
   * Feather icons, Copyright (c) 2013-2023 Cole Bemis, licensed under the MIT
     License (licenses/MIT-Feather.txt). Converted by scripts/feather_icons.py.
   * The motorbike icon is from Lucide, Copyright (c) 2026 Lucide Icons and Contributors, licensed under

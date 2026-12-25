@@ -19,6 +19,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
@@ -693,6 +694,10 @@ class MainActivity : AppCompatActivity() {
                 stopEverything()
                 return@setOnClickListener
             }
+            if (mirrorPicked) {
+                onMirrorPressed()
+                return@setOnClickListener
+            }
             if (DependencyPrompt.showForConnect(this, forScan = false)) {
                 log("→ Connect blocked — missing dependencies (see dialog)")
                 return@setOnClickListener
@@ -1020,7 +1025,7 @@ class MainActivity : AppCompatActivity() {
                     R.string.conn_detail_dash_no_media_retry, R.string.main_phone_hotspot_status,
                 ).any { getString(it) == d }
             } ?: bike
-            else -> bikeLabelText()   // "tap Connect"
+            else -> bikeLabelText()
         }
     }
 
@@ -1099,6 +1104,16 @@ class MainActivity : AppCompatActivity() {
                 R.drawable.ic_qr // no bike yet: the button scans the dash QR
             },
         )
+        // Stop must not look like Connect: they are in the same place.
+        val stop = phase.busy || phase == Phase.STREAMING || phase == Phase.MIRRORING
+        (connectBtn as? MaterialButton)?.apply {
+            fun tint(id: Int) = android.content.res.ColorStateList.valueOf(getColor(id))
+            backgroundTintList = tint(if (stop) R.color.surface_high else R.color.accent)
+            setTextColor(getColor(if (stop) R.color.text_primary else R.color.on_accent))
+            iconTint = tint(if (stop) R.color.status_error else R.color.on_accent)
+            strokeColor = tint(R.color.control_outline)
+            strokeWidth = if (stop) resources.displayMetrics.density.toInt() else 0
+        }
         updateButtonStates(phase)
     }
 
@@ -1217,7 +1232,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun bikeLabelText(): String {
         val name = BikeMemory.lastBikeName(this)
-        return if (name != null) getString(R.string.main_paired, name)
+        return if (name != null) getString(R.string.dash_ready_hint)
         else getString(R.string.main_no_bike_paired_yet)
     }
 
@@ -1843,42 +1858,50 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.brand_title).showBrand()
         findViewById<TextView>(R.id.hus_title).icon(R.drawable.ic_alert_triangle)
         findViewById<View>(R.id.dash_design).setOnClickListener { DesignActivity.start(this) }
-        findViewById<ImageView>(R.id.design_chosen).apply {
-            setImageResource(R.drawable.ic_chevron_right)
-            imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.text_secondary))
-            contentDescription = null
-            visibility = View.VISIBLE
-        }
         choice(R.id.show_dashboard, R.drawable.ic_activity, R.string.dash_dashboard, R.string.dash_dashboard_sub) { showOnDash(dashboard = true) }
         choice(R.id.show_android_auto, R.drawable.ic_navigation, R.string.dash_android_auto, R.string.dash_android_auto_sub) { showOnDash(dashboard = false) }
-        choice(R.id.show_mirror, R.drawable.ic_smartphone, R.string.main_mirror, R.string.dash_mirror_sub) { onMirrorPressed() }
+        choice(R.id.show_mirror, R.drawable.ic_smartphone, R.string.main_mirror, R.string.dash_mirror_sub) { pickMirror() }
         choice(R.id.btn_hud_view, R.drawable.ic_monitor, R.string.hud_dash_view) { startActivity(Intent(this, HudViewActivity::class.java)) }
         choice(R.id.btn_controls, R.drawable.ic_sliders, R.string.controls_controls) { startActivity(Intent(this, ControlsActivity::class.java)) }
         choice(R.id.btn_adjust, R.drawable.ic_crosshair, R.string.dash_adjust) { ScreenFitActivity.start(this) }
         choice(R.id.btn_clock, R.drawable.ic_clock, R.string.dash_clock) { setDashClock() }
     }
 
-    /** Fills a card: icon and title, with a line on what it is ([sub]) in the big ones. */
+    /** Fills a row (icon, title, what it is, mark on the chosen one) or, without [sub], a small tile. */
     private fun choice(id: Int, @androidx.annotation.DrawableRes icon: Int, title: Int, sub: Int = 0, action: () -> Unit) {
         val box = findViewById<LinearLayout>(id)
         val dp = resources.displayMetrics.density
         val size = (24 * dp).toInt()
+        fun label(text: Int, sp: Float, color: Int, bold: Boolean) = TextView(this).apply {
+            setText(text)
+            textSize = sp
+            setTextColor(getColor(color))
+            if (bold) typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.aun_sans_semibold)
+        }
         box.addView(iconView(this, icon, getColor(R.color.accent)), LinearLayout.LayoutParams(size, size))
-        box.addView(TextView(this).apply {
-            setText(title)
-            textSize = if (sub != 0) 16f else 12f
-            setTextColor(getColor(R.color.text_primary))
-            typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.aun_sans_semibold)
+        if (sub == 0) box.addView(label(title, 13f, R.color.text_primary, true).apply {
             maxLines = 2
-            if (sub == 0) gravity = android.view.Gravity.CENTER
+            gravity = android.view.Gravity.CENTER
             setPadding(0, (6 * dp).toInt(), 0, 0)
-        })
-        if (sub != 0) box.addView(TextView(this).apply {
-            setText(sub)
-            textSize = 12f
-            setTextColor(getColor(R.color.text_secondary))
-        })
+        }) else {
+            val texts = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(label(title, 17f, R.color.text_primary, true))
+                addView(label(sub, 14f, R.color.text_secondary, false))
+            }
+            box.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = (16 * dp).toInt(); marginEnd = (12 * dp).toInt() })
+            box.addView(iconView(this, R.drawable.ic_circle, getColor(R.color.control_outline)).apply { tag = MARK }, LinearLayout.LayoutParams(size, size))
+        }
         box.setOnClickListener { action() }
+    }
+
+    /** The phone mirror is what Connect starts. Not kept: Android asks for permission to show the screen every time. */
+    private var mirrorPicked = false
+
+    private fun pickMirror() {
+        mirrorPicked = true
+        if (sessionAlive()) onMirrorPressed()   // already on the dash: switch now
+        renderDashTab()
     }
 
     /**
@@ -1887,10 +1910,10 @@ class MainActivity : AppCompatActivity() {
      */
     private fun showOnDash(dashboard: Boolean) {
         Dashboard.setStartsOnConnect(this, dashboard)
+        mirrorPicked = false
         when {
             Dashboard.canSwitch() -> Dashboard.show(this, dashboard)
             ConnectionState.phase == Phase.MIRRORING -> BikeMemory.lastQr(this)?.let { startAaFlow(it) }
-            !ConnectionState.phase.busy && !sessionAlive() -> Toast.makeText(this, R.string.dash_on_connect, Toast.LENGTH_SHORT).show()
         }
         renderDashTab()
     }
@@ -1907,10 +1930,9 @@ class MainActivity : AppCompatActivity() {
             val (name, picture) = try { DesignActivity.preview(this, id) } catch (e: Exception) { log("[DASHBOARD] no preview of $id: $e"); return@Thread }
             runOnUiThread {
                 if (isDestroyed || key != designShown) return@runOnUiThread
-                val card = findViewById<View>(R.id.dash_design)
-                card.findViewById<TextView>(R.id.design_name).text = name
-                card.findViewById<ImageView>(R.id.design_picture).setImageBitmap(picture)
-                card.contentDescription = getString(R.string.design_title) + ": " + name
+                findViewById<TextView>(R.id.design_name).text = name
+                findViewById<ImageView>(R.id.design_picture).setImageBitmap(picture)
+                findViewById<View>(R.id.dash_design).contentDescription = getString(R.string.design_title) + ": " + name
             }
         }, "design-preview").start()
     }
@@ -1920,11 +1942,16 @@ class MainActivity : AppCompatActivity() {
         val live = sessionAlive(phase)
         findViewById<View>(R.id.live_section).visibility = if (live) View.VISIBLE else View.GONE
         // Android Auto, with or without our dashboard on top, or else the phone's own screen.
-        val other = phase == Phase.MIRRORING
+        val other = when {
+            phase == Phase.MIRRORING -> true
+            phase.busy -> ProjectionHolder.projection != null
+            else -> !live && mirrorPicked
+        }
         val dashboard = if (Dashboard.canSwitch()) Dashboard.shown else Dashboard.startsOnConnect(this)
         select(R.id.show_dashboard, !other && dashboard)
         select(R.id.show_android_auto, !other && !dashboard)
         select(R.id.show_mirror, other)
+        findViewById<View>(R.id.dash_design).visibility = if (!other && dashboard) View.VISIBLE else View.GONE
         // The mirror can take over while projecting, but not halfway through connecting.
         val canStart = !phase.busy || live
         findViewById<View>(R.id.show_mirror).apply {
@@ -1933,7 +1960,14 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun select(id: Int, on: Boolean) { findViewById<View>(id).isSelected = on }
+    private fun select(id: Int, on: Boolean) {
+        val row = findViewById<View>(id)
+        row.isSelected = on
+        row.findViewWithTag<ImageView>(MARK).apply {
+            setImageResource(if (on) R.drawable.ic_check_circle else R.drawable.ic_circle)
+            imageTintList = android.content.res.ColorStateList.valueOf(getColor(if (on) R.color.accent else R.color.control_outline))
+        }
+    }
 
     /** Set the dash clock again (one extra resync). */
     private fun setDashClock() {
@@ -1960,6 +1994,7 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val EXTRA_TAB = "tab"
         private const val STATE_TAB = "tab"
+        private const val MARK = "mark"
 
         /** From anywhere: back to the app on [tab]. */
         fun open(ctx: Context, tab: Tab) {

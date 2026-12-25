@@ -9,7 +9,8 @@ import android.content.Context
  * ([daash.exc.cx.aa.AapControlNav]), for the [Dashboard].
  */
 object NextTurn {
-    enum class Kind { NONE, LEFT, RIGHT, SLIGHT_LEFT, SLIGHT_RIGHT, UTURN, ROUNDABOUT, DESTINATION }
+    /** The order is the one the dash designs use ("turn", docs/design/ride-dashes): add new ones at the end. */
+    enum class Kind { NONE, LEFT, RIGHT, SLIGHT_LEFT, SLIGHT_RIGHT, UTURN, ROUNDABOUT, DESTINATION, UTURN_RIGHT }
 
     // Name kept from when this drove the watch's vibrations, so the rider's choice survives the update.
     private const val PREFS = "turn_haptics"
@@ -37,6 +38,14 @@ object NextTurn {
     /** Null when not navigating, or when this option is off. */
     @Synchronized
     fun meters(): Int? = distance.takeIf { kind != Kind.NONE && it >= 0 }
+
+    /** Which turn it is, for the arrow. */
+    @Synchronized
+    fun kind(): Kind? = kind.takeIf { meters() != null }
+
+    /** Which exit of a roundabout, once Google Maps says it. */
+    @Synchronized
+    fun exit(): Int? = exit.takeIf { kind == Kind.ROUNDABOUT && it > 0 && meters() != null }
 
     @Synchronized
     fun onNavActive(active: Boolean) {

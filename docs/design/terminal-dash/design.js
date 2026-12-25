@@ -1,4 +1,4 @@
-// The Terminal design. Runs inside the site's editor page (build.mjs puts it there), so it uses the editor's own
+// The Terminal design. Runs inside the site's editor page (../build.mjs puts it there), so it uses the editor's own
 // DP, PR, S, checkPack, writeZip and openBytes. All positions are pack units: 800×416, of which the bike's dash
 // covers everything under y = 326, and under y = 284 to the right of x = 676.
 'use strict';
@@ -205,6 +205,6 @@ globalThis.TerminalDash = (() => {
     }
     return found;
   }
-  return { build, open, shot, overlaps, CASES };
+  return { ids: ['terminal'], build, open, shot, overlaps, CASES };
 })();
 true;

@@ -1,7 +1,7 @@
-// Builds terminal.rsdash and its previews with the dash editor's own code (pack.js, render.js, editor.js).
-// Run: node build.mjs [--tests <folder>]     Needs Node 22+ and Google Chrome (or CHROME=/path/to/chrome).
+// Builds the app's dash designs into app/src/main/assets/dashpacks, with the dash editor's own code.
+// Run: node docs/design/build.mjs [--tests <folder>]     Needs Node 22+ and Google Chrome (or CHROME=/path/to/chrome).
 // It serves tools/dash-editor/ on a free local port, opens the real editor page in a headless Chrome with a throwaway
-// profile, runs design.js inside it, and closes both when done. Nothing outside this folder is written.
+// profile, runs each design.js inside it, and closes both when done. --tests also draws every case, to look at.
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -10,11 +10,12 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const SITE = path.resolve(HERE, '../../../tools/dash-editor');
+const SITE = path.resolve(HERE, '../../tools/dash-editor');
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const t = process.argv.indexOf('--tests');
 const TESTS = t > 0 ? path.resolve(process.argv[t + 1]) : null;
-const ID = 'terminal';
+const OUT = path.resolve(HERE, '../../app/src/main/assets/dashpacks');
+const SOURCES = { 'terminal-dash': 'TerminalDash', 'ride-dashes': 'RideDashes' };
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.ttf': 'font/ttf' };
 const server = http.createServer((req, res) => {
@@ -58,27 +59,17 @@ try {
     if (i > 100) throw new Error('the editor did not start');
     await new Promise((ok) => setTimeout(ok, 100));
   }
-  await run(fs.readFileSync(path.join(HERE, 'design.js'), 'utf8'));
-
-  const out = await run('TerminalDash.build()');
-  console.log(`checkPack: ${out.errors.length} errors, ${out.warnings.length} warnings`, out.errors, out.warnings);
-  if (out.errors.length) throw new Error('the pack is not valid');
-  fs.writeFileSync(path.join(HERE, `${ID}.rsdash`), Buffer.from(out.zip, 'base64'));
-  console.log(`${ID}.rsdash ${Buffer.from(out.zip, 'base64').length} bytes, format ${out.format}, ${out.night} night + ${out.day} day layers`);
-
-  // From here on everything is drawn from the finished file, opened by the editor's own "open" code.
-  console.log('opened in the editor:', JSON.stringify(await run(`TerminalDash.open(${JSON.stringify(out.zip)})`)));
   const save = (dir, name, b64) => { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, name), Buffer.from(b64, 'base64')); };
-  for (const [v, word] of [['day', 'dia'], ['night', 'noche']]) for (const k of [1, 2]) {
-    save(HERE, `${ID}-${word}${k === 2 ? '-2x' : ''}.jpg`, await run(`TerminalDash.shot('${v}', 'preview', ${k})`));
-  }
-  if (TESTS) {
-    for (const v of ['night', 'day']) for (const c of await run('Object.keys(TerminalDash.CASES)')) save(TESTS, `${c}-${v}.jpg`, await run(`TerminalDash.shot('${v}', '${c}', 2)`));
-    console.log('overlaps:', JSON.stringify(await run('TerminalDash.overlaps()'), null, 1));
-    for (const v of ['night', 'day']) {
-      await run(`document.querySelector('#variant [data-v=${v}]').click()`);
-      await new Promise((ok) => setTimeout(ok, 400));
-      save(TESTS, `editor-${v}.png`, (await send('Page.captureScreenshot', { format: 'png' })).result.data);
+  for (const [folder, name] of Object.entries(SOURCES)) {
+    await run(fs.readFileSync(path.join(HERE, folder, 'design.js'), 'utf8'));
+    for (const id of await run(`${name}.ids`)) {
+      const out = await run(`${name}.build('${id}')`);
+      if (out.errors.length) throw new Error(`${id} is not valid: ${out.errors.join('; ')}`);
+      save(OUT, `${id}.rsdash`, out.zip);
+      // From here on everything is drawn from the finished file, opened by the editor's own "open" code.
+      const opened = await run(`${name}.open(${JSON.stringify(out.zip)})`);
+      console.log(`${id}: ${Buffer.from(out.zip, 'base64').length} bytes, warnings ${JSON.stringify(out.warnings)}, opened ${JSON.stringify(opened)}, overlaps ${JSON.stringify(await run(`${name}.overlaps()`))}`);
+      if (TESTS) for (const v of ['night', 'day']) for (const c of await run(`Object.keys(${name}.CASES)`)) save(TESTS, `${id}-${c}-${v}.jpg`, await run(`${name}.shot('${v}', '${c}', 2)`));
     }
   }
   if (problems.length) console.log('page errors:', problems);

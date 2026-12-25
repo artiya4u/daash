@@ -11,7 +11,8 @@
     <color name="surface">#181B21</color>
     <color name="surface_high">#232831</color>
     <color name="outline">#363D49</color>
-    <!-- Over the bike's photo on the home screen, so the text on it can be read -->
+    <!-- Edge of what can be pressed: 3.5:1 on a card -->
+    <color name="control_outline">#677184</color>
 
     <!-- Text -->
     <color name="text_primary">#F2F4F7</color>

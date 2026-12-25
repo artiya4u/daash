@@ -81,7 +81,7 @@ internal class AapControlNav : AapControl {
             NavigationStatus.NextTurnDetail.NextEvent.OFFRAMP,
             NavigationStatus.NextTurnDetail.NextEvent.FORK,
             NavigationStatus.NextTurnDetail.NextEvent.MERGE -> lr(true)
-            NavigationStatus.NextTurnDetail.NextEvent.U_TURN -> NextTurn.Kind.UTURN
+            NavigationStatus.NextTurnDetail.NextEvent.U_TURN -> if (right) NextTurn.Kind.UTURN_RIGHT else NextTurn.Kind.UTURN
             NavigationStatus.NextTurnDetail.NextEvent.ROUNDABOUT_ENTER,
             NavigationStatus.NextTurnDetail.NextEvent.ROUNDABOUT_ENTER_AND_EXIT -> NextTurn.Kind.ROUNDABOUT
             NavigationStatus.NextTurnDetail.NextEvent.DESTINATION -> NextTurn.Kind.DESTINATION
@@ -93,7 +93,7 @@ internal class AapControlNav : AapControl {
         val n = t.name
         return when {
             n.startsWith("ROUNDABOUT_ENTER") -> NextTurn.Kind.ROUNDABOUT
-            n.startsWith("U_TURN") -> NextTurn.Kind.UTURN
+            n.startsWith("U_TURN") -> if (n.endsWith("_RIGHT")) NextTurn.Kind.UTURN_RIGHT else NextTurn.Kind.UTURN
             n.startsWith("DESTINATION") -> NextTurn.Kind.DESTINATION
             n.startsWith("TURN_SLIGHT") || n.startsWith("KEEP") || n.startsWith("ON_RAMP") ||
                 n.startsWith("OFF_RAMP") || n.startsWith("FORK") || n.startsWith("MERGE") ->

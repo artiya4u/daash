@@ -42,15 +42,16 @@ object DashPack {
     /** Readings of a group ride, new in format 2: missing without an active group. */
     val GROUP_BINDS = setOf("group_count", "group_last_km", "group_first_km", "group_stop_km")
     /** What the phone works out about the ride, new in format 3. */
-    val RIDE_BINDS = setOf("ride_min", "stopped_min", "volt_low", "volt_high", "phone_temp", "gps_m", "rain_min", "sunset")
+    val RIDE_BINDS = setOf("ride_min", "stopped_min", "volt_low", "volt_high", "phone_temp", "gps_m", "rain_min", "sunset",
+        "turn", "turn_near", "turn_near_m", "turn_m", "turn_km", "turn_exit", "day_km", "daylight")
     /** Minutes, shown as HH:mm. */
-    private val TIMES = setOf("clock", "ride_min", "stopped_min", "sunset")
+    private val TIMES = setOf("clock", "ride_min", "stopped_min", "sunset", "daylight")
     /** The newest format this app reads. Format 2 adds [GROUP_BINDS] and the "group_list" layer, format 3 [RIDE_BINDS]. */
     const val FORMAT_MAX = 3
     /** Fonts a pack may use: the ones this app ships (a pack can't bring its own). */
     val FONTS = setOf(
         "archivo-black", "archivo-extrabold", "archivo-semibold", "archivo-medium", "archivo-regular", "share-tech-mono",
-        "barlow-bold", "barlow-bold-italic",
+        "barlow-bold",
     )
 
     class Invalid(message: String) : Exception(message)

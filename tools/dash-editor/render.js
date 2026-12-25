@@ -27,7 +27,7 @@ const PR = (() => {
 
   function format(bind, v, decimals, div, missing) {
     if (v == null || Number.isNaN(v)) return missing;
-    if (['clock', 'ride_min', 'stopped_min', 'sunset'].includes(bind)) {
+    if (['clock', 'ride_min', 'stopped_min', 'sunset', 'daylight'].includes(bind)) {
       const m = Math.min(1439, Math.max(0, Math.floor(v)));
       return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
     }

@@ -23,6 +23,93 @@
             android:layout_height="match_parent"
             android:orientation="vertical">
 
+            <TextView
+                android:id="@+id/brand_title"
+                style="@style/TabTitle"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="16dp"
+                android:text="@string/app_name" />
+
+            <!-- Outside the list, so it is always in view. -->
+            <LinearLayout
+                android:id="@+id/status_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_stat_tile"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/status_icon"
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:contentDescription="@string/main_connection_status"
+                        android:src="@drawable/ic_status_dot" />
+
+                    <TextView
+                        android:id="@+id/status_view"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/aun_sans_semibold"
+                        android:text="@string/main_ready"
+                        android:textColor="@color/text_primary"
+                        android:textSize="17sp" />
+
+                    <ProgressBar
+                        android:id="@+id/status_progress"
+                        style="?android:attr/progressBarStyleSmall"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:indeterminateTint="@color/accent"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/bike_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="26dp"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/main_no_bike_paired_yet"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="14sp" />
+
+                <!-- Only while connecting: what is done and what it is waiting for. -->
+                <LinearLayout
+                    android:id="@+id/status_steps"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/step_aa"
+                        style="@style/StatusStep"
+                        android:text="@string/step_phone" />
+
+                    <TextView
+                        android:id="@+id/step_wifi"
+                        style="@style/StatusStep"
+                        android:text="@string/step_wifi" />
+
+                    <TextView
+                        android:id="@+id/step_dash"
+                        style="@style/StatusStep"
+                        android:text="@string/step_dash" />
+                </LinearLayout>
+            </LinearLayout>
+
             <androidx.core.widget.NestedScrollView
                 android:id="@+id/main_scroll"
                 android:layout_width="match_parent"
@@ -35,98 +122,12 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
-                    <TextView
-                        android:id="@+id/brand_title"
-                        style="@style/TabTitle"
-                        android:layout_marginHorizontal="16dp"
-                        android:layout_marginTop="16dp"
-                        android:text="@string/app_name" />
-
-
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:paddingHorizontal="16dp"
-                        android:paddingTop="12dp"
                         android:paddingBottom="16dp">
-
-                        <LinearLayout
-                            android:id="@+id/status_card"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:background="@drawable/bg_stat_tile"
-                            android:orientation="vertical"
-                            android:padding="16dp">
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:gravity="center_vertical"
-                                android:orientation="horizontal">
-
-                                <ImageView
-                                    android:id="@+id/status_icon"
-                                    android:layout_width="14dp"
-                                    android:layout_height="14dp"
-                                    android:contentDescription="@string/main_connection_status"
-                                    android:src="@drawable/ic_status_dot" />
-
-                                <TextView
-                                    android:id="@+id/status_view"
-                                    android:layout_width="0dp"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginStart="12dp"
-                                    android:layout_weight="1"
-                                    android:fontFamily="@font/aun_sans_semibold"
-                                    android:text="@string/main_ready"
-                                    android:textColor="@color/text_primary"
-                                    android:textSize="17sp" />
-
-                                <ProgressBar
-                                    android:id="@+id/status_progress"
-                                    style="?android:attr/progressBarStyleSmall"
-                                    android:layout_width="20dp"
-                                    android:layout_height="20dp"
-                                    android:indeterminateTint="@color/accent"
-                                    android:visibility="gone" />
-                            </LinearLayout>
-
-                            <TextView
-                                android:id="@+id/bike_view"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="26dp"
-                                android:layout_marginTop="2dp"
-                                android:text="@string/main_no_bike_paired_yet"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="14sp" />
-
-                            <!-- Only while connecting: what is done and what it is waiting for. -->
-                            <LinearLayout
-                                android:id="@+id/status_steps"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="12dp"
-                                android:orientation="horizontal"
-                                android:visibility="gone">
-
-                                <TextView
-                                    android:id="@+id/step_aa"
-                                    style="@style/StatusStep"
-                                    android:text="@string/dash_android_auto" />
-
-                                <TextView
-                                    android:id="@+id/step_wifi"
-                                    style="@style/StatusStep"
-                                    android:text="@string/step_wifi" />
-
-                                <TextView
-                                    android:id="@+id/step_dash"
-                                    style="@style/StatusStep"
-                                    android:text="@string/step_dash" />
-                            </LinearLayout>
-                        </LinearLayout>
 
                         <!-- Android Auto's head unit server isn't running (RideScreen AA v2). -->
                         <com.google.android.material.card.MaterialCardView
@@ -192,26 +193,63 @@
                             style="@style/TabSection"
                             android:text="@string/dash_shows" />
 
-                        <LinearLayout style="@style/ChoiceRow">
-                            <LinearLayout android:id="@+id/show_dashboard" style="@style/ChoiceCard" android:layout_marginEnd="5dp" />
-                            <LinearLayout android:id="@+id/show_android_auto" style="@style/ChoiceCard" android:layout_marginStart="5dp" />
-                        </LinearLayout>
+                        <LinearLayout android:id="@+id/show_dashboard" style="@style/ShowRow" />
 
-                        <LinearLayout style="@style/ChoiceRow">
-                            <LinearLayout android:id="@+id/show_mirror" style="@style/ChoiceCard" />
-                        </LinearLayout>
-
-                        <!-- The dashboard's design in use; tap to change it. -->
-                        <TextView
-                            style="@style/TabSection"
-                            android:text="@string/design_title" />
-
-                        <include
+                        <!-- Its design; tap to change it. Only while the dashboard is the one chosen. -->
+                        <LinearLayout
                             android:id="@+id/dash_design"
-                            layout="@layout/row_design"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp" />
+                            android:layout_marginStart="24dp"
+                            android:layout_marginTop="8dp"
+                            android:background="@drawable/bg_choice"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:minHeight="64dp"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="8dp">
+
+                            <ImageView
+                                android:id="@+id/design_picture"
+                                android:layout_width="116dp"
+                                android:layout_height="48dp"
+                                android:importantForAccessibility="no"
+                                android:scaleType="fitCenter" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginHorizontal="12dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/design_short"
+                                    android:textColor="@color/text_secondary"
+                                    android:textSize="13sp" />
+
+                                <TextView
+                                    android:id="@+id/design_name"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="@font/aun_sans_semibold"
+                                    android:textColor="@color/text_primary"
+                                    android:textSize="16sp" />
+                            </LinearLayout>
+
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_chevron_right" />
+                        </LinearLayout>
+
+                        <LinearLayout android:id="@+id/show_android_auto" style="@style/ShowRow" />
+                        <LinearLayout android:id="@+id/show_mirror" style="@style/ShowRow" />
 
                         <!-- Only while connected. -->
                         <LinearLayout
@@ -242,7 +280,7 @@
                 style="@style/Widget.OpenCfMoto.Button.Connect"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="20dp"
+                android:layout_marginHorizontal="16dp"
                 android:layout_marginVertical="8dp"
                 android:text="@string/main_connect" />
         </LinearLayout>

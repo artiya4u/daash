@@ -32,7 +32,6 @@
     <string name="dash_mirror_sub">Lo que haya en el móvil</string>
     <string name="dash_adjust">Ajustar imagen</string>
     <string name="dash_clock">Poner en hora</string>
-    <string name="dash_on_connect">Lo verás al conectar</string>
     <string name="ride_where_to">¿Adónde vas?</string>
     <string name="ride_this">Este viaje</string>
     <string name="ride_saved">Viajes guardados</string>
@@ -56,4 +55,12 @@
     <string name="conn_wifi_stuck">El móvil no consigue entrar en el Wi‑Fi de la moto. Sigue intentándolo. Si no cambia, reinicia el móvil.</string>
     <string name="design_title">Diseño del panel</string>
     <string name="design_in_use">En uso</string>
+    <string name="step_phone">Móvil</string>
+    <string name="dash_ready_hint">Pon el cuadro en screen mirroring y conecta</string>
+    <string name="design_short">Diseño</string>
+    <string name="design_terminal_for">Todo a la vez</string>
+    <string name="design_speed_for">Solo la velocidad, lo más grande posible. El giro aparece cuando está cerca</string>
+    <string name="design_route_for">El próximo giro y a qué distancia está, de Google Maps</string>
+    <string name="design_tour_for">Para viajes largos: tiempo desde el último descanso, km de hoy y luz que queda</string>
+    <string name="design_route_reconnect">Los giros se verán la próxima vez que conectes</string>
 </resources>

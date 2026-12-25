@@ -101,7 +101,7 @@ class ScreenFitActivity : AppCompatActivity() {
         val steps = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         val s1 = small(getString(R.string.fit_step_fine)) {}
         val s2 = small(getString(R.string.fit_step_coarse)) {}
-        fun markStep() { s1.alpha = if (step == 2) 1f else 0.5f; s2.alpha = if (step == 10) 1f else 0.5f }
+        fun markStep() { mark(s1, step == 2); mark(s2, step == 10) }
         s1.setOnClickListener { step = 2; markStep() }
         s2.setOnClickListener { step = 10; markStep() }
         markStep()
@@ -250,7 +250,7 @@ class ScreenFitActivity : AppCompatActivity() {
         preview.set(cw, ch, t, b, l, r)
         marginsText.text = getString(R.string.fit_margins_now, t, b, l, r, cw - l - r, ch - t - b)
         val fit = VideoPrefs.fit(this)
-        fitButtons.forEach { (f, btn) -> btn.alpha = if (f == fit) 1f else 0.5f }
+        fitButtons.forEach { (f, btn) -> mark(btn, f == fit) }
         val mode = VideoPrefs.matchAspectMode(this)
         val (aw, ah) = VideoPrefs.aspectTarget(this)
         val detected = VideoPrefs.detectedPanelSize(this)
@@ -300,6 +300,7 @@ class ScreenFitActivity : AppCompatActivity() {
             }
             true
         }
+        v.setOnClickListener { action() }   // TalkBack and keyboards; touches never get here
     }
 
     private fun card() = MaterialCardView(this).apply {
@@ -313,7 +314,7 @@ class ScreenFitActivity : AppCompatActivity() {
         text = s
         textSize = 16f
         setTextColor(color(R.color.text_primary))
-        typeface = android.graphics.Typeface.DEFAULT_BOLD
+        typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.aun_sans_semibold)
         setPadding(0, dp(18), 0, dp(6))
     }
 
@@ -322,6 +323,12 @@ class ScreenFitActivity : AppCompatActivity() {
         textSize = 13f
         setTextColor(color(R.color.text_secondary))
         setPadding(0, dp(4), 0, 0)
+    }
+
+    private fun mark(btn: MaterialButton, on: Boolean) {
+        btn.backgroundTintList = android.content.res.ColorStateList.valueOf(color(if (on) R.color.accent else R.color.surface_high))
+        btn.setTextColor(color(if (on) R.color.on_accent else R.color.text_primary))
+        btn.isSelected = on
     }
 
     private fun small(label: String, onClick: () -> Unit) =

@@ -298,7 +298,6 @@
 
     <!-- MainActivity dynamic / dialogs -->
     <string name="main_connect_to">Connect to %1$s</string>
-    <string name="main_paired">%1$s saved · tap Connect</string>
     <string name="main_invalid_qr">That QR code isn\'t from a supported dash</string>
     <string name="main_phone_hotspot_hint">Turn on your phone\'s hotspot with the name and password shown on the dash, then wait for the bike to join</string>
     <string name="main_phone_hotspot_status">Waiting for the bike to join your hotspot</string>

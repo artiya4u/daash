@@ -38,8 +38,10 @@ class DesignActivity : AppCompatActivity() {
         val list = findViewById<LinearLayout>(R.id.design_list)
         for (id in DashDesign.ids(this)) {
             val card = LayoutInflater.from(this).inflate(R.layout.row_design, list, false)
+            DashDesign.purpose(id).let { if (it != 0) card.findViewById<TextView>(R.id.design_for).setText(it) }
             card.setOnClickListener {
                 Dashboard.changeDesign(this, id)
+                if (id == DashDesign.ROUTE) askForTurns()
                 showChosen()
             }
             list.addView(card)
@@ -54,6 +56,13 @@ class DesignActivity : AppCompatActivity() {
             }
         }
         showChosen()
+    }
+
+    /** The turns come with Android Auto's connection, only when asked for as it starts. */
+    private fun askForTurns() {
+        if (NextTurn.enabled) return
+        NextTurn.setEnabled(this, true)
+        if (AaVideoBridge.pipeline != null) android.widget.Toast.makeText(this, R.string.design_route_reconnect, android.widget.Toast.LENGTH_LONG).show()
     }
 
     private fun showChosen() {

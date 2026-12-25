@@ -32,7 +32,6 @@
     <string name="dash_mirror_sub">Whatever is on the phone</string>
     <string name="dash_adjust">Fit picture</string>
     <string name="dash_clock">Set clock</string>
-    <string name="dash_on_connect">You\'ll see it when you connect</string>
     <string name="ride_where_to">Where to?</string>
     <string name="ride_this">This ride</string>
     <string name="ride_saved">Saved rides</string>
@@ -56,4 +55,12 @@
     <string name="conn_wifi_stuck">Your phone can\'t join the bike\'s Wi‑Fi. Still trying. If this goes on, restart the phone.</string>
     <string name="design_title">Dashboard design</string>
     <string name="design_in_use">In use</string>
+    <string name="step_phone">Phone</string>
+    <string name="dash_ready_hint">Open phone mirroring on the dash, then connect</string>
+    <string name="design_short">Design</string>
+    <string name="design_terminal_for">Everything at once</string>
+    <string name="design_speed_for">Only your speed, as big as it fits. A turn shows up when it\'s close</string>
+    <string name="design_route_for">The next turn and how far it is, from Google Maps</string>
+    <string name="design_tour_for">For long rides: time since your last break, km today and daylight left</string>
+    <string name="design_route_reconnect">Turns will show the next time you connect</string>
 </resources>

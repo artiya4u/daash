@@ -59,7 +59,7 @@ const I18N = {
     b_volt: 'Voltaje', b_load: 'Carga motor (%)', b_intake: 'Temp. admisión', b_baro: 'Presión (kPa)',
     b_absolute_load: 'Carga absoluta', b_relative_throttle: 'Acelerador relativo', b_clock: 'Hora', b_trip_km: 'Km del viaje',
     b_avg_kmh: 'Media (km/h)', b_max_kmh: 'Máxima (km/h)', b_phone_battery: 'Batería del móvil', b_ride_min: 'Tiempo en marcha', b_stopped_min: 'Tiempo parado', b_volt_low: 'Voltaje mínimo', b_volt_high: 'Voltaje máximo', b_phone_temp: 'Temperatura del móvil', b_gps_m: 'Precisión del GPS (m)',
-    b_rain_min: 'Lluvia en (min)', b_sunset: 'Puesta de sol', b_altitude: 'Altitud',
+    b_rain_min: 'Lluvia en (min)', b_sunset: 'Puesta de sol', b_turn: 'Giro (1-8)', b_turn_near: 'Giro a menos de 1 km', b_turn_near_m: 'Giro cercano (m)', b_turn_m: 'Giro en (m)', b_turn_km: 'Giro en (km)', b_turn_exit: 'Salida de la rotonda', b_day_km: 'Km de hoy', b_daylight: 'Luz que queda', b_altitude: 'Altitud',
     b_heading: 'Rumbo', b_outside: 'Temp. exterior', b_next_turn_m: 'Próximo giro (m)',
     // errors
     err_big_file: 'El archivo es demasiado grande', err_not_zip: 'No es un archivo .rsdash válido', err_too_many: 'Demasiados archivos dentro',
@@ -201,7 +201,7 @@ const I18N = {
     b_volt: 'Voltage', b_load: 'Engine load (%)', b_intake: 'Intake temp.', b_baro: 'Pressure (kPa)',
     b_absolute_load: 'Absolute load', b_relative_throttle: 'Relative throttle', b_clock: 'Time', b_trip_km: 'Trip km',
     b_avg_kmh: 'Average (km/h)', b_max_kmh: 'Top (km/h)', b_phone_battery: 'Phone battery', b_ride_min: 'Riding time', b_stopped_min: 'Time stopped', b_volt_low: 'Lowest voltage', b_volt_high: 'Highest voltage', b_phone_temp: 'Phone temperature', b_gps_m: 'GPS accuracy (m)',
-    b_rain_min: 'Rain in (min)', b_sunset: 'Sunset', b_altitude: 'Altitude',
+    b_rain_min: 'Rain in (min)', b_sunset: 'Sunset', b_turn: 'Turn (1-8)', b_turn_near: 'Turn within 1 km', b_turn_near_m: 'Near turn (m)', b_turn_m: 'Turn in (m)', b_turn_km: 'Turn in (km)', b_turn_exit: 'Roundabout exit', b_day_km: 'Km today', b_daylight: 'Daylight left', b_altitude: 'Altitude',
     b_heading: 'Heading', b_outside: 'Outside temp.', b_next_turn_m: 'Next turn (m)',
     err_big_file: 'The file is too big', err_not_zip: 'Not a valid .rsdash file', err_too_many: 'Too many files inside',
     err_id: 'Bad identifier (a-z, 0-9 and hyphens)', err_name: 'Name missing (max. 40)', err_dates: 'Dates as MM-DD',

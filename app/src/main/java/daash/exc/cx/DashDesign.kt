@@ -9,14 +9,15 @@ import java.io.InputStream
 import java.util.zip.ZipInputStream
 
 /**
- * The dash designs shipped with the app: every `.rsdash` in assets/dashpacks. Terminal is the app's own (source in
- * docs/design/terminal-dash); the others are RideScreen's, prepared with scripts/shrink_dashpack.py.
+ * The dash designs shipped with the app: every `.rsdash` in assets/dashpacks, each made to answer one question while
+ * riding. Drawn in docs/design (`node docs/design/build.mjs`).
  */
 internal object DashDesign {
     const val FOLDER = "dashpacks"
     const val DEFAULT = "terminal"
+    const val ROUTE = "route"
     /** The order of the list; any other goes after these. */
-    private val ORDER = listOf(DEFAULT, "bangkok", "tokio", "nueva-york", "senal", "dorsal", "cosmonauta", "papel", "vhs", "sakura", "ola")
+    private val ORDER = listOf(DEFAULT, "speed", ROUTE, "tour")
 
     private const val PREFS = "dash_dashboard"
     private const val KEY_DESIGN = "design"
@@ -28,6 +29,15 @@ internal object DashDesign {
     fun ids(ctx: Context): List<String> =
         ctx.assets.list(FOLDER).orEmpty().filter { it.endsWith(".rsdash") }.map { it.removeSuffix(".rsdash") }
             .sortedWith(compareBy({ id -> ORDER.indexOf(id).let { if (it < 0) ORDER.size else it } }, { it }))
+
+    /** What it is for, in a line. */
+    fun purpose(id: String): Int = when (id) {
+        DEFAULT -> R.string.design_terminal_for
+        "speed" -> R.string.design_speed_for
+        ROUTE -> R.string.design_route_for
+        "tour" -> R.string.design_tour_for
+        else -> 0
+    }
 
     /** Each bike keeps its own. */
     fun chosen(ctx: Context): String {

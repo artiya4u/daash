@@ -130,6 +130,14 @@ internal object DashPackRenderer {
         "gps_m" -> d.gpsM?.toDouble()
         "rain_min" -> d.rainMin?.toDouble()
         "sunset" -> d.sunsetMin?.toDouble()
+        "daylight" -> d.daylightMin?.toDouble()
+        "day_km" -> d.dayKm
+        // The turn: which one (NextTurn.Kind, 1 to 8), and how far, in metres or in km so each has its own unit.
+        "turn" -> d.nextTurn?.toDouble()
+        "turn_near" -> d.nextTurn?.takeIf { (d.nextTurnM ?: 0) < 1000 }?.toDouble()
+        "turn_near_m", "turn_m" -> d.nextTurnM?.takeIf { it < 1000 }?.let { it / 10 * 10.0 }
+        "turn_km" -> d.nextTurnM?.takeIf { it >= 1000 }?.let { it / 1000.0 }
+        "turn_exit" -> d.turnExit?.toDouble()
         else -> null
     }
 
@@ -165,11 +173,9 @@ internal object DashPackRenderer {
     private fun font(ctx: Context, name: String): Typeface = fonts.getOrPut(name) {
         val id = when (name) {
             "share-tech-mono" -> R.font.share_tech_mono
-            "archivo-black" -> R.font.archivo_black
-            "archivo-extrabold" -> R.font.archivo_extrabold
-            "archivo-semibold" -> R.font.archivo_semibold
+            // Pack format names, drawn with the app's own font.
+            "archivo-semibold" -> R.font.aun_sans_semibold
             "barlow-bold" -> R.font.barlow_condensed_bold
-            "barlow-bold-italic" -> R.font.barlow_condensed_bold_italic
             "archivo-medium" -> R.font.aun_sans_medium
             "archivo-regular" -> R.font.aun_sans_regular
             else -> R.font.aun_sans_bold
