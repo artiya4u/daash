@@ -12,8 +12,6 @@
     <string name="wifi_off_turn_on">Activa la Wi‑Fi</string>
     <string name="parked_walk">Com arribar-hi</string>
     <string name="parked_delete">Oblidar aquest lloc</string>
-    <string name="fit_open">Ajustar la pantalla al quadre (en directe)</string>
-    <string name="fit_open_hint">Fletxes al mòbil i resultat en directe a la moto. Connecta primer per veure-ho al quadre.</string>
     <string name="fit_title">Ajustar al quadre</string>
     <string name="fit_status_live">En directe: mira el quadre de la moto</string>
     <string name="fit_status_offline">Sense connexió: pots ajustar, però connecta amb la moto per veure-ho en directe.</string>

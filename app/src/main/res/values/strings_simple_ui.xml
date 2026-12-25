@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Simplified home, settings and help. -->
 <resources>
-    <string name="more_controls_sub">Handlebar buttons, remote and volume</string>
-    <string name="more_garage_sub">Add, switch, rename, battery</string>
     <string name="home_pair_bike">Pair your bike</string>
     <string name="setup_sec_connection">Connection</string>
     <string name="setup_sec_compat">Dash compatibility</string>
@@ -15,7 +13,6 @@
     <string name="setup_connection_manual">Connects when you tap Connect</string>
     <string name="setup_ride_sub">Saved rides, parking, next turn</string>
     <string name="setup_about_sub">Updates, logs and licence</string>
-    <string name="setup_handlebar_sub">Double tap and hold</string>
     <string name="setup_clock_sub">If the dash shows the wrong time</string>
     <string name="setup_applies_next">Applies the next time you connect</string>
     <string name="tab_dash">Dash</string>
@@ -70,4 +67,11 @@
     <string name="power_saver_desc">The map moves in small steps. The phone stays cooler.</string>
     <string name="power_lowest">Save the most</string>
     <string name="power_lowest_desc">The map jumps and is slow to touch. For when the phone is running low.</string>
+    <string name="set_bike">Bike</string>
+    <string name="set_help">Help</string>
+    <string name="set_handlebar_aa">Control Android Auto</string>
+    <string name="set_handlebar_music">Control the music</string>
+    <string name="set_adjust_sub">Edges, fit and shape</string>
+    <string name="set_bikes_sub">Which dashes work</string>
+    <string name="controls_exit_full">Exit</string>
 </resources>

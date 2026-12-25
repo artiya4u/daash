@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Simplified home, settings and help. -->
 <resources>
-    <string name="more_controls_sub">Botones del manillar, mando y volumen</string>
-    <string name="more_garage_sub">Añadir, cambiar, renombrar, batería</string>
     <string name="home_pair_bike">Vincula tu moto</string>
     <string name="setup_sec_connection">Conexión</string>
     <string name="setup_sec_compat">Compatibilidad con el cuadro</string>
@@ -15,7 +13,6 @@
     <string name="setup_connection_manual">Conecta cuando tocas Conectar</string>
     <string name="setup_ride_sub">Viajes guardados, aparcamiento, próximo giro</string>
     <string name="setup_about_sub">Actualizaciones, registros y licencia</string>
-    <string name="setup_handlebar_sub">Doble toque y pulsación larga</string>
     <string name="setup_clock_sub">Si el cuadro marca mal la hora</string>
     <string name="setup_applies_next">Se aplica la próxima vez que conectes</string>
     <string name="tab_dash">Cuadro</string>
@@ -70,4 +67,11 @@
     <string name="power_saver_desc">El mapa avanza a pequeños pasos. El móvil se calienta menos.</string>
     <string name="power_lowest">Ahorrar al máximo</string>
     <string name="power_lowest_desc">El mapa va a saltos y responde lento al tacto. Para cuando queda poca batería.</string>
+    <string name="set_bike">Moto</string>
+    <string name="set_help">Ayuda</string>
+    <string name="set_handlebar_aa">Controlan Android Auto</string>
+    <string name="set_handlebar_music">Controlan la música</string>
+    <string name="set_adjust_sub">Bordes, ajuste y forma</string>
+    <string name="set_bikes_sub">Qué cuadros funcionan</string>
+    <string name="controls_exit_full">Salir</string>
 </resources>

@@ -45,6 +45,7 @@ class ScreenFitActivity : AppCompatActivity() {
     private lateinit var shapeW: EditText
     private lateinit var shapeH: EditText
     private val fitButtons = HashMap<ScreenFit, MaterialButton>()
+    private val shapeButtons = HashMap<MatchAspectMode, MaterialButton>()
 
     private var t = 0; private var b = 0; private var l = 0; private var r = 0
     private var startMargins = intArrayOf(0, 0, 0, 0)
@@ -137,9 +138,11 @@ class ScreenFitActivity : AppCompatActivity() {
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
         shapeBtns.addView(small(getString(R.string.fit_shape_save)) { saveShape(MatchAspectMode.MANUAL) },
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
-        shapeBtns.addView(small(getString(R.string.fit_shape_auto)) { saveShape(MatchAspectMode.AUTO) },
-            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
         root.addView(shapeBtns)
+        val shapeModes = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(8), 0, 0) }
+        for ((mode, label) in listOf(MatchAspectMode.AUTO to R.string.fit_shape_auto, MatchAspectMode.OFF to R.string.res_off))
+            shapeModes.addView(small(getString(label)) { saveShape(mode) }.also { shapeButtons[mode] = it }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
+        root.addView(shapeModes)
         root.addView(body(getString(R.string.fit_shape_hint)))
 
         // ── Bottom actions
@@ -231,6 +234,7 @@ class ScreenFitActivity : AppCompatActivity() {
         fitButtons.forEach { (f, btn) -> mark(btn, f == fit) }
         val mode = VideoPrefs.matchAspectMode(this)
         val (aw, ah) = VideoPrefs.aspectTarget(this)
+        shapeButtons.forEach { (m, btn) -> mark(btn, m == mode) }
         val detected = VideoPrefs.detectedPanelSize(this)
         shapeText.text = when (mode) {
             MatchAspectMode.MANUAL -> getString(R.string.fit_shape_manual, aw, ah)

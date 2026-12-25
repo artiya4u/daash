@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the handlebar buttons do (SettingsPageActivity) -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="24dp">
+
+        <LinearLayout style="@style/TabCard">
+            <TextView
+                android:layout_marginTop="0dp"
+                android:id="@+id/tv_touch_hint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="10dp"
+                android:background="@drawable/hint_pill"
+                android:text="@string/controls_your_dash_is_a_touchscreen_just_tap_the_screen_t"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp"
+                android:visibility="gone" />
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switch_control_aa"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/controls_handlebar_buttons_drive_android_auto"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/controls_requires_the_phone_paired_to_the_bike_over_bluet"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_customize"
+                style="@style/Widget.OpenCfMoto.Segment"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/controls_customize_buttons" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/TabCard">
+            <TextView
+                style="@style/SetupLabel"
+                android:layout_marginTop="0dp"
+                android:text="@string/setup_handlebar_media_call_buttons" />
+            <TextView
+                style="@style/SetupHint"
+                android:text="@string/setup_the_dash_sends_the_handlebar_volume_track_call_b" />
+            <TextView
+                android:id="@+id/bt_status"
+                style="@style/SetupHint"
+                android:text="@string/setup_checking_bluetooth" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/bt_settings_btn"
+                style="@style/SetupButton"
+                android:text="@string/setup_open_bluetooth_settings" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/TabCard">
+            <TextView
+                style="@style/SetupLabel"
+                android:layout_marginTop="0dp"
+                android:text="@string/setup_double_tap_delay" />
+            <TextView
+                android:id="@+id/dbltap_desc"
+                style="@style/SetupHint"
+                android:text="@string/setup_300_ms_balanced_recommended" />
+            <LinearLayout style="@style/SetupRow">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/dbltap_fast"
+                    style="@style/SetupSegment"
+                    android:text="@string/setup_200_ms" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/dbltap_normal"
+                    style="@style/SetupSegment"
+                    android:text="@string/setup_300_ms" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/dbltap_slow"
+                    style="@style/SetupSegment"
+                    android:text="@string/setup_450_ms" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/dbltap_very_slow"
+                    style="@style/SetupSegment"
+                    android:text="@string/setup_1000_ms" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout style="@style/TabCard">
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switch_holds"
+                style="@style/SetupSwitch"
+                android:layout_marginTop="-8dp"
+                android:text="@string/setup_hold_detection" />
+            <TextView
+                android:id="@+id/holds_desc"
+                style="@style/SetupHint.Switch"
+                android:text="@string/setup_on_press_and_hold_can_fire_hold_gestures" />
+            <TextView
+                style="@style/SetupLabel"
+                android:text="@string/setup_hold_delay" />
+            <TextView
+                android:id="@+id/hold_desc"
+                style="@style/SetupHint"
+                android:text="@string/setup_600_ms_balanced_recommended" />
+            <LinearLayout style="@style/SetupRow">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/hold_short"
+                    style="@style/SetupSegment"
+                    android:text="@string/setup_500_ms" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/hold_normal"
+                    style="@style/SetupSegment"
+                    android:text="@string/setup_600_ms" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/hold_long"
+                    style="@style/SetupSegment"
+                    android:text="@string/setup_800_ms" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

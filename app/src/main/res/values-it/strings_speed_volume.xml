@@ -11,8 +11,6 @@
     <string name="speed_volume_status_paused">In pausa: i pulsanti del manubrio stanno bloccando il volume</string>
     <string name="speed_volume_status_no_gps">Attivo: in attesa della velocità GPS…</string>
     <string name="speed_volume_status_live">Attivo: %1$d km/h · aumento +%2$d</string>
-    <string name="speed_volume_advanced_show">Avanzate</string>
-    <string name="speed_volume_advanced_hide">Avanzate</string>
     <string name="speed_volume_custom">Curva personalizzata (sostituisce quella del livello)</string>
     <string name="speed_volume_start_label">Inizia ad alzare da: %1$d km/h</string>
     <string name="speed_volume_step_label">Un passo in più ogni: %1$d km/h</string>

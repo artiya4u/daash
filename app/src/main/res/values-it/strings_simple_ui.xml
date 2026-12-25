@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Simplified home, settings and help. -->
 <resources>
-    <string name="more_controls_sub">Pulsanti al manubrio, telecomando e volume</string>
-    <string name="more_garage_sub">Aggiungi, cambia, rinomina, batteria</string>
     <string name="home_pair_bike">Abbina la tua moto</string>
     <string name="setup_sec_connection">Connessione</string>
     <string name="setup_sec_compat">Compatibilità con il cruscotto</string>
@@ -15,7 +13,6 @@
     <string name="setup_connection_manual">Si collega quando tocchi Collega</string>
     <string name="setup_ride_sub">Viaggi salvati, parcheggio, prossima svolta</string>
     <string name="setup_about_sub">Aggiornamenti, log e licenza</string>
-    <string name="setup_handlebar_sub">Doppio tocco e pressione lunga</string>
     <string name="setup_clock_sub">Se il cruscotto segna l\'ora sbagliata</string>
     <string name="setup_applies_next">Si applica al prossimo collegamento</string>
     <string name="tab_dash">Cruscotto</string>
@@ -70,4 +67,11 @@
     <string name="power_saver_desc">La mappa avanza a piccoli passi. Il telefono resta più fresco.</string>
     <string name="power_lowest">Risparmia al massimo</string>
     <string name="power_lowest_desc">La mappa va a scatti e risponde lenta al tocco. Per quando la batteria è quasi scarica.</string>
+    <string name="set_bike">Moto</string>
+    <string name="set_help">Aiuto</string>
+    <string name="set_handlebar_aa">Controllano Android Auto</string>
+    <string name="set_handlebar_music">Controllano la musica</string>
+    <string name="set_adjust_sub">Bordi, adattamento e forma</string>
+    <string name="set_bikes_sub">Quali cruscotti funzionano</string>
+    <string name="controls_exit_full">Esci</string>
 </resources>

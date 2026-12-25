@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How much battery the picture may use (SettingsPageActivity) -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="24dp">
+
+        <LinearLayout style="@style/TabCard">
+            <TextView
+                style="@style/SetupHint"
+                android:layout_marginTop="0dp"
+                android:text="@string/power_intro" />
+            <LinearLayout style="@style/SetupRow">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/power_smooth"
+                    style="@style/SetupSegment"
+                    android:text="@string/power_smooth" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/power_balanced"
+                    style="@style/SetupSegment"
+                    android:text="@string/power_balanced" />
+            </LinearLayout>
+            <LinearLayout style="@style/SetupRow">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/power_saver"
+                    style="@style/SetupSegment"
+                    android:text="@string/power_saver" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/power_lowest"
+                    style="@style/SetupSegment"
+                    android:text="@string/power_lowest" />
+            </LinearLayout>
+            <TextView
+                android:id="@+id/power_desc"
+                style="@style/SetupHint"
+                android:layout_marginTop="8dp"
+                android:text="@string/power_balanced_desc" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

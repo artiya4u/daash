@@ -33,6 +33,8 @@ class ButtonMappingActivity : AppCompatActivity() {
 
         buildGestureRows()
         buildPlaceRows()
+        // The presets are CFMOTO's; the models that can be picked by name are Zontes.
+        if (BikePicker.selected(this)?.dashKey != null) findViewById<View>(R.id.card_cluster).visibility = View.GONE
 
         findViewById<MaterialButton>(R.id.btn_cluster_preset).setOnClickListener { pickClusterPreset() }
         findViewById<MaterialButton>(R.id.btn_cluster_clear).setOnClickListener { confirmClearPreset() }
@@ -358,7 +360,6 @@ class ButtonMappingActivity : AppCompatActivity() {
     private fun setupExternalControl() {
         val sw = findViewById<com.google.android.material.materialswitch.MaterialSwitch?>(R.id.sw_external_control) ?: return
         val list = ExternalControl.ACTIONS.keys.joinToString("\n") { ExternalControl.PREFIX + it }
-        findViewById<TextView?>(R.id.tv_external_actions)?.text = list
         sw.isChecked = AppSettings.externalControl(this)
         sw.setOnCheckedChangeListener { _, on ->
             AppSettings.setExternalControl(this, on)

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The dash's clock (SettingsPageActivity) -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="24dp">
+
+        <LinearLayout style="@style/TabCard">
+            <TextView
+                style="@style/SetupLabel"
+                android:layout_marginTop="0dp"
+                android:text="@string/setup_clock_resync" />
+            <TextView
+                style="@style/SetupHint"
+                android:text="@string/setup_clock_resync_desc" />
+            <LinearLayout style="@style/SetupRow">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/clockresync_smart"
+                    style="@style/SetupSegment"
+                    android:text="@string/setup_clock_resync_smart" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/clockresync_once"
+                    style="@style/SetupSegment"
+                    android:text="@string/setup_clock_resync_once" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/clockresync_off"
+                    style="@style/SetupSegment"
+                    android:text="@string/res_off" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout style="@style/TabCard">
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switch_keep_wifi"
+                style="@style/SetupSwitch"
+                android:layout_marginTop="-8dp"
+                android:text="@string/setup_keep_wifi" />
+            <TextView
+                style="@style/SetupHint.Switch"
+                android:text="@string/setup_keep_wifi_desc" />
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switch_bt_clock"
+                style="@style/SetupSwitch"
+                android:text="@string/setup_bluetooth_clock" />
+            <TextView
+                style="@style/SetupHint.Switch"
+                android:text="@string/setup_bluetooth_clock_desc" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

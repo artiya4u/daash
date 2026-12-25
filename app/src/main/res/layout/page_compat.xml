@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For dashes that need something set by hand (SettingsPageActivity) -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="24dp">
+
+        <LinearLayout style="@style/TabCard">
+            <TextView
+                style="@style/SetupLabel"
+                android:layout_marginTop="0dp"
+                android:text="@string/setup_bike_profile" />
+            <TextView
+                android:id="@+id/profile_desc"
+                style="@style/SetupHint"
+                android:text="@string/setup_auto_detect_from_the_bike_recommended" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/profile_auto"
+                style="@style/SetupButton"
+                android:text="@string/controls_auto" />
+            <LinearLayout style="@style/SetupRow">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/profile_legacy"
+                    style="@style/SetupSegment"
+                    android:text="@string/setup_legacy" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/profile_nk800"
+                    style="@style/SetupSegment"
+                    android:text="@string/setup_800nk" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/profile_nk_adv"
+                    style="@style/SetupSegment"
+                    android:text="@string/setup_800nk_adv" />
+            </LinearLayout>
+            <LinearLayout style="@style/SetupRow">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/profile_800mt"
+                    style="@style/SetupSegment"
+                    android:text="@string/setup_800mt" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/profile_1000mtx"
+                    style="@style/SetupSegment"
+                    android:text="@string/setup_1000_mt_x" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/profile_clc450"
+                    style="@style/SetupSegment"
+                    android:text="@string/setup_cl_c450" />
+            </LinearLayout>
+            <TextView
+                style="@style/SetupHint"
+                android:text="@string/setup_use_legacy_for_cfdl16_450sr_style_non_touch_dash" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/TabCard">
+            <TextView
+                style="@style/SetupLabel"
+                android:layout_marginTop="0dp"
+                android:text="@string/setup_resolution_orientation" />
+            <TextView
+                android:id="@+id/res_desc"
+                style="@style/SetupHint"
+                android:text="@string/setup_auto_match_your_bike_recommended" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/res_auto"
+                style="@style/SetupButton"
+                android:text="@string/controls_auto" />
+            <TextView
+                style="@style/SetupHint"
+                android:text="@string/setup_landscape" />
+            <LinearLayout style="@style/SetupRow">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/res_land_sd"
+                    style="@style/SetupSegment"
+                    android:text="@string/setup_800_480" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/res_land_hd"
+                    style="@style/SetupSegment"
+                    android:text="@string/setup_1280_720" />
+            </LinearLayout>
+            <TextView
+                style="@style/SetupHint"
+                android:text="@string/setup_portrait" />
+            <LinearLayout style="@style/SetupRow">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/res_port_sd"
+                    style="@style/SetupSegment"
+                    android:text="@string/setup_720_1280" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/res_port_hd"
+                    style="@style/SetupSegment"
+                    android:text="@string/setup_1080_1920" />
+            </LinearLayout>
+            <TextView
+                style="@style/SetupHint"
+                android:text="@string/setup_auto_fits_recognized_cfmoto_dashes_if_your_bike_" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/TabCard">
+            <TextView
+                style="@style/SetupLabel"
+                android:layout_marginTop="0dp"
+                android:text="@string/setup_aa_dpi" />
+            <TextView
+                android:id="@+id/dpi_desc"
+                style="@style/SetupHint"
+                android:text="@string/setup_aa_dpi_desc" />
+            <LinearLayout style="@style/SetupRow">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/dpi_auto"
+                    style="@style/SetupSegment"
+                    android:text="@string/setup_aa_dpi_auto" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/dpi_160"
+                    style="@style/SetupSegment"
+                    android:text="160" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/dpi_180"
+                    style="@style/SetupSegment"
+                    android:text="180" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/dpi_240"
+                    style="@style/SetupSegment"
+                    android:text="240" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/dpi_320"
+                    style="@style/SetupSegment"
+                    android:text="320" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout style="@style/TabCard">
+            <TextView
+                style="@style/SetupLabel"
+                android:layout_marginTop="0dp"
+                android:text="@string/setup_mirror_orientation" />
+            <TextView
+                android:id="@+id/mirror_orient_desc"
+                style="@style/SetupHint"
+                android:text="@string/setup_mirror_orientation_desc" />
+            <LinearLayout style="@style/SetupRow">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/mirror_orient_dash"
+                    style="@style/SetupSegment"
+                    android:text="@string/setup_match_dash" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/mirror_orient_follow"
+                    style="@style/SetupSegment"
+                    android:text="@string/setup_follow_phone" />
+            </LinearLayout>
+            <LinearLayout style="@style/SetupRow">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/mirror_orient_land"
+                    style="@style/SetupSegment"
+                    android:text="@string/setup_landscape" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/mirror_orient_port"
+                    style="@style/SetupSegment"
+                    android:text="@string/setup_portrait" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout style="@style/TabCard">
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switch_nontouch"
+                style="@style/SetupSwitch"
+                android:layout_marginTop="-8dp"
+                android:text="@string/setup_disable_touchscreen" />
+            <TextView
+                style="@style/SetupHint.Switch"
+                android:text="@string/setup_turn_on_if_handlebar_buttons_do_nothing_android_" />
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switch_forcetouch"
+                style="@style/SetupSwitch"
+                android:text="@string/setup_force_touchscreen" />
+            <TextView
+                style="@style/SetupHint.Switch"
+                android:text="@string/setup_turn_on_for_a_touch_panel_on_a_focus_knob_profil" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

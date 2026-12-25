@@ -12,8 +12,6 @@
     <string name="speed_volume_status_paused">Paused: the handlebar buttons are controlling Android Auto</string>
     <string name="speed_volume_status_no_gps">On: waiting for GPS…</string>
     <string name="speed_volume_status_live">On: %1$d km/h · volume +%2$d</string>
-    <string name="speed_volume_advanced_show">Advanced</string>
-    <string name="speed_volume_advanced_hide">Advanced</string>
     <string name="speed_volume_custom">Set my own curve</string>
     <string name="speed_volume_start_label">Start raising at %1$d km/h</string>
     <string name="speed_volume_step_label">One step louder every %1$d km/h</string>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Which bikes it works with (SettingsPageActivity) -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="24dp">
+
+        <LinearLayout style="@style/TabCard">
+            <TextView
+                style="@style/SetupHint"
+                android:layout_marginTop="0dp"
+                android:text="@string/supported_bikes_intro" />
+            <TextView
+                style="@style/SetupLabel"
+                android:text="@string/rs_bikes_tested_title" />
+            <TextView
+                style="@style/SetupHint"
+                android:text="@string/rs_bikes_tested" />
+            <TextView
+                style="@style/SetupLabel"
+                android:text="@string/supported_bikes_confirmed_title" />
+            <TextView
+                style="@style/SetupHint"
+                android:text="@string/supported_bikes_confirmed" />
+            <TextView
+                style="@style/SetupLabel"
+                android:text="@string/supported_bikes_other_title" />
+            <TextView
+                style="@style/SetupHint"
+                android:text="@string/supported_bikes_other" />
+            <TextView
+                style="@style/SetupLabel"
+                android:text="@string/supported_bikes_full_title" />
+            <TextView
+                style="@style/SetupHint"
+                android:text="@string/supported_bikes_full" />
+            <TextView
+                style="@style/SetupLabel"
+                android:text="@string/supported_bikes_unlikely_title" />
+            <TextView
+                style="@style/SetupHint"
+                android:text="@string/supported_bikes_unlikely" />
+            <TextView
+                style="@style/SetupHint"
+                android:text="@string/supported_bikes_footer" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

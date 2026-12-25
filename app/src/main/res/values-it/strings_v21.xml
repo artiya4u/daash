@@ -12,8 +12,6 @@
     <string name="wifi_off_turn_on">Attiva il Wi‑Fi</string>
     <string name="parked_walk">Vai a piedi</string>
     <string name="parked_delete">Dimentica questo posto</string>
-    <string name="fit_open">Adatta lo schermo al cruscotto (in diretta)</string>
-    <string name="fit_open_hint">Frecce sul telefono, risultato in diretta sulla moto. Collegati prima per vederlo sul cruscotto.</string>
     <string name="fit_title">Adatta al cruscotto</string>
     <string name="fit_status_live">In diretta: guarda il cruscotto della moto</string>
     <string name="fit_status_offline">Non collegato: puoi regolare, ma collegati alla moto per vederlo in diretta.</string>

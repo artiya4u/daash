@@ -4,13 +4,11 @@
 package daash.exc.cx
 
 import android.Manifest
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
@@ -20,13 +18,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.materialswitch.MaterialSwitch
 import daash.exc.cx.aa.AaInput
 
 /**
- * On-screen way to drive Android Auto without touching the dash: a "Navigate to…" box, an on-screen
- * D-pad + rotary knob (forwarded over the AAP INPUT channel via [AaVideoBridge.keySink]/[scrollSink]),
- * and the toggle + entry point for handlebar-button control ([MediaButtonBridge]/[ButtonMappingActivity]).
+ * On-screen way to drive Android Auto without touching the dash: a D-pad + rotary knob (forwarded over the AAP
+ * INPUT channel via [AaVideoBridge.keySink]/[scrollSink]) and the volume.
  *
  * Fullscreen pad mode expands the pad for gloved use while riding and holds [FLAG_KEEP_SCREEN_ON]
  * so the phone doesn't dim or lock mid-ride.
@@ -39,13 +35,6 @@ class ControlsActivity : AppCompatActivity() {
     private var padFullscreen = false
     private lateinit var insetsController: WindowInsetsControllerCompat
     private lateinit var btnPadFullscreen: MaterialButton
-    private val statusHandler = android.os.Handler(android.os.Looper.getMainLooper())
-    private val statusTick = object : Runnable {
-        override fun run() {
-            renderSpeedVolumeStatus()
-            statusHandler.postDelayed(this, 1_000L)
-        }
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,17 +48,6 @@ class ControlsActivity : AppCompatActivity() {
                 if (padFullscreen) setPadFullscreen(false) else finish()
             }
         })
-
-        // Navigate-to box.
-        val nav = findViewById<EditText>(R.id.et_nav)
-        findViewById<MaterialButton>(R.id.btn_nav_go).setOnClickListener {
-            val dest = nav.text?.toString()?.trim().orEmpty()
-            if (dest.isEmpty()) {
-                Toast.makeText(this, "Type a destination first", Toast.LENGTH_SHORT).show()
-            } else {
-                NavLauncher.navigate(this, dest, LogBus::log)
-            }
-        }
 
         // Volume slider — above the pad so riders can still set media/nav loudness when the bike's
         // ▲/▼ are hijacked for Android Auto navigation.
@@ -106,158 +84,11 @@ class ControlsActivity : AppCompatActivity() {
             ensureMicPermission()
             key(AaInput.KEY_ASSISTANT)
         }
-
-        // Touchscreen dashes (800MT, 1000 MT-X) run Android Auto's touch UI, which has no focus
-        // cursor for a rotary knob to move — so handlebar-button navigation can't work there and only
-        // costs the rider their music. Warn, and let them just tap the dash. The live profile is
-        // authoritative once connected; otherwise fall back to what the last connect remembered.
-        AppSettings.applyToHolder(this)
-        val live = BikeProfileHolder.active
-        val touchDash: Boolean? = if (live !== BikeProfiles.legacy) {
-            DashMemory.setLastDashTouch(this, BikeProfileHolder.advertisesScreenTouch)
-            BikeProfileHolder.advertisesScreenTouch
-        } else {
-            DashMemory.lastDashTouch(this)
-        }
-        if (touchDash == true) {
-            findViewById<View>(R.id.tv_touch_hint).visibility = View.VISIBLE
-        }
-
-        // Handlebar-button mode toggle (live-applied if the bridge is running).
-        val sw = findViewById<MaterialSwitch>(R.id.switch_control_aa)
-        sw.isChecked = ButtonMode.isControlAa(this)
-        sw.setOnCheckedChangeListener { _, checked ->
-            ButtonMode.set(this, checked)
-            MediaButtonBridge.instance?.setCaptureActive(checked)
-            LogBus.log("→ handlebar buttons ${if (checked) "control Android Auto" else "control media"}")
-            if (checked) ensureMicPermission()
-        }
-
-        findViewById<MaterialButton>(R.id.btn_customize).setOnClickListener {
-            startActivity(Intent(this, ButtonMappingActivity::class.java))
-        }
-
-        // Map theme (Maps day/night) — applies live to any running AA session.
-        findViewById<MaterialButton>(R.id.theme_auto).setOnClickListener { setMapTheme(MapTheme.AUTO) }
-        findViewById<MaterialButton>(R.id.theme_day).setOnClickListener { setMapTheme(MapTheme.DAY) }
-        findViewById<MaterialButton>(R.id.theme_night).setOnClickListener { setMapTheme(MapTheme.NIGHT) }
-        highlightTheme(NightPrefs.theme(this))
-
-        setupSpeedVolume()
     }
 
     override fun onResume() {
         super.onResume()
         syncVolumeUi()
-        statusHandler.post(statusTick)
-    }
-
-    override fun onPause() {
-        super.onPause()
-        statusHandler.removeCallbacks(statusTick)
-    }
-
-    // ── Speed-compensated volume ([SpeedVolume]) ─────────────────────────────────────────────────
-
-    private fun setupSpeedVolume() {
-        val levels = listOf(
-            R.id.spdvol_off to SpeedVolumeLevel.OFF,
-            R.id.spdvol_low to SpeedVolumeLevel.LOW,
-            R.id.spdvol_medium to SpeedVolumeLevel.MEDIUM,
-            R.id.spdvol_high to SpeedVolumeLevel.HIGH,
-        )
-        for ((id, level) in levels) {
-            findViewById<MaterialButton>(id).setOnClickListener {
-                SpeedVolumePrefs.setLevel(this, level)
-                highlightSpeedVolume()
-                SpeedVolume.sync(this)
-                LogBus.log("→ speed volume: ${level.id}")
-            }
-        }
-        highlightSpeedVolume()
-
-        val advanced = findViewById<View>(R.id.spdvol_advanced)
-        val toggle = findViewById<MaterialButton>(R.id.spdvol_advanced_toggle)
-        toggle.icon(R.drawable.ic_expand_more, end = true)
-        toggle.setOnClickListener {
-            val show = advanced.visibility != View.VISIBLE
-            advanced.visibility = if (show) View.VISIBLE else View.GONE
-            toggle.setText(if (show) R.string.speed_volume_advanced_hide else R.string.speed_volume_advanced_show)
-            toggle.icon(if (show) R.drawable.ic_expand_less else R.drawable.ic_expand_more, end = true)
-        }
-
-        val sw = findViewById<MaterialSwitch>(R.id.spdvol_custom_switch)
-        val start = findViewById<SeekBar>(R.id.spdvol_start_seek)
-        val step = findViewById<SeekBar>(R.id.spdvol_step_seek)
-        val max = findViewById<SeekBar>(R.id.spdvol_max_seek)
-        sw.isChecked = SpeedVolumePrefs.customEnabled(this)
-        start.progress = SpeedVolumePrefs.customStart(this) / 5
-        step.progress = SpeedVolumePrefs.customPerStep(this) / 5
-        max.progress = SpeedVolumePrefs.customMax(this)
-        renderCurveLabels()
-
-        sw.setOnCheckedChangeListener { _, checked ->
-            SpeedVolumePrefs.setCustomEnabled(this, checked)
-            setCurveEnabled(checked)
-            LogBus.log("→ speed volume custom curve ${if (checked) "on" else "off"}")
-        }
-        setCurveEnabled(sw.isChecked)
-
-        val listener = object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
-                if (!fromUser) return
-                SpeedVolumePrefs.setCustom(this@ControlsActivity, start.progress * 5, step.progress * 5, max.progress)
-                renderCurveLabels()
-            }
-            override fun onStartTrackingTouch(seekBar: SeekBar) {}
-            override fun onStopTrackingTouch(seekBar: SeekBar) {}
-        }
-        start.setOnSeekBarChangeListener(listener)
-        step.setOnSeekBarChangeListener(listener)
-        max.setOnSeekBarChangeListener(listener)
-    }
-
-    private fun setCurveEnabled(on: Boolean) {
-        for (id in listOf(R.id.spdvol_start_seek, R.id.spdvol_step_seek, R.id.spdvol_max_seek)) {
-            findViewById<SeekBar>(id).isEnabled = on
-        }
-        for (id in listOf(R.id.spdvol_start_label, R.id.spdvol_step_label, R.id.spdvol_max_label)) {
-            findViewById<View>(id).alpha = if (on) 1f else 0.5f
-        }
-    }
-
-    private fun renderCurveLabels() {
-        findViewById<TextView>(R.id.spdvol_start_label).text =
-            getString(R.string.speed_volume_start_label, SpeedVolumePrefs.customStart(this))
-        findViewById<TextView>(R.id.spdvol_step_label).text =
-            getString(R.string.speed_volume_step_label, SpeedVolumePrefs.customPerStep(this))
-        findViewById<TextView>(R.id.spdvol_max_label).text =
-            getString(R.string.speed_volume_max_label, SpeedVolumePrefs.customMax(this))
-    }
-
-    private fun renderSpeedVolumeStatus() {
-        findViewById<TextView>(R.id.spdvol_status)?.text = SpeedVolume.status(this)
-    }
-
-    private fun highlightSpeedVolume() {
-        val selected = SpeedVolumePrefs.level(this)
-        val onColor = ContextCompat.getColor(this, R.color.accent_fill)
-        val onText = ContextCompat.getColor(this, R.color.on_accent)
-        val offColor = ContextCompat.getColor(this, R.color.surface_high)
-        val offText = ContextCompat.getColor(this, R.color.text_primary)
-        val pairs = listOf(
-            R.id.spdvol_off to SpeedVolumeLevel.OFF,
-            R.id.spdvol_low to SpeedVolumeLevel.LOW,
-            R.id.spdvol_medium to SpeedVolumeLevel.MEDIUM,
-            R.id.spdvol_high to SpeedVolumeLevel.HIGH,
-        )
-        for ((id, level) in pairs) {
-            val btn = findViewById<MaterialButton>(id)
-            val on = level == selected
-            btn.backgroundTintList = android.content.res.ColorStateList.valueOf(if (on) onColor else offColor)
-            btn.setTextColor(if (on) onText else offText)
-        }
-        renderSpeedVolumeStatus()
     }
 
     /**
@@ -267,12 +98,7 @@ class ControlsActivity : AppCompatActivity() {
     private fun setPadFullscreen(on: Boolean) {
         padFullscreen = on
         val hide = if (on) View.GONE else View.VISIBLE
-        findViewById<View>(R.id.controls_header).visibility = hide
         findViewById<View>(R.id.screen_header).visibility = hide
-        findViewById<View>(R.id.card_nav).visibility = hide
-        findViewById<View>(R.id.card_theme).visibility = hide
-        findViewById<View>(R.id.card_speed_volume).visibility = hide
-        findViewById<View>(R.id.card_handlebar).visibility = hide
         findViewById<View>(R.id.pad_intro).visibility = hide
         findViewById<View>(R.id.tv_volume_hint).visibility = hide
 
@@ -322,7 +148,7 @@ class ControlsActivity : AppCompatActivity() {
             }
         }
 
-        btnPadFullscreen.text = if (on) "Exit" else "Fullscreen"
+        btnPadFullscreen.setText(if (on) R.string.controls_exit_full else R.string.controls_fullscreen)
 
         if (on) {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -345,32 +171,6 @@ class ControlsActivity : AppCompatActivity() {
             volumeValue?.text = now.toString()
         } finally {
             syncingVolumeUi = false
-        }
-    }
-
-    private fun setMapTheme(theme: MapTheme) {
-        NightPrefs.setTheme(this, theme)
-        AaVideoBridge.nightSink?.invoke(NightPrefs.isNightNow(this))
-        highlightTheme(theme)
-        Toast.makeText(this, getString(R.string.setup_toast_map_theme, getString(theme.labelRes)), Toast.LENGTH_SHORT).show()
-    }
-
-    /** Paint the selected segment in brand color; the rest stay neutral tonal. */
-    private fun highlightTheme(selected: MapTheme) {
-        val onColor = ContextCompat.getColor(this, R.color.accent_fill)
-        val onText = ContextCompat.getColor(this, R.color.on_accent)
-        val offColor = ContextCompat.getColor(this, R.color.surface_high)
-        val offText = ContextCompat.getColor(this, R.color.text_primary)
-        val pairs = listOf(
-            R.id.theme_auto to MapTheme.AUTO,
-            R.id.theme_day to MapTheme.DAY,
-            R.id.theme_night to MapTheme.NIGHT,
-        )
-        for ((id, theme) in pairs) {
-            val btn = findViewById<MaterialButton>(id)
-            val on = theme == selected
-            btn.backgroundTintList = android.content.res.ColorStateList.valueOf(if (on) onColor else offColor)
-            btn.setTextColor(if (on) onText else offText)
         }
     }
 

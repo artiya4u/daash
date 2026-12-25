@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What is kept of each ride (SettingsPageActivity) -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="24dp">
+
+        <LinearLayout style="@style/TabCard">
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switch_log_trips"
+                style="@style/SetupSwitch"
+                android:layout_marginTop="-8dp"
+                android:text="@string/setup_log_trips_automatically" />
+            <TextView
+                style="@style/SetupHint.Switch"
+                android:text="@string/setup_record_each_ride_s_route_and_stats_from_gps_whil" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/TabCard">
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switch_parking"
+                style="@style/SetupSwitch"
+                android:layout_marginTop="-8dp"
+                android:text="@string/extras_parking" />
+            <TextView
+                style="@style/SetupHint.Switch"
+                android:text="@string/extras_parking_desc" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/TabCard">
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switch_turns"
+                style="@style/SetupSwitch"
+                android:layout_marginTop="-8dp"
+                android:text="@string/extras_turns" />
+            <TextView
+                style="@style/SetupHint.Switch"
+                android:text="@string/extras_turns_desc" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
