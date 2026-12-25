@@ -25,7 +25,7 @@ The maps, the search suggestions and the petrol stations need a Google Maps key,
 
 ## First ride
 
-1. Open the app. A short guide asks for the permissions and helps you prepare Android Auto.
+1. Open the app. A short guide asks for the permissions and helps you prepare Android Auto. From version 17.4, that means starting its server by hand: in Android Auto's settings, tap **Version** 10 times, then **⋮ → Start head unit server**. Repeat the last step whenever you restart the phone.
 2. On the dash, open the phone connection screen, so it shows a QR code.
 3. Scan the code and tap **Connect**.
 

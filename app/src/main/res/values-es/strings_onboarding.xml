@@ -31,16 +31,15 @@
     <string name="ob_mic">Micrófono</string>
     <string name="ob_mic_why">Para los comandos de voz</string>
     <string name="ob_aa_title">Prepara Android Auto</string>
-    <string name="ob_aa_body">Android Auto solo habla con los coches que conoce. Estos pasos le permiten hablar con DAASH.</string>
+    <string name="ob_aa_body">DAASH recibe la imagen del servidor de Android Auto, que tiene que estar en marcha en este móvil.</string>
     <string name="ob_aa_missing">Este móvil aún no tiene Android Auto. Instálalo desde Play Store y vuelve aquí.</string>
     <string name="ob_aa_open">Abre los ajustes de Android Auto</string>
     <string name="ob_aa_open_sub">Con el botón de abajo</string>
     <string name="ob_aa_version">Toca «%1$s» 10 veces</string>
-    <string name="ob_aa_version_sub">Está al final. Así se activan los ajustes para desarrolladores</string>
-    <string name="ob_aa_sources">Permite fuentes desconocidas</string>
-    <string name="ob_aa_sources_sub">Toca ⋮, luego «%2$s», y activa «%3$s»</string>
-    <string name="ob_aa_server">Inicia el servidor de la unidad principal</string>
-    <string name="ob_aa_server_sub">Toca ⋮ y luego «%4$s». Repítelo cada vez que reinicies el móvil</string>
+    <string name="ob_aa_version_sub">Está abajo del todo. Solo se hace una vez</string>
+    <string name="ob_aa_sources">Si luego Android Auto no aparece en el cuadro, toca ⋮ → «%2$s» y activa «%3$s».</string>
+    <string name="ob_aa_server">Inicia el servidor</string>
+    <string name="ob_aa_server_sub">Toca ⋮ (arriba a la derecha) y luego «%4$s». Repítelo cada vez que reinicies el móvil</string>
     <string name="ob_aa_button">Abrir ajustes de Android Auto</string>
     <string name="ob_aa_button_again">Abrir los ajustes otra vez</string>
     <string name="ob_aa_did_it">Ya lo he hecho</string>
@@ -70,4 +69,6 @@
     <string name="ob_open_app">Abrir DAASH</string>
     <string name="ob_almost_title">Ya casi está</string>
     <string name="ob_almost_body">Faltan algunos pasos, así que la app aún no puede conectarse. Puedes terminarlos cuando quieras en Ajustes, en Guía de configuración.</string>
+    <string name="ob_aa_ready_title">Android Auto está listo</string>
+    <string name="ob_aa_ready">Ahora mismo no hay nada que configurar en este móvil.</string>
 </resources>

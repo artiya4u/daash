@@ -31,16 +31,15 @@
     <string name="ob_mic">Microphone</string>
     <string name="ob_mic_why">For voice commands</string>
     <string name="ob_aa_title">Prepare Android Auto</string>
-    <string name="ob_aa_body">By default, Android Auto only talks to cars it knows. These steps let it talk to DAASH.</string>
+    <string name="ob_aa_body">DAASH gets its picture from Android Auto\'s server, which has to be running on this phone.</string>
     <string name="ob_aa_missing">This phone doesn\'t have Android Auto yet. Install it from the Play Store, then come back here.</string>
     <string name="ob_aa_open">Open Android Auto\'s settings</string>
     <string name="ob_aa_open_sub">With the button below</string>
     <string name="ob_aa_version">Tap “%1$s” 10 times</string>
-    <string name="ob_aa_version_sub">It\'s at the bottom. This turns on the developer settings</string>
-    <string name="ob_aa_sources">Allow unknown sources</string>
-    <string name="ob_aa_sources_sub">Tap ⋮, then “%2$s”, and turn on “%3$s”</string>
-    <string name="ob_aa_server">Start the head unit server</string>
-    <string name="ob_aa_server_sub">Tap ⋮, then “%4$s”. Do this again whenever you restart the phone</string>
+    <string name="ob_aa_version_sub">It\'s at the bottom. You only do this once</string>
+    <string name="ob_aa_sources">If Android Auto doesn\'t show up on the dash later, tap ⋮ → “%2$s” and turn on “%3$s”.</string>
+    <string name="ob_aa_server">Start the server</string>
+    <string name="ob_aa_server_sub">Tap ⋮ (top right), then “%4$s”. Do this again whenever you restart the phone</string>
     <string name="ob_aa_button">Open Android Auto settings</string>
     <string name="ob_aa_button_again">Open the settings again</string>
     <string name="ob_aa_did_it">I\'ve done this</string>
@@ -70,4 +69,6 @@
     <string name="ob_open_app">Open DAASH</string>
     <string name="ob_almost_title">Almost there</string>
     <string name="ob_almost_body">Some steps are still missing, so the app can\'t connect yet. You can finish them any time in Settings, under Setup guide.</string>
+    <string name="ob_aa_ready_title">Android Auto is ready</string>
+    <string name="ob_aa_ready">There is nothing to set up on this phone right now.</string>
 </resources>
