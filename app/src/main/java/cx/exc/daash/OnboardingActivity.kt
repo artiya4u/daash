@@ -165,7 +165,7 @@ class OnboardingActivity : AppCompatActivity() {
         findViewById<View>(R.id.ob_logo).visibility = View.VISIBLE
         findViewById<TextView>(R.id.ob_body).setText(R.string.ob_welcome_body)
         row(R.drawable.ic_smartphone, R.string.ob_need_phone, R.string.ob_need_phone_sub)
-        row(R.drawable.ic_monitor, R.string.ob_need_dash, R.string.ob_need_dash_sub)
+        row(R.drawable.ic_dash, R.string.ob_need_dash, R.string.ob_need_dash_sub)
         row(R.drawable.ic_motorbike, R.string.ob_need_bike, R.string.ob_need_bike_sub)
         buttons(getString(R.string.ob_start), { go(Page.ACCESS) })
     }
@@ -239,7 +239,7 @@ class OnboardingActivity : AppCompatActivity() {
             }
         }
         row(R.drawable.ic_power, R.string.ob_tip_connect, R.string.ob_tip_connect_sub)
-        row(R.drawable.ic_monitor, R.string.ob_tip_dash, R.string.ob_tip_dash_sub)
+        row(R.drawable.ic_dash, R.string.ob_tip_dash, R.string.ob_tip_dash_sub)
         row(R.drawable.ic_battery_charging, R.string.ob_tip_battery, R.string.ob_tip_battery_sub)
         // With something still missing, Connect would only stop and ask for it.
         if (phoneReady && bike != null) buttons(getString(R.string.ob_connect), { finishGuide(connect = true) }, getString(R.string.ob_look_around), { finishGuide() })

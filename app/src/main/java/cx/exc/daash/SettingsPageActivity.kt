@@ -274,7 +274,7 @@ class SettingsPageActivity : AppCompatActivity() {
                 clear()
                 fun open(p: SettingsPage): () -> Unit = { start(this@SettingsPageActivity, p) }
                 group {
-                    row(R.drawable.ic_monitor, SettingsPage.COMPAT.title, getString(R.string.setup_bike_profile) + ": " + ProfilePrefs.get(this@SettingsPageActivity).shortLabel, open = open(SettingsPage.COMPAT))
+                    row(R.drawable.ic_dash, SettingsPage.COMPAT.title, getString(R.string.setup_bike_profile) + ": " + ProfilePrefs.get(this@SettingsPageActivity).shortLabel, open = open(SettingsPage.COMPAT))
                     row(R.drawable.ic_clock, SettingsPage.CLOCK.title, getString(R.string.setup_clock_sub), open = open(SettingsPage.CLOCK))
                     row(R.drawable.ic_wifi, SettingsPage.WIFI.title, AppSettings.transport(this@SettingsPageActivity).label, open = open(SettingsPage.WIFI))
                 }

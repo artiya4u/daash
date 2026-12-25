@@ -25,7 +25,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             }
             group(R.string.tab_dash) {
                 row(R.drawable.ic_crosshair, R.string.fit_title, getString(R.string.set_adjust_sub)) { ScreenFitActivity.start(act) }
-                row(R.drawable.ic_monitor, R.string.setup_screen_display, getString(VideoPrefs.get(act).labelRes), open = open(SettingsPage.PICTURE))
+                row(R.drawable.ic_dash, R.string.setup_screen_display, getString(VideoPrefs.get(act).labelRes), open = open(SettingsPage.PICTURE))
                 row(R.drawable.ic_battery_charging, R.string.setup_battery_power, getString(VideoPrefs.power(act).labelRes), open = open(SettingsPage.BATTERY))
             }
             group(R.string.tab_ride) {

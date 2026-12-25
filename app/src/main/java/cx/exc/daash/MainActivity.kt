@@ -1788,7 +1788,7 @@ class MainActivity : AppCompatActivity() {
 
     enum class Tab(@StringRes val title: Int, @DrawableRes val icon: Int, val container: Int) {
         /** Connect, and what the bike's screen shows. */
-        DASH(R.string.tab_dash, R.drawable.ic_monitor, R.id.tab_dash),
+        DASH(R.string.tab_dash, R.drawable.ic_dash, R.id.tab_dash),
         /** Where to, this ride's numbers, the parked bike, saved rides. */
         RIDE(R.string.tab_ride, R.drawable.ic_navigation, R.id.tab_ride),
         SETTINGS(R.string.tab_settings, R.drawable.ic_settings, R.id.tab_settings),
@@ -1857,7 +1857,7 @@ class MainActivity : AppCompatActivity() {
         choice(R.id.show_dashboard, R.drawable.ic_activity, R.string.dash_dashboard, R.string.dash_dashboard_sub) { showOnDash(dashboard = true) }
         choice(R.id.show_android_auto, R.drawable.ic_navigation, R.string.dash_android_auto, R.string.dash_android_auto_sub) { showOnDash(dashboard = false) }
         choice(R.id.show_mirror, R.drawable.ic_smartphone, R.string.main_mirror, R.string.dash_mirror_sub) { pickMirror() }
-        choice(R.id.btn_hud_view, R.drawable.ic_monitor, R.string.hud_dash_view) { startActivity(Intent(this, HudViewActivity::class.java)) }
+        choice(R.id.btn_hud_view, R.drawable.ic_dash, R.string.hud_dash_view) { startActivity(Intent(this, HudViewActivity::class.java)) }
         choice(R.id.btn_controls, R.drawable.ic_sliders, R.string.controls_controls) { startActivity(Intent(this, ControlsActivity::class.java)) }
         choice(R.id.btn_adjust, R.drawable.ic_crosshair, R.string.dash_adjust) { ScreenFitActivity.start(this) }
         choice(R.id.btn_clock, R.drawable.ic_clock, R.string.dash_clock) { setDashClock() }
