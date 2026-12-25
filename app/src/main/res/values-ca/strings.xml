@@ -129,7 +129,7 @@
     <string name="setup_turn_on_if_handlebar_buttons_do_nothing_android_">Activeu si els botons del manillar no fan res: Android Auto s\'executa en mode d\'enfocament/perilla (no s\'anuncia pantalla tàctil), de manera que ▲/▼/Enter funciona. Es necessita la següent connexió: atureu-vos primer si ja esteu projectant.</string>
     <string name="setup_force_touchscreen">Força la pantalla tàctil</string>
     <string name="setup_turn_on_for_a_touch_panel_on_a_focus_knob_profil">Activeu per a un panell tàctil en un perfil d\'enfocament/perilla (p. ex., 1000 MT‑X): Android Auto anuncia una pantalla tàctil perquè puguis tocar el quadre. Desactiveu &quot;Desactiva pantalla tàctil&quot;. Desbloqueja el bloqueig tàctil de la moto si cal. S\'aplica a la següent connexió: atureu-vos primer si ja esteu projectant.</string>
-    <string name="setup_battery_power">Bateria del mòbil</string>
+    <string name="setup_battery_power">Fluïdesa de la imatge</string>
     <string name="setup_bike_profile">Perfil de moto</string>
     <string name="setup_auto_detect_from_the_bike_recommended">Auto: detecció des de la moto (recomanat)</string>
     <string name="setup_legacy">Llegat</string>

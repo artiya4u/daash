@@ -111,7 +111,7 @@
     <string name="setup_turn_on_if_handlebar_buttons_do_nothing_android_">Actívalo si los botones del manillar no hacen nada: Android Auto pasa a modo foco/mando (no anuncia pantalla táctil), así que ▲/▼/Enter funcionan. Se aplica en la próxima conexión: detén la proyección primero si ya está en marcha.</string>
     <string name="setup_force_touchscreen">Forzar pantalla táctil</string>
     <string name="setup_turn_on_for_a_touch_panel_on_a_focus_knob_profil">Actívalo para un panel táctil sobre un perfil de foco/mando (por ejemplo, la 1000 MT‑X): Android Auto anuncia una pantalla táctil para que puedas tocar el tablero. Desactiva Desactivar pantalla táctil. Desbloquea el bloqueo táctil de la moto si hace falta. Se aplica en la próxima conexión: detén la proyección primero si ya está en marcha.</string>
-    <string name="setup_battery_power">Batería del móvil</string>
+    <string name="setup_battery_power">Fluidez de la imagen</string>
     <string name="setup_bike_profile">Perfil de moto</string>
     <string name="setup_auto_detect_from_the_bike_recommended">Auto: detección desde la moto (recomendado)</string>
     <string name="setup_legacy">Legado</string>

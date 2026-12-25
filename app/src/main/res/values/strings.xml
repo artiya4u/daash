@@ -129,7 +129,7 @@
     <string name="setup_turn_on_if_handlebar_buttons_do_nothing_android_">Turn on if the handlebar buttons do nothing in Android Auto. ▲, ▼ and Enter will then move through its menus.</string>
     <string name="setup_force_touchscreen">Dash with touch</string>
     <string name="setup_turn_on_for_a_touch_panel_on_a_focus_knob_profil">Turn on if your dash is a touchscreen but tapping it does nothing in Android Auto (for example, 1000 MT‑X). Check that the bike\'s own touch lock is off.</string>
-    <string name="setup_battery_power">Phone battery</string>
+    <string name="setup_battery_power">Picture smoothness</string>
     <string name="setup_bike_profile">Bike profile</string>
     <string name="setup_auto_detect_from_the_bike_recommended">Auto: detected from the bike (recommended)</string>
     <string name="setup_legacy">Legacy</string>
