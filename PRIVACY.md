@@ -2,9 +2,8 @@
 
 _Last updated: 2026-12-25_
 
-DAASH is a **local-first** app. It connects your phone to a CFMoto MotoPlay
-dashboard (T-Box) over the bike's own Wi-Fi and projects Android Auto or your
-screen to the dash. It has **no user accounts and no ads**. Bike profiles, trip
+DAASH is a **local-first** app. It connects your phone to your motorbike's dash over
+the bike's own Wi-Fi and shows Android Auto, a dashboard or your phone's screen on it. It has **no user accounts and no ads**. Bike profiles, trip
 logs, and full diagnostic logs stay on your phone unless *you* choose to share
 them.
 
@@ -34,11 +33,10 @@ This document explains what the app can access, why, and where data goes.
 | Permission | When | Why | What it does *not* mean |
 | --- | --- | --- | --- |
 | **Camera** | When you scan a bike's pairing QR code | Reads the T-Box QR shown on the dash | Not needed for normal streaming; frames are not recorded or uploaded |
-| **Location (fine)** | With Wi-Fi actions, and while recording a trip | Android requires location permission for Wi-Fi scanning/join; **and** the trip computer reads GPS to record your ride | See "Trip logging" below — this is the one feature that *does* record location, locally and only when enabled |
-| **Location (all the time)** *(optional)* | Asked once, after fine location; you can refuse | When the app starts by itself over Bluetooth with the phone in your pocket, Android only allows full GPS for the ride if this is granted | Still only read while a trip is being recorded; stays on the phone like the rest of trip logging |
+| **Location (fine)** | With Wi-Fi actions, while recording a trip, and when you look for a place | Android requires location permission for Wi-Fi scanning/join; the trip computer reads GPS to record your ride; and places near you come first | See "Trip logging" below — this is the feature that *does* record location, locally and only when enabled |
 | **Nearby Wi-Fi / network state** | When connecting to a saved or new bike | Finds and requests the bike's Wi-Fi access point and talks to the local T-Box | Not used to access unrelated networks or the internet on your behalf |
 | **Bluetooth (scan/connect)** | On the Setup screen's Bluetooth helper, and when a dash asks for the time over Bluetooth | Reports whether the phone is paired to the bike so the handlebar media/call buttons work | Declared `neverForLocation`; not used to derive your location |
-| **Microphone** | When Android Auto is projected | Relays your helmet or phone microphone to Android Auto so “Ok Google” works | The app does not record or store audio |
+| **Microphone** | When Android Auto asks for it, while it is projected | Relays your helmet or phone microphone to Android Auto so “Ok Google” works | The app does not record or store audio. Only a connection from this phone itself can ask for it, never one from the Wi-Fi |
 | **Notifications** | When starting mirroring / Android Auto (Android 13+) | Shows the required foreground-service status with controls to stop the session | Notifications stay on the phone |
 
 ### System confirmations and optional access
@@ -52,7 +50,8 @@ This document explains what the app can access, why, and where data goes.
 
 Internet and network-state access, Wi-Fi state/change, Wi-Fi multicast (for
 NSD/mDNS discovery of the dash), foreground-service types (media projection,
-connected device, location), and a wake lock. These keep the local T-Box
+connected device, location, microphone), a wake lock, and closing background apps, used only for the official
+CFMoto app when it blocks the connection to the dash. These keep the local T-Box
 connection and the active projection alive. The manifest also declares package
 visibility for Android Auto / Google Play services so the app can detect and
 launch the installed Android Auto component — this does not grant access to your
@@ -66,13 +65,14 @@ Google account.
 | --- | --- | --- |
 | **Bike profiles** — SSID, Wi-Fi password, QR metadata, display name | App-private storage (`SharedPreferences`) | Stored in the app's sandbox on the device. It is **not** transmitted anywhere by the app. It is currently stored in plaintext within app-private storage (encryption at rest is a planned improvement); anyone with a rooted device could read it. It is **excluded from Android backups and phone-to-phone transfers** (since v2.4). |
 | **Trip logs** — GPS route points, distance, duration, max/avg speed, timestamps | App-private storage | Created only when *Save my rides* is on, or when you start a manual recording. Listed in the **Ride** tab, where you can open one on a map, export it or delete it. Never uploaded by the app. They are **not** excluded from Android's own backup, so if you have Google's device backup on, Android may keep a copy in your Google account (see "Android backups"). |
-| **Diagnostic log** | In-memory / app-private storage | A rolling technical log for troubleshooting. Shared **only** when you tap **Share** on the log screen (**Settings → About and credits → View logs**) and pick a destination yourself. |
+| **Diagnostic log** | In-memory / app-private storage | A technical log for troubleshooting. Shared **only** when you tap **Share** on the log screen (**Settings → About and credits → View logs**) and pick a destination yourself. |
 
-- **Local log (v2.5).** The app keeps its own log on the phone for up to 7 days and at most 20 MB, in
-  app-private storage; it survives app updates. Passwords and serial numbers are redacted, and Bluetooth
-  and Wi‑Fi (MAC) addresses keep only their last two bytes, before a line is written. It is shared only when
-  you tap **Share** on the log screen (**Settings → About and credits → View logs**), and the Clear button on the log screen deletes it. It stays on the device and is
-  excluded from Android's own backup and from device-to-device transfer.
+- **What the log keeps.** The current session, the five before it and the last crash report, in app-private storage.
+  Bike Wi‑Fi passwords and serial numbers are masked, and Bluetooth and Wi‑Fi (MAC) addresses keep only their last two bytes.
+  Your destinations, road names and position are not logged. The name of your bike's Wi‑Fi, your phone model and technical
+  messages are. **Include passwords in shared logs** (Settings, off by default) turns the masking off.
+- **Clear** on the log screen deletes all of it, also the copies made for sharing.
+- The log is excluded from Android's backup and from phone-to-phone transfer.
 
 ### Trip logging (location history)
 
@@ -119,7 +119,7 @@ control it:
   Maps when you ask for directions there. If you typed an address in an older version, opening it on the map looks it up
   with Android's address service.
 - **Place search.** When you enter a destination without choosing a suggestion, while Android Auto is on the dash, the app looks it up first: the
-  text you type and your approximate position go to Photon (`photon.komoot.io`) and Nominatim. The place then goes
+  text you type and your position, **rounded to about 100 m**, go to Photon (`photon.komoot.io`) and Nominatim. The place then goes
   to Google Maps.
 - **Updates.** The app asks GitHub's public API (`api.github.com`) for the latest
   DAASH release. GitHub receives the request like any website would, including your IP address.
@@ -128,8 +128,8 @@ control it:
 ## Android backups
 
 DAASH allows Android's own backup. These are **excluded** from cloud backups and phone-to-phone
-transfers: the bike's Wi‑Fi password (inside the saved QR) and the phone-hotspot password. Everything
-else (for example saved trips, saved places and your settings) may be included if
+transfers: the bike's Wi‑Fi password (inside the saved QR), the phone-hotspot password, the bike's keyless code and the
+logs. Everything else (for example saved trips, saved places and your settings) may be included if
 backups are switched on for your phone; in that case Android stores them in your Google account under
 Google's terms, not on any server of this project. After a restore you scan the bike's QR again.
 
@@ -153,7 +153,7 @@ import a QR from a saved bike; without **Nearby Wi-Fi/Location**, the dash can't
 be discovered or joined; without **Notifications**, projection can't run as a
 managed foreground session; without **screen-capture approval**, mirroring can't
 start; without **Location while logging**, trips won't record a route. Optional
-overlay dimming/seamless-resume simply stays off unless granted.
+seamless resume simply stays off unless granted.
 
 ---
 

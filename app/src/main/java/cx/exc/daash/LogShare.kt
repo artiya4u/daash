@@ -24,18 +24,19 @@ object LogShare {
             // ONE text file: this session first (what we almost always need), then the crash report
             // and earlier sessions below clear separators. Separate attachments confused which one
             // was "the" log (field feedback, 8 Oct 2026).
+            val clean = { text: String -> LogRedactor.forSharing(text, LogBus.includeSecrets) }
             file.bufferedWriter().use { w ->
-                w.write(LogBus.snapshot())
+                w.write(clean(LogBus.snapshot()))
                 val crash = CrashGuard.crashFile(activity)
                 if (crash.exists() && crash.length() > 0L) {
                     w.write("\n\n===== CRASH REPORT (${crash.name}) =====\n")
-                    w.write(crash.readText())
+                    w.write(clean(crash.readText()))
                     LogBus.log("including crash report: ${crash.name} (${crash.length()} bytes)")
                 }
                 // Previous sessions (rides whose process was killed afterwards), newest first,
                 // only their tail: the end of a session is where it went wrong.
                 CrashGuard.historyDir(activity).listFiles()?.sortedByDescending { it.name }?.take(2)?.forEach { h ->
-                    val text = h.readText()
+                    val text = clean(h.readText())
                     w.write("\n\n===== EARLIER SESSION (${h.name}) =====\n")
                     w.write(if (text.length > 80_000) "…\n" + text.takeLast(80_000) else text)
                 }

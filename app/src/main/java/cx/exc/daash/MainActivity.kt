@@ -65,7 +65,7 @@ class MainActivity : AppCompatActivity() {
             log("QR scan cancelled")
             return@registerForActivityResult
         }
-        log("QR raw: $raw")
+        log("QR code: ${if (LogBus.includeSecrets) raw else LogRedactor.qrShape(raw)}")
         val qr = QrData.parse(raw)
         if (qr == null) {
             val hint = QrData.parseFailureHint(raw)
@@ -1640,7 +1640,7 @@ class MainActivity : AppCompatActivity() {
      */
     private fun sendDestinationToAndroidAuto(dest: String) {
         Toast.makeText(this, getString(R.string.main_sent_aa, dest), Toast.LENGTH_SHORT).show()
-        log("[search] AA: looking up \"$dest\"…")
+        log("[search] looking the place up…")
         val near = lastKnownLatLon()
         NominatimSearch.searchAsync(
             query = dest,
@@ -1653,19 +1653,19 @@ class MainActivity : AppCompatActivity() {
                         // Prefer the place name (city) so Maps starts guidance to that place;
                         // bare lat/lon with a "(label)" suffix was opening Maps with an empty search.
                         val place = best.name.ifBlank { dest }
-                        log("[search] AA: resolved → $place (${best.lat},${best.lon})")
+                        log("[search] found it")
                         if (!NavLauncher.navigate(this, place, ::log)) {
                             NavLauncher.navigateLatLon(this, best.lat, best.lon, place, ::log)
                         }
                     } else {
-                        log("[search] AA: no geocode hit — free-text navigate \"$dest\"")
+                        log("[search] not found — Google Maps gets the text")
                         NavLauncher.navigate(this, dest, ::log)
                     }
                 }
             },
             onError = { err ->
                 runOnUiThread {
-                    log("[search] AA: geocode failed ($err) — free-text navigate \"$dest\"")
+                    log("[search] failed ($err) — Google Maps gets the text")
                     NavLauncher.navigate(this, dest, ::log)
                 }
             },

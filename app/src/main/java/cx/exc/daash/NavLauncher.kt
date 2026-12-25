@@ -58,7 +58,7 @@ object NavLauncher {
             Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=$enc")).setPackage(MAPS_PKG),
             Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=$enc")),
         )
-        return startFirst(context, intents, dest, log)
+        return startFirst(context, intents, log)
     }
 
     /**
@@ -91,7 +91,7 @@ object NavLauncher {
             Intent(Intent.ACTION_VIEW, Uri.parse("geo:$coord?q=$pin")).setPackage(MAPS_PKG),
             Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=$coord")),
         )
-        return startFirst(context, intents, label?.takeIf { it.isNotBlank() } ?: coord, log)
+        return startFirst(context, intents, log)
     }
 
     /** A place Google found: its id says exactly which one, however common the name. */
@@ -104,13 +104,12 @@ object NavLauncher {
             Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=$exact&mode=d")).setPackage(MAPS_PKG),
             Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=$exact")),
         )
-        return startFirst(context, intents, place.name, log)
+        return startFirst(context, intents, log)
     }
 
     private fun startFirst(
         context: Context,
         intents: List<Intent>,
-        label: String,
         log: (String) -> Unit,
     ): Boolean {
         for (intent in intents) {
@@ -119,7 +118,7 @@ object NavLauncher {
                 context.startActivity(intent)
                 // The route is drawn by Android Auto: bring it back if our dashboard is covering it.
                 if (Dashboard.shown) Dashboard.show(context, false)
-                log("[NAV] → navigating to \"$label\" — phone Maps + dash (AA)")
+                log("[NAV] → destination sent to Google Maps")
                 return true
             } catch (_: Exception) { /* try next */ }
         }

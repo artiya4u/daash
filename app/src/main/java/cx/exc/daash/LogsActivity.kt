@@ -22,8 +22,7 @@ class LogsActivity : AppCompatActivity() {
         scroll = findViewById(R.id.log_scroll)
         findViewById<View>(R.id.btn_share_log).setOnClickListener { LogShare.share(this) }
         findViewById<View>(R.id.btn_clear).setOnClickListener {
-            LogBus.clear()
-            CrashGuard.clearSession(this)
+            CrashGuard.clearAll(this)
             log.text = ""
             LogBus.logSessionBanner()
         }

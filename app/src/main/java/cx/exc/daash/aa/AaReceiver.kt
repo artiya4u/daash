@@ -1,6 +1,6 @@
 // OpenCfMoto glue (uses AGPLv3 code ported from headunit-revived). Orchestrates the loopback
 // "self-mode" Android Auto Projection receiver:
-//   1. Listen on TCP 127.0.0.1:5288 (+ NSD _aawireless._tcp).
+//   1. Listen on TCP 127.0.0.1:5288: this phone only, since whoever connects may ask for the microphone.
 //   2. Launch Google Android Auto's WirelessStartupActivity pointed at 127.0.0.1:5288 (no VPN).
 //   3. Accept the inbound socket, run the AAP version+SSL handshake, point the H.264 decoder at
 //      the supplied encoder Surface, and start the message loop → AA video flows into the encoder.
@@ -11,9 +11,8 @@ import android.net.ConnectivityManager
 import cx.exc.daash.AaVideoBridge
 import cx.exc.daash.BikeWifi
 import cx.exc.daash.NightPrefs
-import android.net.nsd.NsdManager
-import android.net.nsd.NsdServiceInfo
 import android.view.Surface
+import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
@@ -26,6 +25,20 @@ class AaReceiver(
 ) {
     companion object {
         const val PORT = 5288
+
+        /**
+         * Listens on this phone only. The session has no way to check who connects, and hands over the microphone
+         * when asked, so nobody on the bike's or any other Wi‑Fi may reach it.
+         */
+        internal fun listen(port: Int): ServerSocket = ServerSocket().apply {
+            try {
+                reuseAddress = true
+                bind(InetSocketAddress(InetAddress.getByAddress(byteArrayOf(127, 0, 0, 1)), port))
+            } catch (e: Exception) {
+                close()
+                throw e
+            }
+        }
 
         /**
          * Android Auto's own head unit server — the port the Desktop Head Unit talks to over
@@ -47,8 +60,6 @@ class AaReceiver(
     private var serverSocket: ServerSocket? = null
     private var acceptThread: Thread? = null
     private var dialThread: Thread? = null
-    private var nsdManager: NsdManager? = null
-    private var registrationListener: NsdManager.RegistrationListener? = null
 
     @Volatile private var transport: AapTransport? = null
     @Volatile private var connection: SocketAccessoryConnection? = null
@@ -93,8 +104,8 @@ class AaReceiver(
         // Loopback listen must not ride a dead bike Network bind (ENONET after Wi‑Fi loss).
         BikeWifi.unbindIfNoBikeNetwork(context)
         try {
-            serverSocket = ServerSocket(PORT).apply { reuseAddress = true }
-            log("[AA] WirelessServer listening on :$PORT")
+            serverSocket = listen(PORT)
+            log("[AA] WirelessServer listening on 127.0.0.1:$PORT")
         } catch (e: Exception) {
             val msg = e.message.orEmpty()
             if (msg.contains("ENONET", ignoreCase = true) ||
@@ -103,8 +114,8 @@ class AaReceiver(
                 log("[AA] bind :$PORT hit stale network ($msg) — clearing bind and retrying")
                 BikeWifi.unbindProcess(context = context)
                 try {
-                    serverSocket = ServerSocket(PORT).apply { reuseAddress = true }
-                    log("[AA] WirelessServer listening on :$PORT (after unbind)")
+                    serverSocket = listen(PORT)
+                    log("[AA] WirelessServer listening on 127.0.0.1:$PORT (after unbind)")
                 } catch (e2: Exception) {
                     log("[AA] failed to bind :$PORT — ${e2.message}")
                     running = false
@@ -116,8 +127,6 @@ class AaReceiver(
                 return
             }
         }
-
-        registerNsd()
 
         acceptThread = thread(name = "aa-accept", isDaemon = true) { acceptLoop() }
         // Self-mode (launching Google Android Auto) is triggered by MainActivity from the
@@ -162,7 +171,6 @@ class AaReceiver(
         try { connection?.disconnect() } catch (_: Exception) {}
         connection = null
         try { videoDecoder.stop("AaReceiver.stop") } catch (_: Exception) {}
-        unregisterNsd()
         try { serverSocket?.close() } catch (_: Exception) {}
         serverSocket = null
         acceptThread?.interrupt(); acceptThread = null
@@ -348,31 +356,5 @@ class AaReceiver(
         } finally {
             if (bound != null) try { cm?.bindProcessToNetwork(bound) } catch (_: Exception) {}
         }
-    }
-
-    private fun registerNsd() {
-        try {
-            nsdManager = context.getSystemService(Context.NSD_SERVICE) as? NsdManager
-            if (nsdManager == null) { log("[AA] NSD unavailable"); return }
-            val serviceInfo = NsdServiceInfo().apply {
-                serviceName = "AAWireless"
-                serviceType = "_aawireless._tcp"
-                port = PORT
-            }
-            registrationListener = object : NsdManager.RegistrationListener {
-                override fun onServiceRegistered(info: NsdServiceInfo) = log("[AA] NSD registered: ${info.serviceName}")
-                override fun onRegistrationFailed(info: NsdServiceInfo, err: Int) = log("[AA] NSD reg fail: $err")
-                override fun onServiceUnregistered(info: NsdServiceInfo) = log("[AA] NSD unregistered")
-                override fun onUnregistrationFailed(info: NsdServiceInfo, err: Int) = log("[AA] NSD unreg fail: $err")
-            }
-            nsdManager?.registerService(serviceInfo, NsdManager.PROTOCOL_DNS_SD, registrationListener)
-        } catch (e: Exception) {
-            log("[AA] NSD register error: ${e.message}")
-        }
-    }
-
-    private fun unregisterNsd() {
-        try { registrationListener?.let { nsdManager?.unregisterService(it) } } catch (_: Exception) {}
-        registrationListener = null
     }
 }

@@ -60,7 +60,7 @@ object NextTurn {
     @Synchronized
     fun onManeuver(k: Kind, exitNumber: Int, roadName: String) {
         if (k == kind && exitNumber == exit && roadName == road) return
-        LogBus.log("[NAV] next: ${k.name}${if (exitNumber > 0) " exit $exitNumber" else ""} ${roadName.take(40)}")
+        LogBus.log("[NAV] next turn: ${k.name}${if (exitNumber > 0) " exit $exitNumber" else ""}")
         kind = k
         exit = exitNumber
         road = roadName

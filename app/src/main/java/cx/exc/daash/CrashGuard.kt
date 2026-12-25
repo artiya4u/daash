@@ -171,12 +171,21 @@ object CrashGuard {
         }
     }
 
-    /** Clear Logs: drop memory buffer and durable session so the next launch stays clean. */
-    fun clearSession(appContext: Context) {
-        try {
-            File(appContext.applicationContext.filesDir, SESSION_FILE).delete()
-        } catch (_: Exception) {
+    /**
+     * The Clear button: everything the app has logged, also the earlier sessions, the crash report and the copies made
+     * for sharing. In the flush's own thread, so one that is under way can't write the old log back afterwards.
+     */
+    fun clearAll(appContext: Context) {
+        val app = appContext.applicationContext
+        LogBus.clear()
+        val done = flushIo.submit {
+            File(app.filesDir, SESSION_FILE).delete()
+            crashFile(app).delete()
+            historyDir(app).deleteRecursively()
+            File(app.cacheDir, "logs").deleteRecursively()
+            app.getExternalFilesDir(null)?.let { File(it, "video").deleteRecursively() }
         }
+        try { done.get(2, java.util.concurrent.TimeUnit.SECONDS) } catch (e: Exception) { LogBus.log("[log] clearing: $e") }
     }
 
     private fun recordFatal(app: Context, thread: Thread, error: Throwable) {

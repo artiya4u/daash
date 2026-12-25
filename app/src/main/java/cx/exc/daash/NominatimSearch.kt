@@ -44,7 +44,12 @@ object NominatimSearch {
         }
     }
 
-    fun search(query: String, nearLat: Double? = null, nearLon: Double? = null): List<MapPlace> {
+    /** The services only get the position to about 100 m: enough to put what is near first. */
+    internal fun rounded(degrees: Double): Double = Math.round(degrees * 1000) / 1000.0
+
+    fun search(query: String, lat: Double? = null, lon: Double? = null): List<MapPlace> {
+        val nearLat = lat?.let(::rounded)
+        val nearLon = lon?.let(::rounded)
         val q = query.trim()
         if (q.isEmpty()) return emptyList()
 

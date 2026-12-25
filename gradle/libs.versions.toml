@@ -9,7 +9,7 @@ material = "1.14.0"
 activityKtx = "1.13.0"
 mlkit = "17.3.0"
 camerax = "1.4.1"
-protobuf = "3.25.1"
+protobuf = "3.25.9"
 conscrypt = "2.5.3"
 playServicesMaps = "20.1.0"
 
