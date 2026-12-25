@@ -19,7 +19,7 @@
             android:accessibilityHeading="true"
             android:text="@string/ride_where_to" />
 
-        <!-- The two buttons are only there once something is typed. -->
+        <!-- Choosing a suggestion goes there; the keyboard's Go sends what is typed to Google Maps. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -58,13 +58,6 @@
                 style="@style/Widget.Material3.Button.IconButton"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
-                android:visibility="gone" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_navigate"
-                style="@style/Widget.OpenCfMoto.Segment"
-                android:layout_width="wrap_content"
-                android:text="@string/main_go"
                 android:visibility="gone" />
         </LinearLayout>
 

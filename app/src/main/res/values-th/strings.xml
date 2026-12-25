@@ -95,7 +95,6 @@
     <string name="main_stop">หยุด</string>
     <string name="main_logs">บันทึกการทำงาน</string>
     <string name="main_search_a_place_or_address">ค้นหาสถานที่หรือที่อยู่…</string>
-    <string name="main_go">ไป</string>
     <string name="main_mirror_leave_shared_app">เปิดแอปที่กำลังแชร์ค้างไว้บนมือถือ ส่วน DAASH จะอยู่ในแถบการแจ้งเตือน</string>
     <string name="main_share">แชร์</string>
     <string name="main_clear">ล้าง</string>

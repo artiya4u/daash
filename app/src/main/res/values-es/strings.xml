@@ -81,7 +81,6 @@
     <string name="main_stop">Detener</string>
     <string name="main_logs">Registros</string>
     <string name="main_search_a_place_or_address">Buscar un lugar o dirección…</string>
-    <string name="main_go">Ir</string>
     <string name="main_mirror_leave_shared_app">Dejar en pantalla la aplicación compartida (DAASH se queda en la notificación)</string>
     <string name="main_share">Compartir</string>
     <string name="main_clear">Borrar</string>

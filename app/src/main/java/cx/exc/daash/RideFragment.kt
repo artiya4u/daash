@@ -62,7 +62,7 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
         clear.setOnClickListener { field.setText("") }
         field.doAfterTextChanged {
             search.typed(it.toString())
-            for (b in listOf(clear, view.findViewById(R.id.btn_navigate))) b.visibility = if (it.isNullOrBlank()) View.GONE else View.VISIBLE
+            clear.visibility = if (it.isNullOrEmpty()) View.GONE else View.VISIBLE
         }
         fun go() {
             val dest = field.text.toString().trim()
@@ -72,7 +72,6 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
             search.clear()
             main.navigateTo(dest)
         }
-        view.findViewById<View>(R.id.btn_navigate).setOnClickListener { go() }
         field.setOnEditorActionListener { _, _, _ -> go(); true }
 
         view.findViewById<MaterialButton>(R.id.parked_forget).iconOnly(R.drawable.ic_x, getString(R.string.parked_delete))
