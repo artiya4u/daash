@@ -89,6 +89,11 @@ class OnboardingActivity : AppCompatActivity() {
         })
     }
 
+    override fun onDestroy() {
+        if (isFinishing) open = false
+        super.onDestroy()
+    }
+
     override fun onResume() {
         super.onResume()
         render()
@@ -155,13 +160,9 @@ class OnboardingActivity : AppCompatActivity() {
     }
 
     private fun welcome() {
-        findViewById<ImageView>(R.id.ob_icon).apply {
-            imageTintList = null
-            background = null
-            setPadding(0, 0, 0, 0)
-            setImageResource(R.mipmap.ic_launcher)
-        }
+        findViewById<ImageView>(R.id.ob_icon).setImageResource(R.drawable.guide_ready)
         findViewById<TextView>(R.id.ob_title).showBrand()
+        findViewById<View>(R.id.ob_logo).visibility = View.VISIBLE
         findViewById<TextView>(R.id.ob_body).setText(R.string.ob_welcome_body)
         row(R.drawable.ic_smartphone, R.string.ob_need_phone, R.string.ob_need_phone_sub)
         row(R.drawable.ic_monitor, R.string.ob_need_dash, R.string.ob_need_dash_sub)
@@ -170,7 +171,7 @@ class OnboardingActivity : AppCompatActivity() {
     }
 
     private fun access() {
-        header(R.drawable.ic_check_circle, R.string.ob_access_title, R.string.ob_access_body)
+        header(R.drawable.guide_access, R.string.ob_access_title, R.string.ob_access_body)
         for (a in accesses()) {
             val sub = getString(a.why).let { if (a.optional) getString(R.string.ob_optional, it) else it }
             row(a.icon, getString(a.title), sub, done = a.permissions.all(::granted))
@@ -190,16 +191,16 @@ class OnboardingActivity : AppCompatActivity() {
 
     private fun androidAuto() {
         if (!SetupHelper.isAndroidAutoInstalled(this)) {
-            header(R.drawable.ic_download, R.string.ob_aa_title, R.string.ob_aa_missing)
+            header(R.drawable.guide_install, R.string.ob_aa_title, R.string.ob_aa_missing)
             buttons(getString(R.string.setup_install_android_auto), ::installAndroidAuto, getString(R.string.ob_not_now), { go(Page.PAIR) })
             return
         }
         if (!needsHeadUnitServer() || HeadUnitServer.probe(this) == true) {
-            header(R.drawable.ic_check_circle, R.string.ob_aa_ready_title, R.string.ob_aa_ready)
+            header(R.drawable.guide_access, R.string.ob_aa_ready_title, R.string.ob_aa_ready)
             buttons(getString(R.string.ob_continue), { go(Page.PAIR) })
             return
         }
-        header(R.drawable.ic_settings, R.string.ob_aa_title, R.string.ob_aa_body)
+        header(R.drawable.guide_auto, R.string.ob_aa_title, R.string.ob_aa_body)
         step(1, R.string.ob_aa_open, R.string.ob_aa_open_sub)
         step(2, R.string.ob_aa_version, R.string.ob_aa_version_sub)
         step(3, R.string.ob_aa_server, R.string.ob_aa_server_sub)
@@ -214,12 +215,12 @@ class OnboardingActivity : AppCompatActivity() {
     private fun pair() {
         val bike = BikeMemory.lastBikeName(this)
         if (bike != null) {
-            header(R.drawable.ic_check, R.string.ob_pair_title, 0)
+            header(R.drawable.guide_access, R.string.ob_pair_title, 0)
             findViewById<TextView>(R.id.ob_body).text = getString(R.string.ob_pair_done, bike)
             buttons(getString(R.string.ob_continue), { go(Page.READY) }, getString(R.string.ob_pair_another), ::scan)
             return
         }
-        header(R.drawable.ic_maximize, R.string.ob_pair_title, R.string.ob_pair_body)
+        header(R.drawable.guide_pair, R.string.ob_pair_title, R.string.ob_pair_body)
         step(1, R.string.ob_pair_on, R.string.ob_pair_on_sub)
         step(2, R.string.ob_pair_screen, R.string.ob_pair_screen_sub)
         step(3, R.string.ob_pair_scan, R.string.ob_pair_scan_sub)
@@ -230,10 +231,10 @@ class OnboardingActivity : AppCompatActivity() {
         val bike = BikeMemory.lastBikeName(this)
         val phoneReady = missing(required = true).isEmpty() && SetupHelper.isAndroidAutoInstalled(this)
         when {
-            !phoneReady -> header(R.drawable.ic_alert_triangle, R.string.ob_almost_title, R.string.ob_almost_body)
-            bike == null -> header(R.drawable.ic_check, R.string.ob_almost_title, R.string.ob_ready_no_bike)
+            !phoneReady -> header(R.drawable.guide_alert, R.string.ob_almost_title, R.string.ob_almost_body)
+            bike == null -> header(R.drawable.guide_pair, R.string.ob_almost_title, R.string.ob_ready_no_bike)
             else -> {
-                header(R.drawable.ic_check, R.string.ob_ready_title, 0)
+                header(R.drawable.guide_ready, R.string.ob_ready_title, 0)
                 findViewById<TextView>(R.id.ob_body).text = getString(R.string.ob_ready_bike, bike)
             }
         }
@@ -247,15 +248,10 @@ class OnboardingActivity : AppCompatActivity() {
 
     // ── what each page is made of
 
-    private fun header(@DrawableRes icon: Int, @StringRes title: Int, @StringRes body: Int) {
-        val pad = (14 * resources.displayMetrics.density).toInt()
-        findViewById<ImageView>(R.id.ob_icon).apply {
-            setImageResource(icon)
-            imageTintList = ColorStateList.valueOf(getColor(R.color.accent))
-            setBackgroundResource(R.drawable.bg_step)
-            setPadding(pad, pad, pad, pad)
-        }
+    private fun header(@DrawableRes picture: Int, @StringRes title: Int, @StringRes body: Int) {
+        findViewById<ImageView>(R.id.ob_icon).setImageResource(picture)
         findViewById<TextView>(R.id.ob_title).setText(title)
+        findViewById<View>(R.id.ob_logo).visibility = View.GONE
         if (body != 0) findViewById<TextView>(R.id.ob_body).setText(body)
     }
 
@@ -368,8 +364,14 @@ class OnboardingActivity : AppCompatActivity() {
         private const val STATE_DENIED = "denied"
 
         /** [again]: from Settings, so without the welcome, and going back returns there. */
-        fun start(ctx: Context, again: Boolean) =
+        /** The one that is open, or about to be: MainActivity can ask for it twice before it is on the screen. */
+        @Volatile private var open = false
+
+        fun start(ctx: Context, again: Boolean) {
+            if (open && !again) return
+            open = true
             ctx.startActivity(Intent(ctx, OnboardingActivity::class.java).putExtra(EXTRA_AGAIN, again))
+        }
 
         /** Unknown versions get the step: better one too many than a bike that never connects. */
         internal fun needsHeadUnitServer(version: String?): Boolean {

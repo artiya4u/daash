@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One colour: themed launcher icon and notifications. -->
+<!-- One colour: themed launcher icon and notifications (scripts/launcher_icon.py) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:pathData="M31,35h46a5,5 0 0,1 5,5v26a5,5 0 0,1 -5,5h-46a5,5 0 0,1 -5,-5v-26a5,5 0 0,1 5,-5z"
-        android:strokeColor="#FFFFFF" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round" />
-    <group android:translateX="42" android:translateY="41">
-        <path android:pathData="M3,11L22,2L13,21L11,13Z" android:strokeColor="#FFFFFF" android:strokeWidth="3.2" android:strokeLineCap="round" android:strokeLineJoin="round" />
-    </group>
+    <path android:pathData="M33,34h42a7,7 0 0,1 7,7v26a7,7 0 0,1 -7,7h-42a7,7 0 0,1 -7,-7v-26a7,7 0 0,1 7,-7z" android:strokeColor="#FFFFFF" android:strokeWidth="4.5" android:strokeLineJoin="round" />
+    <path android:pathData="M34.33 64.75 41.2 43.25H45.65L38.75 64.75ZM46.33 43.25 53.2 64.75H48.75L41.88 43.25ZM39.4 55.76H48.12V59.49H39.4ZM54.8 64.75 61.67 43.25H66.12L59.22 64.75ZM66.8 43.25 73.67 64.75H69.22L62.35 43.25ZM59.88 55.76H68.6V59.49H59.88Z" android:fillColor="#FFFFFF" />
 </vector>

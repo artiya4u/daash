@@ -56,25 +56,46 @@
 
             <ImageView
                 android:id="@+id/ob_icon"
-                android:layout_width="52dp"
-                android:layout_height="52dp"
-                android:layout_marginBottom="20dp"
+                android:layout_width="180dp"
+                android:layout_height="126dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="16dp"
                 android:importantForAccessibility="no" />
 
-            <TextView
-                android:id="@+id/ob_title"
+            <!-- The title; on the first page, with the app's icon before it. -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:accessibilityHeading="true"
-                android:fontFamily="@font/aun_sans_bold"
-                android:textColor="@color/text_primary"
-                android:textSize="30sp" />
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/ob_logo"
+                    android:layout_width="46dp"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="12dp"
+                    android:layout_marginBottom="2dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/logo"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/ob_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:accessibilityHeading="true"
+                    android:fontFamily="@font/aun_sans_bold"
+                    android:gravity="center_horizontal"
+                    android:textColor="@color/text_primary"
+                    android:textSize="28sp" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/ob_body"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
+                android:gravity="center_horizontal"
                 android:lineSpacingExtra="2dp"
                 android:textColor="@color/text_secondary"
                 android:textSize="16sp" />
