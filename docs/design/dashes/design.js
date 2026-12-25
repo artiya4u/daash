@@ -95,7 +95,7 @@ globalThis.Dashes = (() => {
     const meters = [
       { k: 'VOLT', v: { bind: 'volt', decimals: 1, unit: 'V' }, min: 11, max: 15.2, bars: [['volt_red', p.red], ['volt_yellow', p.yellow], ['volt_green', p.green]] },
       { k: 'PHONE', v: { bind: 'phone_battery', unit: '%' }, min: 0, max: 100, bars: [['phone_battery', p.green], ['phone_low', p.red]] },
-      { k: 'BREAK', v: { bind: 'ride_min' }, min: 0, max: 120, bars: [['ride_min', p.cyan], ['break_due', p.yellow]] },
+      { k: 'RIDE', v: { bind: 'ride_min' }, min: 0, max: 120, bars: [['ride_min', p.cyan], ['break_due', p.yellow]] },
     ];
     for (const [i, m] of meters.entries()) {
       const y = M.y[i], b = { x: M.bar, y: y + 5, w: M.n * PITCH, h: M.h - 2 };
@@ -196,7 +196,7 @@ globalThis.Dashes = (() => {
   async function build(id) {
     const files = new Map(), d = DESIGNS[id];
     const night = await variant(d.make, 'night', files), day = await variant(d.make, 'day', files);
-    const m = { format: 3, id, name: d.names.en, names: d.names, version: 6, content: CONTENT, night: { layers: night }, day: { layers: day } };
+    const m = { format: 3, id, name: d.names.en, names: d.names, version: 7, content: CONTENT, night: { layers: night }, day: { layers: day } };
     const r = checkPack(m, new Set(files.keys()));
     const zip = await writeZip([{ name: 'dash.json', data: new TextEncoder().encode(JSON.stringify(m)) }, ...[...r.used].map((n) => ({ name: n, data: files.get(n) }))]);
     return { zip: b64(zip), errors: r.errors, warnings: r.warnings, format: m.format, night: night.length, day: day.length };
