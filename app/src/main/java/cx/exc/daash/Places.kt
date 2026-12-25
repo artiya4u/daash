@@ -53,11 +53,6 @@ object Places {
         }
     }
 
-    /** Where a suggestion is: latitude and longitude. */
-    fun position(ctx: Context, id: String): Pair<Double, Double> =
-        JSONObject(again { AppHttp.getText("$URL/${AppHttp.encode(id)}", headers = headers(ctx, "location")) }).getJSONObject("location")
-            .let { it.optDouble("latitude", 0.0) to it.optDouble("longitude", 0.0) }
-
     /**
      * Google Cloud has a daily limit set for this key, so it stays free. Google refuses some calls long before a
      * limit this small is reached (1 in 8, seen on 25 December 2026), and the same call a moment later is fine.

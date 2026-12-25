@@ -12,12 +12,8 @@ import android.location.Address
 import android.location.Geocoder
 import android.os.Bundle
 import android.view.View
-import android.view.inputmethod.InputMethodManager
-import android.widget.EditText
 import android.widget.TextView
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.widget.doAfterTextChanged
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -29,16 +25,15 @@ import com.google.android.material.button.MaterialButton
 import java.util.Locale
 import kotlin.concurrent.thread
 
-/** Home, Work or another saved place: search for it or move the map under the pin, and save. */
+/** Home, Work or another saved place: move the map until the pin is on it, and save. */
 class PickPlaceActivity : AppCompatActivity() {
     private lateinit var map: GoogleMap
-    private lateinit var search: PlaceSearch
     private val slot by lazy { intent.getIntExtra(EXTRA_SLOT, 0) }
     private val name by lazy { intent.getStringExtra(EXTRA_NAME).orEmpty() }
 
     /** How the spot under the pin is called; null until it is known. */
     private var address: String? = null
-    /** The rider has chosen something, or moved the map. */
+    /** The rider has moved the map. */
     private var touched = false
     /** Only the last thing looked up may change the screen. */
     private var asked = 0
@@ -46,21 +41,6 @@ class PickPlaceActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setScreen(R.layout.activity_pick_place, name, R.id.pick_remove)
-        val field = findViewById<EditText>(R.id.pick_search)
-        val clear = findViewById<MaterialButton>(R.id.pick_clear)
-        search = PlaceSearch(findViewById(R.id.pick_results)) { place ->
-            field.setText("")
-            field.clearFocus()
-            getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(field.windowToken, 0)
-            goTo(place)
-        }
-        clear.iconOnly(R.drawable.ic_x, getString(R.string.bikes_clear))
-        clear.setOnClickListener { field.setText("") }
-        field.isSaveEnabled = false   // typed text coming back would search again
-        field.doAfterTextChanged {
-            search.typed(it.toString())
-            clear.visibility = if (it.isNullOrEmpty()) View.GONE else View.VISIBLE
-        }
         findViewById<MaterialButton>(R.id.pick_remove).apply {
             iconOnly(R.drawable.ic_trash_2, getString(R.string.dest_clear))
             visibility = if (SavedPlaces.isSet(this@PickPlaceActivity, slot)) View.VISIBLE else View.GONE
@@ -82,6 +62,7 @@ class PickPlaceActivity : AppCompatActivity() {
     private fun setUpMap(moved: Boolean) {
         map.mapColorScheme = MapColorScheme.DARK
         map.uiSettings.isMapToolbarEnabled = false
+        map.uiSettings.isZoomControlsEnabled = true
         map.uiSettings.isRotateGesturesEnabled = false
         map.uiSettings.isTiltGesturesEnabled = false
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) map.isMyLocationEnabled = true
@@ -120,18 +101,6 @@ class PickPlaceActivity : AppCompatActivity() {
             alpha = if (moving) 0.5f else 1f
         }
         findViewById<View>(R.id.pick_save).isEnabled = ready && !moving
-    }
-
-    /** One of Google's suggestions. */
-    private fun goTo(place: Places.Place) {
-        if (!::map.isInitialized) return
-        touched = true
-        inBackground({ Places.position(this, place.id) }) { found ->
-            if (found == null) return@inBackground Toast.makeText(this, R.string.pick_failed, Toast.LENGTH_LONG).show()
-            address = place.query
-            show(LatLng(found.first, found.second))
-            render()
-        }
     }
 
     /** An address saved before there was a map: it is shown where Android finds it. */

@@ -5,6 +5,7 @@
 package cx.exc.daash
 
 import android.os.Bundle
+import android.text.InputType
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
@@ -129,15 +130,21 @@ class ButtonMappingActivity : AppCompatActivity() {
             query.setText(SavedPlaces.query(this, slot))
             name.hint = "Name (e.g. Home)"
             query.hint = "Address or place"
-            row.findViewById<MaterialButton>(R.id.btn_place_map).apply {
-                icon(R.drawable.ic_map_pin)
-                visibility = if (PickPlaceActivity.available(context)) View.VISIBLE else View.GONE
-                setOnClickListener {
-                    savePlaces()   // what was typed here
+            val pick = row.findViewById<MaterialButton>(R.id.btn_place_map)
+            pick.icon(R.drawable.ic_map_pin)
+            if (PickPlaceActivity.available(this)) {
+                pick.setOnClickListener {
+                    savePlaces()   // the name, if it was just typed
                     val title = name.text.toString().ifBlank { listOf(R.string.dest_home, R.string.dest_work).getOrNull(slot)?.let { getString(it) } ?: getString(R.string.pick_place) }
-                    pickPlace.launch(PickPlaceActivity.intent(this@ButtonMappingActivity, slot, title))
+                    pickPlace.launch(PickPlaceActivity.intent(this, slot, title))
                 }
-            }
+                // The address comes from the pin: it is only shown here.
+                query.visibility = if (SavedPlaces.isSet(this, slot)) View.VISIBLE else View.GONE
+                query.inputType = InputType.TYPE_NULL
+                query.isFocusable = false
+                query.background = null
+                query.setOnClickListener { pick.performClick() }
+            } else pick.visibility = View.GONE
             placeNames += name
             placeQueries += query
             container.addView(row)

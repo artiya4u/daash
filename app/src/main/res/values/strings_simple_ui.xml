@@ -97,7 +97,6 @@
     <string name="ride_too_short">Not saved: rides under 300 m or 30 seconds are left out</string>
     <string name="pick_move">Move the map to put the pin in the right place</string>
     <string name="pick_zoom">Zoom in to place the pin</string>
-    <string name="pick_failed">Couldn\'t get that place. Check your mobile data and try again.</string>
     <string name="pick_on_map">Pick on the map</string>
     <string name="pick_place">Saved place</string>
     <string name="search_looking">Looking for places</string>

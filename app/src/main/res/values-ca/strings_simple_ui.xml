@@ -97,7 +97,6 @@
     <string name="ride_too_short">No s\'ha desat: els viatges de menys de 300 m o 30 segons es descarten</string>
     <string name="pick_move">Mou el mapa per posar el marcador al seu lloc</string>
     <string name="pick_zoom">Apropa el mapa per posar el marcador</string>
-    <string name="pick_failed">No s\'ha pogut obtenir aquest lloc. Comprova les dades mòbils i torna-ho a provar.</string>
     <string name="pick_on_map">Tria al mapa</string>
     <string name="pick_place">Lloc desat</string>
     <string name="search_looking">S\'estan cercant llocs</string>

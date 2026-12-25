@@ -18,47 +18,6 @@
             android:visibility="gone" />
     </LinearLayout>
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginBottom="12dp"
-        android:background="@drawable/bg_stat_tile"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingEnd="4dp">
-
-        <ImageView
-            android:layout_width="22dp"
-            android:layout_height="22dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_search"
-            android:tint="@color/accent" />
-
-        <EditText
-            android:id="@+id/pick_search"
-            android:layout_width="0dp"
-            android:layout_height="56dp"
-            android:layout_marginStart="14dp"
-            android:layout_weight="1"
-            android:background="@null"
-            android:hint="@string/main_search_a_place_or_address"
-            android:imeOptions="actionSearch"
-            android:inputType="textPostalAddress"
-            android:maxLines="1"
-            android:textColor="@color/text_primary"
-            android:textColorHint="@color/text_secondary"
-            android:textSize="17sp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/pick_clear"
-            style="@style/Widget.Material3.Button.IconButton"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:visibility="gone" />
-    </LinearLayout>
-
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -78,22 +37,6 @@
             android:importantForAccessibility="no"
             android:src="@drawable/pin_place"
             android:translationY="-24dp" />
-
-        <ScrollView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <!-- Google's suggestions, over the map (PlaceSearch.kt). -->
-            <LinearLayout
-                android:id="@+id/pick_results"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@color/bg"
-                android:orientation="vertical"
-                android:paddingHorizontal="16dp"
-                android:paddingBottom="12dp"
-                android:visibility="gone" />
-        </ScrollView>
     </FrameLayout>
 
     <LinearLayout

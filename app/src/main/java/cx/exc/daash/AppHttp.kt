@@ -209,7 +209,6 @@ object AppHttp {
         readTimeoutMs: Int = 10_000,
         accept: String = "application/json",
         maxBytes: Int = MAX_RESPONSE_BYTES,
-        headers: Map<String, String> = emptyMap(),
     ): String {
         ensureCellularUplink()
         val conn = open(url).apply {
@@ -218,7 +217,6 @@ object AppHttp {
             readTimeout = readTimeoutMs
             setRequestProperty("User-Agent", USER_AGENT)
             setRequestProperty("Accept", accept)
-            for ((k, v) in headers) setRequestProperty(k, v)
         }
         return conn.readOrThrow(maxBytes)
     }

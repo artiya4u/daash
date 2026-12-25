@@ -97,7 +97,6 @@
     <string name="ride_too_short">Non salvato: i viaggi sotto i 300 m o i 30 secondi vengono scartati</string>
     <string name="pick_move">Sposta la mappa per mettere il segnaposto al posto giusto</string>
     <string name="pick_zoom">Ingrandisci la mappa per mettere il segnaposto</string>
-    <string name="pick_failed">Impossibile trovare quel luogo. Controlla i dati mobili e riprova.</string>
     <string name="pick_on_map">Scegli sulla mappa</string>
     <string name="pick_place">Luogo salvato</string>
     <string name="search_looking">Ricerca dei luoghi</string>

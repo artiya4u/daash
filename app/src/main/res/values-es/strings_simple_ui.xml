@@ -97,7 +97,6 @@
     <string name="ride_too_short">No se ha guardado: los viajes de menos de 300 m o 30 segundos se descartan</string>
     <string name="pick_move">Mueve el mapa para poner el marcador en su sitio</string>
     <string name="pick_zoom">Acerca el mapa para poner el marcador</string>
-    <string name="pick_failed">No se ha podido obtener ese lugar. Comprueba los datos móviles e inténtalo de nuevo.</string>
     <string name="pick_on_map">Elegir en el mapa</string>
     <string name="pick_place">Lugar guardado</string>
     <string name="search_looking">Buscando lugares</string>
