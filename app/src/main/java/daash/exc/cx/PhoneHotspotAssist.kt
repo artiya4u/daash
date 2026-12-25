@@ -45,6 +45,26 @@ object PhoneHotspotAssist {
             .apply()
     }
 
+    /** The networks this phone is sharing (hotspot, USB…), not the ones it is on. */
+    internal fun subnets(ctx: Context): List<PhoneHotspotScan.Subnet> {
+        // Addresses the phone has as a CLIENT (mobile data, home Wi‑Fi…) are never the hotspot: the 125M log (15 Oct)
+        // "found" rmnet_data3 / home wlan0 and then claimed the hotspot was on.
+        val clientAddrs = try {
+            val cm = ctx.getSystemService(android.net.ConnectivityManager::class.java)
+            @Suppress("DEPRECATION")
+            cm.allNetworks.flatMap { n -> cm.getLinkProperties(n)?.linkAddresses?.map { it.address }.orEmpty() }.toSet()
+        } catch (_: Exception) { emptySet() }
+        return PhoneHotspotScan.tetheringSubnets(excluding = clientAddrs)
+            .filterNot { sn -> listOf("rmnet", "ccmni", "v4-", "clat", "tun", "ppp", "dummy").any { sn.interfaceName.lowercase().startsWith(it) } }
+    }
+
+    /** The Wi‑Fi hotspot is on. Sharing over USB or Bluetooth doesn't count: only this uses the Wi‑Fi radio. */
+    fun isWifiHotspotOn(ctx: Context): Boolean = try { subnets(ctx).any { isWifiHotspot(it.interfaceName) } } catch (_: Exception) { false }
+
+    /** wlan0 is the phone's own Wi‑Fi, and p2p… is Wi‑Fi Direct, which some bikes use. */
+    internal fun isWifiHotspot(name: String): Boolean =
+        name != "wlan0" && listOf("wlan", "swlan", "ap", "softap").any { name.lowercase().startsWith(it) }
+
     /**
      * Best-effort open of the system hotspot / tethering UI. Returns true if an activity started.
      */

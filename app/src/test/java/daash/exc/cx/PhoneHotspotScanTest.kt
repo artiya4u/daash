@@ -37,4 +37,10 @@ class PhoneHotspotScanTest {
             isPointToPoint = false,
             addresses = listOf(InetAddress.getByName(ip) to prefix),
         )
+
+    @Test
+    fun onlyTheWifiHotspotCounts() {
+        for (n in listOf("wlan1", "wlan2", "swlan0", "ap0", "softap0")) org.junit.Assert.assertTrue(n, PhoneHotspotAssist.isWifiHotspot(n))
+        for (n in listOf("wlan0", "p2p-wlan0-0", "p2p0", "rndis0", "usb0", "bt-pan", "ncm0")) org.junit.Assert.assertFalse(n, PhoneHotspotAssist.isWifiHotspot(n))
+    }
 }

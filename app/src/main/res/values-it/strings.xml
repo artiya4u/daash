@@ -360,4 +360,7 @@
     <string name="setup_toast_hold">Ritardo della pressione lunga: %1$s</string>
     <string name="setup_toast_transport">Trasporto Wi‑Fi: %1$s</string>
     <string name="main_no_google_maps">Impossibile aprire Google Maps</string>
+    <string name="hotspot_on_title">L\'hotspot del telefono è attivo</string>
+    <string name="hotspot_on_body">Può bloccare il Wi‑Fi della moto: il cruscotto potrebbe non collegarsi o continuare a scollegarsi. Disattivalo mentre guidi.</string>
+    <string name="hotspot_on_keep">Lascialo attivo</string>
 </resources>

@@ -374,4 +374,7 @@
     <string name="widget_connect_no_bike">No bike saved yet. Connect once from the app first</string>
     <string name="widget_connect_already">Already connected</string>
     <string name="main_no_google_maps">Couldn\'t open Google Maps</string>
+    <string name="hotspot_on_title">Your phone\'s hotspot is on</string>
+    <string name="hotspot_on_body">It can block the bike\'s Wi‑Fi: the dash may not connect, or keep dropping. Turn the hotspot off while you ride.</string>
+    <string name="hotspot_on_keep">Leave it on</string>
 </resources>
