@@ -71,8 +71,8 @@
 
                 <ImageView
                     android:id="@+id/ob_logo"
-                    android:layout_width="46dp"
-                    android:layout_height="34dp"
+                    android:layout_width="48dp"
+                    android:layout_height="32dp"
                     android:layout_marginEnd="12dp"
                     android:layout_marginTop="1dp"
                     android:importantForAccessibility="no"

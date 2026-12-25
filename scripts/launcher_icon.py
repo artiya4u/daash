@@ -10,8 +10,9 @@ from fontTools.ttLib import TTFont
 
 RES = pathlib.Path(__file__).resolve().parent.parent / "app/src/main/res"
 FRAME_BLUE, INK, GROUND = "#4DA3FF", "#F2F4F7", "#0F1115"
-W, H, R, STROKE = 56, 40, 7, 4.5   # the screen, centred in 108 x 108; its corners reach 33 from the centre, the edge of the safe circle
-LETTERS_H, GAP = 21.5, 1.6           # height of the AA, and the space between them
+W, H, R, STROKE = 56, 36, 5, 4       # the screen, centred on (54, 53) in 108 x 108
+CY = 53
+LETTERS_H, GAP = 19.5, 1.6         # height of the AA, and the space between them
 
 
 def aa():
@@ -22,13 +23,13 @@ def aa():
     for i in (0, 1):
         pen = SVGPathPen(glyphs, ntos=lambda v: f"{v:.2f}".rstrip("0").rstrip("."))
         left = 54 - w - GAP / 2 + i * (w + GAP)
-        a.draw(TransformPen(pen, (k, 0, 0, -k, left - x0 * k, 54 + LETTERS_H / 2 + y0 * k)))
+        a.draw(TransformPen(pen, (k, 0, 0, -k, left - x0 * k, CY + LETTERS_H / 2 + y0 * k)))
         out += pen.getCommands()
     return out
 
 
 def frame():
-    x, y, w, h = 54 - W / 2, 54 - H / 2, W - 2 * R, H - 2 * R
+    x, y, w, h = 54 - W / 2, CY - H / 2, W - 2 * R, H - 2 * R
     return f"M{x + R:g},{y:g}h{w}a{R},{R} 0 0,1 {R},{R}v{h}a{R},{R} 0 0,1 -{R},{R}h-{w}a{R},{R} 0 0,1 -{R},-{R}v-{h}a{R},{R} 0 0,1 {R},-{R}z"
 
 
@@ -50,5 +51,5 @@ if __name__ == "__main__":
     # Only the screen, without the space an icon needs around it: beside the name.
     w, h = W + STROKE, H + STROKE
     write("logo", "The app's icon without its background, to go beside the name",
-          f'    <group android:translateX="{w / 2 - 54:g}" android:translateY="{h / 2 - 54:g}">\n{art(FRAME_BLUE, INK)}    </group>\n',
+          f'    <group android:translateX="{w / 2 - 54:g}" android:translateY="{h / 2 - CY:g}">\n{art(FRAME_BLUE, INK)}    </group>\n',
           f'android:width="{w:g}dp" android:height="{h:g}dp" android:viewportWidth="{w:g}" android:viewportHeight="{h:g}"')
