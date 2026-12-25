@@ -59,6 +59,7 @@
                             android:orientation="vertical"
                             android:padding="16dp">
 
+                            <!-- Always two lines high, so the card doesn't jump while the status changes. -->
                             <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
@@ -78,7 +79,10 @@
                                     android:layout_height="wrap_content"
                                     android:layout_marginStart="12dp"
                                     android:layout_weight="1"
+                                    android:ellipsize="end"
                                     android:fontFamily="@font/aun_sans_semibold"
+                                    android:gravity="center_vertical"
+                                    android:lines="2"
                                     android:text="@string/main_ready"
                                     android:textColor="@color/text_primary"
                                     android:textSize="17sp" />
