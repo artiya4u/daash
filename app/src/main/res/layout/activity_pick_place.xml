@@ -46,16 +46,14 @@
         android:padding="16dp">
 
         <TextView
-            android:id="@+id/pick_address"
+            android:id="@+id/pick_hint"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:accessibilityLiveRegion="polite"
-            android:ellipsize="end"
-            android:gravity="center_vertical"
-            android:lines="2"
+            android:gravity="center"
             android:text="@string/pick_move"
-            android:textColor="@color/text_primary"
-            android:textSize="16sp" />
+            android:textColor="@color/text_secondary"
+            android:textSize="15sp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/pick_save"

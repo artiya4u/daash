@@ -23,12 +23,6 @@ class PlacesTest {
         assertEquals(emptyList<Places.Place>(), Places.parseStations("{}") { _, _ -> 0 })
     }
 
-    @Test fun addressWithoutItsCode() {
-        assertEquals("Chatuchak, Bangkok 10900, Thailand", PickPlaceActivity.withoutCode("RH4X+2C7, Chatuchak, Bangkok 10900, Thailand"))
-        assertEquals("Chatuchak, Bangkok", PickPlaceActivity.withoutCode("RH4X+2C Chatuchak, Bangkok"))
-        for (a in listOf("88 Sukhumvit 24, Bangkok", "C. de la Marina 19, Barcelona", "7+1 Cafe, Bangkok")) assertEquals(a, PickPlaceActivity.withoutCode(a))
-    }
-
     @Test fun asksAgainOnlyIfBusy() {
         var calls = 0
         assertEquals("ok", Places.again(0) { if (++calls < 3) throw AppHttp.HttpError(429, "", true) else "ok" }); assertEquals(3, calls)

@@ -103,4 +103,5 @@
     <string name="search_none">Nessun luogo trovato</string>
     <string name="search_failed">Impossibile ottenere suggerimenti. Controlla la connessione a internet.</string>
     <string name="search_used_up">Le ricerche di oggi sono esaurite. Riprova domani.</string>
+    <string name="dest_saved">Salvato</string>
 </resources>

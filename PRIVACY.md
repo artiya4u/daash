@@ -114,8 +114,9 @@ control it:
   position, **rounded to about 100 m**, go to Google to get suggestions. Tapping **Petrol** sends the rounded position
   to get the stations around you. DAASH doesn't keep either; [Google's privacy policy](https://policies.google.com/privacy)
   applies.
-- **Home and Work on the map.** The map comes from Google. To show the address under the pin, the position of the pin
-  goes to Android's address service, which is Google's on most phones. The place you save stays on your phone.
+- **Home and Work on the map.** The map comes from Google. The place you save stays on your phone, and goes to Google
+  Maps when you ask for directions there. If you typed an address in an older version, opening it on the map looks it up
+  with Android's address service.
 - **Place search.** When you enter a destination without choosing a suggestion, while Android Auto is on the dash, the app looks it up first: the
   text you type and your approximate position go to Photon (`photon.komoot.io`) and Nominatim. The place then goes
   to Google Maps.

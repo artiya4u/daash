@@ -103,4 +103,5 @@
     <string name="search_none">No se han encontrado lugares</string>
     <string name="search_failed">No se han podido obtener sugerencias. Comprueba la conexión a internet.</string>
     <string name="search_used_up">Se han agotado las búsquedas de hoy. Inténtalo de nuevo mañana.</string>
+    <string name="dest_saved">Guardado</string>
 </resources>

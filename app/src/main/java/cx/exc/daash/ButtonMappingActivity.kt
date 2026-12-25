@@ -5,7 +5,6 @@
 package cx.exc.daash
 
 import android.os.Bundle
-import android.text.InputType
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
@@ -138,12 +137,8 @@ class ButtonMappingActivity : AppCompatActivity() {
                     val title = name.text.toString().ifBlank { listOf(R.string.dest_home, R.string.dest_work).getOrNull(slot)?.let { getString(it) } ?: getString(R.string.pick_place) }
                     pickPlace.launch(PickPlaceActivity.intent(this, slot, title))
                 }
-                // The address comes from the pin: it is only shown here.
-                query.visibility = if (SavedPlaces.isSet(this, slot)) View.VISIBLE else View.GONE
-                query.inputType = InputType.TYPE_NULL
-                query.isFocusable = false
-                query.background = null
-                query.setOnClickListener { pick.performClick() }
+                // Nothing to type: the place is a spot on the map.
+                query.visibility = View.GONE
             } else pick.visibility = View.GONE
             placeNames += name
             placeQueries += query

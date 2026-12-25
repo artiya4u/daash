@@ -103,4 +103,5 @@
     <string name="search_none">No s\'han trobat llocs</string>
     <string name="search_failed">No s\'han pogut obtenir suggeriments. Comprova la connexió a internet.</string>
     <string name="search_used_up">S\'han esgotat les cerques d\'avui. Torna-ho a provar demà.</string>
+    <string name="dest_saved">Desat</string>
 </resources>

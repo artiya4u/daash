@@ -8,7 +8,6 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.location.Address
 import android.location.Geocoder
 import android.os.Bundle
 import android.view.View
@@ -31,12 +30,8 @@ class PickPlaceActivity : AppCompatActivity() {
     private val slot by lazy { intent.getIntExtra(EXTRA_SLOT, 0) }
     private val name by lazy { intent.getStringExtra(EXTRA_NAME).orEmpty() }
 
-    /** How the spot under the pin is called; null until it is known. */
-    private var address: String? = null
     /** The rider has moved the map. */
     private var touched = false
-    /** Only the last thing looked up may change the screen. */
-    private var asked = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,12 +39,11 @@ class PickPlaceActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.pick_remove).apply {
             iconOnly(R.drawable.ic_trash_2, getString(R.string.dest_clear))
             visibility = if (SavedPlaces.isSet(this@PickPlaceActivity, slot)) View.VISIBLE else View.GONE
-            setOnClickListener { save("", "") }
+            setOnClickListener { save("") }
         }
         findViewById<View>(R.id.pick_save).setOnClickListener {
             val at = map.cameraPosition.target
-            val spot = String.format(Locale.US, "%.6f,%.6f", at.latitude, at.longitude)
-            save(address ?: spot, spot)
+            save(String.format(Locale.US, "%.6f,%.6f", at.latitude, at.longitude))
         }
         (supportFragmentManager.findFragmentById(R.id.pick_map) as SupportMapFragment).getMapAsync { m ->
             map = m
@@ -67,18 +61,15 @@ class PickPlaceActivity : AppCompatActivity() {
         map.uiSettings.isTiltGesturesEnabled = false
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) map.isMyLocationEnabled = true
         map.setOnCameraMoveStartedListener { why ->
-            if (why != GoogleMap.OnCameraMoveStartedListener.REASON_DEVELOPER_ANIMATION) { touched = true; address = null; asked++ }
+            if (why != GoogleMap.OnCameraMoveStartedListener.REASON_DEVELOPER_ANIMATION) touched = true
             render(moving = true)
         }
-        map.setOnCameraIdleListener {
-            render()
-            if (address == null && closeEnough()) lookUp(map.cameraPosition.target)
-        }
+        map.setOnCameraIdleListener { render() }
         if (moved) return render()
         val at = SavedPlaces.at(this, slot).split(",").mapNotNull { it.toDoubleOrNull() }
         val typed = SavedPlaces.query(this, slot)
         when {
-            at.size == 2 -> { address = typed; show(LatLng(at[0], at[1])) }
+            at.size == 2 -> show(LatLng(at[0], at[1]))
             typed.isNotEmpty() -> find(typed)
             else -> showHere()
         }
@@ -88,7 +79,7 @@ class PickPlaceActivity : AppCompatActivity() {
     /** Where the phone last was, at once, and then where it is, unless the map has been moved meanwhile. */
     private fun showHere() {
         RideExtras.lastLocation(this, 24 * 60 * 60_000L)?.let { show(LatLng(it.latitude, it.longitude)) }
-        Places.locate(this) { if (it != null && !touched && !isDestroyed) { address = null; show(LatLng(it.latitude, it.longitude)) } }
+        Places.locate(this) { if (it != null && !touched && !isDestroyed) show(LatLng(it.latitude, it.longitude)) }
     }
 
     private fun show(at: LatLng) = map.moveCamera(CameraUpdateFactory.newLatLngZoom(at, STREET_ZOOM))
@@ -96,51 +87,25 @@ class PickPlaceActivity : AppCompatActivity() {
 
     private fun render(moving: Boolean = false) {
         val ready = closeEnough()
-        findViewById<TextView>(R.id.pick_address).apply {
-            text = if (!ready) getString(R.string.pick_zoom) else address ?: getString(R.string.pick_move)
-            alpha = if (moving) 0.5f else 1f
-        }
+        findViewById<TextView>(R.id.pick_hint).setText(if (ready) R.string.pick_move else R.string.pick_zoom)
         findViewById<View>(R.id.pick_save).isEnabled = ready && !moving
     }
 
-    /** An address saved before there was a map: it is shown where Android finds it. */
-    private fun find(text: String) = inBackground({
-        @Suppress("DEPRECATION") Geocoder(this).getFromLocationName(text, 1)?.firstOrNull()
-    }) { found ->
-        if (found == null) return@inBackground showHere()
-        address = text
-        show(LatLng(found.latitude, found.longitude))
-        render()
-    }
-
-    private fun lookUp(at: LatLng) = inBackground({
-        @Suppress("DEPRECATION") Geocoder(this).getFromLocation(at.latitude, at.longitude, 1)?.firstOrNull()?.line()
-    }) { found ->
-        address = found
-        render()
-    }
-
-    private fun Address.line(): String? = if (maxAddressLineIndex >= 0) withoutCode(getAddressLine(0).orEmpty()).ifBlank { null } else null
-
-    /** [done] gets null if it failed. */
-    private fun <T : Any> inBackground(find: () -> T?, done: (T?) -> Unit) {
-        val id = ++asked
+    /** An address typed before there was a map: it is shown where Android finds it. */
+    private fun find(text: String) {
         thread(name = "pick-place") {
-            val found = try { find() } catch (e: Exception) { LogBus.log("[places] ${e.message}"); null }
-            runOnUiThread { if (id == asked && !isDestroyed) done(found) }
+            val found = try { @Suppress("DEPRECATION") Geocoder(this).getFromLocationName(text, 1)?.firstOrNull() } catch (e: Exception) { LogBus.log("[places] ${e.message}"); null }
+            runOnUiThread { if (!touched && !isDestroyed) if (found == null) showHere() else show(LatLng(found.latitude, found.longitude)) }
         }
     }
 
-    private fun save(address: String, spot: String) {
-        SavedPlaces.set(this, slot, if (address.isEmpty()) "" else name, address, spot)
+    private fun save(spot: String) {
+        SavedPlaces.set(this, slot, if (spot.isEmpty()) "" else name, spot, spot)
         setResult(RESULT_OK)
         finish()
     }
 
     companion object {
-        /** Where streets have no names, the address starts with a code ("748G+HF7, "), which says nothing to a person. */
-        internal fun withoutCode(address: String) = address.replace(Regex("^[23456789CFGHJMPQRVWX]{4,8}\\+[23456789CFGHJMPQRVWX]{2,3},?\\s+"), "")
-
         private const val EXTRA_SLOT = "slot"
         private const val EXTRA_NAME = "name"
         private const val STREET_ZOOM = 17f

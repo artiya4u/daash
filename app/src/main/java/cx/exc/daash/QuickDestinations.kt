@@ -3,6 +3,8 @@
 package cx.exc.daash
 
 import android.app.Activity
+import android.content.Context
+import android.location.Location
 import android.text.InputType
 import android.view.View
 import android.widget.EditText
@@ -45,9 +47,18 @@ object QuickDestinations {
             // The same places as the handlebar buttons', where they can have another name.
             val name = SavedPlaces.name(activity, slot).takeIf { it.isNotBlank() && set } ?: activity.getString(nameRes)
             fun change() = if (PickPlaceActivity.available(activity)) PickPlaceActivity.start(activity, slot, name) else editPlace(activity, slot, name) { again() }
-            if (set) tile(icon, name, SavedPlaces.query(activity, slot), ::change) { navigate(SavedPlaces.destination(activity, slot), name) }
+            if (set) tile(icon, name, about(activity, slot), ::change) { navigate(SavedPlaces.destination(activity, slot), name) }
             else tile(icon, name, activity.getString(R.string.dest_add)) { change() }
         }
+    }
+
+    /** How far a place from the map is, as the crow flies; for one that was typed, what was typed. */
+    private fun about(ctx: Context, slot: Int): String {
+        val at = SavedPlaces.at(ctx, slot).split(",").mapNotNull { it.toDoubleOrNull() }
+        if (at.size != 2) return SavedPlaces.query(ctx, slot)
+        val here = RideExtras.lastLocation(ctx, 60 * 60_000L) ?: return ctx.getString(R.string.dest_saved)
+        val m = FloatArray(1).also { Location.distanceBetween(here.latitude, here.longitude, at[0], at[1], it) }[0].toInt()
+        return Parking.distanceText(m)
     }
 
     /** Without a map: set or change Home / Work as an address or place name, whatever Maps understands. */
