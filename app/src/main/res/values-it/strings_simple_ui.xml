@@ -109,4 +109,9 @@
     <string name="design_classic_for">Un tachimetro rotondo con la lancetta e un orologio analogico</string>
     <string name="set_language">Lingua</string>
     <string name="set_language_phone">Quella del telefono</string>
+    <string name="widget_connect_label">Collega</string>
+    <string name="widget_connect_description">Un tocco per collegarsi alla moto salvata.</string>
+    <string name="widget_connect_starting">Collegamento…</string>
+    <string name="widget_connect_no_bike">Nessuna moto salvata. Prima collegati una volta dall\'app</string>
+    <string name="widget_connect_already">Già collegato</string>
 </resources>
