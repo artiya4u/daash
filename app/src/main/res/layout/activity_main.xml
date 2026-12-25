@@ -299,15 +299,12 @@
             android:visibility="gone" />
     </FrameLayout>
 
-    <!-- The tabs: a floating bar, with the open one as a solid block (MainActivity.setupTabs). -->
+    <!-- The tabs: a bar as wide as the screen, 80dp tall, with the open one as a block (MainActivity.setupTabs). -->
     <LinearLayout
         android:id="@+id/tabs"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginBottom="8dp"
-        android:background="@drawable/bg_tabs"
+        android:background="@color/surface"
         android:orientation="horizontal"
-        android:padding="6dp" />
+        android:padding="8dp" />
 </LinearLayout>

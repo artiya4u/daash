@@ -2,7 +2,7 @@
 <!-- One tab: icon over its name. Selected is the open one. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="0dp"
-    android:layout_height="60dp"
+    android:layout_height="64dp"
     android:layout_weight="1"
     android:background="@drawable/bg_tab"
     android:gravity="center"
@@ -11,8 +11,8 @@
 
     <ImageView
         android:id="@+id/tab_icon"
-        android:layout_width="22dp"
-        android:layout_height="22dp"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
         android:duplicateParentState="true"
         android:importantForAccessibility="no"
         android:tint="@color/tab_ink" />
