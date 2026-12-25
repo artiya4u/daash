@@ -1803,7 +1803,11 @@ class MainActivity : AppCompatActivity() {
         val bar = findViewById<LinearLayout>(R.id.tabs)
         for (t in Tab.entries) {
             val v = layoutInflater.inflate(R.layout.tab_item, bar, false)
-            v.findViewById<ImageView>(R.id.tab_icon).setImageResource(t.icon)
+            v.findViewById<ImageView>(R.id.tab_icon).run {
+                setImageResource(t.icon)
+                // Lower than the other two, it looks as if it hung down when it is in the middle.
+                if (t == Tab.DASH) translationY = -1.5f * resources.displayMetrics.density
+            }
             v.findViewById<TextView>(R.id.tab_name).setText(t.title)
             v.setOnClickListener { if (tab != t) showTab(t) }
             bar.addView(v)
