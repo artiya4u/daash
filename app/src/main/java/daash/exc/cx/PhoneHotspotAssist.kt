@@ -27,6 +27,8 @@ object PhoneHotspotAssist {
     private const val PREFS = "opencfmoto_phone_hotspot"
     private const val KEY_SSID = "dash_hotspot_ssid"
     private const val KEY_PWD = "dash_hotspot_pwd"
+    /** NetworkCapabilities.NET_CAPABILITY_LOCAL_NETWORK, which the SDK doesn't expose. */
+    private const val CAPABILITY_LOCAL_NETWORK = 36
 
     data class Creds(val ssid: String, val pwd: String)
 
@@ -52,7 +54,10 @@ object PhoneHotspotAssist {
         val clientAddrs = try {
             val cm = ctx.getSystemService(android.net.ConnectivityManager::class.java)
             @Suppress("DEPRECATION")
-            cm.allNetworks.flatMap { n -> cm.getLinkProperties(n)?.linkAddresses?.map { it.address }.orEmpty() }.toSet()
+            cm.allNetworks
+                // Android 17 lists the phone's own hotspot here too, marked as local.
+                .filterNot { n -> cm.getNetworkCapabilities(n)?.hasCapability(CAPABILITY_LOCAL_NETWORK) == true }
+                .flatMap { n -> cm.getLinkProperties(n)?.linkAddresses?.map { it.address }.orEmpty() }.toSet()
         } catch (_: Exception) { emptySet() }
         return PhoneHotspotScan.tetheringSubnets(excluding = clientAddrs)
             .filterNot { sn -> listOf("rmnet", "ccmni", "v4-", "clat", "tun", "ppp", "dummy").any { sn.interfaceName.lowercase().startsWith(it) } }
