@@ -170,7 +170,7 @@ globalThis.Dashes = (() => {
     const bar = { type: 'bar', x: 16, y: 296, w: 300, h: 16, min: 0, max: 120 };
     return [
       text({ bind: 'speed', unit: 'km/h', unitSize: 36, x: 14, y: 182, size: 230, color: p.big, maxWidth: 312, missing: NO_GPS }),
-      label('SINCE BREAK', 16, 279, p.label, { size: 28, spacing: 0.02 }), text(brk), text({ ...brk, ...due, bind: 'break_due' }),
+      label('RIDE', 16, 279, p.label, { size: 28, spacing: 0.02 }), text(brk), text({ ...brk, ...due, bind: 'break_due' }),
       { ...bar, bind: 'ride_min', color: p.quiet }, { ...bar, bind: 'break_due', color: p.near },
       ...cell(0, 0, 'CLOCK', { bind: 'clock', missing: '--:--' }), ...cell(1, 0, 'TODAY', { bind: 'day_km', unit: 'km' }),
       ...cell(0, 1, 'DAYLIGHT LEFT', { bind: 'daylight' }, { bind: 'daylight_low', ...due }), ...cell(1, 1, 'PHONE', { bind: 'phone_battery', unit: '%' }, { bind: 'phone_low', unit: '%', ...due }),
@@ -196,7 +196,7 @@ globalThis.Dashes = (() => {
   async function build(id) {
     const files = new Map(), d = DESIGNS[id];
     const night = await variant(d.make, 'night', files), day = await variant(d.make, 'day', files);
-    const m = { format: 3, id, name: d.names.en, names: d.names, version: 7, content: CONTENT, night: { layers: night }, day: { layers: day } };
+    const m = { format: 3, id, name: d.names.en, names: d.names, version: 8, content: CONTENT, night: { layers: night }, day: { layers: day } };
     const r = checkPack(m, new Set(files.keys()));
     const zip = await writeZip([{ name: 'dash.json', data: new TextEncoder().encode(JSON.stringify(m)) }, ...[...r.used].map((n) => ({ name: n, data: files.get(n) }))]);
     return { zip: b64(zip), errors: r.errors, warnings: r.warnings, format: m.format, night: night.length, day: day.length };

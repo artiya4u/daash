@@ -24,4 +24,4 @@ Speed, Route and Tour use Barlow Condensed Bold, drawn after road signs and numb
 
 ## Readings
 
-TODAY, AVG and MAX are all of today's rides, saved or not. A break is a stop of 3 minutes. The turns and the road come from Google Maps through Android Auto (`NextTurn.kt`), once "Next turn" is on; choosing Route turns it on. Some readings exist only while they matter (`turn_soon`, `phone_low`, `volt_red`…), which is how a design changes colour: see `DashPackRenderer.value`.
+TODAY, AVG and MAX are all of today's rides, saved or not. RIDE is the time riding since the last stop of 3 minutes. The turns and the road come from Google Maps through Android Auto (`NextTurn.kt`), once "Next turn" is on; choosing Route turns it on. Some readings exist only while they matter (`turn_soon`, `phone_low`, `volt_red`…), which is how a design changes colour: see `DashPackRenderer.value`.

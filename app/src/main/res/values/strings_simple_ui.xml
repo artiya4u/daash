@@ -52,7 +52,7 @@
     <string name="design_terminal_for">Speed, phone, bike battery, today\'s km and the next turn, all at once</string>
     <string name="design_speed_for">Only your speed, as big as it fits. A turn shows up when it\'s close</string>
     <string name="design_route_for">The next turn, how far it is and the road\'s name, from Google Maps</string>
-    <string name="design_tour_for">For long rides: time since your last break, daylight and phone battery left</string>
+    <string name="design_tour_for">For long rides: how long you\'ve been riding, daylight and phone battery left</string>
     <string name="design_route_reconnect">Turns will show the next time you connect</string>
     <string name="power_intro">The smoother the picture on the dash, the more battery the phone uses. DAASH\'s own dashboard uses little with any of these.</string>
     <string name="power_smooth">Smooth</string>

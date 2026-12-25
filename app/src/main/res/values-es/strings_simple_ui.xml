@@ -52,7 +52,7 @@
     <string name="design_terminal_for">Velocidad, móvil, batería de la moto, km de hoy y el próximo giro, todo a la vez</string>
     <string name="design_speed_for">Solo la velocidad, lo más grande posible. El giro aparece cuando está cerca</string>
     <string name="design_route_for">El próximo giro, a qué distancia está y el nombre de la vía, de Google Maps</string>
-    <string name="design_tour_for">Para viajes largos: tiempo desde el último descanso, luz y batería del móvil que quedan</string>
+    <string name="design_tour_for">Para viajes largos: cuánto llevas conduciendo, luz y batería del móvil que quedan</string>
     <string name="design_route_reconnect">Los giros se verán la próxima vez que conectes</string>
     <string name="power_intro">Cuanto más fluida es la imagen del cuadro, más batería gasta el móvil. El panel de datos de DAASH gasta poca con cualquiera de estas opciones.</string>
     <string name="power_smooth">Fluida</string>

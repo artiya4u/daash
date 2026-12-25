@@ -52,7 +52,7 @@
     <string name="design_terminal_for">Velocità, telefono, batteria della moto, km di oggi e prossima svolta, tutto insieme</string>
     <string name="design_speed_for">Solo la velocità, più grande possibile. La svolta appare quando è vicina</string>
     <string name="design_route_for">La prossima svolta, quanto dista e il nome della strada, da Google Maps</string>
-    <string name="design_tour_for">Per i viaggi lunghi: tempo dall\'ultima pausa, luce e batteria del telefono rimaste</string>
+    <string name="design_tour_for">Per i viaggi lunghi: da quanto guidi, luce e batteria del telefono rimaste</string>
     <string name="design_route_reconnect">Le svolte si vedranno al prossimo collegamento</string>
     <string name="power_intro">Più è fluida l\'immagine sul cruscotto, più batteria usa il telefono. Il pannello dati di DAASH ne usa poca con qualsiasi scelta.</string>
     <string name="power_smooth">Fluida</string>

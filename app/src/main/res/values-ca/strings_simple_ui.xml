@@ -52,7 +52,7 @@
     <string name="design_terminal_for">Velocitat, mòbil, bateria de la moto, km d\'avui i el proper gir, tot alhora</string>
     <string name="design_speed_for">Només la velocitat, tan gran com hi càpiga. El gir apareix quan és a prop</string>
     <string name="design_route_for">El proper gir, a quina distància és i el nom de la via, de Google Maps</string>
-    <string name="design_tour_for">Per a viatges llargs: temps des de l\'últim descans, llum i bateria del mòbil que queden</string>
+    <string name="design_tour_for">Per a viatges llargs: quant fa que condueixes, llum i bateria del mòbil que queden</string>
     <string name="design_route_reconnect">Els girs es veuran la propera vegada que connectis</string>
     <string name="power_intro">Com més fluida és la imatge del quadre, més bateria gasta el mòbil. El tauler de dades de DAASH en gasta poca amb qualsevol d\'aquestes opcions.</string>
     <string name="power_smooth">Fluida</string>
