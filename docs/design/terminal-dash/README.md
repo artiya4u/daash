@@ -8,11 +8,11 @@ It only opens in DAASH: it uses readings that other apps don't have (format 3). 
 
 ## Layout
 
-The canvas is 800×416, but the readings end at y = 334 (`content` in the pack), and the app leaves out what is under it and makes the rest bigger. On a Zontes 368G (1280×528) that fills the screen. The Zontes 125X puts its own strip over everything below y = 326, and below y = 284 to the right of x = 676, so there the whole canvas is used and the prompt line is hidden.
+The canvas is 800×416, but the readings end at y = 334 (`content` in the pack), and the app leaves out what is under it and makes the rest bigger. On a Zontes 368G (1280×528) that fills the screen. The Zontes 125X puts its own strip over everything below y = 326, and below y = 284 to the right of x = 676, so there the whole canvas is used.
 
 | Where | Shown as | Reading (`bind`) |
 |---|---|---|
-| Header | clock | `clock` |
+| Header | the command line `bike@road:~$ ridetop`, and the clock | `clock` |
 | Left | big figure and SPD meter | `speed` |
 | Right meters | VOLT, AVG, MAX, ALT, OUT | `volt`, `avg_kmh`, `max_kmh`, `altitude`, `outside` |
 | RIDE | TRIP, MOVING, STOPPED, TURN IN | `trip_km`, `ride_min`, `stopped_min`, `next_turn_m` |

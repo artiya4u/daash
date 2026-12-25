@@ -7,10 +7,10 @@ globalThis.TerminalDash = (() => {
   const MONO = 'share-tech-mono';
   const THEMES = {
     night: { bg: '#090d0b', ink: '#f0f7f1', label: '#a9bdb0', faint: '#1d2a23', bar: '#142019',
-      head: '#35c76a', headInk: '#04140a', key: '#38c8dc', keyInk: '#03171b', ok: '#4be67f', off: '#a9bdb0', turn: '#ffd64a', prompt: '#5b7164',
+      head: '#35c76a', headInk: '#04140a', key: '#38c8dc', keyInk: '#03171b', ok: '#4be67f', off: '#a9bdb0', turn: '#ffd64a',
       green: '#3fdc74', cyan: '#3fd2e6', yellow: '#ffcc33', red: '#ff5548', blue: '#6aa5ff', violet: '#d08bff' },
     day: { bg: '#f6f8f4', ink: '#08100b', label: '#34433a', faint: '#dbe2da', bar: '#e2e9e1',
-      head: '#0b6b30', headInk: '#ffffff', key: '#00596e', keyInk: '#ffffff', ok: '#0b6b30', off: '#34433a', turn: '#8a3f00', prompt: '#74867a',
+      head: '#0b6b30', headInk: '#ffffff', key: '#00596e', keyInk: '#ffffff', ok: '#0b6b30', off: '#34433a', turn: '#8a3f00',
       green: '#0c8a3c', cyan: '#007a95', yellow: '#c47a00', red: '#cf1f1f', blue: '#1f5fd0', violet: '#8331c4' },
   };
 
@@ -39,7 +39,7 @@ globalThis.TerminalDash = (() => {
   const BIKE = [['BATTERY', null], ['LOWEST', { bind: 'volt_low', decimals: 1, unit: 'V' }], ['HIGHEST', { bind: 'volt_high', decimals: 1, unit: 'V' }]];
   const STATES = [['low', 'LOW', 'red'], ['okay', 'OK', 'ok'], ['charge', 'CHARGING', 'ok']];
   const stateAt = (v) => (v >= 13.2 ? 'charge' : v >= 12 ? 'okay' : 'low');
-  const CONTENT = 334;   // the last reading ends at 325; under this there is only the prompt
+  const CONTENT = 334;   // the last reading ends at 325; there is nothing under this
   const POINTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
   // ── pictures ────────────────────────────────────────────────────────────────────────────────────
@@ -96,13 +96,11 @@ globalThis.TerminalDash = (() => {
       for (const c of COL) fill(g, p.head, c.x, HEAD.y, c.r - c.x, HEAD.h);
       for (const f of KEYS) fill(g, p.key, f.c, FOOT.y, f.w, FOOT.h);
       stripes(g, p, 0, 4); stripes(g, p, 1, 3); stripes(g, p, 2, 3);
-      // Under the visible part (the bike's dash covers it): only decoration.
-      layersIn(g, [word('moto@road:~$ ridetop --no-map', 8, 352, 19, p.prompt), word('_', 326, 352, 19, p.prompt)]);
     });
     L.push({ type: 'image', src: `bg_${s}.png`, x: 0, y: 0, w: DP.W, h: DP.H });
 
     // Header line.
-    L.push(word('ridetop', 8, 20, 21, p.ok, { stroke: { color: p.ok, width: 0.9 } }), word('moto@road:~$', 98, 20, 19, p.label));
+    L.push(word('bike@road:~$', 8, 20, 20, p.label), word('ridetop', 149, 20, 20, p.ok, { stroke: { color: p.ok, width: 0.9 } }));
     // Speed.
     L.push(word('SPD', 8, 181, 21, p.label), word('km/h', 328, 181, 19, p.label, { align: 'right' }));
     await add(`spd_${s}.png`, SPD.x, SPD.y, SPD.n * PITCH, SPD.h, (g) => pipes(g, SPD.x, SPD.y, SPD.h, SPD.n, () => p.cyan));
