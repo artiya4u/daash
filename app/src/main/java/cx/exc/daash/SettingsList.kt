@@ -13,6 +13,7 @@ import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.core.content.res.ResourcesCompat
+import com.google.android.material.button.MaterialButton
 
 /** Fills [into] with groups of rows: icon, title, current value, and an arrow, because every row opens a page. */
 internal class SettingsList(private val into: LinearLayout) {
@@ -23,20 +24,27 @@ internal class SettingsList(private val into: LinearLayout) {
     fun clear() = into.removeAllViews()
 
     fun group(@StringRes title: Int = 0, rows: SettingsList.() -> Unit): Unit =
-        group(if (title == 0) "" else ctx.getString(title), "", rows)
+        group(if (title == 0) "" else ctx.getString(title), rows = rows)
 
-    /** [note] goes at the end of the title's line. */
-    fun group(title: String, note: String = "", rows: SettingsList.() -> Unit) {
+    /** [note] goes at the end of the title's line, or a cross that does [close]. */
+    fun group(title: String, note: String = "", close: (() -> Unit)? = null, rows: SettingsList.() -> Unit) {
         if (title.isNotEmpty()) into.addView(LinearLayout(ctx).apply {
             addView(heading(title).apply { isAccessibilityHeading = true }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             if (note.isNotEmpty()) addView(heading(note))
-        }, margins(top = 20))
+            if (close != null) {
+                gravity = Gravity.CENTER_VERTICAL
+                addView(MaterialButton(ctx, null, com.google.android.material.R.attr.materialIconButtonStyle).apply {
+                    iconOnly(R.drawable.ic_x, ctx.getString(R.string.list_close))
+                    setOnClickListener { close() }
+                }, LinearLayout.LayoutParams(dp(48), dp(48)))
+            }
+        }, margins(top = if (close == null) 20 else 8))   // the cross brings its own space
         card = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundResource(R.drawable.bg_stat_tile)
             clipToOutline = true
         }
-        into.addView(card, margins(top = 10))
+        into.addView(card, margins(top = if (close == null) 10 else 0))
         rows()
     }
 

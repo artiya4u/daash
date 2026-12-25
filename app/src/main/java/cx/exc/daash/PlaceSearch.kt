@@ -12,7 +12,12 @@ import android.widget.TextView
 import kotlin.concurrent.thread
 
 /** The list under the Ride tab's search box: Google's suggestions while typing, or the petrol stations around. */
-internal class PlaceSearch(private val into: LinearLayout, private val go: (Places.Place) -> Unit) {
+internal class PlaceSearch(
+    private val into: LinearLayout,
+    /** The list has appeared or gone. */
+    private val onShown: (Boolean) -> Unit,
+    private val go: (Places.Place) -> Unit,
+) {
     private val ctx: Context = into.context
     private val ui = Handler(Looper.getMainLooper())
     private val list = SettingsList(into)
@@ -69,7 +74,13 @@ internal class PlaceSearch(private val into: LinearLayout, private val go: (Plac
         next()
         list.clear()
         into.visibility = View.GONE
+        onShown(false)
     }
+
+    val shown get() = into.visibility == View.VISIBLE
+
+    /** The petrol stations have a cross of their own; suggestions go with the one in the search box. */
+    private fun closing(title: String): (() -> Unit)? = if (title.isEmpty()) null else ::clear
 
     private fun next(): Int {
         ui.removeCallbacksAndMessages(null)
@@ -88,7 +99,7 @@ internal class PlaceSearch(private val into: LinearLayout, private val go: (Plac
 
     private fun show(title: String, found: List<Places.Place>, icon: Int) {
         list.clear()
-        list.group(title) {
+        list.group(title, close = closing(title)) {
             for (p in found) row(icon, p.name, listOfNotNull(p.meters?.let { Parking.distanceText(it) }, p.detail.ifBlank { null }).joinToString(" · ")) { clear(); go(p) }
         }
         // Google's terms: its name with its results, in white, never translated.
@@ -101,12 +112,14 @@ internal class PlaceSearch(private val into: LinearLayout, private val go: (Plac
             setPadding((16 * dp).toInt(), (8 * dp).toInt(), 0, 0)
         })
         into.visibility = View.VISIBLE
+        onShown(true)
     }
 
     private fun say(title: String, message: Int) {
         list.clear()
-        list.group(title) { note(ctx.getString(message)) }
+        list.group(title, close = closing(title)) { note(ctx.getString(message)) }
         into.visibility = View.VISIBLE
+        onShown(true)
     }
 
     private companion object {

@@ -16,6 +16,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
@@ -31,6 +32,13 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
     private var shownRides = PAGE
     private var loadGen = 0
     private lateinit var search: PlaceSearch
+    /** Back closes the list first. Only on this tab: the others are on top of this one, not instead of it. */
+    private val closeList = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            requireView().findViewById<EditText>(R.id.et_destination).setText("")
+            search.clear()
+        }
+    }
 
     private val importLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) TripGpx.import(requireContext(), uri) { message, saved ->
@@ -50,8 +58,9 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, closeList)
         val field = view.findViewById<EditText>(R.id.et_destination)
-        search = PlaceSearch(view.findViewById(R.id.place_results)) {
+        search = PlaceSearch(view.findViewById(R.id.place_results), { closeList.isEnabled = it && isResumed }) {
             hideKeyboard(field)
             field.setText("")
             main.navigateTo(it)
@@ -104,6 +113,7 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
     override fun onResume() {
         super.onResume()
         startRow = -1
+        closeList.isEnabled = search.shown
         renderDestinations()
         renderParked()
         loadRides()
@@ -111,6 +121,7 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
     }
 
     override fun onPause() {
+        closeList.isEnabled = false
         ui.removeCallbacks(tick)
         requireView().keepScreenOn = false
         super.onPause()

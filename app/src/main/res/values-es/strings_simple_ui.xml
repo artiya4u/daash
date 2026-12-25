@@ -109,4 +109,5 @@
     <string name="qr_photo_failed">No se ha podido leer la foto</string>
     <string name="time_min">%1$d min</string>
     <string name="time_h_min">%1$d h %2$02d min</string>
+    <string name="list_close">Cerrar la lista</string>
 </resources>

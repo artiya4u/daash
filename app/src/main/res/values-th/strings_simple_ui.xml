@@ -108,4 +108,5 @@
     <string name="qr_photo_failed">อ่านรูปนี้ไม่ได้</string>
     <string name="time_min">%1$d นาที</string>
     <string name="time_h_min">%1$d ชม. %2$02d นาที</string>
+    <string name="list_close">ปิดรายการ</string>
 </resources>
