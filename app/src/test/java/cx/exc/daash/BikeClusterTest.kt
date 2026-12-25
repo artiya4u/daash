@@ -1,42 +1,47 @@
 package cx.exc.daash
 
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.util.Base64
+import kotlin.concurrent.thread
 
 class BikeClusterTest {
-    private val page = 0x07ea8000L
-    private val len = 4 * 4096
+    // Frames read from a real 368G (tyre sensor IDs zeroed, checksum redone): ignition on, then idling.
+    private val engineOff = hex(
+        "55ae0021006889bfaa550000631f0200000514be040000000000450601007b840d1500100c07ea0c1914092f00000100" +
+            "3a0014003e0000000123012200c600cb00000000000000004c4c000000001c0a08ff07902c66020000208000ffff0128" +
+            "00440800fe0bf4ffff00000c010204000000",
+    )
+    private val idling = hex(
+        "55ae002100688903aa550000631f0200000514be0400068600004506010081040d1500100c07ea0c19140c3a00000100" +
+            "3a0014003e0000000123002200c600cb00000000000000004c4c000000001c0408ff07902c66020000208000ffff0128" +
+            "00440000fe0c26ffff00000c010204000000",
+    )
 
-    /** A dump buffer with one little-endian int32 written at each field's real address. The buffer
-     *  starts at the dump page, and this build's field index into it is (address − PAGE). */
-    private fun dump(fields: Map<Long, Int>): ByteArray {
-        val b = ByteArray(len)
-        for ((va, v) in fields) {
-            val o = (va - page).toInt()
-            b[o] = (v and 0xFF).toByte()
-            b[o + 1] = ((v ushr 8) and 0xFF).toByte()
-            b[o + 2] = ((v ushr 16) and 0xFF).toByte()
-            b[o + 3] = ((v ushr 24) and 0xFF).toByte()
-        }
+    private fun hex(s: String) = s.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+
+    /** [idling] with some bytes changed, and the checksum made right again. */
+    private fun frame(vararg set: Pair<Int, Int>): ByteArray {
+        val b = idling.copyOf()
+        for ((o, v) in set) b[o] = v.toByte()
+        b[7] = (8 until b[5] + 8).sumOf { b[it].toInt() and 0xFF }.toByte()
         return b
     }
 
-    @Test fun readsTheDashReadings() {
-        val s = BikeCluster.parse(dump(mapOf(
-            0x07ea8ce8L to 5200,   // rpm
-            0x07ea8cd4L to 33299,  // odo
-            0x07ea8d00L to 69,     // trip ×0.1 → 6.9 km
-            0x07ea8d0cL to 6,      // fuel /8
-            0x07eab1dcL to 62,     // economy ×0.1 → 6.2 L/100km
-            0x07ea8da4L to 198,    // front kPa → 28.7 psi
-            0x07ea8da8L to 203,    // rear kPa  → 29.4 psi
-            0x07ea8db4L to 76,     // front temp +50 → 26 °C
-            0x07ea8db8L to 76,     // rear temp  +50 → 26 °C
-            0x07ea8dfcL to 0,      // engine running
-        )))!!
-        assertEquals(5200.0, s.rpm!!, 0.0)
+    @Test fun readsARealFrame() {
+        val s = BikeCluster.parse(idling)!!
+        assertEquals(1670.0, s.rpm!!, 0.0)
+        assertTrue(s.engineOn!!)
+        assertEquals(38.0, s.coolantC!!, 0.01)
+        assertEquals(13.1, s.volts!!, 0.01)
         assertEquals(33299.0, s.odoKm!!, 0.0)
         assertEquals(6.9, s.tripKm!!, 0.001)
         assertEquals(6, s.fuelBars)
@@ -45,29 +50,98 @@ class BikeClusterTest {
         assertEquals(29.4, s.tpmsRearPsi!!, 0.05)
         assertEquals(26.0, s.tpmsFrontTempC!!, 0.0)
         assertEquals(26.0, s.tpmsRearTempC!!, 0.0)
-        assertTrue(s.engineOn!!)
     }
 
-    @Test fun engineOffWhenFlagSet() {
-        val s = BikeCluster.parse(dump(mapOf(0x07ea8ce8L to 0, 0x07ea8dfcL to 256)))!!
-        assertEquals(false, s.engineOn)
+    @Test fun engineOff() {
+        val s = BikeCluster.parse(engineOff)!!
+        assertEquals(0.0, s.rpm!!, 0.0)
+        assertFalse(s.engineOn!!)
+        assertEquals(12.5, s.volts!!, 0.01)
     }
 
-    @Test fun rejectsGarbageBlock() {
-        // Every byte is 0xFF, so every field reads −1 and none passes a sanity check: not our struct.
-        assertNull(BikeCluster.parse(ByteArray(len) { 0xFF.toByte() }))
+    @Test fun averageEconomyIsNotMixedWithTheInstantOne() {
+        assertEquals(6.2, BikeCluster.parse(frame(0x35 to 0, 0x36 to 51))!!.econL100!!, 0.001)
     }
 
-    @Test fun rejectsShortBuffer() {
-        assertNull(BikeCluster.parse(ByteArray(100)))
+    @Test fun heatedGripsDontStopTheEngine() {
+        assertTrue(BikeCluster.parse(frame(0x62 to 2))!!.engineOn!!)
     }
 
-    @Test fun absentTyreStaysNull() {
-        // Only a plausible odometer; tyres absent (zero kPa fails the 1..600 check), so neither the
-        // pressure nor the temperature is reported.
-        val s = BikeCluster.parse(dump(mapOf(0x07ea8cd4L to 12000)))!!
-        assertEquals(12000.0, s.odoKm!!, 0.0)
+    @Test fun missingReadingsStayEmpty() {
+        val s = BikeCluster.parse(frame(0x1B to 0xFF, 0x33 to 0xFF, 0x34 to 0xFE, 0x3B to 0x20, 0x65 to 0xFF, 0x66 to 0xFF))!!
+        assertNull(s.fuelBars)
+        assertNull(s.econL100)
+        assertNull(s.coolantC)
+        // No front sensor: neither its pressure nor its temperature. The rear one still reads.
         assertNull(s.tpmsFrontPsi)
         assertNull(s.tpmsFrontTempC)
+        assertNotNull(s.tpmsRearPsi)
+    }
+
+    @Test fun rejectsAnythingButAWholeTelemetryFrame() {
+        assertNull("half-written", BikeCluster.parse(idling.copyOf().also { it[0x16] = 0x20 }))
+        assertNull("the QR/keyless frame", BikeCluster.parse(frame(0x0B to 0x44)))
+        assertNull("zeros", BikeCluster.parse(ByteArray(BikeCluster.FRAME_LEN)))
+        assertNull("short", BikeCluster.parse(ByteArray(20)))
+    }
+
+    /** A dash's telnet: login, then a shell that echoes each command back before running it. */
+    private fun withDash(mem: ByteArray?, test: (BikeCluster.Session) -> Unit) {
+        ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { server ->
+            thread(isDaemon = true) {
+                try {
+                    server.accept().use { s ->
+                        val out = s.getOutputStream()
+                        fun say(t: String) { out.write(t.toByteArray()); out.flush() }
+                        out.write(byteArrayOf(-1, -3, 1, -1, -5, 1))          // IAC DO ECHO, IAC WILL ECHO
+                        say("\r\nkunos login: ")
+                        val inp = s.getInputStream()
+                        fun line(): String? {
+                            val sb = StringBuilder()
+                            while (true) {
+                                when (val c = inp.read()) {
+                                    -1 -> return null
+                                    0xFF -> { inp.read(); inp.read() }
+                                    '\n'.code -> return sb.toString().trim()
+                                    else -> sb.append(c.toChar())
+                                }
+                            }
+                        }
+                        if (line() != "root") { say("Password: "); return@use }
+                        say("root\r\n# ")
+                        while (true) {
+                            val cmd = line() ?: break
+                            say("$cmd\r\n")
+                            Thread.sleep(50)                                   // the echo arrives well before the output
+                            for (part in cmd.split("; ")) when {
+                                part.startsWith("echo ") -> say(part.removePrefix("echo ").replace("\"", "") + "\r\n")
+                                part == "pidof Launcher" -> say("412\r\n")
+                                part.startsWith("dd if=/proc/412/mem ") && mem != null ->
+                                    say(Base64.getMimeEncoder().encodeToString(mem) + "\r\n")
+                            }
+                            say("# ")
+                        }
+                    }
+                } catch (_: java.io.IOException) {
+                }
+            }
+            Socket(server.inetAddress, server.localPort).use { sock ->
+                sock.soTimeout = 2000
+                test(BikeCluster.Session(sock))
+            }
+        }
+    }
+
+    @Test fun readsFramesOverTelnet() = withDash(idling) { s ->
+        assertTrue(s.login())
+        s.pid = s.pid()!!
+        assertEquals("412", s.pid)
+        repeat(3) { assertArrayEquals(idling, s.readFrame()) }
+    }
+
+    @Test fun noFrameWhenLauncherIsGone() = withDash(null) { s ->
+        assertTrue(s.login())
+        s.pid = s.pid()!!
+        assertNull(s.readFrame())
     }
 }

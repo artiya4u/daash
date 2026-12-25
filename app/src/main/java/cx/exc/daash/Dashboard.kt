@@ -43,8 +43,8 @@ object Dashboard {
         val rpm: Double? = null, val coolant: Double? = null, val throttle: Double? = null, val volt: Double? = null,
         val load: Double? = null, val intake: Double? = null, val baro: Double? = null,
         val absoluteLoad: Double? = null, val relativeThrottle: Double? = null,
-        // The bike's own cluster telemetry (Zontes 368G and the like). No in-app feed yet, so these are null on a real
-        // ride, like the other engine readings; they let a design (Terminal) lay the values out. Pressures in psi, temps °C.
+        // The bike's own cluster telemetry (Zontes 368G, [BikeCluster]), like rpm and coolant above; null on any other
+        // bike. Pressures in psi, temps °C.
         val odoKm: Double? = null, val tripBikeKm: Double? = null, val fuelBars: Int? = null, val econL100: Double? = null,
         val tpmsFrontPsi: Double? = null, val tpmsRearPsi: Double? = null,
         val tpmsFrontTempC: Double? = null, val tpmsRearTempC: Double? = null, val engineOn: Boolean? = null,
@@ -207,7 +207,7 @@ object Dashboard {
             d.clockMs?.div(60_000), d.phoneBatteryPct, d.nextTurnM?.div(10), r(d.volt, 0.1),
             d.rideMin, d.stoppedMin, r(d.voltLow, 0.1), r(d.voltHigh, 0.1), r(d.phoneTempC), d.gpsM, d.sunsetMin,
             d.nextTurn, d.turnExit, r(d.dayKm), d.daylightMin, d.road, d.phoneLow,
-            r(d.rpm, 50.0), d.engineOn, r(d.odoKm), r(d.tripBikeKm, 0.1), d.fuelBars, r(d.econL100, 0.1),
+            r(d.rpm, 50.0), r(d.coolant), d.engineOn, r(d.odoKm), r(d.tripBikeKm, 0.1), d.fuelBars, r(d.econL100, 0.1),
             r(d.tpmsFrontPsi, 0.1), r(d.tpmsRearPsi, 0.1), r(d.tpmsFrontTempC), r(d.tpmsRearTempC),
         ).joinToString("|")
     }
@@ -217,7 +217,7 @@ object Dashboard {
     private fun collect(ctx: Context): Data {
         val fix = lastFix?.takeIf { SystemClock.elapsedRealtimeNanos() - it.elapsedRealtimeNanos < FIX_FRESH_MS * 1_000_000 }
         val trip = TripLogger.current?.snapshot()?.takeIf { it.recording }
-        val volt = PkeBattery.freshVolts()
+        val pkeVolt = PkeBattery.freshVolts()
         val cluster = BikeCluster.fresh()
         val day = today(ctx, trip)
         val sunset = fix?.let { sunset(it.latitude, it.longitude) }
@@ -236,9 +236,9 @@ object Dashboard {
             dayKm = day.meters / 1000.0,
             road = NextTurn.road(),
             phoneLow = phoneLow,
-            volt = volt,
-            voltLow = volt?.let { PkeBattery.lowest() },
-            voltHigh = volt?.let { PkeBattery.highest() },
+            volt = pkeVolt ?: cluster?.volts,
+            voltLow = pkeVolt?.let { PkeBattery.lowest() },
+            voltHigh = pkeVolt?.let { PkeBattery.highest() },
             rideMin = ((trip?.movingTimeMs ?: meter.sinceBreakMs) / 60_000).toInt(),
             stoppedMin = trip?.let { ((it.elapsedMs - it.movingTimeMs) / 60_000).toInt().coerceAtLeast(0) },
             phoneTempC = phoneTempC,
@@ -246,6 +246,7 @@ object Dashboard {
             sunsetMin = sunset,
             daylightMin = sunset?.let { daylight(it, java.time.LocalTime.now().let { t -> t.hour * 60 + t.minute }) },
             rpm = cluster?.rpm,
+            coolant = cluster?.coolantC,
             engineOn = cluster?.engineOn,
             odoKm = cluster?.odoKm,
             tripBikeKm = cluster?.tripKm,

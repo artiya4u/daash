@@ -13,55 +13,48 @@ import java.net.InetSocketAddress
 import java.net.Socket
 
 /**
- * The Zontes 368G's own cluster readings — revs, odometer, trip, fuel, fuel economy and tyre
- * pressures — read live from the dash head unit over Wi-Fi, the same Wi-Fi the app already uses to
- * project to the dash. These are the figures the dash itself shows; the app has no engine adapter
- * (OBD), so without this they stay empty ([Dashboard.Data]). Battery voltage still comes from the
- * keyless box ([PkeBattery]); this never touches it.
+ * The Zontes 368G's own cluster readings — revs, coolant, battery, odometer, trip, fuel, fuel economy
+ * and tyre pressures — read live from the dash head unit over Wi-Fi, the same Wi-Fi the app already
+ * uses to project to the dash. The app has no engine adapter (OBD), so without this they stay empty
+ * ([Dashboard.Data]).
  *
- * How it reads them (368G "kunos" head unit, a small Linux box):
- *  - The dash's own `Launcher` app holds every live value in one block of its memory. We open a
- *    telnet shell to the head unit (its gateway on the bike Wi-Fi), find the Launcher process, and
- *    read that block out of `/proc/<pid>/mem`, then pull the numbers from known offsets.
+ * How it reads them (368G "kunos" head unit, a small Linux box; docs/RE-ZONTES-LAUNCHER.md):
+ *  - The bike's controller sends the dash's own `Launcher` app a frame about ten times a
+ *    second, and Launcher receives it into a fixed place in its memory. We open a telnet shell to the
+ *    head unit (its gateway on the bike Wi-Fi), find the Launcher process, and read that frame out of
+ *    `/proc/<pid>/mem`. The frame has a checksum, so one caught half-written, or a different firmware,
+ *    is recognised and dropped. It is always metric and it arrives whatever the dash has on screen;
+ *    Launcher's decoded copy follows its unit setting and is only updated when it draws.
  *
  * READ ONLY by design: the only shell commands it ever sends are `pidof` and a `dd … | base64` of
- * one memory block. It writes nothing, changes nothing, and installs nothing on the dash. The
- * offsets belong to one 368G firmware build, so this is gated to the 368 screen setup and simply
- * backs off (leaving the fields empty) on any other dash or when telnet isn't open.
+ * that frame. It writes nothing, changes nothing, and installs nothing on the dash. The address
+ * belongs to one 368G firmware build, so this is gated to the 368 screen setup and simply backs off
+ * (leaving the fields empty) on any other dash or when telnet isn't open.
  */
 object BikeCluster {
     private const val PORT = 23
     private const val FRESH_MS = 6_000L
-    private const val POLL_MS = 750L
+    private const val POLL_MS = 300L
+    private const val RETRY_MS = 1_000L
     /** After repeated failures, slow right down instead of hammering the head unit. */
     private const val BACKOFF_MS = 15_000L
+    /** This many bad frames in a row isn't bad timing: the frame isn't there. */
+    private const val MAX_BAD_FRAMES = 20
 
-    // The Launcher struct block. A 16 KiB dump that starts at DUMP_PAGE; each field's index into it
-    // is (its address − PAGE), which — for this build — lands on the right byte. Validated against
-    // the dash's own display (battery to 0.1 V, trip, odo, TPMS, fuel economy all exact).
-    private const val PAGE = 0x07ea8000L
-    private const val DUMP_PAGE = 0x07ea9000L
-    private const val DUMP_PAGES = 4
-    private const val DUMP_LEN = DUMP_PAGES * 4096
-
-    private fun off(va: Long) = (va - PAGE).toInt()
-    private val O_ODO = off(0x07ea8cd4L)
-    private val O_RPM = off(0x07ea8ce8L)
-    private val O_TRIP = off(0x07ea8d00L)     // ×0.1 km
-    private val O_FUEL = off(0x07ea8d0cL)     // out of 8
-    private val O_TF = off(0x07ea8da4L)       // front tyre, kPa
-    private val O_TR = off(0x07ea8da8L)       // rear tyre, kPa
-    private val O_TFT = off(0x07ea8db4L)      // front tyre temp, °C + 50
-    private val O_TRT = off(0x07ea8db8L)      // rear tyre temp, °C + 50
-    private val O_EFLAG = off(0x07ea8dfcL)    // 0 = engine running
-    private val O_CONS = off(0x07eab1dcL)     // fuel economy, ×0.1 L/100 km
+    /** Launcher's `Update_pro_receive_buf`. */
+    private const val FRAME_VA = 0x07eac1a8L
+    /** Its longest telemetry frame; the frame gives its own length. */
+    internal const val FRAME_LEN = 114
+    /** Where the last field we read (coolant) ends. */
+    private const val LAST_FIELD_END = 0x67
 
     private const val KPA_TO_PSI = 0.1450377
 
     private fun log(s: String) = LogBus.log("[CLUSTER] $s")
 
     data class Snapshot(
-        val rpm: Double?, val odoKm: Double?, val tripKm: Double?, val fuelBars: Int?,
+        val rpm: Double?, val coolantC: Double?, val volts: Double?,
+        val odoKm: Double?, val tripKm: Double?, val fuelBars: Int?,
         val econL100: Double?, val tpmsFrontPsi: Double?, val tpmsRearPsi: Double?,
         val tpmsFrontTempC: Double?, val tpmsRearTempC: Double?, val engineOn: Boolean?,
         val atMs: Long = System.currentTimeMillis(),
@@ -75,41 +68,38 @@ object BikeCluster {
 
     // ── pure parsing (unit-tested)
 
-    private fun i32(b: ByteArray, o: Int): Int? {
-        if (o < 0 || o + 4 > b.size) return null
-        return (b[o].toInt() and 0xFF) or ((b[o + 1].toInt() and 0xFF) shl 8) or
-            ((b[o + 2].toInt() and 0xFF) shl 16) or ((b[o + 3].toInt() and 0xFF) shl 24)
-    }
-
-    /** Pull the readings out of a Launcher memory dump. Returns null if it doesn't look like the
-     *  struct at all (wrong firmware / moved block), so the dash never shows garbage. */
+    /** The readings in one controller frame (big-endian). Null unless it is a whole telemetry frame with
+     *  a good checksum, so the dash never shows garbage. */
     internal fun parse(b: ByteArray): Snapshot? {
-        if (b.size < DUMP_LEN) return null
-        val rpmRaw = i32(b, O_RPM)
-        val odoRaw = i32(b, O_ODO)
-        val tripRaw = i32(b, O_TRIP)
-        val fuelRaw = i32(b, O_FUEL)
-        val consRaw = i32(b, O_CONS)
-        val tfRaw = i32(b, O_TF); val trRaw = i32(b, O_TR)
-        val tftRaw = i32(b, O_TFT); val trtRaw = i32(b, O_TRT)
-        val eflag = i32(b, O_EFLAG)
+        if (b.size < FRAME_LEN) return null
+        fun u8(o: Int) = b[o].toInt() and 0xFF
+        fun u16(o: Int) = (u8(o) shl 8) or u8(o + 1)
+        fun u24(o: Int) = (u8(o) shl 16) or u16(o + 1)
 
-        val rpm = rpmRaw?.takeIf { it in 0..20_000 }?.toDouble()
-        val odo = odoRaw?.takeIf { it in 0..9_999_999 }?.toDouble()
-        val trip = tripRaw?.takeIf { it in 0..999_999 }?.let { it / 10.0 }
-        val fuel = fuelRaw?.takeIf { it in 0..8 }
-        val econ = consRaw?.takeIf { it in 0..9_999 }?.let { it / 10.0 }
-        val tf = tfRaw?.takeIf { it in 1..600 }?.let { round1(it * KPA_TO_PSI) }
-        val tr = trRaw?.takeIf { it in 1..600 }?.let { round1(it * KPA_TO_PSI) }
-        // A tyre's temperature is only meaningful when its pressure reads — otherwise the raw 0 of an
-        // absent sensor would show as −50 °C (the field is °C + 50).
-        val tft = if (tf != null) tftRaw?.takeIf { it in 1..200 }?.let { (it - 50).toDouble() } else null
-        val trt = if (tr != null) trtRaw?.takeIf { it in 1..200 }?.let { (it - 50).toDouble() } else null
-        val engineOn = eflag?.let { it == 0 }
+        if (u8(0) != 0x55 || u8(1) != 0xAE || u8(2) != 0 || u8(3) != 0x21) return null
+        val end = u8(5) + 8                                              // 112 on the 368G
+        if (end !in LAST_FIELD_END..FRAME_LEN || u8(0x0B) > 0x43) return null   // 0x44 = the QR/keyless frame
+        if (((8 until end).sumOf { u8(it) } and 0xFF) != u8(7)) return null
 
-        // If nothing passes a sanity check the block isn't what we think it is.
-        if (rpm == null && odo == null && trip == null && fuel == null && tf == null) return null
-        return Snapshot(rpm, odo, trip, fuel, econ, tf, tr, tft, trt, engineOn)
+        val rpm = u16(0x16).takeIf { it <= 20_000 }?.toDouble()
+        // Two bits of state per tyre: 1 and 2 are a working sensor, 0 is none and 3 still pairing.
+        fun tyre(shift: Int, kpaAt: Int) =
+            if ((u8(0x3B) shr shift) and 3 in 1..2) u16(kpaAt).takeIf { it in 1..600 }?.let { round1(it * KPA_TO_PSI) } else null
+        fun tyreTemp(psi: Double?, at: Int) = if (psi == null) null else u8(at).takeIf { it != 0xFF }?.let { it - 50.0 }
+        val front = tyre(0, 0x3C)
+        val rear = tyre(4, 0x3E)
+        return Snapshot(
+            rpm = rpm,
+            coolantC = u16(0x65).takeIf { it != 0 && it != 0xFFFF }?.let { round1(it / 10.0 - 273.0) },
+            volts = u8(0x1E).takeIf { it != 0 && it != 0xFF }?.let { round1(it / 10.0 + 0.2) },
+            odoKm = u24(0x11).takeIf { it != 0xFFFFFF }?.let { (it / 10).toDouble() },   // whole km, like the dash
+            tripKm = u24(0x18).takeIf { it != 0xFFFFFF }?.let { it / 10.0 },
+            fuelBars = u8(0x1B).takeIf { it <= 8 },
+            econL100 = u16(0x33).takeIf { it != 0 && it < 0xFFFE }?.let { it / 10.0 },   // the average, not the instant one
+            tpmsFrontPsi = front, tpmsRearPsi = rear,
+            tpmsFrontTempC = tyreTemp(front, 0x48), tpmsRearTempC = tyreTemp(rear, 0x49),
+            engineOn = rpm?.let { it > 0 },
+        )
     }
 
     private fun round1(v: Double) = Math.round(v * 10) / 10.0
@@ -140,27 +130,35 @@ object BikeCluster {
         while (running()) {
             val session = connect(app)
             if (session == null) {
-                fails++
                 if (running()) sleepQuiet(BACKOFF_MS)
                 continue
             }
+            var good = false
             try {
-                fails = 0
-                log("linked to the dash — reading its readings")
+                var bad = 0
                 while (running()) {
-                    val dump = session.readDump() ?: break
-                    parse(dump)?.let { now = it }
+                    val frame = session.readFrame()
+                    if (frame == null) { log("the dash stopped answering"); break }
+                    val s = parse(frame)
+                    if (s != null) {
+                        if (!running()) break
+                        if (!good) log("linked to the dash — reading its readings")
+                        now = s
+                        good = true
+                        bad = 0
+                    } else if (++bad >= MAX_BAD_FRAMES) {
+                        log("no readings where this dash should have them — other firmware?")
+                        break
+                    }
                     sleepQuiet(POLL_MS)
                 }
-            } catch (_: InterruptedException) {
-                // stopPolling(): leave quietly.
             } catch (e: Exception) {
-                fails++
                 log("read stopped: ${e.javaClass.simpleName}: ${e.message}")
             } finally {
                 session.close()
             }
-            if (running()) sleepQuiet(if (fails >= 3) BACKOFF_MS else POLL_MS)
+            fails = if (good) 0 else fails + 1
+            if (running()) sleepQuiet(if (fails >= 3) BACKOFF_MS else RETRY_MS)
         }
     }
 
@@ -233,11 +231,15 @@ object BikeCluster {
     private const val PROMPT = '#'
     private const val BEGIN = "__DAASH_B__"
     private const val END = "__DAASH_E__"
+    // How the markers are typed. The terminal echoes each command back, so a marker spelled out in it would
+    // be found there, before any output; the shell drops the quotes, so only the output has it whole.
+    private const val TYPE_BEGIN = "__DAASH_\"\"B__"
+    private const val TYPE_END = "__DAASH_\"\"E__"
 
     /** A telnet shell on the head unit. Handles option negotiation, logs in as root (the 368G dash's
      *  shell is passwordless; if it ever asks for a password we give up rather than guess), then reads
-     *  the memory block each poll. */
-    private class Session(private val sock: Socket) {
+     *  the frame each poll. */
+    internal class Session(private val sock: Socket) {
         private val out: OutputStream = sock.getOutputStream()
         private val inp: InputStream = sock.getInputStream()
         var pid: String = ""
@@ -253,26 +255,23 @@ object BikeCluster {
             return got == PROMPT.toString()
         }
 
-        fun pid(): String? {
-            drain()
-            send("pidof Launcher\r\n")
-            val reply = readUntilPrompt(6000) ?: return null
-            return Regex("\\b(\\d{2,6})\\b").find(reply)?.groupValues?.get(1)
+        fun pid(): String? = run("pidof Launcher")?.let { Regex("\\d+").find(it)?.value }
+
+        /** The frame as it is in Launcher's memory now; null if the shell or Launcher went away. */
+        fun readFrame(): ByteArray? {
+            if (pid.isEmpty()) return null
+            val page = FRAME_VA / 4096
+            val at = FRAME_VA % 4096
+            val b64 = run("dd if=/proc/$pid/mem bs=4096 skip=$page count=1 2>/dev/null | dd bs=1 skip=$at count=$FRAME_LEN 2>/dev/null | base64")
+            if (b64.isNullOrBlank()) return null
+            return try { java.util.Base64.getMimeDecoder().decode(b64) } catch (_: IllegalArgumentException) { null }
         }
 
-        /** One memory block, base64 between our markers, decoded; null if the shell went away. */
-        fun readDump(): ByteArray? {
-            if (pid.isEmpty()) return null
+        /** What [cmd] prints; null if the shell went away. */
+        private fun run(cmd: String): String? {
             drain()
-            val skip = DUMP_PAGE / 4096
-            send("echo $BEGIN; dd if=/proc/$pid/mem bs=4096 skip=$skip count=$DUMP_PAGES 2>/dev/null | base64; echo $END\r\n")
-            val reply = readUntil(END, 8000) ?: return null
-            val b64 = reply.substringAfter(BEGIN, "").substringBefore(END, "")
-                .lineSequence().map { it.trim() }
-                .filter { it.isNotEmpty() && it != BEGIN && !it.contains("echo") && it.all { c -> c.isLetterOrDigit() || c == '+' || c == '/' || c == '=' } }
-                .joinToString("")
-            if (b64.isEmpty()) return null
-            return try { java.util.Base64.getMimeDecoder().decode(b64) } catch (_: Exception) { null }
+            send("echo $TYPE_BEGIN; $cmd; echo $TYPE_END\r\n")
+            return readUntil(END, 8000)?.substringAfter(BEGIN, "")?.substringBefore(END)?.trim()
         }
 
         fun close() {
@@ -322,8 +321,5 @@ object BikeCluster {
         private fun readUntil(token: String, timeoutMs: Long): String? {
             return if (expect(listOf(token), timeoutMs)) acc.toString() else null
         }
-
-        private fun readUntilPrompt(timeoutMs: Long): String? =
-            if (expect(listOf(PROMPT.toString()), timeoutMs)) acc.toString() else null
     }
 }
