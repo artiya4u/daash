@@ -52,7 +52,7 @@ internal class SettingsList(private val into: LinearLayout) {
         row(icon, ctx.getString(title), value, tint) { open() }
 
     /** A row whose options float over it when it is tapped. */
-    fun choice(@DrawableRes icon: Int, @StringRes title: Int, options: List<String>, current: Int, pick: (Int) -> Unit) =
+    fun choice(@DrawableRes icon: Int, @StringRes title: Int, options: List<CharSequence>, current: Int, pick: (Int) -> Unit) =
         row(icon, ctx.getString(title), options[current], arrow = R.drawable.ic_chevron_down) { ChoiceMenu.show(it, options, current, pick) }
 
     fun row(@DrawableRes icon: Int, title: String, value: CharSequence, @ColorRes tint: Int = R.color.accent, @DrawableRes arrow: Int = R.drawable.ic_chevron_right, open: (View) -> Unit) {

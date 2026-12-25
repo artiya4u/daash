@@ -104,4 +104,5 @@
     <string name="time_min">%1$d นาที</string>
     <string name="time_h_min">%1$d ชม. %2$02d นาที</string>
     <string name="list_close">ปิดรายการ</string>
+    <string name="speed_volume_level">เพิ่มเสียงแค่ไหน</string>
 </resources>

@@ -12,28 +12,7 @@
         android:paddingBottom="24dp">
 
         <LinearLayout style="@style/TabCard">
-            <TextView
-                style="@style/SetupLabel"
-                android:layout_marginTop="0dp"
-                android:text="@string/setup_wi_fi_transport" />
-            <TextView
-                android:id="@+id/transport_desc"
-                style="@style/SetupHint"
-                android:text="@string/setup_auto_ap_when_the_qr_advertises_it_else_wi_fi_dir" />
-            <LinearLayout style="@style/SetupRow">
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/transport_auto"
-                    style="@style/SetupSegment"
-                    android:text="@string/controls_auto" />
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/transport_ap"
-                    style="@style/SetupSegment"
-                    android:text="@string/setup_ap" />
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/transport_p2p"
-                    style="@style/SetupSegment"
-                    android:text="@string/setup_p2p" />
-            </LinearLayout>
+            <LinearLayout android:id="@+id/pick_transport" style="@style/PickRow" />
         </LinearLayout>
 
         <LinearLayout style="@style/TabCard">

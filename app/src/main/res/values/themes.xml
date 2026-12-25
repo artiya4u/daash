@@ -216,6 +216,18 @@
         <item name="android:textSize">16sp</item>
     </style>
 
+    <!-- A setting with its value and an arrow; its options float over it (SettingsPageActivity.choice). -->
+    <style name="PickRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">-8dp</item>
+        <item name="android:layout_marginEnd">-8dp</item>
+        <item name="android:paddingHorizontal">8dp</item>
+        <item name="android:paddingVertical">6dp</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:background">@drawable/press_pick</item>
+    </style>
     <style name="SetupHint">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -238,28 +250,7 @@
         <item name="android:textSize">16sp</item>
     </style>
 
-    <style name="SetupRow">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">8dp</item>
-        <item name="android:layout_marginStart">-3dp</item>
-        <item name="android:layout_marginEnd">-3dp</item>
-        <item name="android:baselineAligned">false</item>
-        <item name="android:orientation">horizontal</item>
-    </style>
 
-    <style name="SetupSegment" parent="Widget.OpenCfMoto.Segment">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">match_parent</item>
-        <item name="android:layout_weight">1</item>
-        <item name="android:layout_marginStart">3dp</item>
-        <item name="android:layout_marginEnd">3dp</item>
-        <item name="android:minHeight">48dp</item>
-        <item name="android:minWidth">0dp</item>
-        <item name="android:paddingStart">6dp</item>
-        <item name="android:paddingEnd">6dp</item>
-        <item name="android:textSize">13sp</item>
-    </style>
 
     <style name="SetupButton" parent="Widget.OpenCfMoto.Segment">
         <item name="android:layout_width">match_parent</item>

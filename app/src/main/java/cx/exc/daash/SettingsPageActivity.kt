@@ -2,11 +2,15 @@
 // Part of DAASH, a modified version of RideScreen AA and OpenCfMoto. Free software under the GNU AGPL v3 or later.
 package cx.exc.daash
 
+import android.widget.LinearLayout
+import android.text.style.RelativeSizeSpan
+import android.text.style.ForegroundColorSpan
+import android.text.Spanned
+import android.text.SpannableString
 import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
@@ -26,7 +30,6 @@ import com.google.android.material.materialswitch.MaterialSwitch
 enum class SettingsPage(@StringRes val title: Int, @LayoutRes val layout: Int) {
     CONNECTION(R.string.setup_sec_connection, R.layout.page_connection),
     HANDLEBAR(R.string.setup_handlebar, R.layout.page_handlebar),
-    PICTURE(R.string.setup_screen_display, R.layout.page_picture),
     RIDES(R.string.extras_section, R.layout.page_rides),
     VOLUME(R.string.speed_volume_title, R.layout.page_volume),
     BIKES(R.string.setup_supported_bikes, R.layout.page_bikes),
@@ -50,7 +53,6 @@ class SettingsPageActivity : AppCompatActivity() {
         when (page) {
             SettingsPage.CONNECTION -> connection()
             SettingsPage.HANDLEBAR -> handlebar()
-            SettingsPage.PICTURE -> picture()
             SettingsPage.RIDES -> rides()
             SettingsPage.VOLUME -> volume()
             SettingsPage.ADVANCED -> advanced()
@@ -74,17 +76,27 @@ class SettingsPageActivity : AppCompatActivity() {
 
     private fun button(id: Int, tap: () -> Unit) = findViewById<MaterialButton>(id).setOnClickListener { tap(); show() }
 
-    /** Buttons of which one is chosen. */
-    private fun <T> choice(get: () -> T, set: (T) -> Unit, vararg options: Pair<Int, T>) {
-        for ((id, value) in options) button(id) { set(value) }
-        shown += {
-            for ((id, value) in options) findViewById<MaterialButton>(id).run {
-                val on = value == get()
-                backgroundTintList = ColorStateList.valueOf(getColor(if (on) R.color.accent_fill else R.color.surface_high))
-                setTextColor(getColor(if (on) R.color.on_accent else R.color.text_primary))
-                isSelected = on   // read out by TalkBack
-            }
-        }
+    /** One row: what it is, the one chosen, and the others in a menu that floats over it. [options] by name; a second line explains. */
+    private fun <T> choice(id: Int, title: Int, options: List<Pair<CharSequence, T>>, get: () -> T, set: (T) -> Unit) {
+        val row = findViewById<LinearLayout>(id)
+        fun line(size: Float, color: Int) = TextView(this).apply { textSize = size; setTextColor(getColor(color)) }
+        val value = line(14f, R.color.text_secondary)
+        val px = resources.displayMetrics.density
+        row.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(line(16f, R.color.text_primary).apply { setText(title) })
+            addView(value)
+        }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(iconView(this, R.drawable.ic_chevron_down, getColor(R.color.text_secondary)), LinearLayout.LayoutParams((20 * px).toInt(), (20 * px).toInt()))
+        fun current() = options.indexOfFirst { it.second == get() }.coerceAtLeast(0)
+        row.setOnClickListener { ChoiceMenu.show(row, options.map { it.first }, current()) { set(options[it].second); show() } }
+        shown += { value.text = options[current()].first.lines().joinToString(" · ") }
+    }
+
+    /** A name with what it means under it. */
+    private fun explained(name: String, about: String) = SpannableString("$name\n$about").apply {
+        setSpan(RelativeSizeSpan(0.85f), name.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        setSpan(ForegroundColorSpan(getColor(R.color.text_secondary)), name.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
 
     private fun switch(id: Int, get: () -> Boolean, set: (Boolean) -> Unit) {
@@ -94,10 +106,7 @@ class SettingsPageActivity : AppCompatActivity() {
         sw.setOnCheckedChangeListener { _, on -> if (on != get()) { set(on); show() } }
     }
 
-    /** For what only changes with a new connection: worth saying only while there is one. */
-    private fun nextConnect() {
-        if (AaVideoBridge.pipeline != null) Toast.makeText(this, R.string.setup_applies_next, Toast.LENGTH_SHORT).show()
-    }
+    private fun nextConnect() = nextConnect(this)
 
     // ── pages
 
@@ -164,24 +173,15 @@ class SettingsPageActivity : AppCompatActivity() {
         text(R.id.bt_status) { BluetoothHelper.status(this).describe(this) }
         button(R.id.bt_settings_btn) { BluetoothHelper.openBluetoothSettings(this) }
 
-        text(R.id.dbltap_desc) { getString(ButtonTimingPrefs.doubleTap(this).labelRes) }
-        choice({ ButtonTimingPrefs.doubleTap(this) }, { ButtonTimingPrefs.setDoubleTap(this, it) },
-            R.id.dbltap_fast to DoubleTapDelay.FAST, R.id.dbltap_normal to DoubleTapDelay.NORMAL,
-            R.id.dbltap_slow to DoubleTapDelay.SLOW, R.id.dbltap_very_slow to DoubleTapDelay.VERY_SLOW)
+        choice(R.id.pick_double_tap, R.string.setup_double_tap_delay, DoubleTapDelay.entries.map { getString(it.labelRes) to it },
+            { ButtonTimingPrefs.doubleTap(this) }) { ButtonTimingPrefs.setDoubleTap(this, it) }
         switch(R.id.switch_holds, { ButtonTimingPrefs.holdsEnabled(this) }) { ButtonTimingPrefs.setHoldsEnabled(this, it) }
         text(R.id.holds_desc) { getString(if (ButtonTimingPrefs.holdsEnabled(this)) R.string.setup_on_press_and_hold_can_fire_hold_gestures else R.string.setup_holds_off_desc) }
-        text(R.id.hold_desc) { getString(if (ButtonTimingPrefs.holdsEnabled(this)) ButtonTimingPrefs.longPress(this).labelRes else R.string.pref_hold_ignored) }
-        choice({ ButtonTimingPrefs.longPress(this) }, { ButtonTimingPrefs.setLongPress(this, it) },
-            R.id.hold_short to LongPressDelay.SHORT, R.id.hold_normal to LongPressDelay.NORMAL, R.id.hold_long to LongPressDelay.LONG)
-    }
-
-    private fun picture() {
-        text(R.id.quality_desc) { getString(VideoPrefs.get(this).labelRes) }
-        choice({ VideoPrefs.get(this) }, { VideoPrefs.set(this, it); nextConnect() },
-            R.id.quality_smooth to VideoQuality.SMOOTH, R.id.quality_balanced to VideoQuality.BALANCED, R.id.quality_sharp to VideoQuality.SHARP)
-        text(R.id.theme_desc) { getString(NightPrefs.theme(this).labelRes) }
-        choice({ NightPrefs.theme(this) }, { NightPrefs.setTheme(this, it); AaVideoBridge.nightSink?.invoke(NightPrefs.isNightNow(this)) },
-            R.id.theme_auto to MapTheme.AUTO, R.id.theme_day to MapTheme.DAY, R.id.theme_night to MapTheme.NIGHT)
+        choice(R.id.pick_hold, R.string.setup_hold_delay, LongPressDelay.entries.map { getString(it.labelRes) to it },
+            { ButtonTimingPrefs.longPress(this) }) { ButtonTimingPrefs.setLongPress(this, it) }
+        shown += {
+            findViewById<View>(R.id.pick_hold).run { isEnabled = ButtonTimingPrefs.holdsEnabled(context); alpha = if (isEnabled) 1f else 0.5f }
+        }
     }
 
     private fun rides() {
@@ -191,9 +191,8 @@ class SettingsPageActivity : AppCompatActivity() {
     }
 
     private fun volume() {
-        choice({ SpeedVolumePrefs.level(this) }, { SpeedVolumePrefs.setLevel(this, it); SpeedVolume.sync(this); LogBus.log("→ speed volume: ${it.id}") },
-            R.id.spdvol_off to SpeedVolumeLevel.OFF, R.id.spdvol_low to SpeedVolumeLevel.LOW,
-            R.id.spdvol_medium to SpeedVolumeLevel.MEDIUM, R.id.spdvol_high to SpeedVolumeLevel.HIGH)
+        choice(R.id.pick_volume, R.string.speed_volume_level, SpeedVolumeLevel.entries.map { getString(it.labelRes) to it },
+            { SpeedVolumePrefs.level(this) }) { SpeedVolumePrefs.setLevel(this, it); SpeedVolume.sync(this); LogBus.log("→ speed volume: ${it.id}") }
         text(R.id.spdvol_status) { SpeedVolume.status(this) }
         shown += { findViewById<View>(R.id.spdvol_status).visibility = if (SpeedVolumePrefs.level(this) == SpeedVolumeLevel.OFF) View.GONE else View.VISIBLE }
         switch(R.id.spdvol_custom_switch, { SpeedVolumePrefs.customEnabled(this) }) { SpeedVolumePrefs.setCustomEnabled(this, it) }
@@ -274,38 +273,31 @@ class SettingsPageActivity : AppCompatActivity() {
     }
 
     private fun compat() {
-        text(R.id.profile_desc) { ProfilePrefs.get(this).let { "${it.shortLabel} — ${getString(it.detailRes)}" } }
-        choice({ ProfilePrefs.get(this) }, { ProfilePrefs.set(this, it); nextConnect() },
-            R.id.profile_auto to ProfileOverride.AUTO, R.id.profile_legacy to ProfileOverride.LEGACY, R.id.profile_nk800 to ProfileOverride.NK800,
-            R.id.profile_800mt to ProfileOverride.CFDL26_LAND, R.id.profile_1000mtx to ProfileOverride.CFDL26_PORT,
-            R.id.profile_nk_adv to ProfileOverride.NK_ADV, R.id.profile_clc450 to ProfileOverride.CLC450)
-        text(R.id.res_desc) { getString(VideoPrefs.resolution(this).labelRes) }
-        choice({ VideoPrefs.resolution(this) }, { VideoPrefs.setResolution(this, it); nextConnect() },
-            R.id.res_auto to ResolutionMode.AUTO, R.id.res_land_sd to ResolutionMode.LANDSCAPE_SD, R.id.res_land_hd to ResolutionMode.LANDSCAPE_HD,
-            R.id.res_port_sd to ResolutionMode.PORTRAIT_SD, R.id.res_port_hd to ResolutionMode.PORTRAIT_HD)
-        text(R.id.dpi_desc) { VideoPrefs.dpiOverride(this)?.let { getString(R.string.setup_aa_dpi) + ": $it" } ?: getString(R.string.setup_aa_dpi_desc) }
-        choice<Int?>({ VideoPrefs.dpiOverride(this) }, { VideoPrefs.setDpiOverride(this, it); nextConnect() },
-            R.id.dpi_auto to null, R.id.dpi_160 to 160, R.id.dpi_180 to 180, R.id.dpi_240 to 240, R.id.dpi_320 to 320)
-        text(R.id.mirror_orient_desc) { getString(R.string.setup_mirror_orientation_desc) + "\n" + getString(VideoPrefs.mirrorOrientation(this).labelRes) }
-        choice({ VideoPrefs.mirrorOrientation(this) }, { VideoPrefs.setMirrorOrientation(this, it); nextConnect() },
-            R.id.mirror_orient_dash to MirrorOrientation.MATCH_DASH, R.id.mirror_orient_follow to MirrorOrientation.FOLLOW,
-            R.id.mirror_orient_land to MirrorOrientation.LANDSCAPE, R.id.mirror_orient_port to MirrorOrientation.PORTRAIT)
+        choice(R.id.pick_profile, R.string.setup_bike_profile, ProfileOverride.entries.map { explained(it.shortLabel, getString(it.detailRes)) to it },
+            { ProfilePrefs.get(this) }) { ProfilePrefs.set(this, it); nextConnect() }
+        choice(R.id.pick_resolution, R.string.setup_resolution_orientation, ResolutionMode.entries.map { getString(it.labelRes) to it },
+            { VideoPrefs.resolution(this) }) { VideoPrefs.setResolution(this, it); nextConnect() }
+        choice(R.id.pick_dpi, R.string.setup_aa_dpi, listOf<Int?>(null, 160, 180, 240, 320).map { (it?.toString() ?: getString(R.string.setup_aa_dpi_auto)) to it },
+            { VideoPrefs.dpiOverride(this) }) { VideoPrefs.setDpiOverride(this, it); nextConnect() }
+        choice(R.id.pick_mirror, R.string.setup_mirror_orientation, MirrorOrientation.entries.map { getString(it.labelRes) to it },
+            { VideoPrefs.mirrorOrientation(this) }) { VideoPrefs.setMirrorOrientation(this, it); nextConnect() }
         // Each turns the other off.
         switch(R.id.switch_nontouch, { AppSettings.forceNonTouch(this) }) { AppSettings.setForceNonTouch(this, it); nextConnect() }
         switch(R.id.switch_forcetouch, { AppSettings.forceTouch(this) }) { AppSettings.setForceTouch(this, it); nextConnect() }
     }
 
     private fun clock() {
-        choice({ AppSettings.clockResyncMode(this) }, { AppSettings.setClockResyncMode(this, it); LogBus.log("→ clock resync ${it.id}") },
-            R.id.clockresync_smart to ClockResyncMode.SMART, R.id.clockresync_once to ClockResyncMode.ONCE, R.id.clockresync_off to ClockResyncMode.OFF)
+        choice(R.id.pick_resync, R.string.setup_clock_resync, listOf(
+            getString(R.string.setup_clock_resync_smart) to ClockResyncMode.SMART, getString(R.string.setup_clock_resync_once) to ClockResyncMode.ONCE,
+            getString(R.string.res_off) to ClockResyncMode.OFF,
+        ), { AppSettings.clockResyncMode(this) }) { AppSettings.setClockResyncMode(this, it); LogBus.log("→ clock resync ${it.id}") }
         switch(R.id.switch_keep_wifi, { AppSettings.keepWifiAfterDisconnect(this) }) { AppSettings.setKeepWifiAfterDisconnect(this, it) }
         switch(R.id.switch_bt_clock, { AppSettings.bluetoothClockSync(this) }) { AppSettings.setBluetoothClockSync(this, it) }
     }
 
     private fun wifi() {
-        text(R.id.transport_desc) { AppSettings.transport(this).label }
-        choice({ AppSettings.transport(this) }, { AppSettings.setTransport(this, it); nextConnect() },
-            R.id.transport_auto to WifiTransport.AUTO, R.id.transport_ap to WifiTransport.AP, R.id.transport_p2p to WifiTransport.P2P)
+        choice(R.id.pick_transport, R.string.setup_wi_fi_transport, WifiTransport.entries.map { it.label to it },
+            { AppSettings.transport(this) }) { AppSettings.setTransport(this, it); nextConnect() }
         switch(R.id.switch_secrets, { AppSettings.includeSecretsInLogs(this) }) { AppSettings.setIncludeSecretsInLogs(this, it) }
         text(R.id.secrets_desc) { getString(if (AppSettings.includeSecretsInLogs(this)) R.string.setup_secrets_on_desc else R.string.setup_off_passwords_and_serials_are_redacted_recommend) }
     }
@@ -358,6 +350,11 @@ class SettingsPageActivity : AppCompatActivity() {
 
         fun start(ctx: Context, page: SettingsPage) =
             ctx.startActivity(Intent(ctx, SettingsPageActivity::class.java).putExtra(EXTRA_PAGE, page.name))
+
+        /** For what only changes with a new connection: worth saying only while there is one. */
+        internal fun nextConnect(ctx: Context) {
+            if (AaVideoBridge.pipeline != null) Toast.makeText(ctx, R.string.setup_applies_next, Toast.LENGTH_SHORT).show()
+        }
 
         @StringRes fun volumeLabel(ctx: Context): Int = when (SpeedVolumePrefs.level(ctx)) {
             SpeedVolumeLevel.LOW -> R.string.speed_volume_low

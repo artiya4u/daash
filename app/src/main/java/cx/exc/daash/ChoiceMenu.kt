@@ -15,7 +15,7 @@ import androidx.core.content.res.ResourcesCompat
 
 /** A menu that floats over the page beside what was tapped: a few options, with a tick on the current one. */
 internal object ChoiceMenu {
-    fun show(anchor: View, options: List<String>, current: Int, pick: (Int) -> Unit) {
+    fun show(anchor: View, options: List<CharSequence>, current: Int, pick: (Int) -> Unit) {
         val ctx = anchor.context
         fun dp(v: Int) = (v * ctx.resources.displayMetrics.density).toInt()
         val list = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(8), 0, dp(8)) }
@@ -24,7 +24,7 @@ internal object ChoiceMenu {
             clipToOutline = true
             addView(list)
         }
-        val width = minOf(dp(240), anchor.rootView.width - dp(32))
+        val width = minOf(dp(280), anchor.rootView.width - dp(32))
         val menu = PopupWindow(box, width, ViewGroup.LayoutParams.WRAP_CONTENT, true).apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))   // the shadow comes from the box's outline
             elevation = dp(12).toFloat()

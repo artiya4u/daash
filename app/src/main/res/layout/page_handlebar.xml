@@ -66,32 +66,7 @@
         </LinearLayout>
 
         <LinearLayout style="@style/TabCard">
-            <TextView
-                style="@style/SetupLabel"
-                android:layout_marginTop="0dp"
-                android:text="@string/setup_double_tap_delay" />
-            <TextView
-                android:id="@+id/dbltap_desc"
-                style="@style/SetupHint"
-                android:text="@string/setup_300_ms_balanced_recommended" />
-            <LinearLayout style="@style/SetupRow">
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/dbltap_fast"
-                    style="@style/SetupSegment"
-                    android:text="@string/setup_200_ms" />
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/dbltap_normal"
-                    style="@style/SetupSegment"
-                    android:text="@string/setup_300_ms" />
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/dbltap_slow"
-                    style="@style/SetupSegment"
-                    android:text="@string/setup_450_ms" />
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/dbltap_very_slow"
-                    style="@style/SetupSegment"
-                    android:text="@string/setup_1000_ms" />
-            </LinearLayout>
+            <LinearLayout android:id="@+id/pick_double_tap" style="@style/PickRow" />
         </LinearLayout>
 
         <LinearLayout style="@style/TabCard">
@@ -104,27 +79,7 @@
                 android:id="@+id/holds_desc"
                 style="@style/SetupHint.Switch"
                 android:text="@string/setup_on_press_and_hold_can_fire_hold_gestures" />
-            <TextView
-                style="@style/SetupLabel"
-                android:text="@string/setup_hold_delay" />
-            <TextView
-                android:id="@+id/hold_desc"
-                style="@style/SetupHint"
-                android:text="@string/setup_600_ms_balanced_recommended" />
-            <LinearLayout style="@style/SetupRow">
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/hold_short"
-                    style="@style/SetupSegment"
-                    android:text="@string/setup_500_ms" />
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/hold_normal"
-                    style="@style/SetupSegment"
-                    android:text="@string/setup_600_ms" />
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/hold_long"
-                    style="@style/SetupSegment"
-                    android:text="@string/setup_800_ms" />
-            </LinearLayout>
+            <LinearLayout android:id="@+id/pick_hold" style="@style/PickRow" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

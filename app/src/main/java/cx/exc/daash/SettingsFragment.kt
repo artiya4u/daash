@@ -29,12 +29,22 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             }
             group(R.string.tab_dash) {
                 row(R.drawable.ic_crosshair, R.string.fit_title, getString(R.string.set_adjust_sub)) { ScreenFitActivity.start(act) }
-                row(R.drawable.ic_dash, R.string.setup_screen_display, getString(VideoPrefs.get(act).labelRes), open = open(SettingsPage.PICTURE))
+                val qualities = listOf(R.string.setup_smoother, R.string.setup_balanced, R.string.setup_sharper)   // as in VideoQuality
+                choice(R.drawable.ic_dash, R.string.setup_video_quality, qualities.map(::getString), VideoPrefs.get(act).ordinal) {
+                    VideoPrefs.set(act, VideoQuality.entries[it])
+                    SettingsPageActivity.nextConnect(act)
+                    draw()
+                }
                 choice(R.drawable.ic_battery_charging, R.string.setup_battery_power,
                     PowerMode.entries.map { getString(it.labelRes) }, VideoPrefs.power(act).ordinal) {
                     val mode = PowerMode.entries[it]
                     VideoPrefs.setPower(act, mode)
                     AaVideoBridge.pipeline?.setFrameCap(mode.fps)   // live, if connected
+                    draw()
+                }
+                choice(R.drawable.ic_moon, R.string.controls_map_theme, MapTheme.entries.map { getString(it.labelRes) }, NightPrefs.theme(act).ordinal) {
+                    NightPrefs.setTheme(act, MapTheme.entries[it])
+                    AaVideoBridge.nightSink?.invoke(NightPrefs.isNightNow(act))   // live, if connected
                     draw()
                 }
             }

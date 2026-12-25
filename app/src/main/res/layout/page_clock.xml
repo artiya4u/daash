@@ -12,27 +12,10 @@
         android:paddingBottom="24dp">
 
         <LinearLayout style="@style/TabCard">
-            <TextView
-                style="@style/SetupLabel"
-                android:layout_marginTop="0dp"
-                android:text="@string/setup_clock_resync" />
+            <LinearLayout android:id="@+id/pick_resync" style="@style/PickRow" />
             <TextView
                 style="@style/SetupHint"
                 android:text="@string/setup_clock_resync_desc" />
-            <LinearLayout style="@style/SetupRow">
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/clockresync_smart"
-                    style="@style/SetupSegment"
-                    android:text="@string/setup_clock_resync_smart" />
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/clockresync_once"
-                    style="@style/SetupSegment"
-                    android:text="@string/setup_clock_resync_once" />
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/clockresync_off"
-                    style="@style/SetupSegment"
-                    android:text="@string/res_off" />
-            </LinearLayout>
         </LinearLayout>
 
         <LinearLayout style="@style/TabCard">
