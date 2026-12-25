@@ -10,7 +10,7 @@
     <string name="sound_swell">Crescendo (scivolata morbida)</string>
     <string name="sound_retro">Retrò (8 bit)</string>
     <string name="sound_system">Il suono di notifica del telefono</string>
-    <string name="conn_detail_hus_wedged">Android Auto si è bloccato. Tocca il pulsante qui sotto, poi ⋮ → «%3$s» e ⋮ → «%2$s», e ricollega.</string>
+    <string name="conn_detail_hus_wedged">Android Auto si è bloccato</string>
     <string name="bike_picker_title">Che moto è?</string>
     <string name="bike_picker_other">Un\'altra moto (configurazione automatica)</string>
     <string name="bike_picker_menu">Modello di moto</string>

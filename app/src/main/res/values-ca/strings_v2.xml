@@ -4,8 +4,10 @@
     <string name="map_period_month">Mes</string>
     <string name="map_period_year">Any</string>
     <string name="map_period_all">Tot</string>
-    <string name="hus_title">El servidor d\'unitat principal d\'Android Auto no respon</string>
-    <string name="hus_body">El seu servidor s\'ha aturat, cosa que passa sovint després de reiniciar el mòbil. A Android Auto, toca ⋮ → «%3$s» i després ⋮ → «%2$s».</string>
+    <string name="hus_title">Inicia el servidor d\'Android Auto</string>
+    <string name="hus_body">Toca ⋮ → «%2$s», torna aquí i connecta.</string>
+    <string name="hus_title_restart">Reinicia el servidor d\'Android Auto</string>
+    <string name="hus_body_restart">Toca ⋮ → «%3$s» i després ⋮ → «%2$s». Torna aquí i connecta.</string>
     <string name="hus_open">Obre Android Auto</string>
     <string name="hus_how">Com?</string>
     <string name="hus_how_title">Iniciar el servidor d\'unitat principal</string>

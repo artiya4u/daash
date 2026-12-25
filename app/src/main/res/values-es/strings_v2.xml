@@ -4,8 +4,10 @@
     <string name="map_period_month">Mes</string>
     <string name="map_period_year">Año</string>
     <string name="map_period_all">Todo</string>
-    <string name="hus_title">El servidor de unidad principal de Android Auto no responde</string>
-    <string name="hus_body">Su servidor se ha parado, algo que pasa a menudo tras reiniciar el móvil. En Android Auto, toca ⋮ → «%3$s» y luego ⋮ → «%2$s».</string>
+    <string name="hus_title">Inicia el servidor de Android Auto</string>
+    <string name="hus_body">Toca ⋮ → «%2$s», vuelve aquí y conecta.</string>
+    <string name="hus_title_restart">Reinicia el servidor de Android Auto</string>
+    <string name="hus_body_restart">Toca ⋮ → «%3$s» y luego ⋮ → «%2$s». Vuelve aquí y conecta.</string>
     <string name="hus_open">Abrir Android Auto</string>
     <string name="hus_how">¿Cómo?</string>
     <string name="hus_how_title">Iniciar el servidor de unidad principal</string>

@@ -191,8 +191,8 @@
     <string name="conn_error">Non collegato</string>
     <string name="conn_detail_connect_failed">Collegamento non riuscito — vedi Log / Condividi i log</string>
     <string name="conn_detail_auto_connect_failed">Collegamento automatico non riuscito — vedi i log</string>
-    <string name="conn_detail_aa_not_started">Android Auto non si è avviato. Dalla versione 17.4 in poi, apri le impostazioni di Android Auto, tocca «%1$s» 10 volte, poi ⋮ → «%2$s», e ricollega.</string>
-    <string name="conn_detail_aa_dropped">Android Auto si è agganciato e poi è caduto. Il Wi-Fi della moto è attivo — tocca di nuovo Collega e lascia aperto il banner di collegamento di Android Auto. SoftAP/Specchio confermano comunque il collegamento alla moto.</string>
+    <string name="conn_detail_aa_not_started">Android Auto non si è avviato</string>
+    <string name="conn_detail_aa_dropped">Android Auto si è fermato</string>
     <string name="main_aa_need_nearby_title">Servono i Dispositivi nelle vicinanze</string>
     <string name="main_aa_need_nearby_message">Collega con Android Auto ha bisogno di Dispositivi nelle vicinanze (Bluetooth) perché il telefono possa avviare la proiezione wireless. Concedi il permesso, attiva il Bluetooth, poi tocca di nuovo Collega.\n\nLa duplicazione dello schermo non ne ha bisogno.</string>
     <string name="main_aa_need_bt_on_message">Attiva il Bluetooth, poi tocca di nuovo Collega. Con le versioni recenti di Android Auto, Collega usa il Bluetooth per avviare la proiezione wireless.\n\nLa duplicazione dello schermo non ne ha bisogno.</string>

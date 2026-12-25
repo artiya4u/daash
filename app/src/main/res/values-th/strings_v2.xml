@@ -4,8 +4,10 @@
     <string name="map_period_month">เดือน</string>
     <string name="map_period_year">ปี</string>
     <string name="map_period_all">ทั้งหมด</string>
-    <string name="hus_title">Android Auto ไม่ตอบสนอง</string>
-    <string name="hus_body">เซิร์ฟเวอร์ของ Android Auto หยุดทำงาน มักเป็นหลังรีสตาร์ทมือถือ ใน Android Auto ให้แตะ ⋮ → “%3$s” แล้วแตะ ⋮ → “%2$s”</string>
+    <string name="hus_title">เริ่มเซิร์ฟเวอร์ของ Android Auto</string>
+    <string name="hus_body">แตะ ⋮ → “%2$s” แล้วกลับมาเชื่อมต่อ</string>
+    <string name="hus_title_restart">รีสตาร์ทเซิร์ฟเวอร์ของ Android Auto</string>
+    <string name="hus_body_restart">แตะ ⋮ → “%3$s” แล้วแตะ ⋮ → “%2$s” จากนั้นกลับมาเชื่อมต่อ</string>
     <string name="hus_open">เปิด Android Auto</string>
     <string name="hus_how">ดูวิธีทำ</string>
     <string name="hus_how_title">เริ่มเซิร์ฟเวอร์ของ Android Auto</string>

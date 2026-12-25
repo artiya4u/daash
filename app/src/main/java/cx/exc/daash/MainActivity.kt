@@ -256,11 +256,11 @@ class MainActivity : AppCompatActivity() {
                 // Still no AA after retries — stop thrashing (bike SoftAP may already be up).
                 log("[AA] Android Auto never attached — stopping silent retry")
                 val detail = if (AaVideoBridge.husWedged) {
-                    AaMenu.text(this, R.string.conn_detail_hus_wedged)
+                    getString(R.string.conn_detail_hus_wedged)
                 } else if (AaVideoBridge.aaSessionSeen) {
                     getString(R.string.conn_detail_aa_dropped)
                 } else {
-                    AaMenu.text(this, R.string.conn_detail_aa_not_started)
+                    getString(R.string.conn_detail_aa_not_started)
                 }
                 ConnectionState.set(Phase.ERROR, detail)
             }, 18_000)
@@ -974,13 +974,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** AA 17.4 HUS banner — the head unit server isn't running. */
-    private fun isHusConnectNoise(detail: String): Boolean {
-        if (detail == AaMenu.text(this, R.string.conn_detail_aa_not_started)) return true
-        val d = detail.lowercase()
-        return d.contains("head unit server") || d.contains("start head unit")
-    }
-
     // ---- Visual test: "today" tiles (km, max speed, dash clock) ----
 
     /** Android Auto head unit server check: on resume (e.g. back from AA settings), then every 15 s. */
@@ -992,20 +985,34 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun checkHeadUnitServer() {
-        val banner = findViewById<View?>(R.id.hus_banner) ?: return
-        findViewById<TextView>(R.id.hus_text).text = AaMenu.text(this, R.string.hus_body)
-        if (!HeadUnitServer.androidAutoInstalled(this)) return
         Thread({
-            val running = HeadUnitServer.probe(this)
-            runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                // Only warn on a definite "no"; while connected we can't look (and it's clearly running).
-                val aaError = ConnectionState.phase == Phase.ERROR && isHusConnectNoise(ConnectionState.detail)
-                banner.visibility = if (running == false || aaError) View.VISIBLE else View.GONE
-            }
+            HeadUnitServer.probe(this)
+            runOnUiThread { if (!isFinishing && !isDestroyed) renderHusBanner(ConnectionState.phase) }
         }, "hus-probe").start()
+    }
+
+    /**
+     * How to get Android Auto going again; the status line above only says what happened. Stays as long as
+     * the error does. A server that is off only offers Start in its menu, one that hangs has to be stopped first.
+     */
+    private fun renderHusBanner(phase: Phase) {
+        val banner = findViewById<View?>(R.id.hus_banner) ?: return
+        val detail = ConnectionState.detail
+        val error = phase == Phase.ERROR
+        val restart = error && (detail == getString(R.string.conn_detail_hus_wedged) || detail == getString(R.string.conn_detail_aa_dropped))
+        val notStarted = error && detail == getString(R.string.conn_detail_aa_not_started)
+        // Without an error, only on a definite "no": while connected we can't look (and it's clearly running).
+        val off = HeadUnitServer.lastKnown == false && !sessionAlive(phase) && HeadUnitServer.androidAutoInstalled(this)
+        banner.visibility = if (restart || notStarted || off) View.VISIBLE else View.GONE
+        if (banner.visibility != View.VISIBLE) return
+        findViewById<TextView>(R.id.hus_title).setText(if (restart) R.string.hus_title_restart else R.string.hus_title)
+        findViewById<TextView>(R.id.hus_text).text = AaMenu.text(this, if (restart) R.string.hus_body_restart else R.string.hus_body)
         findViewById<View>(R.id.hus_open).setOnClickListener { HeadUnitServer.openSettings(this) }
-        findViewById<View>(R.id.hus_how).setOnClickListener { HeadUnitServer.showHowTo(this) }
+        // Those steps are for starting it; with a hung server the menu says Stop instead.
+        findViewById<View>(R.id.hus_how).run {
+            visibility = if (restart) View.GONE else View.VISIBLE
+            setOnClickListener { HeadUnitServer.showHowTo(this@MainActivity) }
+        }
     }
 
     // ---- v2.2 home (proposal A) ----
@@ -1124,21 +1131,8 @@ class MainActivity : AppCompatActivity() {
         connectBtn.isEnabled = true
         applyCancelLockLook()
         renderDashTab()
-        // v2.2: "Android Auto didn't attach / attached then dropped" is almost always its head unit
-        // server (stopped, or hung after the last session). Put the shortcut right under the error
-        // instead of waiting for the 15 s probe, which can't see the hung case at all.
-        val aaFailed = phase == Phase.ERROR && (
-            ConnectionState.detail == AaMenu.text(this, R.string.conn_detail_aa_not_started) ||
-                ConnectionState.detail == getString(R.string.conn_detail_aa_dropped) ||
-                ConnectionState.detail == AaMenu.text(this, R.string.conn_detail_hus_wedged) ||
-                isHusConnectNoise(ConnectionState.detail))
-        findViewById<View?>(R.id.hus_banner)?.let { banner ->
-            if (aaFailed) {
-                banner.visibility = View.VISIBLE
-                findViewById<View>(R.id.hus_open).setOnClickListener { HeadUnitServer.openSettings(this) }
-                findViewById<View>(R.id.hus_how).setOnClickListener { HeadUnitServer.showHowTo(this) }
-            } else if (sessionAlive(phase)) banner.visibility = View.GONE
-        }
+        // Right under the error, instead of waiting for the 15 s probe, which can't see a hung server at all.
+        renderHusBanner(phase)
     }
 
     private val cancelLockRestore = Runnable { applyCancelLockLook() }
