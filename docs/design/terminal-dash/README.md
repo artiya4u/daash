@@ -14,7 +14,7 @@ The canvas is 800×416, but the readings end at y = 334 (`content` in the pack),
 |---|---|---|
 | Header | the command line `bike@road:~$ ridetop`, and the clock | `clock` |
 | Left | big figure and SPD meter | `speed` |
-| Right meters | VOLT, AVG, MAX, ALT, OUT | `volt`, `avg_kmh`, `max_kmh`, `altitude`, `outside` |
+| Right meters | VOLT, AVG, MAX, ALT | `volt`, `avg_kmh`, `max_kmh`, `altitude` |
 | RIDE | TRIP, MOVING, STOPPED, TURN IN | `trip_km`, `ride_min`, `stopped_min`, `next_turn_m` |
 | BIKE | BATTERY (LOW, OK or CHARGING), LOWEST, HIGHEST | `volt`, `volt_low`, `volt_high` |
 | PHONE | BATTERY, TEMP, GPS (accuracy) | `phone_battery`, `phone_temp`, `gps_m` |
@@ -27,4 +27,4 @@ The canvas is 800×416, but the readings end at y = 334 (`content` in the pack),
 
 ## Meter ranges
 
-SPD, AVG and MAX follow the full scale set for the bike. VOLT runs from 11 to 15.2 V: red under 11.8, yellow to 12.4, green to 14.9. BATTERY says LOW under 12 V and CHARGING from 13.2 V, when the engine is running. OUT runs from -10 to 45 °C.
+SPD, AVG and MAX follow the full scale set for the bike. VOLT runs from 11 to 15.2 V: red under 11.8, yellow to 12.4, green to 14.9. BATTERY says LOW under 12 V and CHARGING from 13.2 V, when the engine is running.

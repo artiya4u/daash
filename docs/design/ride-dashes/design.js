@@ -55,10 +55,8 @@ globalThis.RideDashes = (() => {
       { type: 'bar', bind: 'speed', x: 0, y: 0, w: 18, h: CONTENT, dir: 'up', color: p.speed, min: 0, max: 240, scale: 'speed' },
       text({ bind: 'speed', x: 316, y: 306, size: 400, align: 'center', color: p.ink, maxWidth: 570 }),
       text({ bind: 'clock', x: R, y: 66, size: 74, align: 'right', color: p.ink, missing: '--:--' }),
-      label('TRIP', 618, 120, p.label),
-      text({ bind: 'trip_km', decimals: 1, unit: 'km', unitSize: 30, x: 618, y: 176, size: 62, color: p.ink, maxWidth: 168 }),
-      label('OUTSIDE', 618, 222, p.label),
-      text({ bind: 'outside', unit: '°C', unitSize: 30, x: 618, y: 278, size: 62, color: p.ink, maxWidth: 168 }),
+      label('TRIP', 618, 124, p.label),
+      text({ bind: 'trip_km', decimals: 1, unit: 'km', unitSize: 32, x: 618, y: 190, size: 74, color: p.ink, maxWidth: 168 }),
       await turnLamps(files, s, 'turn_near', near, (g, t) => { fill(g, p.bg, near.x, near.y, near.w, near.h); fill(g, p.near, near.x, near.y + 4, near.w - 14, near.h - 4); sign(g, t, near.x + 28, near.y + 10, 112, p.nearInk); }),
       text({ bind: 'turn_near_m', unit: 'm', unitSize: 32, x: 702, y: 272, size: 60, align: 'center', color: p.nearInk, missing: '', maxWidth: 156 }),
     ];
@@ -94,7 +92,7 @@ globalThis.RideDashes = (() => {
       { type: 'bar', bind: 'ride_min', x: 16, y: 296, w: 300, h: 16, color: p.near, min: 0, max: 120 },
       ...cell(0, 0, 'CLOCK', { bind: 'clock' }), ...cell(1, 0, 'TODAY', { bind: 'day_km', unit: 'km' }),
       ...cell(0, 1, 'DAYLIGHT LEFT', { bind: 'daylight', color: p.near }), ...cell(1, 1, 'SUNSET', { bind: 'sunset' }),
-      ...cell(0, 2, 'ALTITUDE', { bind: 'altitude', unit: 'm' }), ...cell(1, 2, 'OUTSIDE', { bind: 'outside', unit: '°C' }),
+      ...cell(0, 2, 'ALTITUDE', { bind: 'altitude', unit: 'm' }), ...cell(1, 2, 'AVERAGE', { bind: 'avg_kmh', unit: 'km/h' }),
     ];
   }
 
@@ -120,7 +118,7 @@ globalThis.RideDashes = (() => {
     return { zip: b64(zip), errors: r.errors, warnings: r.warnings, format: m.format, night: night.length, day: day.length };
   }
 
-  const ROAD = { speed: 87, clock: 754, trip_km: 23.4, day_km: 186, ride_min: 72, outside: 28, altitude: 640, sunset: 1082, daylight: 328 };
+  const ROAD = { speed: 87, clock: 754, trip_km: 23.4, day_km: 186, ride_min: 72, avg_kmh: 54, altitude: 640, sunset: 1082, daylight: 328 };
   const none = (...k) => Object.fromEntries(k.map((x) => [x, null]));
   const TURN_KEYS = ['turn', 'turn_near', 'turn_near_m', 'turn_m', 'turn_km', 'turn_exit', 'next_turn_m'];
   const turn = (kind, m, exit = null) => ({ turn: kind, next_turn_m: m, turn_exit: exit, turn_m: m < 1000 ? m : null, turn_km: m >= 1000 ? m / 1000 : null, turn_near: m <= 1000 ? kind : null, turn_near_m: m < 1000 ? m : null });
@@ -129,7 +127,7 @@ globalThis.RideDashes = (() => {
     far: { ...ROAD, ...turn(2, 12400), speed: 118 }, roundabout: { ...ROAD, ...turn(6, 250, 3), speed: 42 }, slight: { ...ROAD, ...turn(4, 60) },
     uturn: { ...ROAD, ...turn(8, 950), speed: 9 }, arrive: { ...ROAD, ...turn(7, 120) },
     nothing: none(...Object.keys(ROAD), ...TURN_KEYS),
-    max: { ...turn(5, 188800), speed: 288, clock: 1439, trip_km: 1234.5, day_km: 1288, ride_min: 599, outside: -18, altitude: 4810, sunset: 1310, daylight: 1000 },
+    max: { ...turn(5, 188800), speed: 288, clock: 1439, trip_km: 1234.5, day_km: 1288, ride_min: 599, avg_kmh: 188, altitude: 4810, sunset: 1310, daylight: 1000 },
   };
   function shot(v, name, k) {
     const c = document.createElement('canvas'); c.width = DP.W * k; c.height = CONTENT * k;

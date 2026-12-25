@@ -120,7 +120,6 @@ internal object DashPackRenderer {
         "phone_battery" -> d.phoneBatteryPct?.toDouble()
         "altitude" -> d.altitudeM
         "heading" -> d.headingDeg
-        "outside" -> d.outsideC
         "next_turn_m" -> d.nextTurnM?.toDouble()
         "ride_min" -> d.rideMin?.toDouble()
         "stopped_min" -> d.stoppedMin?.toDouble()

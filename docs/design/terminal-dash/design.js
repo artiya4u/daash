@@ -17,7 +17,7 @@ globalThis.TerminalDash = (() => {
   // ── grid ────────────────────────────────────────────────────────────────────────────────────────
   const PITCH = 7, PIPE = 4.4;                                  // one "|" of a meter
   const MX = { x: 352, r: 792, open: 402, bar: 412, n: 38, val: 780 };
-  const ROWS = [{ y: 32, h: 40 }, ...[0, 1, 2, 3].map((i) => ({ y: 74 + i * 28.5, h: 28.5 }))];   // right-hand meters
+  const ROWS = [{ y: 32, h: 40 }, ...[0, 1, 2].map((i) => ({ y: 74 + i * 38, h: 38 }))];   // right-hand meters
   const COL = [{ x: 8, r: 262 }, { x: 274, r: 528 }, { x: 540, r: 792 }];                         // tables
   const HEAD = { y: 190, h: 19 }, ROW = { y: 210, h: 23 };
   const base = (i) => ROW.y + i * ROW.h + 18.5;                                                     // baseline of a table row
@@ -31,7 +31,6 @@ globalThis.TerminalDash = (() => {
     { k: 'AVG', bind: 'avg_kmh', scale: 'speed', min: 0, max: 240, unit: 'km/h', zones: [[1, p.green]] },
     { k: 'MAX', bind: 'max_kmh', scale: 'speed', min: 0, max: 240, unit: 'km/h', zones: [[1, p.yellow]] },
     { k: 'ALT', bind: 'altitude', min: 0, max: 3000, unit: 'm', zones: [[1, p.blue]] },
-    { k: 'OUT', bind: 'outside', min: -10, max: 45, unit: '°C', zones: [[0.37, p.blue], [0.73, p.green], [0.87, p.yellow], [1, p.red]] },   // 10, 30, 38 °C
   ];
   const RIDE = [['TRIP', { bind: 'trip_km', decimals: 1, unit: 'km' }], ['MOVING', { bind: 'ride_min' }], ['STOPPED', { bind: 'stopped_min' }], ['TURN IN', { bind: 'next_turn_m', unit: 'm' }]];
   const PHONE = [['BATTERY', { bind: 'phone_battery', unit: '%' }], ['TEMP', { bind: 'phone_temp', unit: '°C' }], ['GPS', { bind: 'gps_m', unit: 'm' }]];
@@ -53,10 +52,10 @@ globalThis.TerminalDash = (() => {
   const layersIn = (g, layers) => PR.draw(g, layers, {}, () => null);
   function pipes(g, x, y, h, n, colour) { for (let i = 0; i < n; i++) fill(g, colour(i, n), x + i * PITCH + (PITCH - PIPE) / 2, y, PIPE, h); }
   const zoned = (zones) => (i, n) => zones.find(([to]) => (i + 0.5) / n <= to)[1];
-  const meterBar = (r) => ({ y: r.y + 5, h: r.h - 10 });
+  const meterBar = (r) => ({ y: r.y + 6, h: r.h - 12 });
   /** Label, brackets and unlit pipes of the right-hand meters. */
   function meterLabels(p, list) {
-    return list.map((m, i) => { const r = ROWS[i], size = i ? 21 : 25; return word(m.k, MX.x, r.y + r.h / 2 + size * 0.35, size, p.label, { maxWidth: 46 }); });
+    return list.map((m, i) => { const r = ROWS[i], size = i ? 23 : 25; return word(m.k, MX.x, r.y + r.h / 2 + size * 0.35, size, p.label, { maxWidth: 46 }); });
   }
   function meterFrame(g, p) {
     for (const r of ROWS) {
@@ -85,7 +84,7 @@ globalThis.TerminalDash = (() => {
     const list = METERS(p);
     const add = async (file, ...a) => { files.set(file, await png(...a)); return file; };
     const row = (list, c, col = p.label) => list.map(([k], i) => word(k, COL[c].x + 6, base(i), 19, col));
-    const meterSpot = (i) => ({ x: MX.val, y: ROWS[i].y + ROWS[i].h / 2 + (i ? 24 : 35) * 0.35, size: i ? 24 : 35 });
+    const meterSpot = (i) => ({ x: MX.val, y: ROWS[i].y + ROWS[i].h / 2 + (i ? 28 : 35) * 0.35, size: i ? 28 : 35 });
 
     // Everything that never changes: frames, header and footer cells, unlit pipes.
     await add(`bg_${s}.png`, 0, 0, DP.W, DP.H, (g) => {
@@ -158,7 +157,7 @@ globalThis.TerminalDash = (() => {
   }
 
   const FULL = { speed: 87, clock: 754, volt: 14.1, volt_low: 12.6, volt_high: 14.3, trip_km: 23.4, avg_kmh: 54, max_kmh: 131, ride_min: 83, stopped_min: 12, next_turn_m: 350,
-    altitude: 640, heading: 274, outside: 18, phone_battery: 76, phone_temp: 36, gps_m: 4, day_km: 186, sunset: 1082 };
+    altitude: 640, heading: 274, phone_battery: 76, phone_temp: 36, gps_m: 4, day_km: 186, sunset: 1082 };
   const none = (...k) => Object.fromEntries(k.map((x) => [x, null]));
   const CASES = {
     preview: FULL,
@@ -169,8 +168,8 @@ globalThis.TerminalDash = (() => {
     nothing: none(...Object.keys(FULL)),
     zero: Object.fromEntries(Object.keys(FULL).map((k) => [k, 0])),
     max: { speed: 288, clock: 1439, volt: 16, volt_low: 15.9, volt_high: 16.4, trip_km: 12345.6, avg_kmh: 188, max_kmh: 299, ride_min: 1439, stopped_min: 1439, next_turn_m: 125000,
-      altitude: 4810, heading: 359, outside: 45, phone_battery: 100, phone_temp: 58, gps_m: 1500, day_km: 1288, sunset: 1439 },
-    cold: { ...FULL, speed: 4, outside: -18, altitude: -400, heading: -90, volt: 9.1, volt_low: 9.1, volt_high: 9.8, phone_temp: 3 },
+      altitude: 4810, heading: 359, phone_battery: 100, phone_temp: 58, gps_m: 1500, day_km: 1288, sunset: 1439 },
+    cold: { ...FULL, speed: 4, altitude: -400, heading: -90, volt: 9.1, volt_low: 9.1, volt_high: 9.8, phone_temp: 3 },
   };
   function shot(v, name, k) {
     const c = document.createElement('canvas'); c.width = DP.W * k; c.height = DP.H * k;

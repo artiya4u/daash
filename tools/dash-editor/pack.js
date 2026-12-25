@@ -11,7 +11,7 @@ const DP = {
   ID: /^[a-z0-9][a-z0-9-]{0,39}$/,
   IMAGE_NAME: /^[a-z0-9_-]{1,48}(\/[a-z0-9_-]{1,48})?\.(png|webp|jpg|jpeg)$/,
   BINDS: ['speed', 'rpm', 'coolant', 'throttle', 'volt', 'load', 'intake', 'baro', 'absolute_load', 'relative_throttle',
-    'clock', 'trip_km', 'avg_kmh', 'max_kmh', 'phone_battery', 'altitude', 'heading', 'outside', 'next_turn_m',
+    'clock', 'trip_km', 'avg_kmh', 'max_kmh', 'phone_battery', 'altitude', 'heading', 'next_turn_m',
     'ride_min', 'stopped_min', 'volt_low', 'volt_high', 'phone_temp', 'gps_m', 'sunset', 'turn', 'turn_near', 'turn_near_m', 'turn_m', 'turn_km', 'turn_exit', 'day_km', 'daylight',
     'group_count', 'group_last_km', 'group_first_km', 'group_stop_km'],
   /** What the phone works out about the ride: what makes a design format 3 (DAASH only). */

@@ -37,7 +37,7 @@ object Dashboard {
         val speedKmh: Double? = null, val altitudeM: Double? = null, val headingDeg: Double? = null,
         val tripKm: Double? = null, val avgKmh: Double? = null, val maxKmh: Double? = null,
         val clockMs: Long? = null, val phoneBatteryPct: Int? = null, val nextTurnM: Int? = null, val nextTurn: Int? = null, val turnExit: Int? = null,
-        val dayKm: Double? = null, val daylightMin: Int? = null, val outsideC: Double? = null,
+        val dayKm: Double? = null, val daylightMin: Int? = null,
         val rpm: Double? = null, val coolant: Double? = null, val throttle: Double? = null, val volt: Double? = null,
         val load: Double? = null, val intake: Double? = null, val baro: Double? = null,
         val absoluteLoad: Double? = null, val relativeThrottle: Double? = null,
@@ -84,7 +84,7 @@ object Dashboard {
     /** Invented readings, to show what a design looks like. */
     internal fun example() = Data(
         speedKmh = 87.0, altitudeM = 310.0, headingDeg = 274.0, tripKm = 23.4, avgKmh = 54.0, maxKmh = 131.0,
-        clockMs = System.currentTimeMillis(), phoneBatteryPct = 76, outsideC = 28.0, volt = 14.1, voltLow = 12.6, voltHigh = 14.3,
+        clockMs = System.currentTimeMillis(), phoneBatteryPct = 76, volt = 14.1, voltLow = 12.6, voltHigh = 14.3,
         rideMin = 72, stoppedMin = 12, phoneTempC = 36.0, gpsM = 4, sunsetMin = 18 * 60 + 2, daylightMin = 328, dayKm = 186.0,
         nextTurnM = 350, nextTurn = NextTurn.Kind.LEFT.ordinal,
     )
@@ -189,7 +189,7 @@ object Dashboard {
         fun r(v: Double?, step: Double = 1.0) = v?.let { Math.round(it / step) }
         return listOf(
             day, r(d.speedKmh), r(d.altitudeM), r(d.headingDeg), r(d.tripKm, 0.1), r(d.avgKmh), r(d.maxKmh),
-            d.clockMs?.div(60_000), d.phoneBatteryPct, d.nextTurnM?.div(10), r(d.outsideC), r(d.volt, 0.1),
+            d.clockMs?.div(60_000), d.phoneBatteryPct, d.nextTurnM?.div(10), r(d.volt, 0.1),
             d.rideMin, d.stoppedMin, r(d.voltLow, 0.1), r(d.voltHigh, 0.1), r(d.phoneTempC), d.gpsM, d.sunsetMin,
             d.nextTurn, d.turnExit, r(d.dayKm), d.daylightMin,
         ).joinToString("|")
@@ -198,7 +198,6 @@ object Dashboard {
     // ── readings
 
     private fun collect(ctx: Context): Data {
-        Weather.keepFresh(ctx)
         val fix = lastFix?.takeIf { SystemClock.elapsedRealtimeNanos() - it.elapsedRealtimeNanos < FIX_FRESH_MS * 1_000_000 }
         val trip = TripLogger.current?.snapshot()?.takeIf { it.recording }
         val volt = PkeBattery.freshVolts()
@@ -216,7 +215,6 @@ object Dashboard {
             nextTurn = NextTurn.kind()?.ordinal,
             turnExit = NextTurn.exit(),
             dayKm = dayKm(ctx, trip?.let { it.distanceMeters / 1000.0 }),
-            outsideC = Weather.outsideC(),
             volt = volt,
             voltLow = volt?.let { PkeBattery.lowest() },
             voltHigh = volt?.let { PkeBattery.highest() },
