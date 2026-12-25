@@ -1926,6 +1926,7 @@ class MainActivity : AppCompatActivity() {
         internal const val KEY_MIC_ASKED = "mic_asked"
         internal const val KEY_MIC_DECLINED = "mic_declined_at"
         private const val REQ_MIC_FOR_AA = 7342
+        @Volatile private var autoConnectStarted = false
         /** So the "idle/not-in-range" reason is logged once, not on every onResume retry. */
         @Volatile private var autoConnectSkipLogged = false
     }
