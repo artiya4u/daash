@@ -111,6 +111,16 @@
                 </LinearLayout>
             </LinearLayout>
 
+            <!-- Connect becomes Disconnect while linking or projecting. Under the status, and always in view like it. -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_connect"
+                style="@style/Widget.OpenCfMoto.Button.Connect"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="8dp"
+                android:text="@string/main_connect" />
+
             <androidx.core.widget.NestedScrollView
                 android:id="@+id/main_scroll"
                 android:layout_width="match_parent"
@@ -275,16 +285,6 @@
                     </LinearLayout>
                 </LinearLayout>
             </androidx.core.widget.NestedScrollView>
-
-            <!-- Connect becomes Disconnect while linking or projecting. Pinned like a thumb button. -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_connect"
-                style="@style/Widget.OpenCfMoto.Button.Connect"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp"
-                android:layout_marginVertical="8dp"
-                android:text="@string/main_connect" />
         </LinearLayout>
 
         <FrameLayout
