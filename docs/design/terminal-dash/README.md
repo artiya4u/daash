@@ -18,12 +18,12 @@ The canvas is 800×416, but the readings end at y = 334 (`content` in the pack),
 | RIDE | TRIP, MOVING, STOPPED, TURN IN | `trip_km`, `ride_min`, `stopped_min`, `next_turn_m` |
 | BIKE | BATTERY (LOW, OK or CHARGING), LOWEST, HIGHEST | `volt`, `volt_low`, `volt_high` |
 | PHONE | BATTERY, TEMP, GPS (accuracy) | `phone_battery`, `phone_temp`, `gps_m` |
-| Bottom bar | HDG with compass point, RAIN IN, SUNSET | `heading`, `rain_min`, `sunset` |
+| Bottom bar | HDG with compass point, SUNSET, TODAY | `heading`, `sunset`, `day_km` |
 
 ## When something is missing
 
 - No voltage (no keyless code, or the box is out of reach): BIKE says "no keyless reading".
-- Any other reading: `--` in its place, with an empty meter. RAIN IN is also `--` when no rain is expected in the next 3 hours.
+- Any other reading: `--` in its place, with an empty meter.
 
 ## Meter ranges
 

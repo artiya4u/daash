@@ -22,7 +22,7 @@ globalThis.TerminalDash = (() => {
   const HEAD = { y: 190, h: 19 }, ROW = { y: 210, h: 23 };
   const base = (i) => ROW.y + i * ROW.h + 18.5;                                                     // baseline of a table row
   const FOOT = { y: 304, h: 21, base: 322 };
-  const KEYS = [{ k: 'HDG', x: 8, c: 46, w: 134 }, { k: 'RAIN IN', x: 202, c: 281, w: 116 }, { k: 'SUNSET', x: 418, c: 487, w: 111 }];
+  const KEYS = [{ k: 'HDG', x: 8, c: 46, w: 134 }, { k: 'SUNSET', x: 202, c: 271, w: 111 }, { k: 'TODAY', x: 404, c: 462, w: 124 }];
   const SPD = { x: 64, n: 31, y: 167, h: 15, open: 54, r: 336 };                                  // meter under the speed
   const BIKE_BOX = { x: 274, y: 210, w: 254, h: 69 };
 
@@ -132,7 +132,7 @@ globalThis.TerminalDash = (() => {
     }
 
     // Function-key bar: black key name, value in its cell.
-    const foot = [{ bind: 'heading', unit: '°' }, { bind: 'rain_min', unit: 'min' }, { bind: 'sunset' }];
+    const foot = [{ bind: 'heading', unit: '°' }, { bind: 'sunset' }, { bind: 'day_km', unit: 'km' }];
     KEYS.forEach((f, i) => L.push(word(f.k, f.x, FOOT.base, 19, p.label), value(foot[i], f.c + (i ? f.w - 8 : 82), FOOT.base, 21, p.keyInk, i ? 100 : 74)));
     const h = KEYS[0];
     for (const [i, k] of POINTS.entries()) await add(`${k.toLowerCase()}_${s}.png`, h.c + 88, FOOT.y, 40, FOOT.h, (g) => { fill(g, p.key, h.c + 88, FOOT.y, 40, FOOT.h); layersIn(g, [word(k, h.c + 124, FOOT.base, 21, p.keyInk, { align: 'right' })]); });
@@ -158,18 +158,18 @@ globalThis.TerminalDash = (() => {
   }
 
   const FULL = { speed: 87, clock: 754, volt: 14.1, volt_low: 12.6, volt_high: 14.3, trip_km: 23.4, avg_kmh: 54, max_kmh: 131, ride_min: 83, stopped_min: 12, next_turn_m: 350,
-    altitude: 640, heading: 274, outside: 18, phone_battery: 76, phone_temp: 36, gps_m: 4, rain_min: 45, sunset: 1082 };
+    altitude: 640, heading: 274, outside: 18, phone_battery: 76, phone_temp: 36, gps_m: 4, day_km: 186, sunset: 1082 };
   const none = (...k) => Object.fromEntries(k.map((x) => [x, null]));
   const CASES = {
     preview: FULL,
-    usual: { ...FULL, ...none('next_turn_m', 'rain_min'), volt: 12.9, volt_low: 12.9, volt_high: 13.0 },
+    usual: { ...FULL, ...none('next_turn_m'), volt: 12.9, volt_low: 12.9, volt_high: 13.0 },
     no_keyless: { ...FULL, ...none('volt', 'volt_low', 'volt_high', 'next_turn_m') },
     low: { ...FULL, volt: 11.4, volt_low: 11.4, volt_high: 12.1, phone_battery: 9 },
     start: { ...none(...Object.keys(FULL)), speed: 0, clock: 480, phone_battery: 88, phone_temp: 31 },
     nothing: none(...Object.keys(FULL)),
     zero: Object.fromEntries(Object.keys(FULL).map((k) => [k, 0])),
     max: { speed: 288, clock: 1439, volt: 16, volt_low: 15.9, volt_high: 16.4, trip_km: 12345.6, avg_kmh: 188, max_kmh: 299, ride_min: 1439, stopped_min: 1439, next_turn_m: 125000,
-      altitude: 4810, heading: 359, outside: 45, phone_battery: 100, phone_temp: 58, gps_m: 1500, rain_min: 180, sunset: 1439 },
+      altitude: 4810, heading: 359, outside: 45, phone_battery: 100, phone_temp: 58, gps_m: 1500, day_km: 1288, sunset: 1439 },
     cold: { ...FULL, speed: 4, outside: -18, altitude: -400, heading: -90, volt: 9.1, volt_low: 9.1, volt_high: 9.8, phone_temp: 3 },
   };
   function shot(v, name, k) {

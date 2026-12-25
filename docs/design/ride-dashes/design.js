@@ -7,9 +7,9 @@ globalThis.RideDashes = (() => {
   const FONT = 'barlow-bold', CONTENT = 334;     // a condensed road-sign face: the tallest figures for their width
   const THEMES = {
     night: { bg: '#07090c', ink: '#ffffff', label: '#a3adba', line: '#29313b', dim: '#161b21',
-      speed: '#4da3ff', sign: '#0f56b3', signInk: '#ffffff', near: '#ffc93c', nearInk: '#1a1300', good: '#4fd67c', rain: '#6fb6ff' },
+      speed: '#4da3ff', sign: '#0f56b3', signInk: '#ffffff', near: '#ffc93c', nearInk: '#1a1300', good: '#4fd67c' },
     day: { bg: '#fbfbf9', ink: '#05070a', label: '#46505c', line: '#c3cad2', dim: '#e6eaee',
-      speed: '#0b61c9', sign: '#0b4fa8', signInk: '#ffffff', near: '#b35c00', nearInk: '#ffffff', good: '#0a7a37', rain: '#0b61c9' },
+      speed: '#0b61c9', sign: '#0b4fa8', signInk: '#ffffff', near: '#b35c00', nearInk: '#ffffff', good: '#0a7a37' },
   };
 
   // ── drawing ─────────────────────────────────────────────────────────────────────────────────────
@@ -83,7 +83,7 @@ globalThis.RideDashes = (() => {
   }
 
   // ── Tour: "How is the day going?" ───────────────────────────────────────────────────────────────
-  // For a day out: when to stop, and whether light and weather will last. The break bar fills in two hours.
+  // For a day out: when to stop, and whether the light will last. The break bar fills in two hours.
   async function tour(p, s, files, back) {
     const C = [372, 588], Y = [0, 100, 199], V = 58;
     back((g) => { fill(g, p.line, 340, 14, 2, CONTENT - 28); for (const y of [Y[1], Y[2]]) fill(g, p.line, 372, y - 1, 412, 2); fill(g, p.dim, 16, 296, 300, 16); });
@@ -94,7 +94,7 @@ globalThis.RideDashes = (() => {
       { type: 'bar', bind: 'ride_min', x: 16, y: 296, w: 300, h: 16, color: p.near, min: 0, max: 120 },
       ...cell(0, 0, 'CLOCK', { bind: 'clock' }), ...cell(1, 0, 'TODAY', { bind: 'day_km', unit: 'km' }),
       ...cell(0, 1, 'DAYLIGHT LEFT', { bind: 'daylight', color: p.near }), ...cell(1, 1, 'SUNSET', { bind: 'sunset' }),
-      ...cell(0, 2, 'RAIN IN', { bind: 'rain_min', unit: 'min', color: p.rain }), ...cell(1, 2, 'OUTSIDE', { bind: 'outside', unit: '°C' }),
+      ...cell(0, 2, 'ALTITUDE', { bind: 'altitude', unit: 'm' }), ...cell(1, 2, 'OUTSIDE', { bind: 'outside', unit: '°C' }),
     ];
   }
 
@@ -120,7 +120,7 @@ globalThis.RideDashes = (() => {
     return { zip: b64(zip), errors: r.errors, warnings: r.warnings, format: m.format, night: night.length, day: day.length };
   }
 
-  const ROAD = { speed: 87, clock: 754, trip_km: 23.4, day_km: 186, ride_min: 72, outside: 28, rain_min: 45, sunset: 1082, daylight: 328 };
+  const ROAD = { speed: 87, clock: 754, trip_km: 23.4, day_km: 186, ride_min: 72, outside: 28, altitude: 640, sunset: 1082, daylight: 328 };
   const none = (...k) => Object.fromEntries(k.map((x) => [x, null]));
   const TURN_KEYS = ['turn', 'turn_near', 'turn_near_m', 'turn_m', 'turn_km', 'turn_exit', 'next_turn_m'];
   const turn = (kind, m, exit = null) => ({ turn: kind, next_turn_m: m, turn_exit: exit, turn_m: m < 1000 ? m : null, turn_km: m >= 1000 ? m / 1000 : null, turn_near: m <= 1000 ? kind : null, turn_near_m: m < 1000 ? m : null });
@@ -129,7 +129,7 @@ globalThis.RideDashes = (() => {
     far: { ...ROAD, ...turn(2, 12400), speed: 118 }, roundabout: { ...ROAD, ...turn(6, 250, 3), speed: 42 }, slight: { ...ROAD, ...turn(4, 60) },
     uturn: { ...ROAD, ...turn(8, 950), speed: 9 }, arrive: { ...ROAD, ...turn(7, 120) },
     nothing: none(...Object.keys(ROAD), ...TURN_KEYS),
-    max: { ...turn(5, 188800), speed: 288, clock: 1439, trip_km: 1234.5, day_km: 1288, ride_min: 599, outside: -18, rain_min: 180, sunset: 1310, daylight: 1000 },
+    max: { ...turn(5, 188800), speed: 288, clock: 1439, trip_km: 1234.5, day_km: 1288, ride_min: 599, outside: -18, altitude: 4810, sunset: 1310, daylight: 1000 },
   };
   function shot(v, name, k) {
     const c = document.createElement('canvas'); c.width = DP.W * k; c.height = CONTENT * k;

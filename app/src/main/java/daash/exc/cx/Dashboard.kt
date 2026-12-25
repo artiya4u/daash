@@ -42,7 +42,7 @@ object Dashboard {
         val load: Double? = null, val intake: Double? = null, val baro: Double? = null,
         val absoluteLoad: Double? = null, val relativeThrottle: Double? = null,
         val rideMin: Int? = null, val stoppedMin: Int? = null, val voltLow: Double? = null, val voltHigh: Double? = null,
-        val phoneTempC: Double? = null, val gpsM: Int? = null, val rainMin: Int? = null, val sunsetMin: Int? = null,
+        val phoneTempC: Double? = null, val gpsM: Int? = null, val sunsetMin: Int? = null,
     )
 
     private const val PREFS = "dash_dashboard"
@@ -86,7 +86,7 @@ object Dashboard {
         speedKmh = 87.0, altitudeM = 310.0, headingDeg = 274.0, tripKm = 23.4, avgKmh = 54.0, maxKmh = 131.0,
         clockMs = System.currentTimeMillis(), phoneBatteryPct = 76, outsideC = 28.0, volt = 14.1, voltLow = 12.6, voltHigh = 14.3,
         rideMin = 72, stoppedMin = 12, phoneTempC = 36.0, gpsM = 4, sunsetMin = 18 * 60 + 2, daylightMin = 328, dayKm = 186.0,
-        nextTurnM = 350, nextTurn = NextTurn.Kind.LEFT.ordinal, rainMin = 45,
+        nextTurnM = 350, nextTurn = NextTurn.Kind.LEFT.ordinal,
     )
 
     /** Called by [VideoPipeline] each time the bike's canvas is configured: first connection and reconnections. */
@@ -190,7 +190,7 @@ object Dashboard {
         return listOf(
             day, r(d.speedKmh), r(d.altitudeM), r(d.headingDeg), r(d.tripKm, 0.1), r(d.avgKmh), r(d.maxKmh),
             d.clockMs?.div(60_000), d.phoneBatteryPct, d.nextTurnM?.div(10), r(d.outsideC), r(d.volt, 0.1),
-            d.rideMin, d.stoppedMin, r(d.voltLow, 0.1), r(d.voltHigh, 0.1), r(d.phoneTempC), d.gpsM, d.rainMin, d.sunsetMin,
+            d.rideMin, d.stoppedMin, r(d.voltLow, 0.1), r(d.voltHigh, 0.1), r(d.phoneTempC), d.gpsM, d.sunsetMin,
             d.nextTurn, d.turnExit, r(d.dayKm), d.daylightMin,
         ).joinToString("|")
     }
@@ -224,7 +224,6 @@ object Dashboard {
             stoppedMin = trip?.let { ((it.elapsedMs - it.movingTimeMs) / 60_000).toInt().coerceAtLeast(0) },
             phoneTempC = phoneTempC,
             gpsM = fix?.takeIf { it.hasAccuracy() }?.accuracy?.let { Math.round(it) },
-            rainMin = Weather.minutesToRain(),
             sunsetMin = sunset,
             daylightMin = sunset?.let { daylight(it, java.time.LocalTime.now().let { t -> t.hour * 60 + t.minute }) },
         )

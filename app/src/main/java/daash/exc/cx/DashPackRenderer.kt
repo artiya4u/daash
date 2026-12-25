@@ -128,7 +128,6 @@ internal object DashPackRenderer {
         "volt_high" -> d.voltHigh
         "phone_temp" -> d.phoneTempC
         "gps_m" -> d.gpsM?.toDouble()
-        "rain_min" -> d.rainMin?.toDouble()
         "sunset" -> d.sunsetMin?.toDouble()
         "daylight" -> d.daylightMin?.toDouble()
         "day_km" -> d.dayKm

@@ -42,7 +42,7 @@ object DashPack {
     /** Readings of a group ride, new in format 2: missing without an active group. */
     val GROUP_BINDS = setOf("group_count", "group_last_km", "group_first_km", "group_stop_km")
     /** What the phone works out about the ride, new in format 3. */
-    val RIDE_BINDS = setOf("ride_min", "stopped_min", "volt_low", "volt_high", "phone_temp", "gps_m", "rain_min", "sunset",
+    val RIDE_BINDS = setOf("ride_min", "stopped_min", "volt_low", "volt_high", "phone_temp", "gps_m", "sunset",
         "turn", "turn_near", "turn_near_m", "turn_m", "turn_km", "turn_exit", "day_km", "daylight")
     /** Minutes, shown as HH:mm. */
     private val TIMES = setOf("clock", "ride_min", "stopped_min", "sunset", "daylight")
