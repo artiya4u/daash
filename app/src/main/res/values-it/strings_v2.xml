@@ -5,11 +5,11 @@
     <string name="map_period_year">Anno</string>
     <string name="map_period_all">Tutto</string>
     <string name="hus_title">Il server dell\'unità principale di Android Auto non risponde</string>
-    <string name="hus_body">Il suo server si è fermato, cosa che succede spesso dopo aver riavviato il telefono. In Android Auto, tocca ⋮ → «%5$s», poi ⋮ → «%4$s».</string>
+    <string name="hus_body">Il suo server si è fermato, cosa che succede spesso dopo aver riavviato il telefono. In Android Auto, tocca ⋮ → «%3$s», poi ⋮ → «%2$s».</string>
     <string name="hus_open">Apri Android Auto</string>
     <string name="hus_how">Come?</string>
     <string name="hus_how_title">Avvia il server dell\'unità principale</string>
-    <string name="hus_how_steps">1. Apri le impostazioni di Android Auto.\n2. Scorri fino in fondo e tocca «%1$s» 10 volte.\n3. Tocca il menu ⋮ (in alto a destra) → «%4$s».\n\nDopo aver riavviato il telefono basta ripetere il passo 3.</string>
+    <string name="hus_how_steps">1. Apri le impostazioni di Android Auto.\n2. Scorri fino in fondo e tocca «%1$s» 10 volte.\n3. Tocca il menu ⋮ (in alto a destra) → «%2$s».\n\nDopo aver riavviato il telefono basta ripetere il passo 3.</string>
     <string name="hus_fallback_toast">Apri \"Impostazioni aggiuntive nell\'app\" o la voce Android Auto nelle Impostazioni</string>
     <string name="trip_name_loop">Giro da %1$s</string>
     <string name="trip_name_within">Dintorni di %1$s</string>

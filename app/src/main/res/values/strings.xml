@@ -229,7 +229,7 @@
     <string name="conn_error">Not connected</string>
     <string name="conn_detail_connect_failed">Couldn\'t connect. Try again, or share the logs from Settings → About</string>
     <string name="conn_detail_auto_connect_failed">Couldn\'t connect automatically. Tap Connect to try again</string>
-    <string name="conn_detail_aa_not_started">Android Auto didn\'t start. On version 17.4 or newer, open Android Auto\'s settings, tap “%1$s” 10 times, then ⋮ → “%4$s”, and tap Connect again.</string>
+    <string name="conn_detail_aa_not_started">Android Auto didn\'t start. On version 17.4 or newer, open Android Auto\'s settings, tap “%1$s” 10 times, then ⋮ → “%2$s”, and tap Connect again.</string>
     <string name="conn_detail_aa_dropped">Android Auto started and then stopped. The bike\'s Wi‑Fi is fine: tap Connect again and don\'t close Android Auto\'s message.</string>
     <string name="main_aa_need_nearby_title">Allow Nearby devices</string>
     <string name="main_aa_need_nearby_message">Android Auto needs the Nearby devices permission and Bluetooth to start on the dash. Allow it, turn Bluetooth on and tap Connect again.\n\nMirror phone works without it.</string>

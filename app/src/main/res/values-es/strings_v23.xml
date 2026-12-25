@@ -10,7 +10,7 @@
     <string name="sound_swell">Subida suave</string>
     <string name="sound_retro">Retro (videojuego)</string>
     <string name="sound_system">El sonido de notificación del móvil</string>
-    <string name="conn_detail_hus_wedged">Android Auto se ha quedado colgado. Toca el botón de abajo, luego ⋮ → «%5$s» y ⋮ → «%4$s», y vuelve a conectar.</string>
+    <string name="conn_detail_hus_wedged">Android Auto se ha quedado colgado. Toca el botón de abajo, luego ⋮ → «%3$s» y ⋮ → «%2$s», y vuelve a conectar.</string>
     <string name="bike_picker_title">¿Qué moto es?</string>
     <string name="bike_picker_other">Otra moto (ajuste automático)</string>
     <string name="bike_picker_menu">Modelo de moto</string>

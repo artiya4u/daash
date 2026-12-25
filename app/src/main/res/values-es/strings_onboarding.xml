@@ -37,9 +37,8 @@
     <string name="ob_aa_open_sub">Con el botón de abajo</string>
     <string name="ob_aa_version">Toca «%1$s» 10 veces</string>
     <string name="ob_aa_version_sub">Está abajo del todo. Solo se hace una vez</string>
-    <string name="ob_aa_sources">Si luego Android Auto no aparece en el cuadro, toca ⋮ → «%2$s» y activa «%3$s».</string>
     <string name="ob_aa_server">Inicia el servidor</string>
-    <string name="ob_aa_server_sub">Toca ⋮ (arriba a la derecha) y luego «%4$s». Repítelo cada vez que reinicies el móvil</string>
+    <string name="ob_aa_server_sub">Toca ⋮ (arriba a la derecha) y luego «%2$s». Repítelo cada vez que reinicies el móvil</string>
     <string name="ob_aa_button">Abrir ajustes de Android Auto</string>
     <string name="ob_aa_button_again">Abrir los ajustes otra vez</string>
     <string name="ob_aa_did_it">Ya lo he hecho</string>

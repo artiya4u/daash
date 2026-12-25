@@ -10,7 +10,7 @@
     <string name="sound_swell">Pujada suau</string>
     <string name="sound_retro">Retro (videojoc)</string>
     <string name="sound_system">El so de notificació del mòbil</string>
-    <string name="conn_detail_hus_wedged">Android Auto s\'ha quedat penjat. Toca el botó de sota, després ⋮ → «%5$s» i ⋮ → «%4$s», i torna a connectar.</string>
+    <string name="conn_detail_hus_wedged">Android Auto s\'ha quedat penjat. Toca el botó de sota, després ⋮ → «%3$s» i ⋮ → «%2$s», i torna a connectar.</string>
     <string name="bike_picker_title">Quina moto és?</string>
     <string name="bike_picker_other">Una altra moto (ajust automàtic)</string>
     <string name="bike_picker_menu">Model de moto</string>

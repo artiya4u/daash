@@ -37,9 +37,8 @@
     <string name="ob_aa_open_sub">Con il pulsante qui sotto</string>
     <string name="ob_aa_version">Tocca «%1$s» 10 volte</string>
     <string name="ob_aa_version_sub">È in fondo. Si fa solo una volta</string>
-    <string name="ob_aa_sources">Se poi Android Auto non appare sul cruscotto, tocca ⋮ → «%2$s» e attiva «%3$s».</string>
     <string name="ob_aa_server">Avvia il server</string>
-    <string name="ob_aa_server_sub">Tocca ⋮ (in alto a destra), poi «%4$s». Ripetilo ogni volta che riavvii il telefono</string>
+    <string name="ob_aa_server_sub">Tocca ⋮ (in alto a destra), poi «%2$s». Ripetilo ogni volta che riavvii il telefono</string>
     <string name="ob_aa_button">Apri impostazioni di Android Auto</string>
     <string name="ob_aa_button_again">Riapri le impostazioni</string>
     <string name="ob_aa_did_it">L\'ho fatto</string>

@@ -20,7 +20,6 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
@@ -204,7 +203,6 @@ class OnboardingActivity : AppCompatActivity() {
         step(1, R.string.ob_aa_open, R.string.ob_aa_open_sub)
         step(2, R.string.ob_aa_version, R.string.ob_aa_version_sub)
         step(3, R.string.ob_aa_server, R.string.ob_aa_server_sub)
-        note(R.string.ob_aa_sources, R.color.text_secondary)   // only if it comes to that
         val open = { openedAndroidAuto = true; HeadUnitServer.openSettings(this); render() }
         if (!openedAndroidAuto) {
             buttons(getString(R.string.ob_aa_button), open, getString(R.string.ob_not_now), { go(Page.PAIR) })
@@ -280,9 +278,8 @@ class OnboardingActivity : AppCompatActivity() {
     private fun step(number: Int, @StringRes title: Int, @StringRes sub: Int, done: Boolean = false) =
         row(0, AaMenu.text(this, title), AaMenu.text(this, sub), done, number)
 
-    private fun note(@StringRes text: Int, @ColorRes color: Int = R.color.status_busy) = findViewById<TextView>(R.id.ob_note).run {
-        this.text = AaMenu.text(this@OnboardingActivity, text)
-        setTextColor(getColor(color))
+    private fun note(@StringRes text: Int) = findViewById<TextView>(R.id.ob_note).run {
+        setText(text)
         visibility = View.VISIBLE
     }
 

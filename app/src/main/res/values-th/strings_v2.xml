@@ -5,11 +5,11 @@
     <string name="map_period_year">ปี</string>
     <string name="map_period_all">ทั้งหมด</string>
     <string name="hus_title">Android Auto ไม่ตอบสนอง</string>
-    <string name="hus_body">เซิร์ฟเวอร์ของ Android Auto หยุดทำงาน มักเป็นหลังรีสตาร์ทมือถือ ใน Android Auto ให้แตะ ⋮ → “%5$s” แล้วแตะ ⋮ → “%4$s”</string>
+    <string name="hus_body">เซิร์ฟเวอร์ของ Android Auto หยุดทำงาน มักเป็นหลังรีสตาร์ทมือถือ ใน Android Auto ให้แตะ ⋮ → “%3$s” แล้วแตะ ⋮ → “%2$s”</string>
     <string name="hus_open">เปิด Android Auto</string>
     <string name="hus_how">ดูวิธีทำ</string>
     <string name="hus_how_title">เริ่มเซิร์ฟเวอร์ของ Android Auto</string>
-    <string name="hus_how_steps">1. เปิดการตั้งค่าของ Android Auto\n2. เลื่อนลงล่างสุดแล้วแตะ “%1$s” 10 ครั้ง\n3. แตะเมนู ⋮ (มุมขวาบน) → “%4$s”\n\nหลังรีสตาร์ทมือถือ ทำแค่ข้อ 3 ก็พอ</string>
+    <string name="hus_how_steps">1. เปิดการตั้งค่าของ Android Auto\n2. เลื่อนลงล่างสุดแล้วแตะ “%1$s” 10 ครั้ง\n3. แตะเมนู ⋮ (มุมขวาบน) → “%2$s”\n\nหลังรีสตาร์ทมือถือ ทำแค่ข้อ 3 ก็พอ</string>
     <string name="hus_fallback_toast">หา Android Auto ในการตั้งค่าของ Android</string>
     <string name="trip_name_loop">วนผ่าน %1$s</string>
     <string name="trip_name_within">แถว %1$s</string>

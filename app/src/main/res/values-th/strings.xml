@@ -227,7 +227,7 @@
     <string name="conn_error">ไม่ได้เชื่อมต่อ</string>
     <string name="conn_detail_connect_failed">เชื่อมต่อไม่ได้ ลองอีกครั้ง หรือแชร์บันทึกการทำงานจาก ตั้งค่า → เกี่ยวกับ</string>
     <string name="conn_detail_auto_connect_failed">เชื่อมต่ออัตโนมัติไม่ได้ แตะ “เชื่อมต่อ” เพื่อลองอีกครั้ง</string>
-    <string name="conn_detail_aa_not_started">Android Auto ไม่เริ่มทำงาน ถ้าใช้เวอร์ชัน 17.4 ขึ้นไป ให้เปิดการตั้งค่า Android Auto แตะ “%1$s” 10 ครั้ง แล้วแตะ ⋮ → “%4$s” จากนั้นแตะ “เชื่อมต่อ” อีกครั้ง</string>
+    <string name="conn_detail_aa_not_started">Android Auto ไม่เริ่มทำงาน ถ้าใช้เวอร์ชัน 17.4 ขึ้นไป ให้เปิดการตั้งค่า Android Auto แตะ “%1$s” 10 ครั้ง แล้วแตะ ⋮ → “%2$s” จากนั้นแตะ “เชื่อมต่อ” อีกครั้ง</string>
     <string name="conn_detail_aa_dropped">Android Auto เริ่มแล้วแต่หยุดไป Wi‑Fi ของรถปกติดี แตะ “เชื่อมต่อ” อีกครั้ง และอย่าปิดข้อความของ Android Auto</string>
     <string name="main_aa_need_nearby_title">อนุญาต “อุปกรณ์ใกล้เคียง”</string>
     <string name="main_aa_need_nearby_message">Android Auto ต้องใช้สิทธิ์ “อุปกรณ์ใกล้เคียง” และ Bluetooth ถึงจะขึ้นบนหน้าจอรถได้ ให้สิทธิ์ เปิด Bluetooth แล้วแตะ “เชื่อมต่อ” อีกครั้ง\n\n“แสดงจอมือถือ” ใช้ได้โดยไม่ต้องมีทั้งสองอย่างนี้</string>

@@ -209,7 +209,7 @@
     <string name="conn_error">Sin conexión</string>
     <string name="conn_detail_connect_failed">Error de conexión: mira Registros o Compartir registros</string>
     <string name="conn_detail_auto_connect_failed">Error de conexión automática: mira Registros</string>
-    <string name="conn_detail_aa_not_started">Android Auto no se ha iniciado. En la versión 17.4 o posterior, abre los ajustes de Android Auto, toca «%1$s» 10 veces, luego ⋮ → «%4$s», y vuelve a conectar.</string>
+    <string name="conn_detail_aa_not_started">Android Auto no se ha iniciado. En la versión 17.4 o posterior, abre los ajustes de Android Auto, toca «%1$s» 10 veces, luego ⋮ → «%2$s», y vuelve a conectar.</string>
     <string name="main_aa_need_nearby_title">Se necesitan los dispositivos cercanos</string>
     <string name="main_aa_need_nearby_message">Conectar con Android Auto necesita Dispositivos cercanos (Bluetooth) para que el teléfono pueda iniciar la proyección inalámbrica. Concede Dispositivos cercanos, enciende el Bluetooth y vuelve a tocar Conectar.\n\nDuplicar el móvil no lo necesita.</string>
     <string name="main_aa_need_bt_on_message">Enciende el Bluetooth y vuelve a tocar Conectar. Conectar con Android Auto usa Bluetooth para iniciar la proyección inalámbrica en las versiones recientes de Android Auto.\n\nDuplicar el móvil no lo necesita.</string>

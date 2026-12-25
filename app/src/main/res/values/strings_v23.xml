@@ -10,7 +10,7 @@
     <string name="sound_swell">Swell (smooth glide)</string>
     <string name="sound_retro">Retro (8-bit)</string>
     <string name="sound_system">The phone\'s notification sound</string>
-    <string name="conn_detail_hus_wedged">Android Auto is stuck. Tap the button below, then ⋮ → “%5$s” and ⋮ → “%4$s”, and tap Connect again.</string>
+    <string name="conn_detail_hus_wedged">Android Auto is stuck. Tap the button below, then ⋮ → “%3$s” and ⋮ → “%2$s”, and tap Connect again.</string>
     <string name="bike_picker_title">Which bike is it?</string>
     <string name="bike_picker_other">Other bike (automatic setup)</string>
     <string name="bike_picker_menu">Bike model</string>

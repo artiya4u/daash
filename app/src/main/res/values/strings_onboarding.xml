@@ -37,9 +37,8 @@
     <string name="ob_aa_open_sub">With the button below</string>
     <string name="ob_aa_version">Tap “%1$s” 10 times</string>
     <string name="ob_aa_version_sub">It\'s at the bottom. You only do this once</string>
-    <string name="ob_aa_sources">If Android Auto doesn\'t show up on the dash later, tap ⋮ → “%2$s” and turn on “%3$s”.</string>
     <string name="ob_aa_server">Start the server</string>
-    <string name="ob_aa_server_sub">Tap ⋮ (top right), then “%4$s”. Do this again whenever you restart the phone</string>
+    <string name="ob_aa_server_sub">Tap ⋮ (top right), then “%2$s”. Do this again whenever you restart the phone</string>
     <string name="ob_aa_button">Open Android Auto settings</string>
     <string name="ob_aa_button_again">Open the settings again</string>
     <string name="ob_aa_did_it">I\'ve done this</string>

@@ -229,7 +229,7 @@
     <string name="conn_error">Sense connexió</string>
     <string name="conn_detail_connect_failed">Error de connexió: consulteu Registres/Compartir registres</string>
     <string name="conn_detail_auto_connect_failed">Error de connexió automàtica: consulteu Registres</string>
-    <string name="conn_detail_aa_not_started">Android Auto no s\'ha iniciat. A la versió 17.4 o posterior, obre la configuració d\'Android Auto, toca «%1$s» 10 vegades, després ⋮ → «%4$s», i torna a connectar.</string>
+    <string name="conn_detail_aa_not_started">Android Auto no s\'ha iniciat. A la versió 17.4 o posterior, obre la configuració d\'Android Auto, toca «%1$s» 10 vegades, després ⋮ → «%2$s», i torna a connectar.</string>
     <string name="conn_detail_aa_dropped">Android Auto s\'ha connectat però després s\'ha desconnectat. La Wi‑Fi de la moto continua activa. Prem Connecta de nou i mantén visible el bàner de connexió d\'Android Auto. SoftAP/Mirror continua confirmant la connexió amb la moto.</string>
     <string name="main_aa_need_nearby_title">Cal el permís de Dispositius propers</string>
     <string name="main_aa_need_nearby_message">Android Auto Connect requereix el permís de Dispositius propers (Bluetooth) perquè el telèfon pugui iniciar la projecció sense fils. Concedeix el permís, activa el Bluetooth i torna a prémer Connecta.\n\nDuplicar el mòbil no ho necessita.</string>

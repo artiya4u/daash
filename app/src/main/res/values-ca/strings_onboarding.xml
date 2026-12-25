@@ -37,9 +37,8 @@
     <string name="ob_aa_open_sub">Amb el botó de sota</string>
     <string name="ob_aa_version">Toca «%1$s» 10 vegades</string>
     <string name="ob_aa_version_sub">És a baix de tot. Només es fa una vegada</string>
-    <string name="ob_aa_sources">Si després Android Auto no surt al quadre, toca ⋮ → «%2$s» i activa «%3$s».</string>
     <string name="ob_aa_server">Inicia el servidor</string>
-    <string name="ob_aa_server_sub">Toca ⋮ (a dalt a la dreta) i després «%4$s». Repeteix-ho cada vegada que reiniciïs el mòbil</string>
+    <string name="ob_aa_server_sub">Toca ⋮ (a dalt a la dreta) i després «%2$s». Repeteix-ho cada vegada que reiniciïs el mòbil</string>
     <string name="ob_aa_button">Obre els ajustos d\'Android Auto</string>
     <string name="ob_aa_button_again">Torna a obrir els ajustos</string>
     <string name="ob_aa_did_it">Ja ho he fet</string>

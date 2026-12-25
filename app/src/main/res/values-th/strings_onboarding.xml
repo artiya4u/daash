@@ -37,9 +37,8 @@
     <string name="ob_aa_open_sub">ด้วยปุ่มด้านล่าง</string>
     <string name="ob_aa_version">แตะ “%1$s” 10 ครั้ง</string>
     <string name="ob_aa_version_sub">อยู่ล่างสุด ทำแค่ครั้งเดียว</string>
-    <string name="ob_aa_sources">ถ้าเชื่อมต่อแล้ว Android Auto ไม่ขึ้นบนหน้าจอรถ ให้แตะ ⋮ → “%2$s” แล้วเปิด “%3$s”</string>
     <string name="ob_aa_server">เริ่มเซิร์ฟเวอร์</string>
-    <string name="ob_aa_server_sub">แตะ ⋮ (มุมขวาบน) แล้วแตะ “%4$s” ต้องทำใหม่ทุกครั้งที่รีสตาร์ทมือถือ</string>
+    <string name="ob_aa_server_sub">แตะ ⋮ (มุมขวาบน) แล้วแตะ “%2$s” ต้องทำใหม่ทุกครั้งที่รีสตาร์ทมือถือ</string>
     <string name="ob_aa_button">เปิดการตั้งค่า Android Auto</string>
     <string name="ob_aa_button_again">เปิดการตั้งค่าอีกครั้ง</string>
     <string name="ob_aa_did_it">ทำแล้ว</string>

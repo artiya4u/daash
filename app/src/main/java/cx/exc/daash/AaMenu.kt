@@ -9,13 +9,11 @@ import androidx.annotation.StringRes
 
 /**
  * What Android Auto's own menus say on this phone, in its language, so the steps name exactly what the rider will see.
- * In [text]: %1$s is Version, %2$s Developer settings, %3$s Unknown sources, %4$s Start and %5$s Stop head unit server.
+ * In [text]: %1$s is Version, %2$s Start and %3$s Stop head unit server.
  */
 internal object AaMenu {
     private val names = listOf(
         "settings_about_version" to "Version",
-        "menu_action_developer_settings" to "Developer settings",
-        "allow_unknown_sources" to "Unknown sources",
         "menu_action_developer_head_unit_network_server" to "Start head unit server",
         "menu_action_developer_head_unit_network_server_stop" to "Stop head unit server",
     )
