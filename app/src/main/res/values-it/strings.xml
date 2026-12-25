@@ -71,9 +71,7 @@
     <string name="controls_customize_buttons">Personalizza i pulsanti</string>
     <string name="res_off">Spento</string>
     <string name="garage_garage">Moto</string>
-    <string name="garage_each_bike_keeps_its_own_name_photo_screen_fit_re">Ogni moto conserva nome, impostazioni dello schermo e pulsanti. Tocca una moto per usarla o modificarla.</string>
-    <string name="garage_no_bikes_yet_scan_your_dash_qr_or_enter_wi_fi_na">Ancora nessuna moto.\nScansiona il QR del cruscotto o inserisci nome e password del Wi‑Fi (TRK).</string>
-    <string name="garage_scan_new_bike">Scansiona una nuova moto</string>
+    <string name="garage_scan_new_bike">Leggi il codice QR</string>
     <string name="garage_enter_wi_fi_manually">Inserisci il Wi‑Fi a mano</string>
     <string name="gpx_on">Attivo</string>
     <string name="hud_start_android_auto_and_connect_to_your_bike_to_s">Collegati alla moto per vedere qui il suo cruscotto.</string>

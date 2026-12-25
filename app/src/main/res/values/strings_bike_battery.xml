@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="pke_menu">Battery voltage (keyless code)</string>
+    <string name="pke_menu">Battery voltage</string>
     <string name="pke_code_title">Keyless code (PKE)</string>
-    <string name="pke_code_body">For Zontes bikes with a keyless system. Enter the bike\'s PKE code to see its battery voltage on the dashboard. You\'ll find it in the official Zontes Smart app, under vehicle management.\n\nDAASH only reads the voltage: it can\'t lock, unlock or change anything on the bike. Leave it empty to turn this off.</string>
+    <string name="pke_code_body">It\'s in the Zontes Smart app, under vehicle management. DAASH only reads the voltage.</string>
     <string name="pke_code_invalid">Enter the whole PKE code (digits only)</string>
     <string name="pke_reading">Reading the battery over Bluetooth… Stay near the bike.</string>
     <string name="pke_need_nearby">Allow “Nearby devices” in the app\'s permissions, then try again.</string>

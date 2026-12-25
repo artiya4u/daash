@@ -108,4 +108,7 @@
     <string name="design_classic_for">มาตรวัดความเร็วแบบเข็มทรงกลม กับนาฬิกาเข็ม</string>
     <string name="set_language">ภาษา</string>
     <string name="set_language_phone">ตามมือถือ</string>
+    <string name="garage_none">ยังไม่มีรถ</string>
+    <string name="garage_no_qr">ไม่มีคิวอาร์โค้ด?</string>
+    <string name="bike_more">ตัวเลือกของ %1$s</string>
 </resources>

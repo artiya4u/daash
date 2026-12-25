@@ -3,6 +3,8 @@
 // Part of OpenCfMoto. Free software under the GNU AGPL v3 or later; see LICENSE and NOTICE.
 package cx.exc.daash
 
+import androidx.core.content.res.ResourcesCompat
+import com.google.android.material.button.MaterialButton
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -15,8 +17,6 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
-import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 /**
@@ -27,7 +27,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 class GarageActivity : AppCompatActivity() {
 
     private lateinit var container: LinearLayout
-    private lateinit var empty: TextView
+    private lateinit var empty: View
 
     private val scanLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -72,94 +72,48 @@ class GarageActivity : AppCompatActivity() {
         val bikes = BikeMemory.devices(this)
         val selected = BikeMemory.selected(this)
         empty.visibility = if (bikes.isEmpty()) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.garage_scroll).visibility = if (bikes.isEmpty()) View.GONE else View.VISIBLE
         for (bike in bikes) container.addView(buildCard(bike, bike.raw == selected?.raw))
     }
 
-    private fun buildCard(bike: SavedBike, isActive: Boolean): View {
-        val card = MaterialCardView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(10) }
-            radius = dp(20).toFloat()
-            setCardBackgroundColor(ContextCompat.getColor(this@GarageActivity, R.color.surface))
-            setContentPadding(dp(16), dp(14), dp(16), dp(14))
-            isClickable = true
-            strokeWidth = 0
-            cardElevation = 0f
-            if (isActive) {
-                strokeWidth = dp(2)
-                strokeColor = ContextCompat.getColor(this@GarageActivity, R.color.accent)
-            }
-            setOnClickListener { showActions(bike, isActive) }
-        }
-
-        val row = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-
-        row.addView(iconView(this, R.drawable.ic_motorbike, getColor(R.color.accent)), LinearLayout.LayoutParams(dp(24), dp(24)))
-
-        val col = LinearLayout(this).apply {
+    /** Tap to use it, as the choices on the Dash tab; everything else is under its dots. */
+    private fun buildCard(bike: SavedBike, isActive: Boolean): View = LinearLayout(this).apply {
+        fun line(s: String, size: Float, color: Int) = TextView(context).apply { text = s; textSize = size; setTextColor(getColor(color)) }
+        gravity = Gravity.CENTER_VERTICAL
+        minimumHeight = dp(72)
+        setPadding(dp(16), dp(10), dp(4), dp(10))
+        setBackgroundResource(R.drawable.bg_choice)
+        isSelected = isActive   // read out by TalkBack
+        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(10) }
+        addView(iconView(context, R.drawable.ic_motorbike, getColor(R.color.accent)), LinearLayout.LayoutParams(dp(24), dp(24)))
+        addView(LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-                .apply { marginStart = dp(16) }
-        }
-        col.addView(TextView(this).apply {
-            text = bike.name
-            setTextColor(ContextCompat.getColor(this@GarageActivity, R.color.text_primary))
-            textSize = 17f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-        })
-        col.addView(TextView(this).apply {
-            text = if (isActive) str(R.string.bike_active) else (bike.qr?.ssid ?: str(R.string.bike_tap))
-            setTextColor(
-                ContextCompat.getColor(
-                    this@GarageActivity,
-                    if (isActive) R.color.accent else R.color.text_secondary
-                )
-            )
-            textSize = 13f
-        })
-        batteryText(bike)?.let { battery ->
-            col.addView(TextView(this).apply {
-                text = battery
-                setTextColor(ContextCompat.getColor(this@GarageActivity, R.color.text_secondary))
-                textSize = 13f
-            })
-        }
-        row.addView(col)
-
-        card.addView(row)
-        return card
+            addView(line(bike.name, 17f, R.color.text_primary).apply { typeface = ResourcesCompat.getFont(context, R.font.aun_sans_semibold) })
+            (batteryText(bike) ?: bike.qr?.ssid?.takeIf { it != bike.name })?.let { addView(line(it, 14f, R.color.text_secondary)) }
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(16); marginEnd = dp(8) })
+        addView(iconView(context, if (isActive) R.drawable.ic_check_circle else R.drawable.ic_circle, getColor(if (isActive) R.color.accent else R.color.text_secondary)),
+            LinearLayout.LayoutParams(dp(24), dp(24)))
+        addView(MaterialButton(context, null, com.google.android.material.R.attr.materialIconButtonStyle).apply {
+            iconOnly(R.drawable.ic_more_vertical, getString(R.string.bike_more, bike.name))
+            setOnClickListener { showActions(it, bike) }
+        }, LinearLayout.LayoutParams(dp(48), dp(48)))
+        setOnClickListener { if (!isActive) use(bike) }
     }
 
-    private fun showActions(bike: SavedBike, isActive: Boolean) {
-        val items = buildList {
-            if (!isActive) add(str(R.string.bike_use))
-            add(str(R.string.bike_rename))
-            add(getString(R.string.bike_picker_menu))
-            add(getString(R.string.pke_menu))
-            add(str(R.string.bike_remove))
-        }.toTypedArray()
+    private fun use(bike: SavedBike) {
+        RideStop.forget(this)   // still connected to the other one, or trying to
+        BikeMemory.select(this, bike.raw)
+        refresh()
+    }
 
-        MaterialAlertDialogBuilder(this)
-            .setTitle(bike.name)
-            .setItems(items) { _, which ->
-                when (items[which]) {
-                    str(R.string.bike_use) -> {
-                        RideStop.forget(this)   // still connected to the other one, or trying to
-                        BikeMemory.select(this, bike.raw)
-                        Toast.makeText(this, str(R.string.bike_using, bike.name), Toast.LENGTH_SHORT).show()
-                        refresh()
-                    }
-                    str(R.string.bike_rename) -> promptRename(bike)
-                    getString(R.string.bike_picker_menu) -> BikePicker.show(this, bike.raw) { refresh() }
-                    getString(R.string.pke_menu) -> askKeylessCode(bike)
-                    str(R.string.bike_remove) -> confirmRemove(bike)
-                }
-            }
-            .show()
+    private fun showActions(dots: View, bike: SavedBike) {
+        val actions = listOf<Pair<Int, () -> Unit>>(
+            R.string.bike_rename to { promptRename(bike) },
+            R.string.bike_picker_menu to { BikePicker.show(this, bike.raw) { refresh() } },
+            R.string.pke_menu to { askKeylessCode(bike) },
+            R.string.bike_remove to { confirmRemove(bike) },
+        )
+        ChoiceMenu.show(dots, actions.map { getString(it.first) }, current = -1) { actions[it].second() }
     }
 
     // ── battery voltage, from the bike's keyless box

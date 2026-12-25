@@ -109,4 +109,7 @@
     <string name="design_classic_for">Un velocímetro redondo con aguja y un reloj de agujas</string>
     <string name="set_language">Idioma</string>
     <string name="set_language_phone">El del móvil</string>
+    <string name="garage_none">Aún no hay motos</string>
+    <string name="garage_no_qr">¿No hay código QR?</string>
+    <string name="bike_more">Más de %1$s</string>
 </resources>

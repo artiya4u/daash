@@ -109,4 +109,7 @@
     <string name="design_classic_for">A round speedometer with a needle, and a clock with hands</string>
     <string name="set_language">Language</string>
     <string name="set_language_phone">Same as the phone</string>
+    <string name="garage_none">No bikes yet</string>
+    <string name="garage_no_qr">No QR code?</string>
+    <string name="bike_more">More for %1$s</string>
 </resources>

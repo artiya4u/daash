@@ -71,9 +71,7 @@
     <string name="controls_customize_buttons">Customise buttons</string>
     <string name="res_off">Off</string>
     <string name="garage_garage">Bikes</string>
-    <string name="garage_each_bike_keeps_its_own_name_photo_screen_fit_re">Each bike keeps its own name, screen settings and buttons. Tap a bike to use it or edit it.</string>
-    <string name="garage_no_bikes_yet_scan_your_dash_qr_or_enter_wi_fi_na">No bikes yet.\nScan the QR code on your dash, or enter the bike\'s Wi‑Fi name and password (Benelli TRK).</string>
-    <string name="garage_scan_new_bike">Add a bike with its QR code</string>
+    <string name="garage_scan_new_bike">Scan QR code</string>
     <string name="garage_enter_wi_fi_manually">Enter Wi‑Fi by hand</string>
     <string name="gpx_on">On</string>
     <string name="hud_start_android_auto_and_connect_to_your_bike_to_s">Connect to your bike to see its dash here.</string>

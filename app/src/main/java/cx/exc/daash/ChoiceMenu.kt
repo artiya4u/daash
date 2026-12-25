@@ -13,7 +13,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.content.res.ResourcesCompat
 
-/** A menu that floats over the page beside what was tapped: a few options, with a tick on the current one. */
+/** A menu that floats over the page beside what was tapped: a few options, with a tick on the current one, or none at -1. */
 internal object ChoiceMenu {
     fun show(anchor: View, options: List<CharSequence>, current: Int, pick: (Int) -> Unit) {
         val ctx = anchor.context

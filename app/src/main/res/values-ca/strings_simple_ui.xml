@@ -109,4 +109,7 @@
     <string name="design_classic_for">Un velocímetre rodó amb agulla i un rellotge d\'agulles</string>
     <string name="set_language">Idioma</string>
     <string name="set_language_phone">El del mòbil</string>
+    <string name="garage_none">Encara no hi ha cap moto</string>
+    <string name="garage_no_qr">No hi ha codi QR?</string>
+    <string name="bike_more">Més de %1$s</string>
 </resources>

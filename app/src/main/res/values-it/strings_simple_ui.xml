@@ -114,4 +114,7 @@
     <string name="widget_connect_starting">Collegamento…</string>
     <string name="widget_connect_no_bike">Nessuna moto salvata. Prima collegati una volta dall\'app</string>
     <string name="widget_connect_already">Già collegato</string>
+    <string name="garage_none">Ancora nessuna moto</string>
+    <string name="garage_no_qr">Niente codice QR?</string>
+    <string name="bike_more">Altro su %1$s</string>
 </resources>

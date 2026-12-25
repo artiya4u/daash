@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="pke_menu">Voltatge de la bateria (codi keyless)</string>
+    <string name="pke_menu">Voltatge de la bateria</string>
     <string name="pke_code_title">Codi keyless (PKE)</string>
-    <string name="pke_code_body">Per a motos Zontes amb sistema sense clau. Introdueix el codi PKE de la moto per veure el voltatge de la bateria al tauler. El tens a l\'app oficial Zontes Smart, a la gestió de motos.\n\nDAASH només llegeix el voltatge: no pot bloquejar, desbloquejar ni canviar res a la moto. Deixa\'l buit per desactivar-ho.</string>
+    <string name="pke_code_body">És a l\'app Zontes Smart, a la gestió del vehicle. DAASH només llegeix el voltatge.</string>
     <string name="pke_code_invalid">Escriu el codi PKE sencer (només números)</string>
     <string name="pke_reading">Llegint la bateria per Bluetooth… Queda\'t a prop de la moto.</string>
     <string name="pke_need_nearby">Permet «Dispositius propers» als permisos de l\'app i torna-ho a provar.</string>

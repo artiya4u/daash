@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="pke_menu">Tensione della batteria (codice keyless)</string>
+    <string name="pke_menu">Tensione della batteria</string>
     <string name="pke_code_title">Codice keyless (PKE)</string>
-    <string name="pke_code_body">Per moto Zontes con sistema keyless. Inserisci il codice PKE della moto per vedere la tensione della batteria nel pannello. Lo trovi nell\'app ufficiale Zontes Smart, nella gestione moto.\n\nDAASH legge solo la tensione: non può bloccare, sbloccare o cambiare nulla sulla moto. Lascialo vuoto per disattivare.</string>
+    <string name="pke_code_body">Si trova nell\'app Zontes Smart, nella gestione del veicolo. DAASH legge solo la tensione.</string>
     <string name="pke_code_invalid">Scrivi il codice PKE completo (solo numeri)</string>
     <string name="pke_reading">Lettura della batteria via Bluetooth… Resta vicino alla moto.</string>
     <string name="pke_need_nearby">Consenti «Dispositivi nelle vicinanze» nei permessi dell\'app, poi riprova.</string>

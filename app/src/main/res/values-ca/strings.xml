@@ -71,9 +71,7 @@
     <string name="controls_customize_buttons">Personalitzar botons</string>
     <string name="res_off">Desactivat</string>
     <string name="garage_garage">Motos</string>
-    <string name="garage_each_bike_keeps_its_own_name_photo_screen_fit_re">Cada moto desa el seu nom, ajustos de pantalla i botons. Toca una moto per fer-la servir o editar-la.</string>
-    <string name="garage_no_bikes_yet_scan_your_dash_qr_or_enter_wi_fi_na">Encara no hi ha motos.\nEscanegeu el vostre QR del quadre o introduïu el nom Wi-Fi + contrasenya (TRK).</string>
-    <string name="garage_scan_new_bike">Escanejar moto nova</string>
+    <string name="garage_scan_new_bike">Escaneja el codi QR</string>
     <string name="garage_enter_wi_fi_manually">Introduir Wi-Fi manualment</string>
     <string name="gpx_on">Activat</string>
     <string name="hud_start_android_auto_and_connect_to_your_bike_to_s">Connecta\'t a la moto per veure aquí el seu quadre.</string>
