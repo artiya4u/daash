@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ride tab: where to go, this ride's numbers, where the bike is parked, and the saved rides. -->
+<!-- Ride tab: where to go, this ride while it is recorded, where the bike is parked, and the saved rides. -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/ride_scroll"
     android:layout_width="match_parent"
@@ -14,25 +14,35 @@
         android:paddingTop="16dp"
         android:paddingBottom="24dp">
 
-        <!-- Where to? -->
         <TextView
             style="@style/TabTitle"
+            android:accessibilityHeading="true"
             android:text="@string/ride_where_to" />
 
+        <!-- The two buttons are only there once something is typed. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="12dp"
             android:background="@drawable/bg_stat_tile"
             android:gravity="center_vertical"
+            android:minHeight="60dp"
             android:orientation="horizontal"
             android:paddingStart="16dp"
-            android:paddingEnd="6dp">
+            android:paddingEnd="8dp">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_search"
+                android:tint="@color/accent" />
 
             <EditText
                 android:id="@+id/et_destination"
                 android:layout_width="0dp"
-                android:layout_height="56dp"
+                android:layout_height="60dp"
+                android:layout_marginStart="14dp"
                 android:layout_weight="1"
                 android:background="@null"
                 android:hint="@string/main_search_a_place_or_address"
@@ -41,27 +51,31 @@
                 android:maxLines="1"
                 android:textColor="@color/text_primary"
                 android:textColorHint="@color/text_secondary"
-                android:textSize="16sp" />
+                android:textSize="17sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_clear"
+                style="@style/Widget.Material3.Button.IconButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:visibility="gone" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_navigate"
                 style="@style/Widget.OpenCfMoto.Segment"
                 android:layout_width="wrap_content"
-                android:text="@string/main_go" />
+                android:text="@string/main_go"
+                android:visibility="gone" />
         </LinearLayout>
 
-        <HorizontalScrollView
+        <!-- Petrol, Home and Work (QuickDestinations.kt). -->
+        <LinearLayout
+            android:id="@+id/quick_dest"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:scrollbars="none">
-
-            <LinearLayout
-                android:id="@+id/quick_dest"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal" />
-        </HorizontalScrollView>
+            android:layout_marginTop="8dp"
+            android:baselineAligned="false"
+            android:orientation="horizontal" />
 
         <!-- Suggestions or petrol stations (PlaceSearch.kt). -->
         <LinearLayout
@@ -71,166 +85,174 @@
             android:orientation="vertical"
             android:visibility="gone" />
 
-        <!-- Parked bike: only when a spot is known and the dash is off. -->
+        <!-- This ride, only while it is recorded. -->
         <LinearLayout
-            android:id="@+id/parked_card"
+            android:id="@+id/ride_now"
             style="@style/TabCard"
+            android:layout_marginTop="20dp"
             android:visibility="gone">
 
-            <TextView
-                android:id="@+id/parked_title"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/aun_sans_semibold"
-                android:textColor="@color/text_primary"
-                android:textSize="17sp" />
-
-            <TextView
-                android:id="@+id/parked_sub"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="@color/text_secondary"
-                android:textSize="13sp" />
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
                 android:orientation="horizontal">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/parked_walk"
-                    style="@style/Widget.OpenCfMoto.Segment"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp"
-                    android:layout_weight="1"
-                    android:text="@string/parked_walk" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/parked_forget"
-                    style="@style/Widget.OpenCfMoto.Segment"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/parked_delete" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- This ride -->
-        <TextView
-            style="@style/TabSection"
-            android:text="@string/ride_this" />
-
-        <LinearLayout style="@style/TabCard">
-
-            <LinearLayout
-                android:id="@+id/ride_numbers"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <LinearLayout
+                <TextView
+                    android:id="@+id/ride_speed"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                    android:fontFamily="@font/aun_sans_bold"
+                    android:fontFeatureSettings="tnum"
+                    android:includeFontPadding="false"
+                    android:textColor="@color/text_primary"
+                    android:textSize="72sp" />
 
-                    <TextView
-                        android:id="@+id/ride_speed"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/aun_sans_bold"
-                        android:fontFeatureSettings="tnum"
-                        android:includeFontPadding="false"
-                        android:textColor="@color/accent"
-                        android:textSize="56sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:text="km/h"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="16sp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
+                <TextView
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal">
-
-                    <LinearLayout style="@style/RideStat">
-                        <TextView android:id="@+id/ride_distance" style="@style/HeroStatValue" />
-                        <TextView style="@style/HeroStatLabel" android:text="@string/ride_km" />
-                    </LinearLayout>
-
-                    <LinearLayout style="@style/RideStat">
-                        <TextView android:id="@+id/ride_time" style="@style/HeroStatValue" />
-                        <TextView style="@style/HeroStatLabel" android:text="@string/ride_time" />
-                    </LinearLayout>
-
-                    <LinearLayout style="@style/RideStat">
-                        <TextView android:id="@+id/ride_avg" style="@style/HeroStatValue" />
-                        <TextView style="@style/HeroStatLabel" android:text="@string/ride_avg" />
-                    </LinearLayout>
-
-                    <LinearLayout style="@style/RideStat">
-                        <TextView android:id="@+id/ride_max" style="@style/HeroStatValue" />
-                        <TextView style="@style/HeroStatLabel" android:text="@string/ride_max" />
-                    </LinearLayout>
-                </LinearLayout>
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:text="km/h"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="17sp" />
             </LinearLayout>
 
             <TextView
                 android:id="@+id/ride_hint"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/text_secondary"
+                android:text="@string/ride_waiting_gps"
+                android:textColor="@color/status_busy"
                 android:textSize="14sp" />
 
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <LinearLayout style="@style/RideStat">
+                    <TextView android:id="@+id/ride_distance" style="@style/HeroStatValue" />
+                    <TextView style="@style/HeroStatLabel" android:text="@string/ride_km" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/RideStat" android:layout_weight="1.5">
+                    <TextView android:id="@+id/ride_time" style="@style/HeroStatValue" />
+                    <TextView style="@style/HeroStatLabel" android:text="@string/ride_time" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/RideStat">
+                    <TextView android:id="@+id/ride_avg" style="@style/HeroStatValue" />
+                    <TextView style="@style/HeroStatLabel" android:text="@string/ride_avg" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/RideStat">
+                    <TextView android:id="@+id/ride_max" style="@style/HeroStatValue" />
+                    <TextView style="@style/HeroStatLabel" android:text="@string/ride_max" />
+                </LinearLayout>
+            </LinearLayout>
+
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/ride_record"
+                android:id="@+id/ride_stop"
                 style="@style/Widget.OpenCfMoto.Segment"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp" />
+                android:layout_marginTop="16dp"
+                android:text="@string/ride_stop" />
         </LinearLayout>
 
-        <!-- Saved rides -->
+        <!-- Parked bike: only when a spot is known and the dash is off. -->
+        <LinearLayout
+            android:id="@+id/parked_card"
+            style="@style/TabCard"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/press_tile"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingVertical="8dp"
+            android:paddingEnd="4dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_map_pin"
+                android:tint="@color/accent" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/parked_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/parked_walk_to"
+                    android:textColor="@color/text_primary"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/parked_sub"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/parked_forget"
+                style="@style/Widget.Material3.Button.IconButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp" />
+        </LinearLayout>
+
+        <!-- My rides -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="28dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
-                style="@style/TabSection"
+                style="@style/TabTitle"
                 android:layout_width="0dp"
-                android:layout_marginTop="0dp"
                 android:layout_weight="1"
-                android:text="@string/ride_saved" />
+                android:accessibilityHeading="true"
+                android:text="@string/ride_mine"
+                android:textSize="20sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/rides_map"
-                style="@style/Widget.Material3.Button.IconButton"
-                android:layout_width="48dp"
-                android:layout_height="48dp" />
+                style="@style/Widget.OpenCfMoto.Segment"
+                android:layout_width="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:text="@string/rides_map" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/rides_import"
-                style="@style/Widget.Material3.Button.IconButton"
-                android:layout_width="48dp"
-                android:layout_height="48dp" />
+                style="@style/Widget.OpenCfMoto.Segment"
+                android:layout_width="wrap_content"
+                android:text="@string/rides_import" />
         </LinearLayout>
+
+        <!-- One row: record a ride, or turn saving on. -->
+        <LinearLayout
+            android:id="@+id/ride_start"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
 
         <TextView
             android:id="@+id/rides_empty"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="16dp"
+            android:text="@string/rides_none"
             android:textColor="@color/text_secondary"
             android:textSize="14sp"
             android:visibility="gone" />
@@ -246,7 +268,7 @@
             style="@style/Widget.OpenCfMoto.Segment"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="12dp"
             android:text="@string/rides_show_more"
             android:visibility="gone" />
     </LinearLayout>

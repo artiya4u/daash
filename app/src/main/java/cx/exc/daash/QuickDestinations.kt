@@ -4,49 +4,49 @@ package cx.exc.daash
 
 import android.app.Activity
 import android.text.InputType
-import android.view.ViewGroup
+import android.view.View
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.TextView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 /**
- * One-tap destinations under the search box: petrol, and Home and Work (the first two [SavedPlaces] slots, shared with the
+ * The tiles under the search box: petrol, Home and Work (the first two [SavedPlaces] slots, shared with the
  * handlebar-button actions). Routes open in Google Maps.
  */
 object QuickDestinations {
     fun render(activity: Activity, row: LinearLayout, petrol: () -> Unit, navigate: (String) -> Unit) {
         fun again() = render(activity, row, petrol, navigate)
+        val gap = (8 * activity.resources.displayMetrics.density).toInt()
         row.removeAllViews()
-        fun chip(icon: Int, label: String, onClick: () -> Unit, onLong: (() -> Unit)? = null) {
-            val b = MaterialButton(activity, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-                text = label
-                isAllCaps = false
-                icon(icon)
-                setOnClickListener { onClick() }
-                onLong?.let { l -> setOnLongClickListener { l(); true } }
+        fun tile(icon: Int, name: String, sub: String, edit: (() -> Unit)? = null, go: () -> Unit) {
+            val v = activity.layoutInflater.inflate(R.layout.tile_destination, row, false)
+            v.findViewById<ImageView>(R.id.tile_icon).setImageResource(icon)
+            v.findViewById<TextView>(R.id.tile_name).text = name
+            v.findViewById<TextView>(R.id.tile_sub).text = sub
+            v.findViewById<View>(R.id.tile).setOnClickListener { go() }
+            if (edit != null) v.findViewById<MaterialButton>(R.id.tile_edit).apply {
+                iconOnly(R.drawable.ic_edit, activity.getString(R.string.dest_set_title, name))
+                iconSize = gap * 2
+                setOnClickListener { edit() }
+                visibility = View.VISIBLE
             }
-            row.addView(b, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                marginEnd = (8 * activity.resources.displayMetrics.density).toInt()
-            })
+            (v.layoutParams as LinearLayout.LayoutParams).marginStart = if (row.childCount == 0) 0 else gap
+            row.addView(v)
         }
-        if (Places.available(activity)) chip(R.drawable.ic_droplet, activity.getString(R.string.petrol_chip), petrol)
+        if (Places.available(activity)) tile(R.drawable.ic_droplet, activity.getString(R.string.petrol_chip), activity.getString(R.string.petrol_sub)) { petrol() }
         for ((slot, icon, nameRes) in listOf(
             Triple(0, R.drawable.ic_home, R.string.dest_home), Triple(1, R.drawable.ic_briefcase, R.string.dest_work),
         )) {
+            val set = SavedPlaces.isSet(activity, slot)
             // The same places as the handlebar buttons', where they can have another name.
-            val label = SavedPlaces.name(activity, slot).takeIf { it.isNotBlank() && SavedPlaces.isSet(activity, slot) } ?: activity.getString(nameRes)
-            if (SavedPlaces.isSet(activity, slot)) {
-                chip(icon, label, { navigate(SavedPlaces.query(activity, slot)) }, { editPlace(activity, slot, label) { again() } })
-                val dp = activity.resources.displayMetrics.density
-                row.addView(MaterialButton(activity, null, com.google.android.material.R.attr.materialIconButtonStyle).apply {
-                    iconOnly(R.drawable.ic_edit, activity.getString(R.string.dest_set_title, label))
-                    setOnClickListener { editPlace(activity, slot, label) { again() } }
-                }, LinearLayout.LayoutParams((48 * dp).toInt(), (48 * dp).toInt()).apply { marginEnd = (8 * dp).toInt() })
-            } else {
-                chip(icon, "$label +", { editPlace(activity, slot, label) { again() } })
-            }
+            val name = SavedPlaces.name(activity, slot).takeIf { it.isNotBlank() && set } ?: activity.getString(nameRes)
+            fun change() = editPlace(activity, slot, name) { again() }
+            if (set) tile(icon, name, SavedPlaces.query(activity, slot), ::change) { navigate(SavedPlaces.query(activity, slot)) }
+            else tile(icon, name, activity.getString(R.string.dest_add)) { change() }
         }
     }
 

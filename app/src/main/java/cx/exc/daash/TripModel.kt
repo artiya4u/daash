@@ -42,7 +42,19 @@ data class Trip(
         return "$s – $e"
     }
 
+    /** "Fri 25 Dec", for a list that already says the month and year. */
+    fun dayText(): String = DAY_FMT.format(Date(start))
+    fun monthText(): String = MONTH_FMT.format(Date(start)).replaceFirstChar { it.uppercase() }
+
     companion object {
+        /** "1 h 05 min" */
+        fun duration(ms: Long): String {
+            val min = ms / 60_000
+            return if (min < 60) "$min min" else String.format(Locale.US, "%d h %02d min", min / 60, min % 60)
+        }
+
+        private val DAY_FMT = SimpleDateFormat("EEE d MMM", Locale.getDefault())
+        private val MONTH_FMT = SimpleDateFormat("LLLL yyyy", Locale.getDefault())
         private val DATE_FMT = SimpleDateFormat("EEE d MMM yyyy", Locale.getDefault())
         private val TIME_FMT = SimpleDateFormat("HH:mm", Locale.getDefault())
     }

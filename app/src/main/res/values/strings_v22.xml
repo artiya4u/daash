@@ -9,8 +9,6 @@
     <string name="qr_camera_failed">The camera won\'t start on this phone. Take a photo of the QR code on the dash and use \"Scan QR code from a photo\".</string>
     <!-- v2.2 home (proposal A) -->
     <string name="home_settings_short">Settings</string>
-    <string name="home_parked_title">Your bike</string>
-    <string name="home_parked_title_dist">Your bike · %1$s</string>
     <string name="home_parked_sub">Parked %1$s</string>
     <string name="help_view_logs">View logs</string>
     <string name="help_about">About and credits</string>

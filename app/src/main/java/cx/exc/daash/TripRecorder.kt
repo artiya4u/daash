@@ -40,6 +40,7 @@ class TripRecorder(private val appContext: Context) : LocationListener {
     @Volatile var onTripSaved: ((Trip) -> Unit)? = null
 
     @Volatile var recording = false
+    private var savedAny = false
         private set
 
     private val lm = appContext.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
@@ -63,10 +64,12 @@ class TripRecorder(private val appContext: Context) : LocationListener {
     fun gpsAvailable(): Boolean = lm?.isProviderEnabled(LocationManager.GPS_PROVIDER) == true
 
     /** Begin (or resume) recording. Returns false if we lack permission or GPS is off. */
+
     fun start(): Boolean {
         if (recording) return true
         if (!hasPermission() || lm == null || !gpsAvailable()) return false
         resetLeg()
+        savedAny = false
         recording = true
         try {
             lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, this)
@@ -79,14 +82,16 @@ class TripRecorder(private val appContext: Context) : LocationListener {
     }
 
     /** Stop recording and save the current leg if it's meaningful. */
-    fun stopAndSave() {
-        if (!recording) return
+    /** False if nothing of this recording was worth saving ([MIN_SAVE_DISTANCE_M], [MIN_SAVE_TIME_MS]). */
+    fun stopAndSave(): Boolean {
+        if (!recording) return false
         try { lm?.removeUpdates(this) } catch (_: Exception) {}
         recording = false
         finalizeLeg(save = true)
         curSpeedKmh = 0
         hasFix = false
         emit()
+        return savedAny
     }
 
     fun snapshot(): Stats = Stats(
@@ -191,6 +196,7 @@ class TripRecorder(private val appContext: Context) : LocationListener {
         checkpointIo.execute { TripStore.clearCheckpoint(appContext) }
         if (!save) return
         if (distanceMeters < MIN_SAVE_DISTANCE_M || movingTimeMs < MIN_SAVE_TIME_MS || points.size < 2) return
+        savedAny = true
         val trip = Trip(
             id = startTime.toString(),
             start = startTime,

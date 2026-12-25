@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A tile of its own: bg_stat_tile, lighter while pressed. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android" android:exitFadeDuration="180">
+    <item android:state_pressed="true">
+        <shape>
+            <solid android:color="@color/surface_high" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/bg_stat_tile" />
+</selector>

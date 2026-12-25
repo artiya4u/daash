@@ -9,8 +9,6 @@
     <string name="qr_camera_failed">La càmera no arrenca en aquest mòbil. Fes servir «Importa un codi QR des d\'una foto» amb una captura o foto del QR de la pantalla.</string>
     <!-- v2.2 home (proposal A) -->
     <string name="home_settings_short">Ajustos</string>
-    <string name="home_parked_title">La teva moto</string>
-    <string name="home_parked_title_dist">La teva moto · a %1$s</string>
     <string name="home_parked_sub">Aparcada %1$s</string>
     <string name="help_view_logs">Mostra els registres</string>
     <string name="help_about">Quant a i crèdits</string>

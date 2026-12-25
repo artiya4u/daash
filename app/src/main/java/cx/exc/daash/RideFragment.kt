@@ -57,7 +57,13 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
             main.navigateTo(it)
         }
         field.isSaveEnabled = false   // typed text coming back would search again
-        field.doAfterTextChanged { search.typed(it.toString()) }
+        val clear = view.findViewById<MaterialButton>(R.id.btn_clear)
+        clear.iconOnly(R.drawable.ic_x, getString(R.string.bikes_clear))
+        clear.setOnClickListener { field.setText("") }
+        field.doAfterTextChanged {
+            search.typed(it.toString())
+            for (b in listOf(clear, view.findViewById(R.id.btn_navigate))) b.visibility = if (it.isNullOrBlank()) View.GONE else View.VISIBLE
+        }
         fun go() {
             val dest = field.text.toString().trim()
             if (dest.isEmpty()) return toast(R.string.main_type_place)
@@ -69,8 +75,8 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
         view.findViewById<View>(R.id.btn_navigate).setOnClickListener { go() }
         field.setOnEditorActionListener { _, _, _ -> go(); true }
 
-        view.findViewById<TextView>(R.id.parked_title).icon(R.drawable.ic_map_pin)
-        view.findViewById<View>(R.id.parked_walk).setOnClickListener {
+        view.findViewById<MaterialButton>(R.id.parked_forget).iconOnly(R.drawable.ic_x, getString(R.string.parked_delete))
+        view.findViewById<View>(R.id.parked_card).setOnClickListener {
             val spot = Parking.get(requireContext()) ?: return@setOnClickListener
             try { startActivity(Parking.walkIntent(spot)) } catch (_: Exception) { toast(R.string.open_failed) }
         }
@@ -79,13 +85,18 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
             toast(R.string.parked_cleared)
             renderParked()
         }
-        view.findViewById<View>(R.id.ride_record).setOnClickListener { onRecordTapped() }
+        view.findViewById<MaterialButton>(R.id.ride_stop).apply {
+            icon(R.drawable.ic_stop)
+            setOnClickListener { onRecordTapped() }
+        }
         view.findViewById<MaterialButton>(R.id.rides_map).apply {
-            iconOnly(R.drawable.ic_map, getString(R.string.all_rides_title))
+            icon(R.drawable.ic_map)
+            contentDescription = getString(R.string.all_rides_title)
             setOnClickListener { TripMapActivity.startAll(context) }
         }
         view.findViewById<MaterialButton>(R.id.rides_import).apply {
-            iconOnly(R.drawable.ic_download, getString(R.string.trips_import))
+            icon(R.drawable.ic_download)
+            contentDescription = getString(R.string.trips_import)
             setOnClickListener { try { importLauncher.launch(arrayOf("*/*")) } catch (_: Exception) { toast(R.string.open_failed) } }
         }
         view.findViewById<View>(R.id.rides_more).setOnClickListener { shownRides += PAGE; renderRides() }
@@ -93,6 +104,7 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
 
     override fun onResume() {
         super.onResume()
+        startRow = -1
         renderDestinations()
         renderParked()
         loadRides()
@@ -125,27 +137,26 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
     private fun renderParked() {
         val card = requireView().findViewById<View>(R.id.parked_card)
         val spot = Parking.get(requireContext())
-        if (spot == null || main.sessionAlive()) { card.visibility = View.GONE; return }
+        if (spot == null || main.sessionAlive() || TripLogger.current?.recording == true) { card.visibility = View.GONE; return }
         val dist = Parking.distanceFromHere(requireContext(), spot)
-        card.findViewById<TextView>(R.id.parked_title).text =
-            if (dist != null) getString(R.string.home_parked_title_dist, Parking.distanceText(dist)) else getString(R.string.home_parked_title)
-        card.findViewById<TextView>(R.id.parked_sub).text = getString(
-            R.string.home_parked_sub,
-            DateUtils.getRelativeTimeSpanString(spot.time, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS),
-        )
+        val ago = DateUtils.getRelativeTimeSpanString(spot.time, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString().replaceFirstChar { it.lowercase() }
+        card.findViewById<TextView>(R.id.parked_sub).text =
+            listOfNotNull(dist?.let { Parking.distanceText(it) }, getString(R.string.home_parked_sub, ago)).joinToString(" · ")
         card.visibility = View.VISIBLE
     }
 
     // ── this ride
 
     private var wasRecording = false
+    /** What the row that starts a ride says now; 0 = it isn't there. */
+    private var startRow = -1
 
     private fun renderRide() {
         val v = view ?: return
         val s = TripLogger.current?.snapshot()?.takeIf { it.recording }
         val onDash = main.sessionAlive()
         v.keepScreenOn = s != null && !onDash
-        v.findViewById<View>(R.id.ride_numbers).visibility = if (s != null) View.VISIBLE else View.GONE
+        v.findViewById<View>(R.id.ride_now).visibility = if (s != null) View.VISIBLE else View.GONE
         if (s != null) {
             fun set(id: Int, text: String) { v.findViewById<TextView>(id).text = text }
             val avg = if (s.movingTimeMs > 0) s.distanceMeters / (s.movingTimeMs / 1000.0) * 3.6 else 0.0
@@ -155,32 +166,31 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
             set(R.id.ride_avg, avg.toInt().toString())
             set(R.id.ride_max, (s.maxSpeedMs * 3.6f).toInt().toString())
         }
+        v.findViewById<View>(R.id.ride_hint).visibility = if (s != null && !s.hasFix) View.VISIBLE else View.GONE
         val saving = AppSettings.logTrips(requireContext())
-        v.findViewById<TextView>(R.id.ride_hint).apply {
-            visibility = if (s != null && s.hasFix) View.GONE else View.VISIBLE
-            setText(when {
-                s != null -> R.string.ride_waiting_gps
-                saving -> R.string.ride_hint
-                else -> R.string.ride_hint_off
-            })
-        }
-        v.findViewById<MaterialButton>(R.id.ride_record).apply {
-            // On the dash the ride is saved by itself: nothing to press.
-            visibility = if (onDash && saving) View.GONE else View.VISIBLE
-            setText(when {
-                s != null -> R.string.ride_stop
-                saving -> R.string.ride_record
-                else -> R.string.trips_logging_enable
-            })
-        }
+        // On the dash the ride is saved by itself: nothing to press.
+        v.findViewById<View>(R.id.ride_stop).visibility = if (onDash && saving) View.GONE else View.VISIBLE
+        renderStart(if (s != null || (onDash && saving)) 0 else if (saving) R.string.ride_record else R.string.ride_hint_off)
         if (wasRecording && s == null) ui.postDelayed({ if (view != null) loadRides() }, 1_500L)   // just saved
+        if (wasRecording != (s != null)) renderParked()
         wasRecording = s != null
+    }
+
+    /** Only when it changes: this runs every second. */
+    private fun renderStart(title: Int) {
+        if (title == startRow) return
+        startRow = title
+        SettingsList(requireView().findViewById(R.id.ride_start)).run {
+            clear()
+            if (title == R.string.ride_record) group { row(R.drawable.ic_circle, title, getString(R.string.ride_record_sub)) { onRecordTapped() } }
+            if (title == R.string.ride_hint_off) group { row(R.drawable.ic_alert_triangle, title, getString(R.string.ride_turn_on), R.color.status_busy) { onRecordTapped() } }
+        }
     }
 
     private fun onRecordTapped() {
         val recording = TripLogger.current?.takeIf { it.recording }
         when {
-            recording != null -> recording.stopAndSave()
+            recording != null -> if (!recording.stopAndSave()) toast(R.string.ride_too_short)
             !AppSettings.logTrips(requireContext()) -> {
                 AppSettings.setLogTrips(requireContext(), true)
                 toast(R.string.trips_logging_enabled)
@@ -217,30 +227,48 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
         }, "rides").start()
     }
 
+    /** By month, newest first, each with its totals. */
     private fun renderRides() {
         val v = requireView()
-        val list = v.findViewById<LinearLayout>(R.id.rides_list)
-        list.removeAllViews()
-        v.findViewById<TextView>(R.id.rides_empty).apply {
-            visibility = if (rides.isEmpty()) View.VISIBLE else View.GONE
-            setText(R.string.rides_none)
-        }
+        v.findViewById<View>(R.id.rides_empty).visibility = if (rides.isEmpty()) View.VISIBLE else View.GONE
         v.findViewById<View>(R.id.rides_map).visibility = if (rides.isEmpty()) View.GONE else View.VISIBLE
         v.findViewById<View>(R.id.rides_more).visibility = if (rides.size > shownRides) View.VISIBLE else View.GONE
-        for (ride in rides.take(shownRides)) {
-            val row = LayoutInflater.from(requireContext()).inflate(R.layout.row_ride, list, false)
-            // "Sants → Zona Franca" once its places have been looked up; the date until then.
-            val name = TripNames.cached(requireContext(), ride)
-            row.findViewById<TextView>(R.id.ride_title).text = name ?: ride.dateText()
-            row.findViewById<TextView>(R.id.ride_when).text =
-                if (name == null) ride.timeRangeText() else "${ride.dateText()} · ${ride.timeRangeText()}"
-            row.findViewById<TextView>(R.id.ride_numbers_line).text = getString(
-                R.string.ride_line, ride.distanceText(), DateUtils.formatElapsedTime(ride.movingTimeMs / 1000), ride.avgKmh, ride.maxKmh,
-            )
-            row.setOnClickListener { TripMapActivity.start(requireContext(), ride.id) }
-            list.addView(row)
+        val into = v.findViewById<LinearLayout>(R.id.rides_list)
+        val list = SettingsList(into)
+        list.clear()
+        val months = rides.groupBy { it.monthText() }
+        val missing = ArrayList<Pair<String, RouteView>>()
+        for ((month, shown) in rides.take(shownRides).groupBy { it.monthText() }) {
+            // The whole month's, even if not all its rides are shown yet.
+            val all = months.getValue(month)
+            list.group(month, "${km(all.sumOf { it.distanceMeters })} · ${Trip.duration(all.sumOf { it.movingTimeMs })}") {
+                for (ride in shown) add(rideRow(ride, into, missing), lineStart = 90)
+            }
         }
+        if (missing.isEmpty()) return
+        val app = requireContext().applicationContext
+        Thread({
+            for ((id, route) in missing) {
+                val shape = try { RouteView.load(app, id) } catch (_: Exception) { continue }
+                ui.post { route.shape = shape }
+            }
+        }, "routes").start()
     }
+
+    private fun rideRow(ride: Trip, into: LinearLayout, missing: MutableList<Pair<String, RouteView>>): View {
+        val row = LayoutInflater.from(requireContext()).inflate(R.layout.row_ride, into, false)
+        val route = row.findViewById<RouteView>(R.id.ride_route)
+        RouteView.cached(ride.id)?.let { route.shape = it } ?: missing.add(ride.id to route)
+        // "Sants → Zona Franca" once its places have been looked up; the day until then.
+        val name = TripNames.cached(requireContext(), ride)
+        row.findViewById<TextView>(R.id.ride_title).text = name ?: ride.dayText()
+        row.findViewById<TextView>(R.id.ride_when).text = if (name == null) ride.timeRangeText() else "${ride.dayText()} · ${ride.timeRangeText()}"
+        row.findViewById<TextView>(R.id.ride_numbers_line).text = "${km(ride.distanceMeters)} · ${Trip.duration(ride.movingTimeMs)}"
+        row.setOnClickListener { TripMapActivity.start(requireContext(), ride.id) }
+        return row
+    }
+
+    private fun km(meters: Double) = String.format(Locale.getDefault(), if (meters < 100_000) "%.1f km" else "%.0f km", meters / 1000)
 
     // ── helpers
 

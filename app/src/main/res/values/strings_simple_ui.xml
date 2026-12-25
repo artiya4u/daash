@@ -28,20 +28,16 @@
     <string name="dash_adjust">Fit picture</string>
     <string name="dash_clock">Set clock</string>
     <string name="ride_where_to">Where to?</string>
-    <string name="ride_this">This ride</string>
-    <string name="ride_saved">Saved rides</string>
     <string name="ride_km">km</string>
     <string name="ride_time">Moving</string>
     <string name="ride_avg">Average</string>
     <string name="ride_max">Top</string>
     <string name="ride_waiting_gps">Waiting for GPS…</string>
-    <string name="ride_hint">Rides are saved by themselves while the dash is connected. You can also record one without it.</string>
-    <string name="ride_hint_off">Your rides aren\'t being saved.</string>
+    <string name="ride_hint_off">Your rides aren\'t being saved</string>
     <string name="ride_record">Record a ride</string>
     <string name="ride_stop">Stop and save</string>
     <string name="ride_need_location">Allow location to record a ride</string>
     <string name="ride_gps_off">Turn on location to record a ride</string>
-    <string name="ride_line">%1$s · %2$s · average %3$d · top %4$d km/h</string>
     <string name="rides_none">No saved rides yet.</string>
     <string name="rides_show_more">Show more</string>
     <string name="settings_bikes">Bikes</string>
@@ -90,4 +86,13 @@
     <string name="petrol_none">No petrol stations within 30 km.</string>
     <string name="petrol_failed">Couldn\'t look for petrol stations. Check your mobile data and try again.</string>
     <string name="petrol_no_position">The phone doesn\'t know where it is yet. Allow location, go outside and try again.</string>
+    <string name="ride_mine">Rides</string>
+    <string name="rides_map">Map</string>
+    <string name="rides_import">Import</string>
+    <string name="petrol_sub">Near you</string>
+    <string name="dest_add">Add</string>
+    <string name="ride_record_sub">With the dash connected, rides are saved by themselves</string>
+    <string name="ride_turn_on">Tap to turn it on</string>
+    <string name="parked_walk_to">Walk to your bike</string>
+    <string name="ride_too_short">Not saved: rides under 300 m or 30 seconds are left out</string>
 </resources>

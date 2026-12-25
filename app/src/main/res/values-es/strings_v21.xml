@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="trips_logging_enable">Activar</string>
     <string name="trips_logging_enabled">Registro de viajes activado: tu próximo viaje se guardará</string>
     <string name="conn_detail_need_nearby">Permite «Dispositivos cercanos»: Android Auto lo necesita para arrancar en el cuadro</string>
     <string name="conn_detail_need_bt_on">Activa el Bluetooth: Android Auto lo necesita para arrancar en el cuadro</string>
@@ -10,7 +9,6 @@
     <string name="wifi_off_title">Activa el Wi‑Fi</string>
     <string name="wifi_off_message">DAASH se conecta a la moto por Wi‑Fi y el del móvil está apagado. Actívalo (no hace falta conectarse a ninguna red) y la conexión seguirá sola.</string>
     <string name="wifi_off_turn_on">Activar Wi‑Fi</string>
-    <string name="parked_walk">Cómo llegar</string>
     <string name="parked_delete">Olvidar este sitio</string>
     <string name="fit_title">Ajustar al cuadro</string>
     <string name="fit_status_live">En directo: mira el cuadro de la moto</string>

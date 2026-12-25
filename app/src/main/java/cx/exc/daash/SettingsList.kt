@@ -22,15 +22,14 @@ internal class SettingsList(private val into: LinearLayout) {
 
     fun clear() = into.removeAllViews()
 
-    fun group(@StringRes title: Int = 0, rows: SettingsList.() -> Unit) = group(if (title == 0) "" else ctx.getString(title), rows)
+    fun group(@StringRes title: Int = 0, rows: SettingsList.() -> Unit): Unit =
+        group(if (title == 0) "" else ctx.getString(title), "", rows)
 
-    fun group(title: String, rows: SettingsList.() -> Unit) {
-        if (title.isNotEmpty()) into.addView(TextView(android.view.ContextThemeWrapper(ctx, R.style.TabSection)).apply {
-            text = title
-            setTextColor(ctx.getColor(R.color.text_secondary))
-            textSize = 14f
-            typeface = semibold()
-            isAccessibilityHeading = true
+    /** [note] goes at the end of the title's line. */
+    fun group(title: String, note: String = "", rows: SettingsList.() -> Unit) {
+        if (title.isNotEmpty()) into.addView(LinearLayout(ctx).apply {
+            addView(heading(title).apply { isAccessibilityHeading = true }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            if (note.isNotEmpty()) addView(heading(note))
         }, margins(top = 20))
         card = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
@@ -81,6 +80,14 @@ internal class SettingsList(private val into: LinearLayout) {
         line(16)
         card.addView(text(message, 14f, R.color.text_secondary).apply { maxLines = 4; setPadding(dp(16), dp(14), dp(16), dp(14)) }, margins())
     }
+
+    /** Anything else, as a row. */
+    fun add(row: View, lineStart: Int = 16) {
+        line(lineStart)
+        card.addView(row, margins())
+    }
+
+    private fun heading(s: String) = text(s, 14f, R.color.text_secondary).apply { typeface = semibold() }
 
     private fun line(start: Int) {
         if (card.childCount > 0) card.addView(

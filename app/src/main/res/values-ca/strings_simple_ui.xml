@@ -28,20 +28,16 @@
     <string name="dash_adjust">Ajusta imatge</string>
     <string name="dash_clock">Posa en hora</string>
     <string name="ride_where_to">On vas?</string>
-    <string name="ride_this">Aquest viatge</string>
-    <string name="ride_saved">Viatges desats</string>
     <string name="ride_km">km</string>
     <string name="ride_time">En marxa</string>
     <string name="ride_avg">Mitjana</string>
     <string name="ride_max">Màxima</string>
     <string name="ride_waiting_gps">Esperant el GPS…</string>
-    <string name="ride_hint">Els viatges es desen sols mentre el quadre està connectat. També en pots gravar un sense.</string>
-    <string name="ride_hint_off">Els teus viatges no s\'estan desant.</string>
+    <string name="ride_hint_off">Els teus viatges no s\'estan desant</string>
     <string name="ride_record">Grava un viatge</string>
     <string name="ride_stop">Atura i desa</string>
     <string name="ride_need_location">Permet la ubicació per gravar un viatge</string>
     <string name="ride_gps_off">Activa la ubicació per gravar un viatge</string>
-    <string name="ride_line">%1$s · %2$s · mitjana %3$d · màx. %4$d km/h</string>
     <string name="rides_none">Encara no hi ha viatges desats.</string>
     <string name="rides_show_more">Mostra\'n més</string>
     <string name="settings_bikes">Motos</string>
@@ -90,4 +86,13 @@
     <string name="petrol_none">No hi ha benzineres a menys de 30 km.</string>
     <string name="petrol_failed">No s\'han pogut cercar benzineres. Comprova les dades mòbils i torna-ho a provar.</string>
     <string name="petrol_no_position">El mòbil encara no sap on és. Permet la ubicació, surt a l\'exterior i torna-ho a provar.</string>
+    <string name="ride_mine">Viatges</string>
+    <string name="rides_map">Mapa</string>
+    <string name="rides_import">Importa</string>
+    <string name="petrol_sub">A prop teu</string>
+    <string name="dest_add">Afegeix</string>
+    <string name="ride_record_sub">Amb el quadre connectat, els viatges es desen sols</string>
+    <string name="ride_turn_on">Toca per activar-ho</string>
+    <string name="parked_walk_to">Ves a peu fins a la moto</string>
+    <string name="ride_too_short">No s\'ha desat: els viatges de menys de 300 m o 30 segons es descarten</string>
 </resources>

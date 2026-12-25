@@ -28,20 +28,16 @@
     <string name="dash_adjust">Ajustar imagen</string>
     <string name="dash_clock">Poner en hora</string>
     <string name="ride_where_to">¿Adónde vas?</string>
-    <string name="ride_this">Este viaje</string>
-    <string name="ride_saved">Viajes guardados</string>
     <string name="ride_km">km</string>
     <string name="ride_time">En marcha</string>
     <string name="ride_avg">Media</string>
     <string name="ride_max">Máxima</string>
     <string name="ride_waiting_gps">Esperando al GPS…</string>
-    <string name="ride_hint">Los viajes se guardan solos mientras el cuadro está conectado. También puedes grabar uno sin él.</string>
-    <string name="ride_hint_off">Tus viajes no se están guardando.</string>
+    <string name="ride_hint_off">Tus viajes no se están guardando</string>
     <string name="ride_record">Grabar un viaje</string>
     <string name="ride_stop">Parar y guardar</string>
     <string name="ride_need_location">Permite la ubicación para grabar un viaje</string>
     <string name="ride_gps_off">Activa la ubicación para grabar un viaje</string>
-    <string name="ride_line">%1$s · %2$s · media %3$d · máx. %4$d km/h</string>
     <string name="rides_none">Aún no hay viajes guardados.</string>
     <string name="rides_show_more">Ver más</string>
     <string name="settings_bikes">Motos</string>
@@ -90,4 +86,13 @@
     <string name="petrol_none">No hay gasolineras a menos de 30 km.</string>
     <string name="petrol_failed">No se han podido buscar gasolineras. Comprueba los datos móviles e inténtalo de nuevo.</string>
     <string name="petrol_no_position">El móvil aún no sabe dónde está. Permite la ubicación, sal al exterior e inténtalo de nuevo.</string>
+    <string name="ride_mine">Viajes</string>
+    <string name="rides_map">Mapa</string>
+    <string name="rides_import">Importar</string>
+    <string name="petrol_sub">Cerca de ti</string>
+    <string name="dest_add">Añadir</string>
+    <string name="ride_record_sub">Con el cuadro conectado, los viajes se guardan solos</string>
+    <string name="ride_turn_on">Toca para activarlo</string>
+    <string name="parked_walk_to">Ir andando a tu moto</string>
+    <string name="ride_too_short">No se ha guardado: los viajes de menos de 300 m o 30 segundos se descartan</string>
 </resources>

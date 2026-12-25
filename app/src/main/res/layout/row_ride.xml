@@ -1,33 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A saved ride: its route, where it went, when, and how far. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    style="@style/TabCard"
-    android:background="@drawable/bg_choice"
-    android:clickable="true"
-    android:focusable="true"
-    android:paddingVertical="12dp">
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/press_flat"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="12dp">
 
-    <TextView
-        android:id="@+id/ride_title"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:fontFamily="@font/aun_sans_semibold"
-        android:maxLines="1"
-        android:textColor="@color/text_primary"
-        android:textSize="16sp" />
+    <cx.exc.daash.RouteView
+        android:id="@+id/ride_route"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:importantForAccessibility="no" />
 
-    <TextView
-        android:id="@+id/ride_when"
-        android:layout_width="match_parent"
+    <LinearLayout
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:textColor="@color/text_secondary"
-        android:textSize="13sp" />
+        android:layout_marginStart="14dp"
+        android:layout_marginEnd="8dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/ride_numbers_line"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:textColor="@color/text_primary"
-        android:textSize="13sp" />
+        <TextView
+            android:id="@+id/ride_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/text_primary"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/ride_when"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/ride_numbers_line"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/aun_sans_semibold"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <ImageView
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_chevron_right"
+        android:tint="@color/text_secondary" />
 </LinearLayout>
