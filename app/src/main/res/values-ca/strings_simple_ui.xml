@@ -52,7 +52,7 @@
     <string name="design_terminal_for">Velocitat, revolucions, bateria, benzina, temperatura del motor, pressió dels pneumàtics, viatge i comptaquilòmetres, tot alhora</string>
     <string name="design_speed_for">Només la velocitat, tan gran com hi càpiga. El gir apareix quan és a prop</string>
     <string name="design_route_for">El proper gir, a quina distància és i el nom de la via, de Google Maps</string>
-    <string name="design_tour_for">Per a viatges llargs: quant fa que condueixes, llum i bateria del mòbil que queden</string>
+    <string name="design_tour_for">Per a viatges llargs: quant fa que condueixes, benzina, llum i bateria del mòbil que queden</string>
     <string name="design_route_reconnect">Els girs es veuran la propera vegada que connectis</string>
     <string name="power_smooth">Fluida</string>
     <string name="power_balanced">Equilibrada</string>
@@ -106,7 +106,7 @@
     <string name="time_h_min">%1$d h %2$02d min</string>
     <string name="list_close">Tanca la llista</string>
     <string name="speed_volume_level">Quant puja</string>
-    <string name="design_classic_for">Un velocímetre rodó amb agulla i un rellotge d\'agulles</string>
+    <string name="design_classic_for">Velocímetre i comptavoltes rodons amb agulla. Un rellotge d\'agulles si la moto no dona les voltes</string>
     <string name="set_language">Idioma</string>
     <string name="set_language_phone">El del mòbil</string>
     <string name="garage_none">Encara no hi ha cap moto</string>

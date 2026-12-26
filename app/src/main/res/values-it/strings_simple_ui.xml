@@ -52,7 +52,7 @@
     <string name="design_terminal_for">Velocità, giri, batteria, carburante, temperatura motore, pressione gomme, viaggio e contachilometri, tutto insieme</string>
     <string name="design_speed_for">Solo la velocità, più grande possibile. La svolta appare quando è vicina</string>
     <string name="design_route_for">La prossima svolta, quanto dista e il nome della strada, da Google Maps</string>
-    <string name="design_tour_for">Per i viaggi lunghi: da quanto guidi, luce e batteria del telefono rimaste</string>
+    <string name="design_tour_for">Per i viaggi lunghi: da quanto guidi, carburante, luce e batteria del telefono rimaste</string>
     <string name="design_route_reconnect">Le svolte si vedranno al prossimo collegamento</string>
     <string name="power_smooth">Fluida</string>
     <string name="power_balanced">Bilanciata</string>
@@ -106,7 +106,7 @@
     <string name="time_h_min">%1$d h %2$02d min</string>
     <string name="list_close">Chiudi l\'elenco</string>
     <string name="speed_volume_level">Quanto aumenta</string>
-    <string name="design_classic_for">Un tachimetro rotondo con la lancetta e un orologio analogico</string>
+    <string name="design_classic_for">Tachimetro e contagiri rotondi con la lancetta. Un orologio analogico se la moto non dà i giri</string>
     <string name="set_language">Lingua</string>
     <string name="set_language_phone">Quella del telefono</string>
     <string name="widget_connect_label">Collega</string>

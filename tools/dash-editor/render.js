@@ -28,7 +28,7 @@ const PR = (() => {
   function format(bind, v, decimals, div, missing) {
     if (v == null || Number.isNaN(v)) return missing;
     if (typeof v === 'string') return v;   // the road
-    if (['clock', 'clock_nav', 'ride_min', 'break_due', 'stopped_min', 'sunset', 'daylight', 'daylight_low'].includes(bind)) {
+    if (['clock', 'clock_nav', 'clock_revs', 'ride_min', 'break_due', 'stopped_min', 'sunset', 'daylight', 'daylight_low'].includes(bind)) {
       const m = Math.min(1439, Math.max(0, Math.floor(v)));
       return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
     }
@@ -323,7 +323,7 @@ const PR = (() => {
     c.textAlign = 'start';
   }
 
-  const isLive = (l) => (l.type === 'text' ? !!l.bind : l.type !== 'image' && l.type !== 'ticks');
+  const isLive = (l) => (l.type === 'text' ? !!l.bind : l.type === 'ticks' ? !!l.bind : l.type !== 'image');
 
   /** Draws [layers] into [c] (already scaled to 800×416 units), static pass then live pass, like the app. */
   function draw(c, layers, data, imgs) {
@@ -339,7 +339,7 @@ const PR = (() => {
             case 'bar': bar(c, l, data, still, l.src ? imgs(l.src) : null); break;
             case 'needle': if (!still) needle(c, l, data, l.src ? imgs(l.src) : null); break;
             case 'lamps': lamps(c, l, data, still, imgs); break;
-            case 'ticks': if (still) ticks(c, l); break;
+            case 'ticks': if (still !== isLive(l) && (!l.bind || data[l.bind] != null)) ticks(c, l); break;
             case 'group_list': if (!still) groupList(c, l, data, imgs); break;
           }
         } catch (e) { /* one bad layer must not take the whole dash down */ }

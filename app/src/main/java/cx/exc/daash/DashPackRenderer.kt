@@ -51,7 +51,7 @@ internal object DashPackRenderer {
                     is DashPack.Layer.Bar -> bar(c, inst, layer, d, still)
                     is DashPack.Layer.Needle -> if (!still) needle(c, inst, layer, d)
                     is DashPack.Layer.Lamps -> lamps(c, inst, layer, d, still)
-                    is DashPack.Layer.Ticks -> if (still) ticks(ctx, c, layer)
+                    is DashPack.Layer.Ticks -> if (still != layer.live && (layer.bind == null || value(d, layer.bind) != null)) ticks(ctx, c, layer)
                     is DashPack.Layer.GroupList -> if (!still) groupList(c, inst, layer)
                     // The picture itself is put there by the compositor (AaWindowLayout.packScreen); here only its ground.
                     is DashPack.Layer.Screen -> if (still) { reset(); paint.color = layer.color; c.drawRect(layer.x, layer.y, layer.x + layer.w, layer.y + layer.h, paint) }
@@ -162,6 +162,8 @@ internal object DashPackRenderer {
         // Only while there is a route.
         "speed_nav" -> if (d.nextTurn != null) d.speedKmh else null
         "clock_nav" -> if (d.nextTurn != null) value(d, "clock") else null
+        // Only while the bike gives its revs: a rev counter has taken the clock's place.
+        "clock_revs" -> if (d.rpm != null) value(d, "clock") else null
         // The bike's battery in the colour of its state: empty or overcharged, weak, fine.
         "volt_red" -> d.volt?.takeIf { it < VOLT_LOW || it > VOLT_HIGH }
         "volt_yellow" -> d.volt?.takeIf { it >= VOLT_LOW && it < VOLT_WEAK }

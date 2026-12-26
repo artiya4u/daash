@@ -121,6 +121,9 @@ class DashboardTest {
         assertEquals(2.0, v(bad, "alert")!!, 0.0); assertEquals(9.0, v(bad, "phone_low")!!, 0.0); assertEquals(104.0, v(bad, "break_due")!!, 0.0)
         assertEquals(38.0, v(bad, "daylight_low")!!, 0.0); assertEquals(420.0, v(bad, "turn_soon")!!, 0.0); assertEquals(50.0, v(bad, "speed_nav")!!, 0.0)
         // Every voltage has exactly one colour.
+        // The time in digits, only while a rev counter has the clock's place.
+        assertEquals(null, v(Dashboard.Data(clockMs = 0), "clock_revs"))
+        assertEquals(v(Dashboard.Data(clockMs = 0), "clock"), v(Dashboard.Data(clockMs = 0, rpm = 0.0), "clock_revs"))
         // Fuel economy the other way round: 6.2 L/100 km is 16.1 km/L.
         assertEquals(16.13, v(Dashboard.Data(econL100 = 6.2), "econ_kml")!!, 0.01)
         assertEquals(null, v(Dashboard.Data(econL100 = 0.0), "econ_kml"))

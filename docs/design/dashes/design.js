@@ -54,6 +54,10 @@ globalThis.Dashes = (() => {
     const f = `${name}_${s}.png`; files.set(f, await png(box.x, box.y, box.w, box.h, paint));
     return { type: 'lamps', bind, min: -1001, max: -1000, items: [{ ...box, on: f }] };
   }
+  /** A label (over whatever is there) that comes and goes with a reading only some bikes give. */
+  const bikeLabel = (p, files, s, bind, name, t, box, size) => whileKnown(files, s, bind, name, box, (g) => {
+    fill(g, p.bg, box.x, box.y, box.w, box.h); PR.draw(g, [label(t, box.x, box.y + size, p.label, { size, spacing: 0.02 })], {}, () => null);
+  });
   /** What needs doing something about, in the order of the "alert" reading. */
   const ALERTS = { phone: ['PHONE', 'BATTERY LOW'], bike: ['BIKE', 'BATTERY LOW'] };
   const alerts = (p, files, s, box) => pictures(files, s, 'alert', Object.keys(ALERTS), box, (g, a) => {
@@ -122,16 +126,21 @@ globalThis.Dashes = (() => {
 
   // ── Speed: "How fast?" ──────────────────────────────────────────────────────────────────────────
   // For fast roads and hard sun. The figure takes all the height there is; the edge bar is read without looking at it.
-  // Nothing else asks for attention until a turn is less than 1 km away, or a battery is about to give up.
+  // Nothing else asks for attention until a turn is less than 1 km away, or a battery is about to give up. A bike that
+  // gives them has its revs along the bottom, in a quiet colour, and its fuel.
   async function speed(p, s, files, back) {
     const X = 618, R = 786, near = { x: X, y: 84, w: 168, h: 200 };
     back((g) => { fill(g, p.dim, 0, 0, 18, CONTENT); fill(g, p.line, X, 82, 168, 2); });
     return [
       { type: 'bar', bind: 'speed', x: 0, y: 0, w: 18, h: CONTENT, dir: 'up', color: p.speed, min: 0, max: 240, scale: 'speed' },
       text({ bind: 'speed', x: 316, y: 306, size: 400, align: 'center', color: p.big, maxWidth: 570, missing: NO_GPS }),
+      await whileKnown(files, s, 'rpm', 'revtrack', { x: 34, y: 316, w: 566, h: 10 }, (g) => fill(g, p.dim, 34, 316, 566, 10)),
+      { type: 'bar', bind: 'rpm', x: 34, y: 316, w: 566, h: 10, color: p.quiet, min: 0, max: 14000, scale: 'rpm' },
       text({ bind: 'clock', x: R, y: 66, size: 74, align: 'right', color: p.ink, missing: '--:--' }),
       label('TODAY', X, 126, p.label, { size: 30 }),
       text({ bind: 'day_km', unit: 'km', unitSize: 32, x: X, y: 190, size: 74, color: p.ink, maxWidth: 168 }),
+      await bikeLabel(p, files, s, 'fuel', 'fuel', 'FUEL', { x: X, y: 226, w: 64, h: 34 }, 30),
+      text({ bind: 'fuel', unit: '/8', unitSize: 32, x: R, y: 270, size: 74, align: 'right', color: p.ink, missing: '' }),
       await alerts(p, files, s, { x: X, y: 206, w: 168, h: 78 }),
       await pictures(files, s, 'turn_near', TURNS, near, (g, t) => { fill(g, p.near, near.x, near.y, near.w, near.h); sign(g, t, near.x + 28, near.y + 10, 112, p.nearInk); }),
       text({ bind: 'turn_near_exit', x: near.x + 84, y: near.y + 74, size: 34, align: 'center', color: p.nearInk, missing: '' }),
@@ -151,6 +160,8 @@ globalThis.Dashes = (() => {
       text({ bind: 'speed', x: 276, y: 262, size: 330, align: 'center', color: p.big, maxWidth: 520, missing: NO_GPS }),
       text({ bind: 'clock', x: R, y: 84, size: 82, align: 'right', color: p.ink, missing: '--:--' }),
       label('TODAY', 590, 130, p.label, { size: 30 }), text({ bind: 'day_km', unit: 'km', unitSize: 34, x: 590, y: 196, size: 78, color: p.ink, maxWidth: 196 }),
+      await bikeLabel(p, files, s, 'fuel', 'fuel', 'FUEL', { x: 590, y: 226, w: 64, h: 34 }, 30),
+      text({ bind: 'fuel', unit: '/8', unitSize: 34, x: R, y: 272, size: 78, align: 'right', color: p.ink, missing: '' }),
       label('NO ROUTE', 24, 316, p.label, { size: 30 }), text({ text: 'Start one in Google Maps', x: 158, y: 316, size: 30, color: p.label }),
       // with one: all of that is covered
       await whileKnown(files, s, 'turn', 'nav', all, (g) => { fill(g, p.bg, 0, 0, DP.W, CONTENT); fill(g, p.line, X, 208, W, 2); fill(g, p.dim, X, 304, W, 18); }),
@@ -167,12 +178,16 @@ globalThis.Dashes = (() => {
 
   // ── Tour: "How is the day going?" ───────────────────────────────────────────────────────────────
   // For a day out: when to stop, and whether the light and the phone will last. Yellow only once it is time to do
-  // something: 90 minutes without a break, the last hour of light, a phone under 15 %.
+  // something: 90 minutes without a break, the last hour of light, a phone under 15 %, a tyre under 30 psi. Fuel and
+  // economy take the place of altitude and average on a bike that gives them.
   async function tour(p, s, files, back) {
     const C = [372, 588], Y = [0, 100, 199], V = 58;
     back((g) => { fill(g, p.line, 340, 14, 2, CONTENT - 28); for (const y of [Y[1], Y[2]]) fill(g, p.line, 372, y - 1, 412, 2); fill(g, p.dim, 16, 296, 300, 16); });
     const cell = (c, r, name, ...layers) => [label(name, C[c], Y[r] + 34, p.label, { size: 28, spacing: 0.02, maxWidth: 200 }), ...layers.map((o) => text({ x: C[c], y: Y[r] + 84, size: V, unitSize: 30, color: p.ink, maxWidth: 196, ...o }))];
     const due = { color: p.near, missing: '' }, brk = { bind: 'ride_min', x: 316, y: 282, size: 58, align: 'right', color: p.ink };
+    const low = { y: Y[2] + 84, size: V, unitSize: 30, color: p.ink, maxWidth: 196, missing: '' };
+    // Yellow over the white, a little heavier, while the tyre is soft.
+    const tyre = (bind, x, more = {}) => [{ bind, color: p.ink }, { bind: bind + '_low', color: p.near, stroke: { color: p.near, width: 1 } }].map((o) => text({ x, y: 227, size: 40, align: 'right', decimals: 1, missing: '', ...more, ...o }));
     const bar = { type: 'bar', x: 16, y: 296, w: 300, h: 16, min: 0, max: 120 };
     return [
       text({ bind: 'speed', unit: 'km/h', unitSize: 36, x: 14, y: 182, size: 230, color: p.big, maxWidth: 312, missing: NO_GPS }),
@@ -181,13 +196,18 @@ globalThis.Dashes = (() => {
       ...cell(0, 0, 'CLOCK', { bind: 'clock', missing: '--:--' }), ...cell(1, 0, 'TODAY', { bind: 'day_km', unit: 'km' }),
       ...cell(0, 1, 'DAYLIGHT LEFT', { bind: 'daylight' }, { bind: 'daylight_low', ...due }), ...cell(1, 1, 'PHONE', { bind: 'phone_battery', unit: '%' }, { bind: 'phone_low', unit: '%', ...due }),
       ...cell(0, 2, 'ALTITUDE', { bind: 'altitude', unit: 'm' }), ...cell(1, 2, 'AVERAGE', { bind: 'avg_kmh', unit: 'km/h' }),
+      await bikeLabel(p, files, s, 'fuel', 'fuel', 'FUEL', { x: C[0], y: Y[2] + 4, w: 204, h: 90 }, 28), text({ ...low, bind: 'fuel', unit: '/8', x: C[0] }),
+      await bikeLabel(p, files, s, 'fuel', 'econ', 'ECONOMY', { x: C[1], y: Y[2] + 4, w: 200, h: 90 }, 28), text({ ...low, bind: 'econ_kml', decimals: 1, unit: 'km/L', x: C[1] }),
+      await bikeLabel(p, files, s, 'tpms_front', 'tyres', 'TYRES', { x: 16, y: 199, w: 80, h: 34 }, 28),
+      ...tyre('tpms_front', 178), ...tyre('tpms_rear', 316, { unit: 'psi', unitSize: 25 }),
       await pictures(files, s, 'bike_low', ['bike'], { x: 584, y: 206, w: 202, h: 78 }, (g) => { fill(g, p.near, 584, 206, 202, 78); PR.draw(g, [text({ text: 'BIKE', x: 596, y: 245, size: 39, color: p.nearInk }), text({ text: 'BATTERY LOW', x: 596, y: 273, size: 28, color: p.nearInk })], {}, () => null); }),
     ];
   }
 
   // ── Classic: "Just let me ride" ─────────────────────────────────────────────────────────────────
-  // Two round instruments, as on an old roadster: a speedometer and a clock with hands. A needle shows at a glance about
-  // how fast; the figure under it says exactly. Between them the day's km and the ride, or the next turn.
+  // Two round instruments, as on an old roadster: a speedometer and a rev counter, both as far as the bike goes. A needle
+  // shows at a glance about how fast; the figure under it says exactly. Between them the day's km and the ride, or the next
+  // turn, and the time. A bike that doesn't give its revs has a clock with hands in place of the rev counter.
   async function classic(p, s, files, back) {
     const D = p.dial, SP = { x: 168, y: 167, r: 155 }, CK = { x: 652, y: 140, r: 129 }, M = 419, W = 166;
     const FROM = 140, OVER = 260, col = { x: M - W / 2, y: 0, w: W, h: 244 };
@@ -217,12 +237,21 @@ globalThis.Dashes = (() => {
       // The hands: twice round a day, and twenty-four times.
       hand({ sweep: 720, length: 62, tail: 14, width: 10 }), hand({ sweep: 8640, length: 98, tail: 18, width: 6 }),
       await whileKnown(files, s, 'clock', 'pin', box(CK, 11), (g) => hub(g, CK, 11)),
+      // The rev counter covers the clock while there are revs.
+      await whileKnown(files, s, 'rpm', 'revs', box(CK, CK.r), (g) => { dial(g, CK); PR.draw(g, [text({ text: 'rpm', x: CK.x, y: 187, size: 25, align: 'center', color: D.mark })], {}, () => null); }),
+      { type: 'ticks', scale: 'rpm', bind: 'rpm', div: 1000, cx: CK.x, cy: CK.y, r: 78, start: FROM, sweep: OVER, size: 34, font: FONT, color: D.ink,
+        tick: { r1: 104, r2: 118, width: 5, color: D.ink }, minor: { r1: 109, r2: 118, width: 2, color: D.mark }, minorPer: 3 },
+      text({ bind: 'rpm', x: CK.x, y: 245, size: 46, align: 'center', color: D.ink, maxWidth: 100, missing: '' }),
+      { type: 'needle', cx: CK.x, cy: CK.y, bind: 'rpm', min: 0, max: 14000, scale: 'rpm', start: FROM, sweep: OVER, length: 102, tail: 22, width: 6, color: D.needle },
+      await whileKnown(files, s, 'rpm', 'revhub', box(CK, 13), (g) => hub(g, CK, 13)),
       mid({ text: 'TODAY', y: 50, size: 28, spacing: 0.04, color: p.label }), mid({ bind: 'day_km', unit: 'km', unitSize: 32, y: 108, size: 66 }),
       mid({ text: 'RIDE', y: 168, size: 28, spacing: 0.04, color: p.label }), mid({ bind: 'ride_min', y: 226, size: 66 }), mid({ bind: 'break_due', y: 226, size: 66, ...due }),
       await pictures(files, s, 'turn', TURNS, col, (g, t) => { fill(g, p.bg, col.x, col.y, col.w, col.h); sign(g, t, M - 64, 14, 128, p.ink); fill(g, p.dim, col.x, 222, W, 14); }),
       mid({ bind: 'turn_exit', y: 88, size: 40, missing: '' }),
       mid({ bind: 'turn_m', unit: 'm', unitSize: 34, y: 206, size: 72, missing: '' }), mid({ bind: 'turn_km', decimals: 1, unit: 'km', unitSize: 34, y: 206, size: 72, missing: '' }),
       { type: 'bar', bind: 'turn_soon', x: col.x, y: 222, w: W, h: 14, color: p.near, min: 0, max: 500 },
+      await whileKnown(files, s, 'rpm', 'time', { x: col.x, y: 244, w: W, h: 28 }, (g) => { fill(g, p.bg, col.x, 244, W, 28); PR.draw(g, [mid({ text: 'CLOCK', y: 268, size: 25, spacing: 0.04, color: p.label })], {}, () => null); }),
+      mid({ bind: 'clock_revs', y: 324, size: 62, missing: '' }),
       await alerts(p, files, s, { x: col.x, y: 248, w: W, h: 78 }),
     ];
   }
@@ -256,7 +285,7 @@ globalThis.Dashes = (() => {
   const derived = (d) => {
     const v = d.volt, m = d.next_turn_m, kind = m == null ? null : d.turn, near = m != null && m < 1000;
     return { ...d, turn: kind, turn_m: near ? m : null, turn_km: m != null && !near ? m / 1000 : null, turn_near: near ? kind : null, turn_near_m: near ? m : null, turn_near_exit: near ? d.turn_exit : null,
-      turn_soon: m != null && m <= 500 ? m : null, speed_nav: kind == null ? null : d.speed, clock_nav: kind == null ? null : d.clock,
+      turn_soon: m != null && m <= 500 ? m : null, speed_nav: kind == null ? null : d.speed, clock_nav: kind == null ? null : d.clock, clock_revs: d.rpm == null ? null : d.clock,
       volt_red: v != null && (v < 11.8 || v > 14.9) ? v : null, volt_yellow: v >= 11.8 && v < 12.4 ? v : null, volt_green: v >= 12.4 && v <= 14.9 ? v : null,
       econ_kml: ((e) => (e > 0 ? Math.min(100 / e, 99.9) : null))(d.speed > 4 ? d.econ_now : d.econ),
       tpms_front_low: d.tpms_front != null && d.tpms_front < 30 ? d.tpms_front : null, tpms_rear_low: d.tpms_rear != null && d.tpms_rear < 30 ? d.tpms_rear : null,
@@ -269,7 +298,7 @@ globalThis.Dashes = (() => {
   const CASES = Object.fromEntries(Object.entries({
     preview: { next_turn_m: 350, road: 'Sukhumvit Rd' }, no_route: {}, far: { turn: 2, next_turn_m: 12400, speed: 118, road: 'ถนนมิตรภาพ' },
     roundabout: { turn: 6, next_turn_m: 250, turn_exit: 3, speed: 42, road: 'Carretera de la Vall d\u2019Uix\u00f3' }, slight: { turn: 4, next_turn_m: 60 }, uturn: { turn: 8, next_turn_m: 950, speed: 9 }, arrive: { turn: 7, next_turn_m: 120 },
-    low: { phone_battery: 9, volt: 12.9 }, bike_low: { volt: 11.4, next_turn_m: 800 }, weak: { volt: 12.1 }, stopped: { speed: 0, rpm: 1670, econ_now: null }, soft_tyre: { tpms_front: 29.9, tpms_rear: 30 }, soft_tyres: { tpms_front: 28.7, tpms_rear: 29.4 }, late: { ride_min: 104, daylight: 38, phone_battery: 12 },
+    low: { phone_battery: 9, volt: 12.9 }, bike_low: { volt: 11.4, next_turn_m: 800 }, weak: { volt: 12.1 }, no_revs: { rpm: null, engine_on: null }, stopped: { speed: 0, rpm: 1670, econ_now: null }, soft_tyre: { tpms_front: 29.9, tpms_rear: 30 }, soft_tyres: { tpms_front: 28.7, tpms_rear: 29.4 }, late: { ride_min: 104, daylight: 38, phone_battery: 12 },
     start: { ...none(...Object.keys(RIDE)), clock: 480, phone_battery: 88 }, nothing: none(...Object.keys(RIDE)),
     max: { speed: 288, clock: 1439, day_km: 1288, avg_kmh: 188, max_kmh: 299, altitude: 4810, ride_min: 599, daylight: 1000, phone_battery: 100, volt: 16, rpm: 10950, coolant: 118, econ: 1.1, econ_now: 0.1, odo: 199999, trip_bike: 9999.9, turn: 5, next_turn_m: 188800, road: 'Autopista de la Mediterr\u00e0nia' },
   }).map(([k, v]) => [k, derived({ ...RIDE, ...v })]));

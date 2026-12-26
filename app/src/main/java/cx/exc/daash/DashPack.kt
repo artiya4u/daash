@@ -46,10 +46,10 @@ object DashPack {
     val RIDE_BINDS = setOf("ride_min", "stopped_min", "volt_low", "volt_high", "phone_temp", "gps_m", "sunset",
         "turn", "turn_near", "turn_near_m", "turn_m", "turn_km", "turn_exit", "day_km", "daylight",
         // Worked out from the others, so a design can change with what matters: there only while it is so.
-        "turn_near_exit", "turn_soon", "speed_nav", "clock_nav", "road", "volt_red", "volt_yellow", "volt_green",
+        "turn_near_exit", "turn_soon", "speed_nav", "clock_nav", "clock_revs", "road", "volt_red", "volt_yellow", "volt_green",
         "tpms_front_low", "tpms_rear_low", "phone_low", "bike_low", "alert", "break_due", "daylight_low")
     /** Minutes, shown as HH:mm. */
-    private val TIMES = setOf("clock", "clock_nav", "ride_min", "break_due", "stopped_min", "sunset", "daylight", "daylight_low")
+    private val TIMES = setOf("clock", "clock_nav", "clock_revs", "ride_min", "break_due", "stopped_min", "sunset", "daylight", "daylight_low")
     /** The newest format this app reads. Format 2 adds [GROUP_BINDS] and the "group_list" layer, format 3 [RIDE_BINDS]. */
     const val FORMAT_MAX = 3
     /** Fonts a pack may use: the ones this app ships (a pack can't bring its own). */
@@ -167,14 +167,14 @@ object DashPack {
         /**
          * The numbers (and marks) of a dial, following the bike's scale: along an arc from [start] over [sweep], a label
          * every [every] (0 = chosen so there are at most 7), with major [tick] marks at the labels and [minor] ones
-         * [minorPer] times between them. Static (redrawn when the scale changes).
+         * [minorPer] times between them. Static (redrawn when the scale changes), or there only while [bind] has a value.
          */
         data class Ticks(
             override val scale: Scale, val cx: Float, val cy: Float, val r: Float, val start: Float, val sweep: Float,
             val every: Double, val div: Double, val size: Float, val font: String, val color: Int, val glow: Glow?,
-            val tick: Mark?, val minor: Mark?, val minorPer: Int,
+            val tick: Mark?, val minor: Mark?, val minorPer: Int, val bind: String? = null,
         ) : Layer() {
-            override val live get() = false
+            override val live get() = bind != null
         }
 
         /**
@@ -410,6 +410,7 @@ object DashPack {
                     l.optDouble("div", 1.0).takeIf { it != 0.0 && !it.isNaN() } ?: 1.0,
                     pos(l, "size").coerceAtMost(200f), font, color(l.optString("color")), glow(l.optJSONObject("glow")),
                     mark(l.optJSONObject("tick")), mark(l.optJSONObject("minor")), l.optInt("minorPer", 0).coerceIn(0, 9),
+                    l.optString("bind").takeIf { it.isNotEmpty() }?.also { checkBind(it) },
                 )
             }
             "screen" -> {
