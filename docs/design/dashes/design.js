@@ -90,7 +90,7 @@ globalThis.Dashes = (() => {
       cells.forEach(([k], i) => { fill(g, p.bar, CELL[i][0], CY, CELL[i][1] - CELL[i][0], CH1); fill(g, p.key, CELL[i][0], CY, keyW(k), CH1); });
       fill(g, p.bar, 8, TPMS.y, 784, TPMS.h); fill(g, p.cyan, 8, TPMS.y, keyW('TPMS'), TPMS.h);
     });
-    const L = [word(prompt.trim(), 8, HEAD, 25, p.label), word('ridetop', 8 + prompt.length * 25 * CH, HEAD, 25, p.green),
+    const L = [word(prompt.trim(), 8, HEAD, 25, p.label), word('glances', 8 + prompt.length * 25 * CH, HEAD, 25, p.green),
       text({ bind: 'clock', x: 792, y: 28, size: 32, font: MONO, align: 'right', color: p.ink, stroke: { color: p.ink, width: 1.1 }, missing: '--:--' }),
       // Under the speed, and covered while there is one: shrunk to fit, its heavy outline would close the letters.
       word('no gps', 166, 146, 66, p.label, { align: 'center' }),
