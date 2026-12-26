@@ -48,6 +48,18 @@ class DashboardTest {
         assertNotEquals(sig("terminal", Dashboard.Data(tpmsFrontPsi = 30.0)), sig("terminal", Dashboard.Data(tpmsFrontPsi = 29.9)))
     }
 
+    @Test fun comesBackOnceWhenGuidanceStarts() {
+        var now = 1_000L
+        val aside = Dashboard.Aside { now }
+        assertEquals("nobody asked for a route", false, aside.back())
+        aside.step(); now += 10_000
+        assertTrue(aside.waiting); assertTrue(aside.back()); assertEquals("once", false, aside.back())
+        aside.step(); aside.cancel()
+        assertEquals("the rider chose something meanwhile", false, aside.back())
+        aside.step(); now += 61_000
+        assertEquals("too late: Android Auto stays", false, aside.back())
+    }
+
     @Test fun revsHoldStillWhileIdling() {
         var shown: Double? = null
         val seen = listOf(1670.0, 1680.0, 1660.0, 1690.0, 1655.0, 1676.0).map { shown = Dashboard.steadyRpm(shown, it); shown }.toSet()

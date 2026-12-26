@@ -117,7 +117,7 @@ object NavLauncher {
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 context.startActivity(intent)
                 // The route is drawn by Android Auto: bring it back if our dashboard is covering it.
-                if (Dashboard.shown) Dashboard.show(context, false)
+                Dashboard.stepAside(context)
                 log("[NAV] → destination sent to Google Maps")
                 return true
             } catch (_: Exception) { /* try next */ }

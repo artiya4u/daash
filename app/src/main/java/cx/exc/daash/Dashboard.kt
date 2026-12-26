@@ -88,8 +88,42 @@ object Dashboard {
     /** Android Auto is on its way to the dash, so there is something to switch. */
     fun canSwitch(): Boolean = AaVideoBridge.pipeline?.canvasSize() != null
 
+    /**
+     * A destination was sent to Google Maps: Android Auto is let through while the route comes up, and the dashboard comes
+     * back by itself once guidance starts, so the phone's screen can be turned off straight away. Without "Next turn"
+     * nothing tells when that is, and Android Auto stays.
+     */
+    internal class Aside(private val nowMs: () -> Long) {
+        private var until = 0L
+        @Synchronized fun step() { until = nowMs() + ASIDE_MAX_MS }
+        @Synchronized fun cancel() { until = 0L }
+        /** True once, if it is time to come back. */
+        @Synchronized fun back(): Boolean = (until > nowMs()).also { until = 0L }
+        @get:Synchronized val waiting: Boolean get() = until > nowMs()
+    }
+    private const val ASIDE_MAX_MS = 60_000L
+    /** Long enough to see that the route is right. */
+    private const val BACK_AFTER_MS = 2_000L
+    private val aside = Aside { SystemClock.elapsedRealtime() }
+    private val main by lazy { android.os.Handler(Looper.getMainLooper()) }
+
+    fun stepAside(ctx: Context) {
+        if (!shown) return
+        show(ctx, false)
+        if (NextTurn.enabled) aside.step()
+    }
+
+    /** Google Maps started guiding ([NextTurn]). */
+    fun onGuidance(ctx: Context) {
+        if (!aside.waiting) return
+        main.postDelayed({
+            if (aside.back()) { LogBus.log("[DASHBOARD] guidance is on: back by itself"); show(ctx, true) }
+        }, BACK_AFTER_MS)
+    }
+
     /** The rider's own switch. */
     fun show(ctx: Context, on: Boolean) {
+        aside.cancel()
         choice = on
         AaVideoBridge.pipeline?.takeIf { it.canvasSize() != null }?.let { put(ctx.applicationContext, it, on) }
     }
@@ -130,7 +164,7 @@ object Dashboard {
     fun tick(ctx: Context) { if (shown) startGps(ctx.applicationContext) }
 
     /** The rider stopped or started again: the next connection follows the setting. */
-    fun reset() { choice = null }
+    fun reset() { aside.cancel(); choice = null }
 
     @Synchronized
     private fun put(app: Context, vp: VideoPipeline, on: Boolean) {

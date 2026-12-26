@@ -29,7 +29,10 @@ object NextTurn {
     @Volatile internal var heard = 0
         private set
 
+    private var app: Context? = null
+
     fun load(ctx: Context) {
+        app = ctx.applicationContext
         enabled = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ON, false)
         if (enabled) LogBus.log("[NAV] next turn ON: advertising the navigation-status service")
     }
@@ -59,7 +62,7 @@ object NextTurn {
     fun onNavActive(active: Boolean) {
         heard++
         LogBus.log("[NAV] guidance ${if (active) "active" else "stopped"}")
-        if (!active) clear()
+        if (!active) clear() else app?.let { Dashboard.onGuidance(it) }
     }
 
     @Synchronized

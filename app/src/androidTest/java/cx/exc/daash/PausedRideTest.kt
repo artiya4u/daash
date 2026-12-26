@@ -19,7 +19,7 @@ import kotlin.concurrent.thread
 
 /**
  * Guidance along a saved ride, ridden again with a pretend GPS, by the phone's real Android Auto and Google Maps while our
- * dashboard hides them. `-e ride <trip id> -e order none|route-first|pause-first`; needs
+ * dashboard hides them. `-e ride <trip id> -e order none|route-first|pause-first|app` (app: as from its own list of places); needs
  * `appops set cx.exc.daash android:mock_location allow` (and `default` after). `adb logcat -s DAASH-RIDE`.
  */
 @RunWith(AndroidJUnit4::class)
@@ -38,7 +38,7 @@ class PausedRideTest {
         val lm = ctx.getSystemService(LocationManager::class.java)
         val lines = java.util.Collections.synchronizedList(ArrayList<String>())
         val before = LogBus.listener
-        LogBus.listener = { lines += it; before?.invoke(it); if ("[NAV]" in it || "asked to" in it || "transport quit" in it || "ended right" in it) say(it.take(120)) }
+        LogBus.listener = { lines += it; before?.invoke(it); if ("[NAV]" in it || "[DASHBOARD]" in it || "asked to" in it || "transport quit" in it || "ended right" in it) say(it.take(120)) }
         fun count(s: String) = synchronized(lines) { lines.count { s in it } }
         val screen = ins.startActivitySync(Intent(ctx, AboutActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         ins.runOnMainSync { screen.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
@@ -80,7 +80,14 @@ class PausedRideTest {
             Thread.sleep(4_000); val carried = NextTurn.heard - heardBefore
             AppSettings.setPausePicture(ctx, order != "none")
             ins.runOnMainSync { vp.configureBikeCanvas(1280, 528) }
-            if (order == "pause-first") { Dashboard.show(ctx, true); Thread.sleep(6_000); report("before the route"); route(); Thread.sleep(15_000) }
+            if (order == "app") {
+                Dashboard.show(ctx, true); Thread.sleep(6_000)
+                val e = track.last(); val t0 = SystemClock.elapsedRealtime()
+                ins.runOnMainSync { NavLauncher.navigateLatLon(screen, e.lat, e.lon, log = LogBus::log) }
+                Thread.sleep(500); say("destination sent: dashboard ${Dashboard.shown}, picture ${if (AaVideoBridge.picturePaused) "paused" else "drawing"}")
+                while (!Dashboard.shown && SystemClock.elapsedRealtime() - t0 < 70_000) Thread.sleep(100)
+                Thread.sleep(500); say("BACK by itself: ${Dashboard.shown} after ${(SystemClock.elapsedRealtime() - t0) / 1000.0} s, picture ${if (AaVideoBridge.picturePaused) "paused" else "drawing"}")
+            } else if (order == "pause-first") { Dashboard.show(ctx, true); Thread.sleep(6_000); report("before the route"); route(); Thread.sleep(15_000) }
             else { Dashboard.show(ctx, false); Thread.sleep(6_000); route(); Thread.sleep(15_000); report("route started"); Dashboard.show(ctx, true); Thread.sleep(3_000) }
             report("riding off"); val h = NextTurn.heard; val turns = count("next turn"); going = true
             for (i in 1..5) { Thread.sleep(45_000); report("${i * 45} s on the road") }   // to the end, so that no route is left for the next run
