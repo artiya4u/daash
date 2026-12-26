@@ -1,6 +1,6 @@
 # DAASH — Privacy & Permissions
 
-_Last updated: 2026-12-25_
+_Last updated: 2026-12-27_
 
 DAASH is a **local-first** app. It connects your phone to your motorbike's dash over
 the bike's own Wi-Fi and shows Android Auto, a dashboard or your phone's screen on it. It has **no user accounts and no ads**. Bike profiles, trip
@@ -18,6 +18,8 @@ This document explains what the app can access, why, and where data goes.
   you share them.
 - **Your ride data stays on the device** (bike profiles and trip GPS logs). The few features that do contact a server are listed in
   [Data that leaves the phone](#data-that-leaves-the-phone-other) and each one can be left unused.
+- **A photo for the dashboard** is one you pick yourself; the app can't see the others. It keeps a small copy, without the
+  place or date it was taken, only on this phone: not in Android's backup either.
 - Other traffic that leaves the phone (not to us as “who you are”):
   - The **map of a saved ride** is Google Maps, loaded from **Google**.
   - **Android Auto** content (Google Maps, media) is handled by Google's Android

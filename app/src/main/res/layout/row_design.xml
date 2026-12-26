@@ -59,4 +59,10 @@
             android:tint="@color/accent"
             android:visibility="invisible" />
     </LinearLayout>
+
+    <!-- Only on "Photo". -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/design_photo"
+        style="@style/SetupButton"
+        android:visibility="gone" />
 </LinearLayout>

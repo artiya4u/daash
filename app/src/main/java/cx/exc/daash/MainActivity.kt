@@ -1950,7 +1950,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun renderDesign() {
         val id = DashDesign.chosen(this)
-        val key = "$id|${NightPrefs.isNightNow(this)}|${BikeScale.of(this)}"
+        val key = "$id|${DashPhoto.version(this)}|${NightPrefs.isNightNow(this)}|${BikeScale.of(this)}"
         if (key == designShown) return
         designShown = key
         Thread({

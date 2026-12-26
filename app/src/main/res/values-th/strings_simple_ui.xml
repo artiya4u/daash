@@ -106,6 +106,14 @@
     <string name="list_close">ปิดรายการ</string>
     <string name="speed_volume_level">เพิ่มเสียงแค่ไหน</string>
     <string name="design_classic_for">มาตรวัดความเร็วและรอบเครื่องแบบเข็มทรงกลม หรือนาฬิกาเข็มถ้ารถไม่ส่งค่ารอบเครื่อง</string>
+    <string name="design_photo_for">รูปของคุณเอง มีแค่ความเร็ว เวลา และข้อมูลที่จำเป็นอยู่ด้านบน</string>
+    <string name="photo_title">รูปของคุณ</string>
+    <string name="photo_pick">เลือกรูป</string>
+    <string name="photo_change">เปลี่ยนรูป</string>
+    <string name="photo_hint">ลากเพื่อเลื่อน จีบนิ้วเพื่อซูม ด้านหลังตัวเลขจะมืดลงเองเพื่อให้อ่านออกเสมอ รูปจะอยู่ในมือถือเครื่องนี้เท่านั้น</string>
+    <string name="photo_use">ใช้รูปนี้</string>
+    <string name="photo_remove">ลบรูป</string>
+    <string name="photo_unreadable">เปิดรูปนี้ไม่ได้ ลองรูปอื่น</string>
     <string name="set_language">ภาษา</string>
     <string name="set_language_phone">ตามมือถือ</string>
     <string name="garage_none">ยังไม่มีรถ</string>

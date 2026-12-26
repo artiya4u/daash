@@ -17,12 +17,13 @@ internal object DashDesign {
     const val DEFAULT = "terminal"
     const val ROUTE = "route"
     /** The order of the list; any other goes after these. */
-    private val ORDER = listOf(DEFAULT, "speed", ROUTE, "tour", "classic")
+    private val ORDER = listOf(DEFAULT, "speed", ROUTE, "tour", "classic", DashPhoto.ID)
 
     private const val PREFS = "dash_dashboard"
     private const val KEY_DESIGN = "design"
 
-    class Loaded(val pack: DashPack.Pack, val bitmaps: Map<String, Bitmap>)
+    /** [photo]: the rider's own picture, in place of the design's background. */
+    class Loaded(val pack: DashPack.Pack, val bitmaps: Map<String, Bitmap>, val photo: DashPhoto.Photo? = null)
 
     @Volatile private var loaded: Pair<String, Loaded>? = null
 
@@ -37,6 +38,7 @@ internal object DashDesign {
         ROUTE -> R.string.design_route_for
         "tour" -> R.string.design_tour_for
         "classic" -> R.string.design_classic_for
+        DashPhoto.ID -> R.string.design_photo_for
         else -> 0
     }
 
@@ -60,6 +62,10 @@ internal object DashDesign {
         return load(ctx, id).also { loaded = id to it }
     }
 
+    /** The rider's picture changed. */
+    @Synchronized
+    fun forget() { loaded = null }
+
     fun load(ctx: Context, id: String): Loaded {
         val files = ctx.applicationContext.assets.open("$FOLDER/$id.rsdash").use { unzip(it) }
         val pack = DashPack.parse(String(files.getValue(DashPack.MANIFEST), Charsets.UTF_8))
@@ -67,7 +73,15 @@ internal object DashDesign {
             val bytes = files.getValue(name)
             requireNotNull(BitmapFactory.decodeByteArray(bytes, 0, bytes.size)) { "$name is not a picture" }
         }
-        return Loaded(pack, pictures)
+        return Loaded(pack, pictures).let { if (id == DashPhoto.ID) over(it, DashPhoto.load(ctx)) else it }
+    }
+
+    /** The design over [photo]; as it is without one. */
+    fun over(design: Loaded, photo: DashPhoto.Photo?): Loaded {
+        if (photo == null) return design
+        val grounds = listOf(true, false).mapNotNull { with(DashPack) { design.pack.backdrop(it) }?.src }
+        val nothing = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+        return Loaded(design.pack, design.bitmaps + grounds.associateWith { nothing }, photo)
     }
 
     fun unzip(input: InputStream): Map<String, ByteArray> {

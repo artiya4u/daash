@@ -1,4 +1,4 @@
-// The app's five dashboard designs, each made to answer one question while riding. Runs inside the dash editor's page (../build.mjs puts
+// The app's six dashboard designs, each made to answer one question while riding. Runs inside the dash editor's page (../build.mjs puts
 // it there). Units: 800×416; the readings stay above y = 326, and above y = 284 to the right of x = 676, where the
 // Zontes 125X puts its own strip. Other dashes show the first 334 only, which fills them.
 'use strict';
@@ -258,12 +258,60 @@ globalThis.Dashes = (() => {
     ];
   }
 
+  // ── Photo: "Is this my bike?" ───────────────────────────────────────────────────────────────────
+  // The rider's own picture over the whole dash (DashPhoto.kt), and only what every ride needs, kept to the edges: the
+  // speed, the time, and a row the bike fills in. A turn and a warning bring their own ground. Until there is a picture
+  // it has this one, a road at dusk. The shade behind the figures is the one the app works out for a bright picture.
+  async function photo(p, s, files, back) {
+    const ROW = [420, 566, 694], night = s === 'n', near = { x: 24, y: 20, w: 236, h: 92 };
+    const soft = { glow: { color: '#C0000000', radius: 7 } }, white = '#ffffff', quiet = '#e3e7ec';
+    back((g) => {
+      const ground = (col, pts) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, DP.H); for (const [x, y] of pts) g.lineTo(x, y); g.lineTo(DP.W, DP.H); g.closePath(); g.fill(); };
+      const sky = g.createLinearGradient(0, 0, 0, 230);
+      for (const [at, col] of night ? [[0, '#0a1230'], [0.55, '#3a2a5c'], [1, '#c8643c']] : [[0, '#3f7fc4'], [0.6, '#9cc3e6'], [1, '#ffd9a8']]) sky.addColorStop(at, col);
+      g.fillStyle = sky; g.fillRect(0, 0, DP.W, DP.H);
+      g.fillStyle = night ? '#ffb066' : '#fff4d6'; g.beginPath(); g.arc(470, 178, 30, 0, 7); g.fill();
+      ground(night ? '#2b2348' : '#6f8fb4', [[0, 176], [90, 120], [170, 168], [270, 96], [380, 176], [470, 140], [560, 182], [660, 108], [740, 158], [800, 128]]);
+      ground(night ? '#191a33' : '#48698c', [[0, 214], [120, 176], [240, 212], [360, 190], [500, 214], [620, 180], [800, 208]]);
+      ground(night ? '#0d1020' : '#2d4a56', [[0, 236], [200, 218], [420, 226], [640, 216], [800, 230]]);
+      g.fillStyle = night ? '#15161c' : '#3a3f45'; g.beginPath(); g.moveTo(452, 224); g.lineTo(476, 224); g.lineTo(700, DP.H); g.lineTo(160, DP.H); g.closePath(); g.fill();
+      g.fillStyle = night ? '#d9a441' : '#f3e3b0'; for (const [y, h] of [[232, 8], [250, 14], [278, 22], [318, 34]]) { const w = (y - 218) * 0.07; g.fillRect(464 - w / 2 - (y - 224) * 0.18, y, w, h); }
+      // As DashPhoto.shadeAt does it for the rider's own.
+      const fade = (dx, dy, over) => { const d = Math.min(1, Math.hypot(Math.max(0, dx), Math.max(0, dy)) / over); return 1 - d * d * (3 - 2 * d); };
+      const [top, low] = night ? [0.2, 0.2] : [0.45, 0.45], m = document.createElement('canvas'); m.width = 200; m.height = 104;
+      const mg = m.getContext('2d'), px = mg.createImageData(200, 104);
+      for (let i = 0; i < 200 * 104; i++) {
+        const x = (i % 200 + 0.5) * 4, y = (Math.floor(i / 200) + 0.5) * 4;
+        px.data[i * 4 + 3] = 255 * Math.max(top * fade(600 - x, y - 82, 190), low * Math.max(fade(x - 322, 134 - y, 170), fade(0, 212 - y, 90)));
+      }
+      mg.putImageData(px, 0, 0); g.drawImage(m, 0, 0, DP.W, DP.H);
+    });
+    const name = (bind, t, x) => whileKnown(files, s, bind, `p_${bind}`, { x, y: 212, w: 110, h: 32 }, (g) => PR.draw(g, [label(t, x, 236, quiet, { size: 26 })], {}, () => null));
+    const row = (i, o) => text({ x: ROW[i], y: 284, size: 56, unitSize: 28, color: white, missing: '', maxWidth: i === 2 ? 96 : 128, ...soft, ...o });
+    const plate = (g, b) => { g.fillStyle = p.near; g.beginPath(); g.roundRect(b.x, b.y, b.w, b.h, 14); g.fill(); };
+    return [
+      text({ bind: 'speed', unit: 'km/h', unitSize: 38, x: 24, y: 296, size: 232, color: white, maxWidth: 372, missing: NO_GPS, ...soft }),
+      text({ bind: 'clock', x: 784, y: 74, size: 76, align: 'right', color: white, missing: '--:--', ...soft }),
+      await name('day_km', 'TODAY', ROW[0]), row(0, { bind: 'day_km', unit: 'km' }),
+      await name('fuel', 'FUEL', ROW[1]), row(1, { bind: 'fuel', unit: '/8' }),
+      await name('coolant', 'ENGINE', ROW[2]), row(2, { bind: 'coolant', unit: '°' }),
+      await pictures(files, s, 'turn_near', TURNS, near, (g, t) => { plate(g, near); sign(g, t, near.x + 10, near.y + 9, 74, p.nearInk); }),
+      text({ bind: 'turn_near_exit', x: near.x + 47, y: near.y + 52, size: 25, align: 'center', color: p.nearInk, missing: '' }),
+      text({ bind: 'turn_near_m', unit: 'm', unitSize: 34, x: near.x + 98, y: near.y + 70, size: 68, color: p.nearInk, missing: '', maxWidth: 130 }),
+      await pictures(files, s, 'alert', Object.keys(ALERTS), { x: 592, y: 94, w: 192, h: 78 }, (g, a) => {
+        const b = { x: 592, y: 94, w: 192, h: 78 }; plate(g, b);
+        PR.draw(g, [text({ text: ALERTS[a][0], x: b.x + 14, y: b.y + 38, size: 38, color: p.nearInk }), text({ text: ALERTS[a][1], x: b.x + 14, y: b.y + 66, size: 28, color: p.nearInk, maxWidth: b.w - 28 })], {}, () => null);
+      }),
+    ];
+  }
+
   const DESIGNS = {
     terminal: { make: terminal, names: { en: 'Terminal', es: 'Terminal', ca: 'Terminal', it: 'Terminale', th: 'เทอร์มินัล' } },
     speed: { make: speed, names: { en: 'Speed', es: 'Velocidad', ca: 'Velocitat', it: 'Velocità', th: 'ความเร็ว' } },
     route: { make: route, names: { en: 'Route', es: 'Ruta', ca: 'Ruta', it: 'Percorso', th: 'เส้นทาง' } },
     tour: { make: tour, names: { en: 'Tour', es: 'Viaje', ca: 'Viatge', it: 'Viaggio', th: 'ออกทริป' } },
     classic: { make: classic, names: { en: 'Classic', es: 'Clásico', ca: 'Clàssic', it: 'Classico', th: 'คลาสสิก' } },
+    photo: { make: photo, names: { en: 'Photo', es: 'Foto', ca: 'Foto', it: 'Foto', th: 'รูปของฉัน' } },
   };
 
   // ── build, open, draw ───────────────────────────────────────────────────────────────────────────

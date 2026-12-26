@@ -34,7 +34,7 @@ class DashboardTest {
 
     @Test fun redrawsOnlyWhenSomethingVisibleChanges() {
         fun sig(id: String, d: Dashboard.Data) = DashPackRenderer.signature(design(id).layers(false), d, 180, 9_000)
-        for (id in listOf("terminal", "speed", "route", "tour", "classic")) {
+        for (id in listOf("terminal", "speed", "route", "tour", "classic", "photo")) {
             assertNotEquals(id, sig(id, Dashboard.Data(speedKmh = 50.0)), sig(id, Dashboard.Data(speedKmh = 51.0)))
             assertNotEquals(id, sig(id, Dashboard.Data(speedKmh = 0.0)), sig(id, Dashboard.Data()))
             assertNotEquals(id, sig(id, Dashboard.Data(clockMs = 0)), sig(id, Dashboard.Data(clockMs = 60_000)))
@@ -100,7 +100,7 @@ class DashboardTest {
 
     @Test fun everyDesignIsValidAndComplete() {
         val all = File("src/main/assets/${DashDesign.FOLDER}").listFiles()!!.filter { it.extension == "rsdash" }
-        assertEquals(setOf("terminal", "speed", "route", "tour", "classic"), all.map { it.nameWithoutExtension }.toSet())
+        assertEquals(setOf("terminal", "speed", "route", "tour", "classic", "photo"), all.map { it.nameWithoutExtension }.toSet())
         for (f in all) {
             val z = f.inputStream().use { DashDesign.unzip(it) }
             val pack = DashPack.parse(String(z.getValue(DashPack.MANIFEST)))

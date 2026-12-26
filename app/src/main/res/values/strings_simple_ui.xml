@@ -107,6 +107,14 @@
     <string name="list_close">Close the list</string>
     <string name="speed_volume_level">How much louder</string>
     <string name="design_classic_for">Round speedometer and rev counter with needles. A clock with hands if the bike gives no revs</string>
+    <string name="design_photo_for">Your own picture, with only your speed, the time and a few readings over it</string>
+    <string name="photo_title">Your photo</string>
+    <string name="photo_pick">Choose a photo</string>
+    <string name="photo_change">Change the photo</string>
+    <string name="photo_hint">Drag to move it, pinch to zoom. It gets darker behind the figures by itself, so you can always read them. The photo stays on this phone.</string>
+    <string name="photo_use">Use this photo</string>
+    <string name="photo_remove">Remove the photo</string>
+    <string name="photo_unreadable">Couldn\'t open that picture. Try another one</string>
     <string name="set_language">Language</string>
     <string name="set_language_phone">Same as the phone</string>
     <string name="garage_none">No bikes yet</string>

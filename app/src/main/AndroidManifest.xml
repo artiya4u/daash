@@ -137,6 +137,9 @@
             android:name=".DesignActivity"
             android:exported="false" />
         <activity
+            android:name=".PhotoActivity"
+            android:exported="false" />
+        <activity
             android:name=".AboutActivity"
             android:exported="false" />
         <service

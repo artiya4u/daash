@@ -11,6 +11,8 @@ On the **Zontes 368** and **703** ranges it can also show the bike's own reading
 | ![Route: the next turn, its distance and its road](docs/screenshots/route.png) | ![Classic: a round speedometer and rev counter](docs/screenshots/classic.png) |
 | **Tour** | **Speed** |
 | ![Tour: today's ride, tyres, fuel and economy](docs/screenshots/tour.png) | ![Speed: only the speed, as big as it fits](docs/screenshots/speed.png) |
+| **Photo** | |
+| ![Photo: your own picture behind the speed, the time and a few readings](docs/screenshots/photo.png) | Put your own picture behind it |
 
 *Drawn by the design tool with example readings.*
 
@@ -23,7 +25,8 @@ DAASH is built on [OpenCfMoto](https://github.com/zanderp/open-cfmoto), by way o
 | **About half the battery use** | While a dashboard is on the bike, Android Auto stops drawing the map nobody sees. Spoken directions and the next turn go on. [Measured on rides](#battery): about 1,390 mW before, 680 mW now. |
 | **The bike's own readings** (Zontes 368 and 703) | Revs, engine temperature, fuel, battery, fuel economy, tyre pressure and temperature, trip and odometer, live over the bike's Wi‑Fi. No adapter to buy, and it only reads: nothing on the bike is changed. |
 | **The bike's own tyre warnings** (Zontes 368 and 703) | A tyre turns yellow when the bike itself warns about it. On Terminal and Tour. |
-| **Five new dashboards** | Each answers one question at a glance, by day and night. Yellow means do something: a turn is near, a tyre needs checking, a battery is running out. |
+| **Six new dashboards** | Each answers one question at a glance, by day and night. Yellow means do something: a turn is near, a tyre needs checking, a battery is running out. |
+| **Your own photo on the dash** | Choose a picture, drag and pinch it into place, and it fills the whole screen. It gets darker behind the figures by itself, so they can always be read. The photo stays on your phone. |
 | **Gauges that fit the bike** | Speed and revs go as far as each Zontes model does, or as far as you set for your bike. |
 | **Back to the dashboard by itself** | Choose a destination and Android Auto comes up with the route. Once directions start, your dashboard returns. |
 | **Calmer when the link drops** | Without the bike's Wi‑Fi, nothing more is drawn for it, and reconnecting waits until it is back. |
@@ -47,6 +50,7 @@ DAASH is built on [OpenCfMoto](https://github.com/zanderp/open-cfmoto), by way o
 | **Classic** | Can I just ride? |
 | **Tour** | How is the day going? |
 | **Speed** | How fast am I going? |
+| **Photo** | Is this my bike? Your own picture, with only what every ride needs |
 
 The bike's readings are for the Zontes 368G, 368K, 368E, 703F, 703T and 703RR. **Only the 368G is tested.** On the others, compare them with the bike's own dash first; if they are wrong or missing, please send the log in an [issue](https://github.com/artiya4u/daash/issues). Other bikes get the same dashboards without them. On Zontes bikes with a keyless system, the battery voltage can be shown too: enter the bike's PKE code in **Settings → Bikes → your bike**.
 
@@ -67,7 +71,7 @@ The rides weren't identical, and another phone will give other numbers. The paus
 
 Download the APK from the [latest release](https://github.com/artiya4u/daash/releases/latest) and open it on your phone.
 
-> **v0.0.1 is older than this page.** The battery saving, the bike's tyre warnings, the return to the dashboard and the calmer reconnecting come with the next release. Until then, build the app to have them.
+> **v0.0.1 is older than this page.** The battery saving, the bike's tyre warnings, your own photo, the return to the dashboard and the calmer reconnecting come with the next release. Until then, build the app to have them.
 
 ### Build it yourself
 

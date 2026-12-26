@@ -33,18 +33,40 @@ class DesignActivity : AppCompatActivity() {
                 Dashboard.changeDesign(this, id)
                 if (id == DashDesign.ROUTE) askForTurns()
                 showChosen()
+                // Without a picture yet it is a stand-in: go on and choose one.
+                if (id == DashPhoto.ID && !DashPhoto.exists(this)) PhotoActivity.start(this)
+            }
+            if (id == DashPhoto.ID) card.findViewById<View>(R.id.design_photo).run {
+                visibility = View.VISIBLE
+                setOnClickListener { PhotoActivity.start(this@DesignActivity) }
             }
             list.addView(card)
             cards[id] = card
-            io.execute {
-                val (name, picture) = try { preview(this, id) } catch (e: Exception) { LogBus.log("[DASHBOARD] no preview of $id: $e"); return@execute }
-                runOnUiThread {
-                    if (isDestroyed) return@runOnUiThread
-                    card.findViewById<TextView>(R.id.design_name).text = name
-                    card.findViewById<ImageView>(R.id.design_picture).setImageBitmap(picture)
-                }
+            draw(id)
+        }
+        showChosen()
+    }
+
+    private fun draw(id: String) {
+        val card = cards.getValue(id)
+        io.execute {
+            val (name, picture) = try { preview(this, id) } catch (e: Exception) { LogBus.log("[DASHBOARD] no preview of $id: $e"); return@execute }
+            runOnUiThread {
+                if (isDestroyed) return@runOnUiThread
+                card.findViewById<TextView>(R.id.design_name).text = name
+                card.findViewById<ImageView>(R.id.design_picture).setImageBitmap(picture)
             }
         }
+    }
+
+    private var photoDrawn = -1
+    override fun onResume() {
+        super.onResume()
+        val now = DashPhoto.version(this)
+        val card = cards[DashPhoto.ID] ?: return
+        (card.findViewById<View>(R.id.design_photo) as TextView).setText(if (DashPhoto.exists(this)) R.string.photo_change else R.string.photo_pick)
+        if (photoDrawn >= 0 && photoDrawn != now) draw(DashPhoto.ID)
+        photoDrawn = now
         showChosen()
     }
 

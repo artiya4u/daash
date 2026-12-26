@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- DAASH · cloud backup and device-to-device transfer (API 31+). Same exclusions as
-     backup_rules.xml: the Wi‑Fi passwords and the logs. -->
+     backup_rules.xml: the Wi‑Fi passwords, the logs and the dashboard's photo. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="opencfmoto_bike.xml" />
@@ -9,6 +9,8 @@
         <exclude domain="file" path="last_session.log" />
         <exclude domain="file" path="last_crash.txt" />
         <exclude domain="file" path="log-history" />
+        <exclude domain="file" path="dash_photo.jpg" />
+        <exclude domain="file" path="dash_photo_new.jpg" />
         <exclude domain="external" path="video" />
     </cloud-backup>
     <device-transfer>
@@ -18,6 +20,8 @@
         <exclude domain="file" path="last_session.log" />
         <exclude domain="file" path="last_crash.txt" />
         <exclude domain="file" path="log-history" />
+        <exclude domain="file" path="dash_photo.jpg" />
+        <exclude domain="file" path="dash_photo_new.jpg" />
         <exclude domain="external" path="video" />
     </device-transfer>
 </data-extraction-rules>

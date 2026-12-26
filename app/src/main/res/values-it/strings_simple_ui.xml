@@ -107,6 +107,14 @@
     <string name="list_close">Chiudi l\'elenco</string>
     <string name="speed_volume_level">Quanto aumenta</string>
     <string name="design_classic_for">Tachimetro e contagiri rotondi con la lancetta. Un orologio analogico se la moto non dà i giri</string>
+    <string name="design_photo_for">La tua foto, con sopra solo la velocità, l\'ora e pochi dati</string>
+    <string name="photo_title">La tua foto</string>
+    <string name="photo_pick">Scegli una foto</string>
+    <string name="photo_change">Cambia la foto</string>
+    <string name="photo_hint">Trascina per spostarla, pizzica per ingrandirla. Dietro le cifre si scurisce da sola, così si leggono sempre. La foto resta su questo telefono.</string>
+    <string name="photo_use">Usa questa foto</string>
+    <string name="photo_remove">Togli la foto</string>
+    <string name="photo_unreadable">Impossibile aprire quell\'immagine. Provane un\'altra</string>
     <string name="set_language">Lingua</string>
     <string name="set_language_phone">Quella del telefono</string>
     <string name="widget_connect_label">Collega</string>

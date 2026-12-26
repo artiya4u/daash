@@ -107,6 +107,14 @@
     <string name="list_close">Cerrar la lista</string>
     <string name="speed_volume_level">Cuánto sube</string>
     <string name="design_classic_for">Velocímetro y cuentavueltas redondos con aguja. Un reloj de agujas si la moto no da las vueltas</string>
+    <string name="design_photo_for">Tu propia foto, solo con la velocidad, la hora y unos pocos datos encima</string>
+    <string name="photo_title">Tu foto</string>
+    <string name="photo_pick">Elegir una foto</string>
+    <string name="photo_change">Cambiar la foto</string>
+    <string name="photo_hint">Arrastra para moverla y pellizca para ampliarla. Detrás de las cifras se oscurece sola, para que siempre se lean. La foto no sale de este móvil.</string>
+    <string name="photo_use">Usar esta foto</string>
+    <string name="photo_remove">Quitar la foto</string>
+    <string name="photo_unreadable">No se ha podido abrir esa imagen. Prueba con otra</string>
     <string name="set_language">Idioma</string>
     <string name="set_language_phone">El del móvil</string>
     <string name="garage_none">Aún no hay motos</string>

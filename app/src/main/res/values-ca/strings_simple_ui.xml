@@ -107,6 +107,14 @@
     <string name="list_close">Tanca la llista</string>
     <string name="speed_volume_level">Quant puja</string>
     <string name="design_classic_for">Velocímetre i comptavoltes rodons amb agulla. Un rellotge d\'agulles si la moto no dona les voltes</string>
+    <string name="design_photo_for">La teva pròpia foto, només amb la velocitat, l\'hora i unes poques dades a sobre</string>
+    <string name="photo_title">La teva foto</string>
+    <string name="photo_pick">Tria una foto</string>
+    <string name="photo_change">Canvia la foto</string>
+    <string name="photo_hint">Arrossega per moure-la i pessiga per ampliar-la. Darrere de les xifres s\'enfosqueix sola, perquè sempre es llegeixin. La foto no surt d\'aquest mòbil.</string>
+    <string name="photo_use">Fes servir aquesta foto</string>
+    <string name="photo_remove">Treu la foto</string>
+    <string name="photo_unreadable">No s\'ha pogut obrir aquesta imatge. Prova\'n una altra</string>
     <string name="set_language">Idioma</string>
     <string name="set_language_phone">El del mòbil</string>
     <string name="garage_none">Encara no hi ha cap moto</string>
