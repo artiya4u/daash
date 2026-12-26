@@ -71,7 +71,7 @@ The rides weren't identical, and another phone will give other numbers. The paus
 
 Download the APK from the [latest release](https://github.com/artiya4u/daash/releases/latest) and open it on your phone.
 
-> **v0.0.1 is older than this page.** The battery saving, the bike's tyre warnings, your own photo, the return to the dashboard and the calmer reconnecting come with the next release. Until then, build the app to have them.
+> **Coming from v0.0.1?** Uninstall it first: it was signed with another key, so Android won't update it. Your bikes and rides in the app are deleted with it. From v1.0.0 on, updates install over the app and keep everything.
 
 ### Build it yourself
 
@@ -82,7 +82,7 @@ You need the Android SDK and a recent JDK. With the phone connected by USB:
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The maps, the search suggestions and the petrol stations need a Google Maps key, with Maps SDK for Android and Places API (New): put `MAPS_API_KEY=…` in `local.properties`. The rest works without one.
+The maps, the search suggestions and the petrol stations need a Google Maps key, with Maps SDK for Android and Places API (New): put `MAPS_API_KEY=…` in `local.properties`. A release build takes `MAPS_API_KEY_RELEASE` instead. The rest works without one.
 
 `./gradlew testDebugUnitTest` runs the tests, as GitHub does before each build.
 

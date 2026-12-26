@@ -2,6 +2,12 @@
     alias(libs.plugins.android.application)
 }
 
+/** A key from local.properties (not in git), or else from the environment; empty without one. */
+fun localKey(name: String): String =
+    providers.fileContents(rootProject.layout.projectDirectory.file("local.properties")).asText
+        .map { text -> text.lineSequence().firstOrNull { it.startsWith("$name=") }?.substringAfter("=")?.trim().orEmpty() }
+        .orElse("").get().ifEmpty { providers.environmentVariable(name).getOrElse("") }
+
 android {
     namespace = "cx.exc.daash"
     compileSdk {
@@ -24,7 +30,7 @@ android {
         applicationId = "cx.exc.daash"
         minSdk = 29
         targetSdk = 36
-        versionCode = 1
+        versionCode = 2
         // CI passes -PappVersion (from the release tag, e.g. "1", "1.1") and -PversionSuffix ("" for a release,
         // "-dev" otherwise). Shown as "v<versionName>".
         versionName = ((project.findProperty("appVersion") as String?) ?: "1") +
@@ -43,10 +49,7 @@ android {
         }.orElse("unknown")
         // Google Maps key for the saved-rides map: MAPS_API_KEY in local.properties (not in git) or the environment.
         // It only works for this package and signing certificate. Without one the map is blank, but the route shows.
-        val mapsKey = providers.fileContents(rootProject.layout.projectDirectory.file("local.properties")).asText
-            .map { text -> text.lineSequence().firstOrNull { it.startsWith("MAPS_API_KEY=") }?.substringAfter("=")?.trim().orEmpty() }
-            .orElse("").get().ifEmpty { providers.environmentVariable("MAPS_API_KEY").getOrElse("") }
-        manifestPlaceholders["MAPS_API_KEY"] = mapsKey
+        manifestPlaceholders["MAPS_API_KEY"] = localKey("MAPS_API_KEY")
         buildConfigField("String", "GIT_HASH", "\"${gitHash.get()}\"")
 
         if (slimApk || abiFilter.isNotEmpty()) {
@@ -67,6 +70,8 @@ android {
 
     buildTypes {
         release {
+            // Anyone can read the key of a published app, so it has one of its own: never the one for building at home.
+            manifestPlaceholders["MAPS_API_KEY"] = localKey("MAPS_API_KEY_RELEASE")
             isMinifyEnabled = slimApk
             isShrinkResources = slimApk
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

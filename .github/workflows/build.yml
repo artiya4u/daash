@@ -55,6 +55,7 @@ jobs:
           mkdir -p ~/.android
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+            echo "FIXED_KEY=1" >> "$GITHUB_ENV"
             keytool -list -v -keystore ~/.android/debug.keystore -storepass android | grep 'SHA256:' | head -1
           else
             echo "::warning::DEBUG_KEYSTORE_B64 secret not set — this APK gets a random key and won't install over the previous one"
@@ -96,9 +97,10 @@ jobs:
             PKG=$("$BT/aapt2" dump badging "$APK" | head -1 | cut -c1-160)
             echo "::notice::$(basename "$APK") cert=${CERT:0:23}… $PKG"
           done
+      # Without the fixed key this APK could never be updated: the release is then made by hand, with one signed at home.
       - name: Prepare release APK
         id: rel
-        if: startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/heads/release/v')
+        if: env.FIXED_KEY == '1' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/heads/release/v'))
         shell: bash
         run: |
           TAG="v${APP_VERSION}"
