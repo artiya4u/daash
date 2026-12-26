@@ -635,7 +635,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AppSettings.applyToHolder(this)
-        colours = nightOfPhone()
+        colours = AppTheme.dark(this)
         delegate.localNightMode = if (colours) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
@@ -760,7 +760,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        followPhoneColours()
+        followColours()
         // First run: the guide goes first; finishing or skipping it comes back here.
         if (!SetupHelper.hasSeen(this)) {
             OnboardingActivity.start(this, again = false)
@@ -943,23 +943,26 @@ class MainActivity : AppCompatActivity() {
         log("→ Auto-connect idle: $reason.")
     }
 
-    /** Light or dark, as the phone was when this screen was made. */
+    /** Whether this screen was made dark. */
     private var colours = false
-    private fun nightOfPhone() = android.content.res.Resources.getSystem().configuration.uiMode and
-        android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES
 
     /**
-     * The phone went dark or light. This screen is made again for it, but never while connected or connecting: that ends
-     * a mirrored picture ([onDestroy]). Until then it keeps the colours it has.
+     * The phone went dark or light, or the rider [chose] in Settings. This screen is made again for it, but never when
+     * that would end a mirrored picture or a connection being started ([onDestroy]); with Android Auto's service running
+     * it wouldn't, but only the rider's own choice is worth it then. False if it has to wait: [renderStatus] tries again.
      */
-    private fun followPhoneColours() {
+    fun followColours(chose: Boolean = false): Boolean {
+        if (AppTheme.dark(this) == colours) return true
         val phase = ConnectionState.phase
-        if (nightOfPhone() != colours && !phase.busy && !sessionAlive(phase) && !AndroidAutoService.isRunning) recreate()
+        val free = if (AndroidAutoService.isRunning) chose else !phase.busy && !sessionAlive(phase)
+        if (free) recreate()
+        return free
     }
+    private val laterColours = Runnable { if (!isDestroyed) followColours() }
 
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
-        followPhoneColours()
+        followColours()
     }
 
     override fun onDestroy() {
@@ -1179,6 +1182,8 @@ class MainActivity : AppCompatActivity() {
             strokeWidth = if (stop) resources.displayMetrics.density.toInt() else 0
         }
         updateButtonStates(phase)
+        // Not at once: between two connections it is idle for a moment.
+        if (AppTheme.dark(this) != colours) { ui.removeCallbacks(laterColours); ui.postDelayed(laterColours, 3_000) }
     }
 
     /** Enable actions that make sense in the current [phase]. */

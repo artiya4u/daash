@@ -31,6 +31,8 @@ class LightDarkTest {
     @Test fun waitsForTheEndOfTheRide() {
         assumeTrue(InstrumentationRegistry.getArguments().getString("night") == "yes")
         SetupHelper.markSeen(ctx); MainActivity.holdAutoConnect()
+        val before = AppTheme.chosen(ctx)
+        ins.runOnMainSync { AppTheme.choose(ctx, AppTheme.PHONE) }
         night(false)
         val first = ins.startActivitySync(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
         try {
@@ -48,6 +50,36 @@ class LightDarkTest {
             ins.runOnMainSync { other.finish() }
             Thread.sleep(2_500)
             assertNotSame("dark now", first, main())
-        } finally { ins.runOnMainSync { ConnectionState.set(Phase.IDLE) }; night(false); main()?.finish() }
+        } finally { ins.runOnMainSync { ConnectionState.set(Phase.IDLE); AppTheme.choose(ctx, before) }; night(false); main()?.finish() }
+    }
+
+    /** Chosen in Settings, whatever the phone is. */
+    @Test fun asChosen() {
+        assumeTrue(InstrumentationRegistry.getArguments().getString("night") == "yes")
+        SetupHelper.markSeen(ctx); MainActivity.holdAutoConnect()
+        val before = AppTheme.chosen(ctx)
+        fun day(a: android.app.Activity) = a.resources.getBoolean(R.bool.day)
+        try {
+            for (phoneDark in listOf(true, false)) {
+                night(phoneDark)
+                for ((theme, light) in listOf(AppTheme.LIGHT to true, AppTheme.DARK to false, AppTheme.PHONE to !phoneDark)) {
+                    ins.runOnMainSync { AppTheme.choose(ctx, theme) }
+                    for (c in listOf(MainActivity::class.java, AboutActivity::class.java)) {
+                        val a = ins.startActivitySync(Intent(ctx, c).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        org.junit.Assert.assertEquals("$theme, phone dark: $phoneDark, ${c.simpleName}", light, day(a))
+                        if (c == MainActivity::class.java && theme == AppTheme.LIGHT && phoneDark) {
+                            // Changed while it is open: made again at once, and not while connected.
+                            ins.runOnMainSync { ConnectionState.set(Phase.MIRRORING); AppTheme.choose(ctx, AppTheme.DARK); assertFalse((a as MainActivity).followColours(chose = true)) }
+                            Thread.sleep(1_500); assertSame("connected", a, main())
+                            ins.runOnMainSync { ConnectionState.set(Phase.IDLE) }   // by itself, soon after
+                            Thread.sleep(5_000); assertNotSame("idle", a, main()); assertFalse(day(main()!!))
+                            ins.runOnMainSync { AppTheme.choose(ctx, theme) }
+                        }
+                        ins.runOnMainSync { a.finish() }; main()?.let { m -> ins.runOnMainSync { m.finish() } }
+                        Thread.sleep(500)
+                    }
+                }
+            }
+        } finally { ins.runOnMainSync { ConnectionState.set(Phase.IDLE); AppTheme.choose(ctx, before) }; night(false) }
     }
 }

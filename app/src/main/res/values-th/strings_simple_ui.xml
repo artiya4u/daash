@@ -120,4 +120,9 @@
     <string name="garage_none">ยังไม่มีรถ</string>
     <string name="garage_no_qr">ไม่มีคิวอาร์โค้ด?</string>
     <string name="bike_more">ตัวเลือกของ %1$s</string>
+    <string name="set_app_theme">ธีมแอป</string>
+    <string name="theme_phone">ตามมือถือ</string>
+    <string name="theme_light">สว่าง</string>
+    <string name="theme_dark">มืด</string>
+    <string name="theme_later">จะเปลี่ยนเมื่อเชื่อมต่อหรือแสดงจอมือถือเสร็จ</string>
 </resources>

@@ -54,7 +54,7 @@ class PickPlaceActivity : AppCompatActivity() {
 
     @SuppressLint("MissingPermission")   // checked where it is used
     private fun setUpMap(moved: Boolean) {
-        map.mapColorScheme = MapColorScheme.FOLLOW_SYSTEM
+        map.mapColorScheme = if (resources.getBoolean(R.bool.day)) MapColorScheme.LIGHT else MapColorScheme.DARK
         map.uiSettings.isMapToolbarEnabled = false
         map.uiSettings.isZoomControlsEnabled = true
         map.uiSettings.isRotateGesturesEnabled = false

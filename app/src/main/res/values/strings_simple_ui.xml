@@ -121,4 +121,9 @@
     <string name="garage_none">No bikes yet</string>
     <string name="garage_no_qr">No QR code?</string>
     <string name="bike_more">More for %1$s</string>
+    <string name="set_app_theme">App theme</string>
+    <string name="theme_phone">Same as the phone</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_later">Changes when it has finished connecting or mirroring</string>
 </resources>

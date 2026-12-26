@@ -87,7 +87,7 @@ class TripMapActivity : AppCompatActivity() {
     private fun withMap(then: () -> Unit) {
         (supportFragmentManager.findFragmentById(R.id.map) as SupportMapFragment).getMapAsync { m ->
             map = m
-            m.mapColorScheme = MapColorScheme.FOLLOW_SYSTEM
+            m.mapColorScheme = if (resources.getBoolean(R.bool.day)) MapColorScheme.LIGHT else MapColorScheme.DARK
             m.uiSettings.isMapToolbarEnabled = false
             m.uiSettings.isRotateGesturesEnabled = false
             m.uiSettings.isTiltGesturesEnabled = false

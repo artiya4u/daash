@@ -2,6 +2,7 @@
 // Part of DAASH, a modified version of RideScreen AA and OpenCfMoto. Free software under the GNU AGPL v3 or later.
 package cx.exc.daash
 
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 
 /** The Settings tab: what can be changed, with its current value. Each row opens its page ([SettingsPageActivity]). */
@@ -58,6 +59,11 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
                 val tags = listOf(null) + Language.NAMES.keys
                 choice(R.drawable.ic_globe, R.string.set_language, listOf(getString(R.string.set_language_phone)) + Language.NAMES.values, tags.indexOf(Language.chosen(act)).coerceAtLeast(0)) {
                     Language.choose(act, tags[it])   // draws the whole screen again
+                }
+                choice(R.drawable.ic_smartphone, R.string.set_app_theme, AppTheme.entries.map { getString(it.label) }, AppTheme.chosen(act).ordinal) {
+                    AppTheme.choose(act, AppTheme.entries[it])
+                    if (!(act as MainActivity).followColours(chose = true)) Toast.makeText(act, R.string.theme_later, Toast.LENGTH_LONG).show()
+                    draw()
                 }
                 row(R.drawable.ic_settings, R.string.setup_advanced, getString(R.string.setup_advanced_sub), open = open(SettingsPage.ADVANCED))
                 row(R.drawable.ic_info, R.string.help_about, getString(R.string.setup_about_sub)) { AboutActivity.start(act) }

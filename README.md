@@ -30,7 +30,7 @@ DAASH is built on [OpenCfMoto](https://github.com/zanderp/open-cfmoto), by way o
 | **Gauges that fit the bike** | Speed and revs go as far as each Zontes model does, or as far as you set for your bike. |
 | **Back to the dashboard by itself** | Choose a destination and Android Auto comes up with the route. Once directions start, your dashboard returns. |
 | **Calmer when the link drops** | Without the bike's Wi‑Fi, nothing more is drawn for it, and reconnecting waits until it is back. |
-| **A simpler app** | Three tabs: Dash, Ride and Settings, and a setup guide with pictures. Material Design, light or dark as your phone is. In English and Thai. |
+| **A simpler app** | Three tabs: Dash, Ride and Settings, and a setup guide with pictures. Material Design, light or dark as your phone is, or as you choose. In English and Thai. |
 
 **From the original projects:** Android Auto on the dash, the connection to all these bikes, handlebar buttons, automatic reconnection, ride logging, the battery reading of keyless Zontes bikes, and the file format of the dashboards. DAASH wouldn't exist without them.
 
