@@ -36,7 +36,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
                     SettingsPageActivity.nextConnect(act)
                     draw()
                 }
-                choice(R.drawable.ic_battery_charging, R.string.setup_battery_power,
+                choice(R.drawable.ic_film, R.string.setup_battery_power,
                     PowerMode.entries.map { getString(it.labelRes) }, VideoPrefs.power(act).ordinal) {
                     val mode = PowerMode.entries[it]
                     VideoPrefs.setPower(act, mode)

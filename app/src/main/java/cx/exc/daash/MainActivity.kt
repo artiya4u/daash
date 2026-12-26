@@ -1914,7 +1914,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.brand_title).showBrand()
         findViewById<TextView>(R.id.hus_title).icon(R.drawable.ic_alert_triangle)
         findViewById<View>(R.id.dash_design).setOnClickListener { DesignActivity.start(this) }
-        choice(R.id.show_dashboard, R.drawable.ic_activity, R.string.dash_dashboard, R.string.dash_dashboard_sub) { showOnDash(dashboard = true) }
+        choice(R.id.show_dashboard, R.drawable.ic_gauge, R.string.dash_dashboard, R.string.dash_dashboard_sub) { showOnDash(dashboard = true) }
         choice(R.id.show_android_auto, R.drawable.ic_navigation, R.string.dash_android_auto, R.string.dash_android_auto_sub) { showOnDash(dashboard = false) }
         choice(R.id.show_mirror, R.drawable.ic_smartphone, R.string.main_mirror, R.string.dash_mirror_sub) { pickMirror() }
         choice(R.id.btn_hud_view, R.drawable.ic_dash, R.string.hud_dash_view) { startActivity(Intent(this, HudViewActivity::class.java)) }
