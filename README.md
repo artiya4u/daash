@@ -2,7 +2,7 @@
 
 DAASH shows Android Auto, or a dashboard of its own, on your motorbike's screen over Wi‑Fi. You need an Android phone (Android 10 or newer) and a bike whose dash pairs with a QR code (EasyConn / Carbit). See the [list of bikes](docs/SUPPORTED-BIKES.md).
 
-It is made and tested on a **Zontes 368G**, where it also shows the bike's own readings: revs, engine temperature, fuel, tyres and more.
+On the **Zontes 368** range it also shows the bike's own readings: revs, engine temperature, fuel, tyres and more. It is made and tested on a 368G.
 
 ![Terminal: speed, revs, engine temperature, fuel, battery, tyres, economy, trip and odometer](docs/screenshots/terminal.png)
 
@@ -21,8 +21,8 @@ DAASH is built on [OpenCfMoto](https://github.com/zanderp/open-cfmoto), by way o
 | | In DAASH |
 |---|---|
 | **About half the battery use** | While a dashboard is on the bike, Android Auto stops drawing the map nobody sees. Spoken directions and the next turn go on. [Measured on rides](#battery): about 1,390 mW before, 680 mW now. |
-| **The bike's own readings** (Zontes 368G) | Revs, engine temperature, fuel, battery, fuel economy, tyre pressure and temperature, trip and odometer, live over the bike's Wi‑Fi. No adapter to buy, and it only reads: nothing on the bike is changed. |
-| **The bike's own tyre warnings** (Zontes 368G) | A tyre turns yellow when the bike itself warns about it. On Terminal and Tour. |
+| **The bike's own readings** (Zontes 368) | Revs, engine temperature, fuel, battery, fuel economy, tyre pressure and temperature, trip and odometer, live over the bike's Wi‑Fi. No adapter to buy, and it only reads: nothing on the bike is changed. |
+| **The bike's own tyre warnings** (Zontes 368) | A tyre turns yellow when the bike itself warns about it. On Terminal and Tour. |
 | **Five new dashboards** | Each answers one question at a glance, by day and night. Yellow means do something: a turn is near, a tyre needs checking, a battery is running out. |
 | **Gauges that fit the bike** | Speed and revs go as far as each Zontes model does, or as far as you set for your bike. |
 | **Back to the dashboard by itself** | Choose a destination and Android Auto comes up with the route. Once directions start, your dashboard returns. |
@@ -38,6 +38,7 @@ DAASH is built on [OpenCfMoto](https://github.com/zanderp/open-cfmoto), by way o
 - **Dash:** connect to the bike and choose what its screen shows: a dashboard, Android Auto, or your phone's screen. Tap the design shown to change it.
 - **Ride:** search for a place, find the nearest petrol stations, set Home and Work on a map, find your parked bike and look back at saved rides.
 - **Settings:** bikes, handlebar buttons, connection and picture.
+- **When Android Auto isn't running,** DAASH says so within seconds, shows the steps to start it, and goes on connecting once it runs.
 
 | Dashboard | The question it answers |
 |---|---|
@@ -47,7 +48,7 @@ DAASH is built on [OpenCfMoto](https://github.com/zanderp/open-cfmoto), by way o
 | **Tour** | How is the day going? |
 | **Speed** | How fast am I going? |
 
-Other bikes get the same dashboards, without the readings that only the 368G gives. On Zontes bikes with a keyless system, the battery voltage can be shown too: enter the bike's PKE code in **Settings → Bikes → your bike**.
+The bike's readings are for the Zontes 368G, 368K and 368E, which have the same dash. They are tested on the 368G; if yours shows none, please send its log in an [issue](https://github.com/artiya4u/daash/issues). Other bikes get the same dashboards without them. On Zontes bikes with a keyless system, the battery voltage can be shown too: enter the bike's PKE code in **Settings → Bikes → your bike**.
 
 It has no ads, no account and no tracking. See [privacy](PRIVACY.md).
 
@@ -96,7 +97,7 @@ If something goes wrong, go to **Settings → About and credits → View logs** 
 ## More
 
 - [How the dashboards are designed](docs/design/dashes/README.md)
-- [How the 368G's readings are read](docs/RE-ZONTES-LAUNCHER.md)
+- [How the 368's readings are read](docs/RE-ZONTES-LAUNCHER.md)
 
 ## Licence
 

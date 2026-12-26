@@ -197,6 +197,8 @@ class MainActivity : AppCompatActivity() {
                 return
             }
             pendingAaQr = null
+            husOpened = false
+            HeadUnitServer.forget()
             BikeWatchService.stop(this)
             // Map / Mirror / stale PXC must die first — half-switches leave framesSent=0.
             tearDownForModeSwitch(clearMirror = true)
@@ -776,6 +778,7 @@ class MainActivity : AppCompatActivity() {
         if (WifiGate.isWifiEnabled(this)) WifiGate.cancelNotification(this)
         // Retry auto-connect on resume: after finishing first-run setup, or once the bike's Wi-Fi
         // comes into range shortly after launch. Guarded so it only ever starts one attempt.
+        maybeGoOnAfterServer()
         maybeAutoConnect()
         maybeCheckUpdate()
         maybeResumeFromParked(intent)
@@ -1002,17 +1005,47 @@ class MainActivity : AppCompatActivity() {
         val restart = error && (detail == getString(R.string.conn_detail_hus_wedged) || detail == getString(R.string.conn_detail_aa_dropped))
         val notStarted = error && detail == getString(R.string.conn_detail_aa_not_started)
         // Without an error, only on a definite "no": while connected we can't look (and it's clearly running).
-        val off = HeadUnitServer.lastKnown == false && !sessionAlive(phase) && HeadUnitServer.androidAutoInstalled(this)
+        val off = HeadUnitServer.lastKnown == false && !sessionAlive(phase) && !AaVideoBridge.aaSessionLive && HeadUnitServer.androidAutoInstalled(this)
         banner.visibility = if (restart || notStarted || off) View.VISIBLE else View.GONE
         if (banner.visibility != View.VISIBLE) return
         findViewById<TextView>(R.id.hus_title).setText(if (restart) R.string.hus_title_restart else R.string.hus_title)
-        findViewById<TextView>(R.id.hus_text).text = AaMenu.text(this, if (restart) R.string.hus_body_restart else R.string.hus_body)
-        findViewById<View>(R.id.hus_open).setOnClickListener { HeadUnitServer.openSettings(this) }
-        // Those steps are for starting it; with a hung server the menu says Stop instead.
-        findViewById<View>(R.id.hus_how).run {
-            visibility = if (restart) View.GONE else View.VISIBLE
-            setOnClickListener { HeadUnitServer.showHowTo(this@MainActivity) }
+        val steps = findViewById<ViewGroup>(R.id.hus_steps)
+        if (steps.tag != restart) {      // not at every redraw
+            steps.tag = restart
+            steps.removeAllViews()
+            husStep(steps, 1, R.string.ob_aa_open, R.string.ob_aa_open_sub)
+            if (restart) husStep(steps, 2, R.string.hus_restart, R.string.hus_restart_sub)
+            else husStep(steps, 2, R.string.ob_aa_server, R.string.hus_start_sub)
+            husStep(steps, 3, R.string.hus_back, R.string.hus_back_sub)
+            findViewById<TextView>(R.id.hus_text).text = AaMenu.text(this, R.string.hus_no_menu)
         }
+        findViewById<View>(R.id.hus_open).setOnClickListener {
+            // Only go on by ourselves with what the rider had started.
+            husOpened = phase.busy || phase == Phase.ERROR
+            HeadUnitServer.openSettings(this)
+        }
+    }
+
+    private fun husStep(list: ViewGroup, number: Int, title: Int, sub: Int) {
+        val v = layoutInflater.inflate(R.layout.row_onboarding, list, false)
+        v.findViewById<TextView>(R.id.row_number).text = number.toString()
+        v.findViewById<TextView>(R.id.row_title).text = AaMenu.text(this, title)
+        v.findViewById<TextView>(R.id.row_sub).text = AaMenu.text(this, sub)
+        v.findViewById<View>(R.id.row_done).visibility = View.GONE
+        list.addView(v)
+    }
+
+    /**
+     * Back from Android Auto's settings. If the server was off we are still trying it, and go on once it runs; a hung
+     * one, or one found off long ago, needs a new connection.
+     */
+    private fun maybeGoOnAfterServer() {
+        if (!husOpened) return
+        husOpened = false
+        val phase = ConnectionState.phase
+        if (HeadUnitServer.dialling || AaVideoBridge.aaSessionLive || sessionAlive(phase) || !(phase.busy || phase == Phase.ERROR)) return
+        log("→ back from Android Auto's settings: connecting again")
+        reconnectSavedBike()
     }
 
     // ---- v2.2 home (proposal A) ----
@@ -1995,6 +2028,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
+        /** The rider went to Android Auto's settings to start its server for a connection. Outlives this screen being made again. */
+        @Volatile private var husOpened = false
+
         private const val EXTRA_TAB = "tab"
         private val SPOT = Regex("-?\\d+\\.\\d+,-?\\d+\\.\\d+")
         private const val STATE_TAB = "tab"

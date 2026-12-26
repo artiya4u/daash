@@ -24,6 +24,8 @@ class AaReceiver(
     private val context: Context,
     private val encoderSurface: Surface,
     private val log: (String) -> Unit,
+    /** Android Auto can't start without its server: say so when it is off. */
+    private val needsServer: Boolean = cx.exc.daash.HeadUnitServer.needed(context),
 ) {
     companion object {
         const val PORT = 5288
@@ -54,7 +56,10 @@ class AaReceiver(
         /** Let the three AaSelfMode pokes (~3.6 s of escalation) play out before dialling out. */
         private const val FIRST_DIAL_DELAY_MS = 4_000L
         private const val DIAL_INTERVAL_MS = 2_000L
-        private const val DIAL_ATTEMPTS = 20
+        /** Ten minutes: time to find the menu in Android Auto and start it. A refused try costs next to nothing. */
+        private const val DIAL_ATTEMPTS = 300
+        /** Refused this many times in a row, it is off: the rider is told how to start it. */
+        private const val DIALS_TO_TELL = 2
         private const val DIAL_TIMEOUT_MS = 800
     }
 
@@ -138,7 +143,11 @@ class AaReceiver(
         // foreground, via AaSelfMode.trigger(), to satisfy background-activity-launch rules.
         // Those pokes never land on AA 17.4+, so we also dial OUT to gearhead's head unit server.
         dialThread = thread(name = "aa-dial-hu", isDaemon = true) {
-            try { dialHeadunitServerLoop() } catch (_: InterruptedException) {}
+            val me = Thread.currentThread()
+            cx.exc.daash.HeadUnitServer.dialler = me
+            try { dialHeadunitServerLoop() } catch (_: InterruptedException) {} finally {
+                if (cx.exc.daash.HeadUnitServer.dialler === me) cx.exc.daash.HeadUnitServer.dialler = null   // not a newer one's
+            }
         }
     }
 
@@ -335,7 +344,11 @@ class AaReceiver(
             val sock = try {
                 connectLoopback(HEADUNIT_SERVER_PORT)
             } catch (e: Exception) {
-                if (attempt == 1 || attempt % 5 == 0) {
+                if (attempt == DIALS_TO_TELL && e is java.net.ConnectException && needsServer) {
+                    cx.exc.daash.HeadUnitServer.report(false)
+                    cx.exc.daash.ConnectionState.refresh()
+                }
+                if (attempt == 1 || attempt % 30 == 0) {
                     log(
                         "[AA] head unit server :$HEADUNIT_SERVER_PORT no answer " +
                             "(try $attempt/$DIAL_ATTEMPTS) — ${e.javaClass.simpleName}: ${e.message}",

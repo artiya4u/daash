@@ -165,38 +165,29 @@
                                     android:textSize="15sp"
                                     android:textStyle="bold" />
 
+                                <!-- The steps, filled in by MainActivity.renderHusBanner(). -->
+                                <LinearLayout
+                                    android:id="@+id/hus_steps"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="4dp"
+                                    android:orientation="vertical" />
+
                                 <TextView
                                     android:id="@+id/hus_text"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="4dp"
                                     android:textColor="@color/text_secondary"
-                                    android:textSize="13sp" />
+                                    android:textSize="14sp" />
 
-                                <LinearLayout
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/hus_open"
+                                    style="@style/OnboardButton"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginTop="10dp"
-                                    android:orientation="horizontal">
-
-                                    <com.google.android.material.button.MaterialButton
-                                        android:id="@+id/hus_open"
-                                        style="@style/Widget.OpenCfMoto.Button.Connect"
-                                        android:layout_width="0dp"
-                                        android:layout_height="wrap_content"
-                                        android:layout_marginEnd="6dp"
-                                        android:layout_weight="1"
-                                        android:text="@string/hus_open" />
-
-                                    <com.google.android.material.button.MaterialButton
-                                        android:id="@+id/hus_how"
-                                        style="@style/Widget.OpenCfMoto.Segment"
-                                        android:layout_width="0dp"
-                                        android:layout_height="wrap_content"
-                                        android:layout_marginStart="6dp"
-                                        android:layout_weight="1"
-                                        android:text="@string/hus_how" />
-                                </LinearLayout>
+                                    android:layout_marginTop="12dp"
+                                    android:text="@string/ob_aa_button" />
                             </LinearLayout>
                         </com.google.android.material.card.MaterialCardView>
 

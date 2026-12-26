@@ -9,7 +9,6 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 /**
  * Android Auto 17.4+ only projects when its "head unit server" is running (Android Auto settings →
@@ -43,6 +42,17 @@ object HeadUnitServer {
         }
         return lastKnown
     }
+
+    /** Connecting again: whether it runs will show; the rider may just have started it. */
+    fun forget() { lastKnown = null }
+
+    /** [AaReceiver] is still trying to reach it: once it runs, the connection goes on by itself. */
+    val dialling: Boolean get() = dialler != null
+    @Volatile var dialler: Thread? = null
+
+    /** Before 17.4 Android Auto starts without it, and doesn't have it in its menu. */
+    fun needed(ctx: android.content.Context): Boolean = OnboardingActivity.needsHeadUnitServer(
+        try { ctx.packageManager.getPackageInfo(GEARHEAD, 0).versionName } catch (_: Exception) { null })
 
     /** Called by AaReceiver after each real dial to :5277 (true = it answered). */
     fun report(ok: Boolean) {
@@ -113,14 +123,5 @@ object HeadUnitServer {
         } catch (_: Exception) {
             Toast.makeText(activity, R.string.open_failed, Toast.LENGTH_SHORT).show()
         }
-    }
-
-    fun showHowTo(activity: Activity) {
-        MaterialAlertDialogBuilder(activity)
-            .setTitle(R.string.hus_how_title)
-            .setMessage(AaMenu.text(activity, R.string.hus_how_steps))
-            .setPositiveButton(R.string.hus_open) { _, _ -> openSettings(activity) }
-            .setNegativeButton(android.R.string.ok, null)
-            .show()
     }
 }
