@@ -12,7 +12,7 @@ const DP = {
   IMAGE_NAME: /^[a-z0-9_-]{1,48}(\/[a-z0-9_-]{1,48})?\.(png|webp|jpg|jpeg)$/,
   BINDS: ['speed', 'rpm', 'coolant', 'throttle', 'volt', 'load', 'intake', 'baro', 'absolute_load', 'relative_throttle',
     'clock', 'trip_km', 'avg_kmh', 'max_kmh', 'phone_battery', 'altitude', 'heading', 'next_turn_m',
-    'odo', 'trip_bike', 'fuel', 'econ', 'econ_kml', 'econ_now_kml', 'tpms_front', 'tpms_rear', 'tpms_front_t', 'tpms_rear_t', 'engine_on',
+    'odo', 'trip_bike', 'fuel', 'econ', 'econ_kml', 'tpms_front', 'tpms_rear', 'tpms_front_t', 'tpms_rear_t', 'engine_on',
     'ride_min', 'stopped_min', 'volt_low', 'volt_high', 'phone_temp', 'gps_m', 'sunset', 'turn', 'turn_near', 'turn_near_m', 'turn_m', 'turn_km', 'turn_exit', 'day_km', 'daylight', 'turn_near_exit', 'turn_soon', 'speed_nav', 'clock_nav', 'road', 'volt_red', 'volt_yellow', 'volt_green', 'tpms_front_low', 'tpms_rear_low', 'phone_low', 'bike_low', 'alert', 'break_due', 'daylight_low',
     'group_count', 'group_last_km', 'group_first_km', 'group_stop_km'],
   /** What the phone works out about the ride: what makes a design format 3 (DAASH only). */

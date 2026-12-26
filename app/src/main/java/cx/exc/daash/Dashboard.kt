@@ -46,11 +46,16 @@ object Dashboard {
         // The bike's own cluster telemetry (Zontes 368G, [BikeCluster]), like rpm and coolant above; null on any other
         // bike. Pressures in psi, temps °C.
         val odoKm: Double? = null, val tripBikeKm: Double? = null, val fuelBars: Int? = null, val econL100: Double? = null, val econNowL100: Double? = null,
+        /** The bike itself says it is moving, faster than [RIDING_KMH]. */
+        val bikeRiding: Boolean = false,
         val tpmsFrontPsi: Double? = null, val tpmsRearPsi: Double? = null,
         val tpmsFrontTempC: Double? = null, val tpmsRearTempC: Double? = null, val engineOn: Boolean? = null,
         val rideMin: Int? = null, val stoppedMin: Int? = null, val voltLow: Double? = null, val voltHigh: Double? = null,
         val phoneTempC: Double? = null, val gpsM: Int? = null, val sunsetMin: Int? = null,
     )
+
+    /** Where the 368G's own dash changes from the average economy to the instant one. */
+    private const val RIDING_KMH = 4
 
     private const val PREFS = "dash_dashboard"
     private const val KEY_START = "start"
@@ -95,7 +100,7 @@ object Dashboard {
         clockMs = System.currentTimeMillis(), phoneBatteryPct = 76, volt = 14.1, voltLow = 12.6, voltHigh = 14.3,
         rideMin = 72, stoppedMin = 12, phoneTempC = 36.0, gpsM = 4, sunsetMin = 18 * 60 + 2, daylightMin = 328, dayKm = 186.0,
         nextTurnM = 350, nextTurn = NextTurn.Kind.LEFT.ordinal, road = "Main St",
-        rpm = 5200.0, coolant = 88.0, engineOn = true, odoKm = 33299.0, tripBikeKm = 6.9, fuelBars = 6, econL100 = 6.2, econNowL100 = 5.1,
+        rpm = 5200.0, coolant = 88.0, engineOn = true, odoKm = 33299.0, tripBikeKm = 6.9, fuelBars = 6, econL100 = 6.2, econNowL100 = 5.1, bikeRiding = true,
         tpmsFrontPsi = 32.5, tpmsRearPsi = 36.0, tpmsFrontTempC = 26.0, tpmsRearTempC = 26.0,
     )
 
@@ -207,7 +212,7 @@ object Dashboard {
             d.clockMs?.div(60_000), d.phoneBatteryPct, d.nextTurnM?.div(10), r(d.volt, 0.1),
             d.rideMin, d.stoppedMin, r(d.voltLow, 0.1), r(d.voltHigh, 0.1), r(d.phoneTempC), d.gpsM, d.sunsetMin,
             d.nextTurn, d.turnExit, r(d.dayKm), d.daylightMin, d.road, d.phoneLow,
-            r(d.rpm, 50.0), r(d.coolant), d.engineOn, r(d.odoKm), r(d.tripBikeKm, 0.1), d.fuelBars, r(d.econL100, 0.1), r(d.econNowL100, 0.1),
+            r(d.rpm, 50.0), r(d.coolant), d.engineOn, r(d.odoKm), r(d.tripBikeKm, 0.1), d.fuelBars, r(d.econL100, 0.1), r(d.econNowL100, 0.1), d.bikeRiding,
             r(d.tpmsFrontPsi, 0.1), r(d.tpmsRearPsi, 0.1), r(d.tpmsFrontTempC), r(d.tpmsRearTempC),
         ).joinToString("|")
     }
@@ -253,6 +258,7 @@ object Dashboard {
             fuelBars = cluster?.fuelBars,
             econL100 = cluster?.econL100,
             econNowL100 = cluster?.econNowL100,
+            bikeRiding = (cluster?.speedKmh ?: 0) > RIDING_KMH,
             tpmsFrontPsi = cluster?.tpmsFrontPsi,
             tpmsRearPsi = cluster?.tpmsRearPsi,
             tpmsFrontTempC = cluster?.tpmsFrontTempC,

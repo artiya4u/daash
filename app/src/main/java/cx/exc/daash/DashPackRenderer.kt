@@ -123,8 +123,8 @@ internal object DashPackRenderer {
         "trip_bike" -> d.tripBikeKm
         "fuel" -> d.fuelBars?.toDouble()
         "econ" -> d.econL100
-        "econ_kml" -> kmPerL(d.econL100)
-        "econ_now_kml" -> kmPerL(d.econNowL100)
+        // Like the 368G's own dash: the average standing still, how it is doing right now while riding.
+        "econ_kml" -> kmPerL(if (d.bikeRiding) d.econNowL100 else d.econL100)
         "tpms_front" -> d.tpmsFrontPsi
         "tpms_rear" -> d.tpmsRearPsi
         "tpms_front_t" -> d.tpmsFrontTempC

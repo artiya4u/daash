@@ -63,6 +63,8 @@ class BikeClusterTest {
         val s = BikeCluster.parse(frame(0x35 to 0, 0x36 to 51))!!
         assertEquals(6.2, s.econL100!!, 0.001)
         assertEquals(5.1, s.econNowL100!!, 0.001)
+        assertEquals(0, BikeCluster.parse(idling)!!.speedKmh)
+        assertEquals(87, BikeCluster.parse(frame(0x10 to 87))!!.speedKmh)
         assertNull("standing still", BikeCluster.parse(idling)!!.econNowL100)
     }
 

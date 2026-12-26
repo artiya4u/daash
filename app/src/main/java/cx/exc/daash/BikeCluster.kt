@@ -60,6 +60,8 @@ object BikeCluster {
 
     data class Snapshot(
         val rpm: Double?, val coolantC: Double?, val volts: Double?,
+        /** The bike's own speed: here only to tell riding from standing, as the dash does. */
+        val speedKmh: Int?,
         val odoKm: Double?, val tripKm: Double?, val fuelBars: Int?,
         /** Average, and right now. */
         val econL100: Double?, val econNowL100: Double?, val tpmsFrontPsi: Double?, val tpmsRearPsi: Double?,
@@ -100,6 +102,7 @@ object BikeCluster {
             rpm = rpm,
             coolantC = u16(0x65).takeIf { it != 0 && it != 0xFFFF }?.let { round1(it / 10.0 - 273.0) },
             volts = u8(0x1E).takeIf { it != 0 && it != 0xFF }?.let { round1(it / 10.0 + 0.2) },
+            speedKmh = u16(0x0F).takeIf { it <= 299 },
             odoKm = u24(0x11).takeIf { it != 0xFFFFFF }?.let { (it / 10).toDouble() },   // whole km, like the dash
             tripKm = u24(0x18).takeIf { it != 0xFFFFFF }?.let { it / 10.0 },
             fuelBars = u8(0x1B).takeIf { it <= 8 },

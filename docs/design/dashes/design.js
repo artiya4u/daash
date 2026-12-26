@@ -74,10 +74,10 @@ globalThis.Dashes = (() => {
     const prompt = 'bike@road:~$ ', HEAD = 27;
     const M = { x: 350, open: 438, bar: 448, n: 29, val: 778, r: 792, h: 32, y: [42, 89, 136, 183] };                       // meters
     const SPD = { x: 22, y: 206, h: 18, n: 32, open: 10, r: 258 };
-    const CELL = [[8, 236], [246, 470], [480, 792]], CY = 236, CH1 = 42, BASE = CY + 32;                                  // key cells
+    const CELL = [[8, 262], [274, 528], [540, 792]], CY = 236, CH1 = 42, BASE = CY + 32;                                  // key cells
     const TURN = { x: 8, y: 288, h: 36, base: 316 };
     const keyW = (k) => k.length * 28 * CH + 14;
-    const cells = [['ODO', { bind: 'odo', unit: 'km' }], ['TRIP', { bind: 'trip_bike', decimals: 1, unit: 'km' }], ['ECON']];
+    const cells = [['ODO', { bind: 'odo', unit: 'km' }], ['TRIP', { bind: 'trip_bike', decimals: 1, unit: 'km' }], ['ECON', { bind: 'econ_kml', decimals: 1, unit: 'km/L' }]];
     back((g) => {
       fill(g, p.bg, 0, 0, DP.W, DP.H); fill(g, p.bar, 0, 0, DP.W, 37);
       bracket(g, SPD.open, SPD.y - 4, SPD.h + 8, 1); bracket(g, SPD.r, SPD.y - 4, SPD.h + 8, -1); pipes(g, SPD.x, SPD.y, SPD.h, SPD.n, p.faint);
@@ -109,13 +109,7 @@ globalThis.Dashes = (() => {
     }
     // A green block by RPM while the engine is running; gone when it is off.
     L.push(await whileKnown(files, s, 'engine_on', 'eng', { x: M.x + 58, y: M.y[0] + 12, w: 15, h: 15 }, (g) => fill(g, p.green, M.x + 58, M.y[0] + 12, 15, 15)));
-    cells.forEach(([k, o], i) => {
-      L.push(word(k, CELL[i][0] + 7, BASE, 28, p.keyInk));
-      if (o) L.push(value(o, CELL[i][1] - 8, BASE + 1, 38, p.ink, { maxWidth: CELL[i][1] - CELL[i][0] - keyW(k) - 16, missing: '--' }));
-    });
-    // Two economies in one cell: right now, then the average, quieter.
-    L.push(value({ bind: 'econ_now_kml', decimals: 1 }, 650, BASE + 1, 38, p.ink, { missing: '--' }),
-      value({ bind: 'econ_kml', decimals: 1, unit: 'km/L' }, 784, BASE + 1, 32, p.label, { unitSize: 25, missing: '--' }));
+    cells.forEach(([k, o], i) => L.push(word(k, CELL[i][0] + 7, BASE, 28, p.keyInk), value(o, CELL[i][1] - 8, BASE + 1, 38, p.ink, { maxWidth: CELL[i][1] - CELL[i][0] - keyW(k) - 16, missing: '--' })));
     // The tyres, on the line under them: front and rear pressure and temperature. The cyan key box is drawn in back().
     const T = { x: TURN.x + keyW('TURN') + 10 };
     // A soft tyre's pressure is written again in yellow over the white, a little heavier so no white shows round it.
@@ -264,7 +258,7 @@ globalThis.Dashes = (() => {
     return { ...d, turn: kind, turn_m: near ? m : null, turn_km: m != null && !near ? m / 1000 : null, turn_near: near ? kind : null, turn_near_m: near ? m : null, turn_near_exit: near ? d.turn_exit : null,
       turn_soon: m != null && m <= 500 ? m : null, speed_nav: kind == null ? null : d.speed, clock_nav: kind == null ? null : d.clock,
       volt_red: v != null && (v < 11.8 || v > 14.9) ? v : null, volt_yellow: v >= 11.8 && v < 12.4 ? v : null, volt_green: v >= 12.4 && v <= 14.9 ? v : null,
-      econ_kml: d.econ > 0 ? Math.min(100 / d.econ, 99.9) : null, econ_now_kml: d.econ_now > 0 ? Math.min(100 / d.econ_now, 99.9) : null,
+      econ_kml: ((e) => (e > 0 ? Math.min(100 / e, 99.9) : null))(d.speed > 4 ? d.econ_now : d.econ),
       tpms_front_low: d.tpms_front != null && d.tpms_front < 30 ? d.tpms_front : null, tpms_rear_low: d.tpms_rear != null && d.tpms_rear < 30 ? d.tpms_rear : null,
       phone_low: d.phone_battery != null && d.phone_battery <= 15 ? d.phone_battery : null, bike_low: v != null && v < 11.8 ? 1 : null,
       alert: v != null && v < 11.8 ? 2 : d.phone_battery != null && d.phone_battery <= 15 ? 1 : null,
