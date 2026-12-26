@@ -845,6 +845,8 @@ internal object KnownDashes {
     fun panelFor(modelId: String?, ctx: Context? = null): Pair<Int, Int>? = find(modelId, ctx)?.panel
     /** The dash draws its own strip over the bottom of the picture (Zontes 125X). */
     fun coversBottom(ctx: Context): Boolean = find(BikeMemory.lastQr(ctx)?.modelId, ctx)?.coversBottom == true
+    /** What the bike in use is, going by its dash. */
+    fun nameOf(ctx: Context): String? = find(BikeMemory.lastQr(ctx)?.modelId, ctx)?.label
     fun profileFor(modelId: String?): BikeProfile? = find(modelId, null)?.profile?.invoke()
     fun matchModeFor(modelId: String?, ctx: Context? = null): MatchAspectMode? = find(modelId, ctx)?.matchMode
 }

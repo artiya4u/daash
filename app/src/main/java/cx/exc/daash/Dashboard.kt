@@ -157,11 +157,9 @@ object Dashboard {
         private val height: Float
 
         init {
-            val small = try { BikePicker.selected(app)?.dashKey == "125x" } catch (_: Exception) { false }
-            // The scale of the speed bars: a little over what the bike does.
-            val is368 = try { BikePicker.selected(app)?.dashKey == "368" || BikeMemory.lastBikeName(app)?.contains("368") == true } catch (_: Exception) { false }
-            speedMax = if (small) 140 else if (is368) 160 else 240
-            rpmMax = if (small) 10_000 else 14_000
+            val scale = BikeScale.of(app)
+            speedMax = scale.speedMax
+            rpmMax = scale.rpmMax
             height = if (KnownDashes.coversBottom(app)) DashPack.H else design.pack.content
         }
 

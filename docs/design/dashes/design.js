@@ -95,7 +95,7 @@ globalThis.Dashes = (() => {
     const pic = async (name, x, y, h, n, col) => { const f = `${name}_${s}.png`; if (!files.has(f)) files.set(f, await png(x, y, n * PITCH, h, (g) => pipes(g, x, y, h, n, col))); return f; };
     L.push({ type: 'bar', bind: 'speed', x: SPD.x, y: SPD.y, w: SPD.n * PITCH, h: SPD.h, src: await pic('spd', SPD.x, SPD.y, SPD.h, SPD.n, p.cyan), min: 0, max: 240, scale: 'speed', steps: SPD.n });
     const meters = [
-      { k: 'RPM', v: { bind: 'rpm' }, min: 0, max: 11000, bars: [['rpm', p.cyan]] },
+      { k: 'RPM', v: { bind: 'rpm' }, min: 0, max: 14000, scale: 'rpm', bars: [['rpm', p.cyan]] },
       { k: 'VOLT', v: { bind: 'volt', decimals: 1, unit: 'V' }, min: 11, max: 15.2, bars: [['volt_red', p.red], ['volt_yellow', p.yellow], ['volt_green', p.green]] },
       { k: 'FUEL', v: { bind: 'fuel', unit: '/8' }, min: 0, max: 8, bars: [['fuel', p.green]] },
       // The engine's coolant, up to where the 368G's own scale ends.
@@ -104,7 +104,7 @@ globalThis.Dashes = (() => {
     for (const [i, m] of meters.entries()) {
       const y = M.y[i], b = { x: M.bar, y: y + 5, w: M.n * PITCH, h: M.h - 2 };
       L.push(word(m.k, M.x, y + 29, 28, p.label));
-      for (const [bind, col] of m.bars) L.push({ type: 'bar', bind, ...b, src: await pic(bind, b.x, b.y, b.h, M.n, col), min: m.min, max: m.max, steps: M.n });
+      for (const [bind, col] of m.bars) L.push({ type: 'bar', bind, ...b, src: await pic(bind, b.x, b.y, b.h, M.n, col), min: m.min, max: m.max, ...(m.scale ? { scale: m.scale } : {}), steps: M.n });
       L.push(value(m.v, M.val, y + 33, 40, p.ink, { maxWidth: 124, missing: '--' }));
     }
     // A green block by RPM while the engine is running; gone when it is off.

@@ -79,7 +79,7 @@ object DashPack {
     }
 
     /**
-     * Gauges marked with a scale use the bike's full scale (Controls ▸ dashboard: 120–240 km/h, 10,000–14,000 rpm)
+     * Gauges marked with a scale use the bike's full scale ([BikeScale]: 140–260 km/h, 9,000–14,000 rpm)
      * instead of their own [max].
      */
     enum class Scale(val id: String) { SPEED("speed"), RPM("rpm") }

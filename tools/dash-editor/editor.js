@@ -828,7 +828,7 @@ function tabTest(host) {
     s.addEventListener('change', () => { PR.scale[key] = +s.value; draw(); });
     return field(label, s);
   };
-  host.append(el('div', { class: 'form' }, sc('speed', [120, 140, 160, 200, 240], T('test_scale_speed')), sc('rpm', [10000, 12000, 14000], T('test_scale_rpm'))));
+  host.append(el('div', { class: 'form' }, sc('speed', [120, 140, 160, 180, 200, 240, 260], T('test_scale_speed')), sc('rpm', [9000, 10000, 11000, 12000, 13000, 14000], T('test_scale_rpm'))));
   if ((shown() || []).some(usesGroup)) {
     const g = el('select', {}, [0, 1, 2, 3, 4, 6, 9, 12].map((n) => el('option', { value: n, text: n ? String(n) : T('test_no_group'), selected: S.riders === n })));
     g.addEventListener('change', () => { S.riders = +g.value; draw(); });
