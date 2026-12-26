@@ -25,6 +25,10 @@ object NextTurn {
     private var road = ""
     private var distance = -1
 
+    /** How much Android Auto has said about the route: tells "nothing new" from "nothing comes". */
+    @Volatile internal var heard = 0
+        private set
+
     fun load(ctx: Context) {
         enabled = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ON, false)
         if (enabled) LogBus.log("[NAV] next turn ON: advertising the navigation-status service")
@@ -53,12 +57,14 @@ object NextTurn {
 
     @Synchronized
     fun onNavActive(active: Boolean) {
+        heard++
         LogBus.log("[NAV] guidance ${if (active) "active" else "stopped"}")
         if (!active) clear()
     }
 
     @Synchronized
     fun onManeuver(k: Kind, exitNumber: Int, roadName: String) {
+        heard++
         if (k == kind && exitNumber == exit && roadName == road) return
         LogBus.log("[NAV] next turn: ${k.name}${if (exitNumber > 0) " exit $exitNumber" else ""}")
         kind = k
@@ -68,6 +74,7 @@ object NextTurn {
 
     @Synchronized
     fun onDistance(meters: Int) {
+        heard++
         if (meters >= 0) distance = meters
     }
 
