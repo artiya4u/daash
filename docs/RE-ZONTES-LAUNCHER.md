@@ -81,8 +81,8 @@ Decoded in `SerialPortWriterReader::mSerialPort_RecvHandle` (`0x5dd930`), `CMppC
 | **Battery Voltage** | `0x1e` | `u8` (CMp #10) | `+0x0a4` (`f32` V), `+0x0a8` (u32 raw) | **`V = raw * 0.1 + 0.2`** (verified at `0x553c48..0x553c74`) |
 | **Coolant Temp (°C)** | `0x65..0x66` | `u16` | `+0x198` (u32 raw) | **`°C = raw * 0.1 - 273.0`** (0.1 K; `0` or `0xFFFF` = invalid; verified at `0x5543cc..0x5543f4`) |
 | **Average Speed** | `0x31..0x32` | `u16` (CMp #28) | `+0x0f8` (`QString`) | **km/h** (`0..255`; `0xFFFE`/`0xFFFF` = invalid) |
-| **Average Fuel** | `0x33..0x34` | `u16` (CMp #29) | `+0x100` (i32) | **`L/100km = raw * 0.1`** (UK MPG = `282.3 / (raw * 0.1)`; `0`/`0xFFFE` = invalid) |
-| **Instant Fuel** | `0x35..0x36` | `u16` (CMp #30) | `+0x104` (i32) | **`L/100km = raw * 0.1`** (UK MPG = `282.3 / (raw * 0.1)`; `0`/`0xFFFE` = invalid) |
+| **Average Fuel** | `0x33..0x34` | `u16` (CMp #29) | `+0x100` (i32, only refreshed in `AvgFuel_base`) | **`L/100km = raw * 0.1`** (UK MPG = `282.3 / (raw * 0.1)`; `0`/`0xFFFE` = invalid). Shown on dash when **`speed <= 4 km/h`**. |
+| **Instant Fuel** | `0x35..0x36` | `u16` (CMp #30) | `+0x104` (i32) | **`L/100km = raw * 0.1`** (UK MPG = `282.3 / (raw * 0.1)`; `0`/`0xFFFE` = invalid). Shown on dash when **`speed > 4 km/h`**. |
 | **Fuel Range (DTE)** | `0x37..0x39` | `u24` (CMp #31) | `+0x108` (i32, unit-converted) | **km** (`> 0xFFFD` / `0xFFFF` = invalid) |
 | **Altitude** | `0x5c..0x5d` | `u16` (sign+mag) | `+0x110` (u8 sign), `+0x114` (u32 mag) | bit 15 = sign (`1` = negative), bits 0..14 = **meters** (`0x7FFE`/`0x7FFF` = invalid) |
 | **Maintenance Target** | `0x53..0x54` | `u16` | `+0x128` (u32) | Target ODO in **km** (`remaining = target - odo_km`; `0`/`0xFFFE` = invalid) |
