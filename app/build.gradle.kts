@@ -1,4 +1,6 @@
-﻿plugins {
+﻿import java.util.Properties
+
+plugins {
     alias(libs.plugins.android.application)
 }
 
@@ -60,7 +62,24 @@ android {
         }
     }
 
+    // The published app's own signature: RELEASE_SIGNING in local.properties is the path of a file, outside the project, with
+    // RELEASE_STORE_FILE, RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS and RELEASE_KEY_PASSWORD. Every release needs the same one:
+    // with another, Android won't update the app.
+    val signing = localKey("RELEASE_SIGNING").takeIf { it.isNotEmpty() }?.let { path ->
+        val text = providers.fileContents(layout.projectDirectory.file(path)).asText.orNull ?: error("RELEASE_SIGNING: no file at $path")
+        Properties().apply { load(text.reader()) } to File(path).parentFile
+    }
+
     signingConfigs {
+        if (signing != null) create("published") {
+            val (values, folder) = signing
+            fun value(name: String) = values.getProperty(name)?.trim() ?: error("RELEASE_SIGNING: no $name")
+            // Where it says, or else beside that file.
+            storeFile = File(value("RELEASE_STORE_FILE")).let { f -> if (f.isAbsolute && f.exists()) f else File(folder, f.name) }
+            storePassword = value("RELEASE_STORE_PASSWORD")
+            keyAlias = value("RELEASE_KEY_ALIAS")
+            keyPassword = value("RELEASE_KEY_PASSWORD")
+        }
         create("debugRelease") {
             storeFile = file("${System.getProperty("user.home")}/.android/debug.keystore")
             storePassword = "android"
@@ -78,7 +97,7 @@ android {
             isMinifyEnabled = slimApk
             isShrinkResources = slimApk
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("debugRelease")
+            signingConfig = signingConfigs.getByName(if (signing != null) "published" else "debugRelease")
         }
     }
     compileOptions {

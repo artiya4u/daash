@@ -35,8 +35,7 @@ jobs:
       # instead of "app not installed" + uninstall. The key lives in the DEBUG_KEYSTORE_B64 repo
       # secret (base64 JKS, alias androiddebugkey, passwords "android" — what the debugRelease
       # signingConfig and the debug build both read from ~/.android/debug.keystore).
-      # DAASH versioning: pushing branch release/v1 (or tag v1, v1.1, …) builds versionName
-      # "1" and publishes a GitHub Release tagged v1. Everything else is "<n>-dev".
+      # DAASH versioning: branch release/v1 or tag v1, v1.1, … builds versionName "1". Everything else is "<n>-dev".
       - name: Version
         shell: bash
         run: |
@@ -55,7 +54,6 @@ jobs:
           mkdir -p ~/.android
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
-            echo "FIXED_KEY=1" >> "$GITHUB_ENV"
             keytool -list -v -keystore ~/.android/debug.keystore -storepass android | grep 'SHA256:' | head -1
           else
             echo "::warning::DEBUG_KEYSTORE_B64 secret not set — this APK gets a random key and won't install over the previous one"
@@ -97,27 +95,8 @@ jobs:
             PKG=$("$BT/aapt2" dump badging "$APK" | head -1 | cut -c1-160)
             echo "::notice::$(basename "$APK") cert=${CERT:0:23}… $PKG"
           done
-      # Without the fixed key this APK could never be updated: the release is then made by hand, with one signed at home.
-      - name: Prepare release APK
-        id: rel
-        if: env.FIXED_KEY == '1' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/heads/release/v'))
-        shell: bash
-        run: |
-          TAG="v${APP_VERSION}"
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          mkdir -p dist
-          cp "$(find app/build/outputs/apk/release -name '*.apk' | head -1)" "dist/DAASH-$TAG.apk"
-      - name: Create release
-        if: steps.rel.outputs.tag != ''
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
-        with:
-          tag_name: ${{ steps.rel.outputs.tag }}
-          target_commitish: ${{ github.sha }}
-          name: DAASH ${{ steps.rel.outputs.tag }}
-          generate_release_notes: true
-          files: dist/*.apk
-          prerelease: false
-          make_latest: true
+      # A release isn't made here: GitHub doesn't have the key it is signed with, and with another one Android won't update
+      # the app. It is built and published at home (docs/RELEASE.md). A tag only runs the tests and a build.
       # Pushing a branch prerelease/<name> publishes a GitHub *pre-release* with a direct APK link for
       # testers without a GitHub account. The in-app updater only reads releases/latest, which skips
       # pre-releases, and a "-dev" build is never nagged to update — so nobody else is offered it.
