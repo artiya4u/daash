@@ -17,7 +17,7 @@ class UiStyleTest {
     private fun none(what: String, found: List<String>) = assertEquals(what, emptyList<String>(), found)
 
     @Test fun textComesInAFewSizes() {
-        val sizes = setOf("12sp", "14sp", "16sp", "17sp", "20sp", "24sp", "28sp", "72sp")
+        val sizes = setOf("12sp", "14sp", "16sp", "22sp", "24sp", "28sp", "72sp")
         none("sizes in layouts", elements().filter { (_, e) -> e.getAttribute("android:textSize").let { it.isNotEmpty() && it !in sizes } }.map { it.at() + " " + it.second.getAttribute("android:textSize") })
         val inStyles = Regex("textSize\">([^<]+)<").findAll(File("src/main/res/values/themes.xml").readText()).map { it.groupValues[1] }.filter { it !in sizes }.toList()
         none("sizes in themes.xml", inStyles)
@@ -32,12 +32,24 @@ class UiStyleTest {
     @Test fun buttonsAreOfOneKindOrAnother() {
         val kinds = setOf(
             "Widget.OpenCfMoto.Button.Primary", "Widget.OpenCfMoto.Button.Secondary", "Widget.OpenCfMoto.Button.Text",
+            "Widget.OpenCfMoto.Button.Text.Remove",
             "Widget.Material3.Button.IconButton", "SetupButton", "QrZoom", "HudButton",
         )
         val buttons = elements().filter { (_, e) -> e.tagName.endsWith("Button") && !e.tagName.endsWith("ImageButton") }
         none("a style of its own", buttons.filter { (_, e) -> e.getAttribute("style").removePrefix("@style/") !in kinds }.map { it.at() })
         val own = listOf("android:textSize", "android:textColor", "android:minHeight", "app:cornerRadius", "app:backgroundTint", "app:strokeColor", "android:fontFamily")
         none("its own looks", buttons.flatMap { b -> own.filter { b.second.hasAttribute(it) }.map { b.at() + " " + it } })
+    }
+
+    /** They stand under each other: the same shape, and the same height across a card. */
+    @Test fun buttonsMatchEachOther() {
+        val themes = File("src/main/res/values/themes.xml").readText()
+        fun of(style: String, item: String) = Regex("<style name=\"${Regex.escape(style)}\".*?</style>", RegexOption.DOT_MATCHES_ALL).find(themes)!!.value
+            .let { Regex("name=\"$item\">([^<]+)<").find(it)!!.groupValues[1] }
+        assertEquals("a button's shape is Material's", 0, Regex("name=\"cornerRadius\"").findAll(themes).count())
+        assertEquals(of("Widget.OpenCfMoto.Button.Primary", "android:minHeight"), of("SetupButton", "android:minHeight"))
+        val across = elements().filter { (_, e) -> e.getAttribute("style") == "@style/Widget.OpenCfMoto.Button.Secondary" && e.getAttribute("android:layout_width") == "match_parent" }
+        none("across a card, so a SetupButton", across.map { it.at() })
     }
 
     @Test fun switchesAreAllAlike() =

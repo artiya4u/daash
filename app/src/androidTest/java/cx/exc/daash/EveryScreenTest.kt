@@ -51,13 +51,30 @@ class EveryScreenTest {
         File(ctx.filesDir, "screens").deleteRecursively()
         SetupHelper.markSeen(ctx); MainActivity.holdAutoConnect()
         fun of(c: Class<*>) = Intent(ctx, c)
+        // Enough rides for the list to be long: only where there are none of the rider's own.
+        val made = if (TripStore.summaries(ctx).isNotEmpty()) emptyList() else (0 until 40).map { n ->
+            val start = System.currentTimeMillis() - n * 40 * 3_600_000L
+            Trip("$start", start, start + 2_400_000, 9_000.0 + n * 700, 2_100_000, 27f, (0..60).map { i ->
+                TrackPoint(13.7 + i * .001 + n * .0002 * (i % 7), 100.5 + kotlin.math.sin(i / 9.0 + n) * .02, start + i * 40_000L, 5f + i % 20)
+            }).also { TripStore.save(ctx, it) }
+        }
         open("01-dash", of(MainActivity::class.java)) { a ->
             for ((i, tab) in listOf("ride", "settings").withIndex()) {
-                ins.runOnMainSync { ((a.findViewById<View>(R.id.tabs) as? ViewGroup)?.getChildAt(i + 1))?.performClick() }
+                ins.runOnMainSync { (a as MainActivity).showTab(MainActivity.Tab.entries[i + 1]) }
                 shoot(a, "0${i + 2}-$tab")
             }
         }
+        open("08-rides", of(RidesActivity::class.java))
+        for (t in made) TripStore.delete(ctx, t.id)
         open("04-designs", of(DesignActivity::class.java))
+        // The Photo screen with a picture in it: only where there is none of the rider's own.
+        if (!DashPhoto.exists(ctx)) {
+            val f = File(ctx.cacheDir, "sky.png")
+            Bitmap.createBitmap(1600, 900, Bitmap.Config.ARGB_8888).apply { eraseColor(android.graphics.Color.rgb(96, 140, 190)) }.let { b -> f.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 90, it) } }
+            DashPhoto.take(ctx, android.net.Uri.fromFile(f)); DashPhoto.keep(ctx, DashPhoto.Frame())
+            open("05-photo", of(PhotoActivity::class.java))
+            DashPhoto.remove(ctx)
+        }
         open("06-garage", of(GarageActivity::class.java)) { a ->
             val bike = BikeMemory.devices(ctx).firstOrNull() ?: return@open
             for (dialog in listOf("promptRename", "askGauges", "askKeylessCode")) {

@@ -123,10 +123,10 @@ class ScreenFitActivity : AppCompatActivity() {
         shapeText = body("")
         root.addView(shapeText)
         val (aw, ah) = VideoPrefs.aspectTarget(this)
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(8), 0, 0) }
         shapeW = number(aw); shapeH = number(ah)
         row.addView(shapeW, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        row.addView(TextView(this).apply { text = " × "; textSize = 17f; setTextColor(color(R.color.text_primary)) })
+        row.addView(TextView(this).apply { text = " × "; textSize = 16f; setTextColor(color(R.color.text_primary)) })
         row.addView(shapeH, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         root.addView(row)
         val shapeBtns = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(8), 0, 0) }
@@ -285,7 +285,7 @@ class ScreenFitActivity : AppCompatActivity() {
 
     private fun card() = MaterialCardView(this).apply {
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) }
-        radius = dp(20).toFloat()
+        radius = dp(16).toFloat()
         strokeWidth = 0
         cardElevation = 0f
         setCardBackgroundColor(color(R.color.surface))
@@ -297,7 +297,7 @@ class ScreenFitActivity : AppCompatActivity() {
 
     private fun header(s: String) = TextView(this).apply {
         text = s
-        textSize = 17f
+        textSize = 16f
         setTextColor(color(R.color.text_primary))
         typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.aun_sans_semibold)
         setPadding(0, dp(18), 0, dp(6))
@@ -310,17 +310,12 @@ class ScreenFitActivity : AppCompatActivity() {
         setPadding(0, dp(4), 0, 0)
     }
 
-    private fun mark(btn: MaterialButton, on: Boolean) {
-        btn.backgroundTintList = android.content.res.ColorStateList.valueOf(color(if (on) R.color.accent_fill else R.color.surface_high))
-        btn.setTextColor(color(if (on) R.color.on_accent else R.color.text_primary))
-        btn.isSelected = on
-    }
+    private fun mark(btn: MaterialButton, on: Boolean) { btn.isSelected = on }
 
     private fun small(label: String, onClick: () -> Unit) =
         MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
             text = label
             maxLines = 3
-            setPadding(dp(6), paddingTop, dp(6), paddingBottom)
             setOnClickListener { onClick() }
         }
 
@@ -340,7 +335,7 @@ class ScreenFitActivity : AppCompatActivity() {
         private val bg = Paint().apply { color = ctx.getColor(R.color.surface_high) }
         private val area = Paint().apply { color = ctx.getColor(R.color.accent_soft) }
         private val frame = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = ctx.getColor(R.color.status_busy); style = Paint.Style.STROKE; strokeWidth = 5f
+            color = ctx.getColor(R.color.frame); style = Paint.Style.STROKE; strokeWidth = 5f
         }
 
         fun set(cw: Int, ch: Int, t: Int, b: Int, l: Int, r: Int) {

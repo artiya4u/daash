@@ -30,7 +30,7 @@
             android:fontFamily="@font/aun_sans_semibold"
             android:text="@string/garage_none"
             android:textColor="@color/text_primary"
-            android:textSize="17sp" />
+            android:textSize="16sp" />
     </LinearLayout>
 
     <ScrollView

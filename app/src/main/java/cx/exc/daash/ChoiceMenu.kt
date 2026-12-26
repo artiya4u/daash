@@ -27,15 +27,15 @@ internal object ChoiceMenu {
         val width = minOf(dp(280), anchor.rootView.width - dp(32))
         val menu = PopupWindow(box, width, ViewGroup.LayoutParams.WRAP_CONTENT, true).apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))   // the shadow comes from the box's outline
-            elevation = dp(12).toFloat()
+            elevation = dp(3).toFloat()
         }
         options.forEachIndexed { i, o ->
             val on = i == current
             list.addView(LinearLayout(ctx).apply {
                 gravity = Gravity.CENTER_VERTICAL
-                minimumHeight = dp(52)
+                minimumHeight = dp(48)
                 setPadding(dp(20), dp(8), dp(16), dp(8))
-                setBackgroundResource(R.drawable.press_menu)
+                setBackgroundResource(ctx.pressed())
                 addView(TextView(ctx).apply {
                     text = o
                     textSize = 16f

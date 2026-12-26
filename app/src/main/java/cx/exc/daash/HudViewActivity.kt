@@ -56,6 +56,8 @@ class HudViewActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Its bars lie over the dash's picture: always dark.
+        delegate.localNightMode = androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_hud_view)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

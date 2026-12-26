@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
-    android:minHeight="56dp"
+    android:minHeight="64dp"
     android:orientation="horizontal"
     android:paddingHorizontal="4dp">
 
@@ -23,10 +23,10 @@
         android:layout_weight="1"
         android:accessibilityHeading="true"
         android:ellipsize="end"
-        android:fontFamily="@font/aun_sans_bold"
+        android:fontFamily="@font/aun_sans_semibold"
         android:maxLines="1"
         android:textColor="@color/text_primary"
-        android:textSize="20sp" />
+        android:textSize="22sp" />
 
     <LinearLayout
         android:id="@+id/screen_actions"

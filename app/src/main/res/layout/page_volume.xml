@@ -7,11 +7,13 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:divider="@drawable/line_between"
         android:orientation="vertical"
         android:paddingHorizontal="16dp"
-        android:paddingBottom="24dp">
+        android:paddingBottom="24dp"
+        android:showDividers="middle">
 
-        <LinearLayout style="@style/TabCard">
+        <LinearLayout style="@style/Section">
             <TextView
                 android:layout_marginTop="0dp"
                 android:layout_width="match_parent"
@@ -29,11 +31,11 @@
                 android:textSize="14sp" />
         </LinearLayout>
 
-        <LinearLayout style="@style/TabCard">
+        <LinearLayout style="@style/Section">
             <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/spdvol_custom_switch"
                 style="@style/SetupSwitch"
-                android:layout_marginTop="-8dp"
+                android:layout_marginTop="0dp"
                 android:text="@string/speed_volume_custom" />
             <TextView
                 android:id="@+id/spdvol_start_label"

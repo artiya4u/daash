@@ -3,8 +3,8 @@
 // Part of OpenCfMoto. Free software under the GNU AGPL v3 or later; see LICENSE and NOTICE.
 package cx.exc.daash
 
-import androidx.core.content.res.ResourcesCompat
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.radiobutton.MaterialRadioButton
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -81,18 +81,23 @@ class GarageActivity : AppCompatActivity() {
         fun line(s: String, size: Float, color: Int) = TextView(context).apply { text = s; textSize = size; setTextColor(getColor(color)) }
         gravity = Gravity.CENTER_VERTICAL
         minimumHeight = dp(72)
-        setPadding(dp(16), dp(10), dp(4), dp(10))
-        setBackgroundResource(R.drawable.bg_choice)
+        setPadding(0, dp(8), 0, dp(8))
+        setBackgroundResource(context.pressed())
         isSelected = isActive   // read out by TalkBack
-        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(10) }
-        addView(iconView(context, R.drawable.ic_motorbike, getColor(R.color.accent)), LinearLayout.LayoutParams(dp(24), dp(24)))
+        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        addView(iconView(context, R.drawable.ic_motorbike, getColor(R.color.text_secondary)), LinearLayout.LayoutParams(dp(24), dp(24)))
         addView(LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            addView(line(bike.name, 17f, R.color.text_primary).apply { typeface = ResourcesCompat.getFont(context, R.font.aun_sans_semibold) })
+            addView(line(bike.name, 16f, R.color.text_primary))
             (batteryText(bike) ?: bike.qr?.ssid?.takeIf { it != bike.name })?.let { addView(line(it, 14f, R.color.text_secondary)) }
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(16); marginEnd = dp(8) })
-        addView(iconView(context, if (isActive) R.drawable.ic_check_circle else R.drawable.ic_circle, getColor(if (isActive) R.color.accent else R.color.text_secondary)),
-            LinearLayout.LayoutParams(dp(24), dp(24)))
+        addView(MaterialRadioButton(context).apply {
+            isChecked = isActive
+            isClickable = false
+            isFocusable = false
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            minimumWidth = 0; minWidth = 0
+        })
         addView(MaterialButton(context, null, com.google.android.material.R.attr.materialIconButtonStyle).apply {
             iconOnly(R.drawable.ic_more_vertical, getString(R.string.bike_more, bike.name))
             setOnClickListener { showActions(it, bike) }

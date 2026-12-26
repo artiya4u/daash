@@ -12,7 +12,7 @@
         android:orientation="vertical"
         android:paddingHorizontal="16dp"
         android:paddingTop="16dp"
-        android:paddingBottom="@dimen/tab_bar_scroll_space">
+        android:paddingBottom="24dp">
 
         <TextView
             style="@style/TabTitle"
@@ -24,9 +24,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:background="@drawable/bg_stat_tile"
+            android:background="@drawable/bg_search"
             android:gravity="center_vertical"
-            android:minHeight="60dp"
+            android:minHeight="56dp"
             android:orientation="horizontal"
             android:paddingStart="16dp"
             android:paddingEnd="8dp">
@@ -41,7 +41,7 @@
             <EditText
                 android:id="@+id/et_destination"
                 android:layout_width="0dp"
-                android:layout_height="60dp"
+                android:layout_height="56dp"
                 android:layout_marginStart="14dp"
                 android:layout_weight="1"
                 android:background="@null"
@@ -52,7 +52,7 @@
                 android:maxLines="1"
                 android:textColor="@color/text_primary"
                 android:textColorHint="@color/text_secondary"
-                android:textSize="17sp" />
+                android:textSize="16sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_clear"
@@ -82,7 +82,7 @@
         <!-- This ride, only while it is recorded. -->
         <LinearLayout
             android:id="@+id/ride_now"
-            style="@style/TabCard"
+            style="@style/Tile"
             android:layout_marginTop="20dp"
             android:visibility="gone">
 
@@ -108,7 +108,7 @@
                     android:layout_weight="1"
                     android:text="km/h"
                     android:textColor="@color/text_secondary"
-                    android:textSize="17sp" />
+                    android:textSize="16sp" />
             </LinearLayout>
 
             <TextView
@@ -148,9 +148,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/ride_stop"
-                style="@style/Widget.OpenCfMoto.Button.Secondary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                style="@style/SetupButton"
                 android:layout_marginTop="16dp"
                 android:text="@string/ride_stop" />
         </LinearLayout>
@@ -158,7 +156,7 @@
         <!-- Parked bike: only when a spot is known and the dash is off. -->
         <LinearLayout
             android:id="@+id/parked_card"
-            style="@style/TabCard"
+            style="@style/Tile"
             android:layout_marginTop="20dp"
             android:background="@drawable/press_tile"
             android:gravity="center_vertical"
@@ -218,7 +216,7 @@
                 android:layout_weight="1"
                 android:accessibilityHeading="true"
                 android:text="@string/ride_mine"
-                android:textSize="20sp" />
+                android:textSize="22sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/rides_map"
@@ -259,11 +257,8 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/rides_more"
-            style="@style/Widget.OpenCfMoto.Button.Secondary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/SetupButton"
             android:layout_marginTop="12dp"
-            android:text="@string/rides_show_more"
             android:visibility="gone" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

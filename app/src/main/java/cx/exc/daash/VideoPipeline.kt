@@ -425,16 +425,16 @@ class VideoPipeline(
             val root = LinearLayout(pres.context).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                setBackgroundColor(context.getColor(R.color.bg))
+                setBackgroundColor(Color.BLACK)   // on the dash: not the app's light or dark
             }
             val title = TextView(pres.context).apply {
                 setTextColor(Color.WHITE)
-                showBrand()
+                showBrand(0xFFA8C7FA.toInt())
                 textSize = 28f
                 gravity = Gravity.CENTER
             }
             val clock = TextView(pres.context).apply {
-                setTextColor(context.getColor(R.color.text_secondary))
+                setTextColor(Color.LTGRAY)
                 textSize = 20f
                 gravity = Gravity.CENTER
             }

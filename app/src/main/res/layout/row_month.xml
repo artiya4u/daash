@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A month over its rides, with its totals (RidesActivity) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:paddingHorizontal="16dp"
+    android:paddingTop="16dp"
+    android:paddingBottom="4dp">
+
+    <TextView
+        android:id="@+id/month_name"
+        style="@style/TabSection"
+        android:layout_width="0dp"
+        android:layout_marginTop="0dp"
+        android:layout_weight="1"
+        android:accessibilityHeading="true" />
+
+    <TextView
+        android:id="@+id/month_totals"
+        style="@style/TabSection"
+        android:layout_width="wrap_content"
+        android:layout_marginTop="0dp" />
+</LinearLayout>

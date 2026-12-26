@@ -4,6 +4,6 @@
     android:width="60dp" android:height="40dp" android:viewportWidth="60" android:viewportHeight="40">
     <group android:translateX="-24" android:translateY="-33">
     <path android:pathData="M31,35h46a5,5 0 0,1 5,5v26a5,5 0 0,1 -5,5h-46a5,5 0 0,1 -5,-5v-26a5,5 0 0,1 5,-5z" android:strokeColor="#4DA3FF" android:strokeWidth="4" android:strokeLineJoin="round" />
-    <path android:pathData="M36.08 62.75 42.31 43.25H46.35L40.09 62.75ZM46.97 43.25 53.2 62.75H49.16L42.94 43.25ZM40.69 54.6H48.6V57.98H40.69ZM54.8 62.75 61.03 43.25H65.06L58.81 62.75ZM65.69 43.25 71.92 62.75H67.88L61.65 43.25ZM59.4 54.6H67.31V57.98H59.4Z" android:fillColor="#F2F4F7" />
+    <path android:pathData="M36.08 62.75 42.31 43.25H46.35L40.09 62.75ZM46.97 43.25 53.2 62.75H49.16L42.94 43.25ZM40.69 54.6H48.6V57.98H40.69ZM54.8 62.75 61.03 43.25H65.06L58.81 62.75ZM65.69 43.25 71.92 62.75H67.88L61.65 43.25ZM59.4 54.6H67.31V57.98H59.4Z" android:fillColor="@color/text_primary" />
     </group>
 </vector>

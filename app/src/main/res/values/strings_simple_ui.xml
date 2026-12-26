@@ -39,7 +39,7 @@
     <string name="ride_need_location">Allow location to record a ride</string>
     <string name="ride_gps_off">Turn on location to record a ride</string>
     <string name="rides_none">No saved rides yet.</string>
-    <string name="rides_show_more">Show more</string>
+    <string name="rides_all">All rides (%1$d)</string>
     <string name="settings_bikes">Bikes</string>
     <string name="step_wifi">Bike Wi‑Fi</string>
     <string name="step_dash">Dash</string>
@@ -49,6 +49,7 @@
     <string name="step_phone">Phone</string>
     <string name="dash_ready_hint">Open phone mirroring on the dash, then connect</string>
     <string name="design_short">Design</string>
+    <string name="design_change">Change</string>
     <string name="design_terminal_for">Speed, revs, battery, fuel, engine temperature, tyre pressures, trip and odometer, all at once</string>
     <string name="design_speed_for">Only your speed, as big as it fits. A turn shows up when it\'s close</string>
     <string name="design_route_for">The next turn, how far it is and the road\'s name, from Google Maps</string>

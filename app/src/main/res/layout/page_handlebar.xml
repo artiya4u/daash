@@ -7,11 +7,13 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:divider="@drawable/line_between"
         android:orientation="vertical"
         android:paddingHorizontal="16dp"
-        android:paddingBottom="24dp">
+        android:paddingBottom="24dp"
+        android:showDividers="middle">
 
-        <LinearLayout style="@style/TabCard">
+        <LinearLayout style="@style/Section">
             <TextView
                 android:layout_marginTop="0dp"
                 android:id="@+id/tv_touch_hint"
@@ -26,7 +28,7 @@
             <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/switch_control_aa"
                 style="@style/SetupSwitch"
-                android:layout_marginTop="-8dp"
+                android:layout_marginTop="0dp"
                 android:text="@string/controls_handlebar_buttons_drive_android_auto" />
             <TextView
                 android:layout_width="match_parent"
@@ -37,14 +39,11 @@
                 android:textSize="14sp" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_customize"
-                style="@style/Widget.OpenCfMoto.Button.Secondary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                style="@style/SetupButton"
                 android:text="@string/controls_customize_buttons" />
         </LinearLayout>
 
-        <LinearLayout style="@style/TabCard">
+        <LinearLayout style="@style/Section">
             <TextView
                 style="@style/SetupLabel"
                 android:layout_marginTop="0dp"
@@ -62,15 +61,15 @@
                 android:text="@string/setup_open_bluetooth_settings" />
         </LinearLayout>
 
-        <LinearLayout style="@style/TabCard">
+        <LinearLayout style="@style/Section">
             <LinearLayout android:id="@+id/pick_double_tap" style="@style/PickRow" />
         </LinearLayout>
 
-        <LinearLayout style="@style/TabCard">
+        <LinearLayout style="@style/Section">
             <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/switch_holds"
                 style="@style/SetupSwitch"
-                android:layout_marginTop="-8dp"
+                android:layout_marginTop="0dp"
                 android:text="@string/setup_hold_detection" />
             <TextView
                 android:id="@+id/holds_desc"

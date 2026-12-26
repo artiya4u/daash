@@ -9,8 +9,13 @@ import kotlin.math.pow
 
 /** The app is read outdoors: its colours keep WCAG AA contrast. */
 class AppColorsTest {
-    private val c = Regex("""<color name="(\w+)">#([0-9A-F]{6})</color>""").findAll(File("src/main/res/values/colors.xml").readText())
+    private fun colours(folder: String) = Regex("""<color name="(\w+)">#([0-9A-F]{6})</color>""").findAll(File("src/main/res/$folder/colors.xml").readText())
         .associate { it.groupValues[1] to it.groupValues[2].toInt(16) }
+    private var c = colours("values")
+
+    @Test fun theNightHasThemAll() = org.junit.Assert.assertEquals(colours("values").keys - "frame", colours("values-night").keys)
+    @Test fun readableByDay() { c = colours("values"); readable() }
+    @Test fun readableByNight() { c = colours("values-night"); readable() }
 
     private fun light(c: Int): Double {
         fun ch(shift: Int) = ((c shr shift and 0xFF) / 255.0).let { if (it <= 0.03928) it / 12.92 else ((it + 0.055) / 1.055).pow(2.4) }
@@ -23,12 +28,13 @@ class AppColorsTest {
         assertTrue("$a on $b is %.2f, needs $least".format(r), r >= least)
     }
 
-    @Test fun textAndControlsAreReadable() {
+    private fun readable() {
         for (ground in listOf("bg", "surface", "surface_high", "accent_soft")) {
             check("text_primary", ground, 7.0); check("text_secondary", ground, 4.5); check("accent", ground, 4.5)
         }
         for (s in listOf("status_live", "status_busy", "status_error")) { check(s, "surface", 4.5); check(s, "surface_high", 4.5) }
         check("on_accent", "accent_fill", 4.5); check("on_accent_line", "accent", 4.5)
+        check("status_live", "live_soft", 4.5)
         check("control_outline", "surface", 3.0); check("control_outline", "bg", 3.0); check("status_idle", "surface", 3.0)
     }
 }

@@ -45,10 +45,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_reset"
-                    style="@style/Widget.OpenCfMoto.Button.Secondary"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    style="@style/SetupButton"
                     android:text="@string/buttons_reset_to_defaults" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -74,9 +71,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_teach_handlebar"
-            style="@style/Widget.OpenCfMoto.Button.Secondary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/SetupButton"
             android:layout_marginBottom="0dp"
             android:text="@string/buttons_teach_handlebar" />
 
@@ -111,10 +106,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_overlay"
-                    style="@style/Widget.OpenCfMoto.Button.Secondary"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    style="@style/SetupButton"
                     android:text="@string/buttons_enable_display_over_other_apps" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -233,10 +225,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_teach_remote"
-                    style="@style/Widget.OpenCfMoto.Button.Secondary"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    style="@style/SetupButton"
                     android:text="@string/buttons_teach_remote" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -269,10 +258,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_external_copy"
-                    style="@style/Widget.OpenCfMoto.Button.Secondary"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    style="@style/SetupButton"
                     android:text="@string/ext_control_copy" />
 
                 <TextView
@@ -287,10 +273,7 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_dedicated_pick"
                     android:visibility="gone"
-                    style="@style/Widget.OpenCfMoto.Button.Secondary"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    style="@style/SetupButton"
                     android:text="@string/remote_dedicated_pick" />
 
             </LinearLayout>

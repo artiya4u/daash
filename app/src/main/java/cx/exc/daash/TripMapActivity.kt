@@ -87,7 +87,7 @@ class TripMapActivity : AppCompatActivity() {
     private fun withMap(then: () -> Unit) {
         (supportFragmentManager.findFragmentById(R.id.map) as SupportMapFragment).getMapAsync { m ->
             map = m
-            m.mapColorScheme = MapColorScheme.DARK
+            m.mapColorScheme = MapColorScheme.FOLLOW_SYSTEM
             m.uiSettings.isMapToolbarEnabled = false
             m.uiSettings.isRotateGesturesEnabled = false
             m.uiSettings.isTiltGesturesEnabled = false
@@ -206,15 +206,11 @@ class TripMapActivity : AppCompatActivity() {
         }
     }
 
-    private fun highlight(id: Int, on: Boolean) = findViewById<MaterialButton>(id).run {
-        backgroundTintList = android.content.res.ColorStateList.valueOf(getColor(if (on) R.color.accent_fill else R.color.surface_high))
-        setTextColor(getColor(if (on) R.color.on_accent else R.color.text_primary))
-        isSelected = on
-    }
+    private fun highlight(id: Int, on: Boolean) { findViewById<MaterialButton>(id).isSelected = on }
 
     // ---------------------------------------------------------------- helpers
 
-    private fun casing(points: List<LatLng>) = line(points, Color.parseColor("#0A0C0F"), LINE_DP + 3.5f)
+    private fun casing(points: List<LatLng>) = line(points, getColor(R.color.bg), LINE_DP + 3.5f)
 
     private fun line(points: List<LatLng>, color: Int, widthDp: Float) {
         map.addPolyline(

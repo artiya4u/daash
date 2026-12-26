@@ -64,10 +64,13 @@ internal fun iconView(ctx: Context, @DrawableRes res: Int, color: Int, circle: I
 }
 
 /** The logo: DAASH, with the AA (Android Auto) in the accent colour. */
-internal fun TextView.showBrand() {
+internal fun TextView.showBrand(accent: Int = context.getColor(R.color.accent)) {
     val name = context.getString(R.string.app_name)
     val at = name.indexOf("AA")
     text = SpannableString(name).apply {
-        setSpan(ForegroundColorSpan(context.getColor(R.color.accent)), at, at + 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        setSpan(ForegroundColorSpan(accent), at, at + 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
 }
+
+/** Behind a row that can be tapped: Material's ripple. */
+internal fun Context.pressed(): Int = android.util.TypedValue().also { theme.resolveAttribute(androidx.appcompat.R.attr.selectableItemBackground, it, true) }.resourceId

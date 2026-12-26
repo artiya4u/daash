@@ -15,6 +15,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:adjustViewBounds="true"
+        android:background="@drawable/clip_picture"
+        android:clipToOutline="true"
         android:importantForAccessibility="no"
         android:scaleType="fitCenter" />
 
@@ -39,7 +41,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/aun_sans_semibold"
                 android:textColor="@color/text_primary"
-                android:textSize="17sp" />
+                android:textSize="16sp" />
 
             <TextView
                 android:id="@+id/design_for"

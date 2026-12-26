@@ -9,7 +9,6 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.format.DateUtils
-import android.view.LayoutInflater
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
@@ -29,7 +28,6 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
     private val main get() = requireActivity() as MainActivity
     private val ui = Handler(Looper.getMainLooper())
     private var rides: List<Trip> = emptyList()
-    private var shownRides = PAGE
     private var loadGen = 0
     private lateinit var search: PlaceSearch
     /** Back closes the list first. Only on this tab: the others are on top of this one, not instead of it. */
@@ -107,7 +105,7 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
             contentDescription = getString(R.string.trips_import)
             setOnClickListener { try { importLauncher.launch(arrayOf("*/*")) } catch (_: Exception) { toast(R.string.open_failed) } }
         }
-        view.findViewById<View>(R.id.rides_more).setOnClickListener { shownRides += PAGE; renderRides() }
+        view.findViewById<View>(R.id.rides_more).setOnClickListener { RidesActivity.start(requireContext()) }
     }
 
     override fun onResume() {
@@ -237,48 +235,20 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
         }, "rides").start()
     }
 
-    /** By month, newest first, each with its totals. */
+    /** The last few; the rest are a screen of their own ([RidesActivity]). */
     private fun renderRides() {
         val v = requireView()
         v.findViewById<View>(R.id.rides_empty).visibility = if (rides.isEmpty()) View.VISIBLE else View.GONE
         v.findViewById<View>(R.id.rides_map).visibility = if (rides.isEmpty()) View.GONE else View.VISIBLE
-        v.findViewById<View>(R.id.rides_more).visibility = if (rides.size > shownRides) View.VISIBLE else View.GONE
-        val into = v.findViewById<LinearLayout>(R.id.rides_list)
-        val list = SettingsList(into)
-        list.clear()
-        val months = rides.groupBy { it.monthText() }
-        val missing = ArrayList<Pair<String, RouteView>>()
-        for ((month, shown) in rides.take(shownRides).groupBy { it.monthText() }) {
-            // The whole month's, even if not all its rides are shown yet.
-            val all = months.getValue(month)
-            list.group(month, "${km(all.sumOf { it.distanceMeters })} · ${Trip.duration(all.sumOf { it.movingTimeMs })}") {
-                for (ride in shown) add(rideRow(ride, into, missing), lineStart = 90)
-            }
+        v.findViewById<MaterialButton>(R.id.rides_more).run {
+            visibility = if (rides.size > LAST) View.VISIBLE else View.GONE
+            text = getString(R.string.rides_all, rides.size)
         }
-        if (missing.isEmpty()) return
-        val app = requireContext().applicationContext
-        Thread({
-            for ((id, route) in missing) {
-                val shape = try { RouteView.load(app, id) } catch (_: Exception) { continue }
-                ui.post { route.shape = shape }
-            }
-        }, "routes").start()
+        SettingsList(v.findViewById(R.id.rides_list)).run {
+            clear()
+            if (rides.isNotEmpty()) group { for (ride in rides.take(LAST)) add(RideRow.create(v.findViewById(R.id.rides_list)).also { RideRow.bind(it, ride) }) }
+        }
     }
-
-    private fun rideRow(ride: Trip, into: LinearLayout, missing: MutableList<Pair<String, RouteView>>): View {
-        val row = LayoutInflater.from(requireContext()).inflate(R.layout.row_ride, into, false)
-        val route = row.findViewById<RouteView>(R.id.ride_route)
-        RouteView.cached(ride.id)?.let { route.shape = it } ?: missing.add(ride.id to route)
-        // "Sants → Zona Franca" once its places have been looked up; the day until then.
-        val name = TripNames.cached(requireContext(), ride)
-        row.findViewById<TextView>(R.id.ride_title).text = name ?: ride.dayText()
-        row.findViewById<TextView>(R.id.ride_when).text = if (name == null) ride.timeRangeText() else "${ride.dayText()} · ${ride.timeRangeText()}"
-        row.findViewById<TextView>(R.id.ride_numbers_line).text = "${km(ride.distanceMeters)} · ${Trip.duration(ride.movingTimeMs)}"
-        row.setOnClickListener { TripMapActivity.start(requireContext(), ride.id) }
-        return row
-    }
-
-    private fun km(meters: Double) = String.format(Locale.getDefault(), if (meters < 100_000) "%.1f km" else "%.0f km", meters / 1000)
 
     // ── helpers
 
@@ -286,5 +256,10 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
     private fun hideKeyboard(v: View) { inputMethod()?.hideSoftInputFromWindow(v.windowToken, 0) }
     private fun toast(res: Int) { context?.let { Toast.makeText(it, res, Toast.LENGTH_SHORT).show() } }
 
-    private companion object { const val PAGE = 10 }
+    private companion object {
+        /** How many rides the tab shows. */
+        const val LAST = 3
+        /** How many get the names of their places, which come from the network. */
+        const val PAGE = 10
+    }
 }

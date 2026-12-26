@@ -41,28 +41,28 @@ internal class SettingsList(private val into: LinearLayout) {
         }, margins(top = if (close == null) 20 else 8))   // the cross brings its own space
         card = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundResource(R.drawable.bg_stat_tile)
-            clipToOutline = true
         }
-        into.addView(card, margins(top = if (close == null) 10 else 0))
+        // The rows reach the edges of the screen, past the page's own margin.
+        into.clipToPadding = false
+        (into.parent as? ViewGroup)?.run { clipChildren = false; clipToPadding = false }
+        into.addView(card, margins(top = if (close == null) 4 else 0).apply { marginStart = -dp(16); marginEnd = -dp(16) })
         rows()
     }
 
-    fun row(@DrawableRes icon: Int, @StringRes title: Int, value: CharSequence, @ColorRes tint: Int = R.color.accent, open: () -> Unit) =
+    fun row(@DrawableRes icon: Int, @StringRes title: Int, value: CharSequence, @ColorRes tint: Int = R.color.text_secondary, open: () -> Unit) =
         row(icon, ctx.getString(title), value, tint) { open() }
 
     /** A row whose options float over it when it is tapped. */
     fun choice(@DrawableRes icon: Int, @StringRes title: Int, options: List<CharSequence>, current: Int, pick: (Int) -> Unit) =
         row(icon, ctx.getString(title), options[current], arrow = R.drawable.ic_chevron_down) { ChoiceMenu.show(it, options, current, pick) }
 
-    fun row(@DrawableRes icon: Int, title: String, value: CharSequence, @ColorRes tint: Int = R.color.accent, @DrawableRes arrow: Int = R.drawable.ic_chevron_right, open: (View) -> Unit) {
-        line(54)
+    fun row(@DrawableRes icon: Int, title: String, value: CharSequence, @ColorRes tint: Int = R.color.text_secondary, @DrawableRes arrow: Int = R.drawable.ic_chevron_right, open: (View) -> Unit) {
         card.addView(LinearLayout(ctx).apply {
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = dp(64)
-            setPadding(dp(16), dp(10), dp(12), dp(10))
-            setBackgroundResource(R.drawable.press_flat)
-            addView(iconView(ctx, icon, ctx.getColor(tint)), LinearLayout.LayoutParams(dp(22), dp(22)))
+            setPadding(dp(16), dp(10), dp(16), dp(10))
+            setBackgroundResource(ctx.pressed())
+            addView(iconView(ctx, icon, ctx.getColor(tint)), LinearLayout.LayoutParams(dp(24), dp(24)))
             addView(LinearLayout(ctx).apply {
                 orientation = LinearLayout.VERTICAL
                 addView(text(title, 16f, R.color.text_primary))
@@ -75,7 +75,6 @@ internal class SettingsList(private val into: LinearLayout) {
 
     /** A row that only says something: [name], and what about it at the end. */
     fun fact(name: String, value: String, @ColorRes color: Int) {
-        line(16)
         card.addView(LinearLayout(ctx).apply {
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = dp(48)
@@ -89,24 +88,15 @@ internal class SettingsList(private val into: LinearLayout) {
 
     /** A row with only a sentence. */
     fun note(message: String) {
-        line(16)
         card.addView(text(message, 14f, R.color.text_secondary).apply { maxLines = 4; setPadding(dp(16), dp(14), dp(16), dp(14)) }, margins())
     }
 
     /** Anything else, as a row. */
-    fun add(row: View, lineStart: Int = 16) {
-        line(lineStart)
+    fun add(row: View) {
         card.addView(row, margins())
     }
 
-    private fun heading(s: String) = text(s, 14f, R.color.text_secondary).apply { typeface = semibold() }
-
-    private fun line(start: Int) {
-        if (card.childCount > 0) card.addView(
-            View(ctx).apply { setBackgroundColor(ctx.getColor(R.color.outline)) },
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply { marginStart = dp(start) },
-        )
-    }
+    private fun heading(s: String) = text(s, 14f, R.color.accent).apply { typeface = semibold() }
 
     private fun text(s: CharSequence, size: Float, color: Int) = TextView(ctx).apply {
         text = s

@@ -51,8 +51,8 @@
             android:layout_marginStart="8dp"
             android:text="@string/hud_dash_view"
             android:textColor="@color/text_primary"
-            android:textSize="20sp"
-            android:fontFamily="@font/aun_sans_bold" />
+            android:textSize="22sp"
+            android:fontFamily="@font/aun_sans_semibold" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/hud_theme"

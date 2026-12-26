@@ -64,7 +64,7 @@
                 android:fontFamily="@font/aun_sans_semibold"
                 android:text="@string/qr_point"
                 android:textColor="@color/text_primary"
-                android:textSize="17sp" />
+                android:textSize="16sp" />
 
             <TextView
                 android:id="@+id/hint_detail"
@@ -77,18 +77,13 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_qr_photo"
-                style="@style/Widget.OpenCfMoto.Button.Secondary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                style="@style/SetupButton"
                 android:layout_marginTop="12dp"
                 android:text="@string/qr_from_photo" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_manual_wifi"
-                style="@style/Widget.OpenCfMoto.Button.Secondary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                style="@style/SetupButton"
                 android:text="@string/garage_enter_wi_fi_manually" />
         </LinearLayout>
     </ScrollView>

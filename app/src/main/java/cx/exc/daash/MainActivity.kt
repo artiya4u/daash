@@ -28,10 +28,13 @@ import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.radiobutton.MaterialRadioButton
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -632,11 +635,13 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AppSettings.applyToHolder(this)
+        colours = nightOfPhone()
+        delegate.localNightMode = if (colours) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val b = insets.getInsets(SafeInsets.BARS)
-            v.setPadding(b.left, b.top, b.right, b.bottom)
+            v.setPadding(b.left, b.top, b.right, 0)   // the tab bar reaches behind the phone's own
             insets
         }
 
@@ -755,6 +760,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        followPhoneColours()
         // First run: the guide goes first; finishing or skipping it comes back here.
         if (!SetupHelper.hasSeen(this)) {
             OnboardingActivity.start(this, again = false)
@@ -935,6 +941,25 @@ class MainActivity : AppCompatActivity() {
         if (autoConnectSkipLogged) return
         autoConnectSkipLogged = true
         log("→ Auto-connect idle: $reason.")
+    }
+
+    /** Light or dark, as the phone was when this screen was made. */
+    private var colours = false
+    private fun nightOfPhone() = android.content.res.Resources.getSystem().configuration.uiMode and
+        android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES
+
+    /**
+     * The phone went dark or light. This screen is made again for it, but never while connected or connecting: that ends
+     * a mirrored picture ([onDestroy]). Until then it keeps the colours it has.
+     */
+    private fun followPhoneColours() {
+        val phase = ConnectionState.phase
+        if (nightOfPhone() != colours && !phase.busy && !sessionAlive(phase) && !AndroidAutoService.isRunning) recreate()
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        followPhoneColours()
     }
 
     override fun onDestroy() {
@@ -1827,17 +1852,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupTabs(saved: Bundle?) {
-        val bar = findViewById<LinearLayout>(R.id.tabs)
-        for (t in Tab.entries) {
-            val v = layoutInflater.inflate(R.layout.tab_item, bar, false)
-            v.findViewById<ImageView>(R.id.tab_icon).run {
-                setImageResource(t.icon)
-                // Lower than the other two, it looks as if it hung down when it is in the middle.
-                if (t == Tab.DASH) translationY = -1.5f * resources.displayMetrics.density
-            }
-            v.findViewById<TextView>(R.id.tab_name).setText(t.title)
-            v.setOnClickListener { if (tab != t) showTab(t) }
-            bar.addView(v)
+        val bar = findViewById<BottomNavigationView>(R.id.tabs)
+        for (t in Tab.entries) bar.menu.add(0, t.ordinal + 1, t.ordinal, t.title).setIcon(t.icon)
+        bar.setOnItemSelectedListener { item ->
+            val to = Tab.entries[item.itemId - 1]
+            if (tab != to) showTab(to)
+            true
         }
         markTab()
         onBackPressedDispatcher.addCallback(this, backToDash)
@@ -1847,8 +1867,7 @@ class MainActivity : AppCompatActivity() {
 
     /** The open one, in the bar. A screen reader says it is selected. */
     private fun markTab() {
-        val bar = findViewById<LinearLayout>(R.id.tabs)
-        for (t in Tab.entries) bar.getChildAt(t.ordinal).isSelected = t == tab
+        findViewById<BottomNavigationView>(R.id.tabs).menu.findItem(tab.ordinal + 1).isChecked = true
     }
 
     /** The two fragments are created when first opened, and only run (resumed) while they are on screen. */
@@ -1905,19 +1924,26 @@ class MainActivity : AppCompatActivity() {
             setTextColor(getColor(color))
             if (bold) typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.aun_sans_semibold)
         }
-        box.addView(iconView(this, icon, getColor(R.color.accent)), LinearLayout.LayoutParams(size, size))
-        if (sub == 0) box.addView(label(title, 13f, R.color.text_primary, true).apply {
+        box.addView(iconView(this, icon, getColor(if (sub == 0) R.color.accent else R.color.text_secondary)), LinearLayout.LayoutParams(size, size))
+        if (sub == 0) box.addView(label(title, 12f, R.color.text_primary, true).apply {
             maxLines = 2
             gravity = android.view.Gravity.CENTER
             setPadding(0, (6 * dp).toInt(), 0, 0)
         }) else {
             val texts = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                addView(label(title, 17f, R.color.text_primary, true))
+                addView(label(title, 16f, R.color.text_primary, false))
                 addView(label(sub, 14f, R.color.text_secondary, false))
             }
             box.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = (16 * dp).toInt(); marginEnd = (12 * dp).toInt() })
-            box.addView(iconView(this, R.drawable.ic_circle, getColor(R.color.control_outline)).apply { tag = MARK }, LinearLayout.LayoutParams(size, size))
+            // Only shows it: the whole row is what is tapped, and what a screen reader reads.
+            box.addView(MaterialRadioButton(this).apply {
+                tag = MARK
+                isClickable = false
+                isFocusable = false
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                minimumWidth = 0; minWidth = 0
+            })
         }
         box.setOnClickListener { action() }
     }
@@ -1957,7 +1983,7 @@ class MainActivity : AppCompatActivity() {
             val (name, picture) = try { DesignActivity.preview(this, id) } catch (e: Exception) { log("[DASHBOARD] no preview of $id: $e"); return@Thread }
             runOnUiThread {
                 if (isDestroyed || key != designShown) return@runOnUiThread
-                findViewById<TextView>(R.id.design_name).text = name
+                findViewById<TextView>(R.id.design_name).text = getString(R.string.design_short) + ": " + name
                 findViewById<ImageView>(R.id.design_picture).setImageBitmap(picture)
                 findViewById<View>(R.id.dash_design).contentDescription = getString(R.string.design_title) + ": " + name
             }
@@ -1990,10 +2016,7 @@ class MainActivity : AppCompatActivity() {
     private fun select(id: Int, on: Boolean) {
         val row = findViewById<View>(id)
         row.isSelected = on
-        row.findViewWithTag<ImageView>(MARK).apply {
-            setImageResource(if (on) R.drawable.ic_check_circle else R.drawable.ic_circle)
-            imageTintList = android.content.res.ColorStateList.valueOf(getColor(if (on) R.color.accent else R.color.control_outline))
-        }
+        row.findViewWithTag<MaterialRadioButton>(MARK).isChecked = on
     }
 
     /** Set the dash clock again (one extra resync). */

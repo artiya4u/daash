@@ -86,7 +86,7 @@ class ConnectWidget : AppWidgetProvider() {
             val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
 
             // Card, with a green tint once connected, and its edge.
-            p.color = if (st == St.CONNECTED) 0xFF14291C.toInt() else ctx.getColor(R.color.surface)
+            p.color = if (st == St.CONNECTED) ctx.getColor(R.color.live_soft) else ctx.getColor(R.color.surface)
             c.drawRoundRect(rect, r, r, p)
             p.style = Paint.Style.STROKE
             p.strokeWidth = s * 0.018f
@@ -101,12 +101,12 @@ class ConnectWidget : AppWidgetProvider() {
             val ringBox = RectF(cx - ringR, cy - ringR, cx + ringR, cy + ringR)
             when (st) {
                 St.READY -> {
-                    p.color = 0x59FFFFFF
+                    p.color = ctx.getColor(R.color.control_outline)
                     c.drawCircle(cx, cy, ringR, p)
                     power(c, p, cx, cy, s, ctx.getColor(R.color.text_primary))
                 }
                 St.CONNECTING -> {
-                    p.color = 0x40FFFFFF
+                    p.color = ctx.getColor(R.color.outline)
                     c.drawCircle(cx, cy, ringR, p)
                     p.color = accent
                     c.drawArc(ringBox, -90f, 260f, false, p)

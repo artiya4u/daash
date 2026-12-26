@@ -1,39 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- By day; values-night has the same names for the night. The roles are those of Material Design 3 (themes.xml). AppColorsTest checks the contrast of both. -->
 
-    <!-- The app is always dark: asphalt, neutral greys. Flat colours only, no gradients. AppColorsTest checks the contrast. -->
+    <!-- Text, icons and the edges of what is chosen -->
+    <color name="accent">#0B57D0</color>
+    <color name="on_accent_line">#FFFFFF</color>
 
-    <!-- Road-sign blue. Green, yellow and red are left for the status. -->
-    <!-- Text, icons and edges -->
-    <color name="accent">#7DB2FF</color>
-    <color name="on_accent_line">#06172E</color>
-    <!-- Buttons and chosen options, with on_accent on them -->
-    <color name="accent_fill">#1B66DB</color>
+    <!-- Filled buttons, with on_accent on them -->
+    <color name="accent_fill">#0B57D0</color>
     <color name="on_accent">#FFFFFF</color>
-    <!-- Ground of the chosen card -->
-    <color name="accent_soft">#14253F</color>
+
+    <!-- Ground of what is chosen -->
+    <color name="accent_soft">#D3E3FD</color>
 
     <!-- Surfaces -->
-    <color name="bg">#0A0C0E</color>
-    <color name="surface">#16191C</color>
-    <color name="surface_high">#23272B</color>
-    <color name="outline">#343A40</color>
+    <color name="bg">#FFFFFF</color>
+    <color name="surface">#F1F3F8</color>
+    <color name="surface_high">#E4E7EE</color>
+    <color name="outline">#DFE1E6</color>
+
     <!-- Edge of what can be pressed -->
-    <color name="control_outline">#717B85</color>
-
-    <!-- Behind the bars that float over the dash's picture -->
-    <color name="scrim">#CC0A0C0E</color>
-
-    <!-- Over what is being pressed -->
-    <color name="press">#14FFFFFF</color>
+    <color name="control_outline">#74777F</color>
 
     <!-- Text -->
-    <color name="text_primary">#F4F6F8</color>
-    <color name="text_secondary">#A9B1BA</color>
+    <color name="text_primary">#1B1C1F</color>
+    <color name="text_secondary">#54575E</color>
 
     <!-- Status -->
-    <color name="status_live">#4FD67C</color>
-    <color name="status_busy">#FFC93C</color>
-    <color name="status_error">#FF7265</color>
-    <color name="status_idle">#8A939C</color>
+    <color name="status_live">#146C2E</color>
+    <color name="status_busy">#8A5000</color>
+    <color name="status_error">#B3261E</color>
+    <color name="status_idle">#74777F</color>
+
+    <!-- Ground of what is connected -->
+    <color name="live_soft">#D5F2DC</color>
+
+    <!-- The same day and night: the bars over the dash's picture, and the frame drawn on the dash (ScreenFitActivity) -->
+    <color name="scrim">#CC0A0C0E</color>
+    <color name="frame">#FFC93C</color>
 </resources>

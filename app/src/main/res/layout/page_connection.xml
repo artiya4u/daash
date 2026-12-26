@@ -7,15 +7,17 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:divider="@drawable/line_between"
         android:orientation="vertical"
         android:paddingHorizontal="16dp"
-        android:paddingBottom="24dp">
+        android:paddingBottom="24dp"
+        android:showDividers="middle">
 
-        <LinearLayout style="@style/TabCard">
+        <LinearLayout style="@style/Section">
             <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/switch_autoconnect"
                 style="@style/SetupSwitch"
-                android:layout_marginTop="-8dp"
+                android:layout_marginTop="0dp"
                 android:text="@string/setup_auto_connect_on_launch" />
             <TextView
                 style="@style/SetupHint.Switch"
@@ -36,14 +38,14 @@
                 android:text="@string/setup_if_the_dash_drops_or_projection_stalls_reconnect" />
         </LinearLayout>
 
-        <LinearLayout style="@style/TabCard">
+        <LinearLayout style="@style/Section">
             <LinearLayout android:id="@+id/pick_bt_trigger" style="@style/PickRow" />
             <TextView
                 style="@style/SetupHint"
                 android:text="@string/setup_bt_trigger_desc" />
         </LinearLayout>
 
-        <LinearLayout style="@style/TabCard">
+        <LinearLayout style="@style/Section">
             <TextView
                 style="@style/SetupLabel"
                 android:layout_marginTop="0dp"
@@ -57,11 +59,11 @@
                 android:text="@string/setup_enable_seamless_resume" />
         </LinearLayout>
 
-        <LinearLayout style="@style/TabCard">
+        <LinearLayout style="@style/Section">
             <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/switch_connect_sound"
                 style="@style/SetupSwitch"
-                android:layout_marginTop="-8dp"
+                android:layout_marginTop="0dp"
                 android:text="@string/sound_setting" />
             <TextView
                 style="@style/SetupHint.Switch"
