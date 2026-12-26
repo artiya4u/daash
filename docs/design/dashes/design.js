@@ -69,7 +69,7 @@ globalThis.Dashes = (() => {
   // ── Terminal: "Everything, for whoever likes it all in one place" ───────────────────────────────
   // A monospaced terminal, but with only what can still be read on the move: nothing is under 18 minutes of arc on a
   // 7" dash. A meter has the colour of its state, so colour always means something. From the top, in the order a rider
-  // needs it: revs, fuel, engine temperature, battery; then the tyres; economy, trip and odometer last.
+  // needs it: revs, engine temperature, fuel, battery; then the tyres; economy, trip and odometer last.
   async function terminal(th, s, files, back) {
     const p = th.term, PITCH = 7, PIPE = 4.4;
     const word = (t, x, y, size, color, more = {}) => text({ text: t, x, y, size, font: MONO, color, stroke: { color, width: size * 0.03 }, ...more });
@@ -101,9 +101,9 @@ globalThis.Dashes = (() => {
     L.push({ type: 'bar', bind: 'speed', x: SPD.x, y: SPD.y, w: SPD.n * PITCH, h: SPD.h, src: await pic('spd', SPD.x, SPD.y, SPD.h, SPD.n, p.cyan), min: 0, max: 240, scale: 'speed', steps: SPD.n });
     const meters = [
       { k: 'RPM', v: { bind: 'rpm' }, min: 0, max: 14000, scale: 'rpm', bars: [['rpm', p.cyan]] },
-      { k: 'FUEL', v: { bind: 'fuel', unit: '/8' }, min: 0, max: 8, bars: [['fuel', p.green]] },
       // The engine's coolant, up to where the 368G's own scale ends.
       { k: 'TEMP', v: { bind: 'coolant', unit: '°' }, min: 40, max: 120, bars: [['coolant', p.cyan]] },
+      { k: 'FUEL', v: { bind: 'fuel', unit: '/8' }, min: 0, max: 8, bars: [['fuel', p.green]] },
       { k: 'VOLT', v: { bind: 'volt', decimals: 1, unit: 'V' }, min: 11, max: 15.2, bars: [['volt_red', p.red], ['volt_yellow', p.yellow], ['volt_green', p.green]] },
     ];
     for (const [i, m] of meters.entries()) {

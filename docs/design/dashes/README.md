@@ -4,7 +4,7 @@ Five designs, each made to answer one question. Drawn in `design.js`; `node docs
 
 | Design | The question | How it answers |
 |---|---|---|
-| **Terminal** | How is everything? | A monospaced terminal with speed, four meters (revs, fuel, coolant temperature, battery), the tyres, then economy (right now while riding, the average standing still), trip and odometer: what a rider needs first is highest |
+| **Terminal** | How is everything? | A monospaced terminal with speed, four meters (revs, coolant temperature, fuel, battery), the tyres, then economy (right now while riding, the average standing still), trip and odometer: what a rider needs first is highest |
 | **Speed** | How fast am I going? | The figure takes all the height. The bar at the edge can be read without looking straight at it. A turn takes the corner over only in its last kilometre. Revs along the bottom and fuel, if the bike gives them |
 | **Route** | Where do I turn? | The arrow is a road sign, with the distance and the road's name. The bar empties over the last 500 m, so the moment to turn is seen, not worked out. Without a route it is a speedometer, with the fuel if the bike gives it |
 | **Tour** | How is the day going? | Time since the last break, phone battery left, and all of today's km. Tyres, engine temperature, fuel and economy if the bike gives them, the last two instead of top speed and average |
