@@ -632,11 +632,16 @@ class MainActivity : AppCompatActivity() {
         ui.post(poll)
     }
 
+    /** Its colours, before it has any resources: set later, the phone's own come back with the next screen that closes. */
+    override fun attachBaseContext(newBase: Context) {
+        colours = AppTheme.dark(newBase)
+        delegate.localNightMode = if (colours) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
+        super.attachBaseContext(newBase)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AppSettings.applyToHolder(this)
-        colours = AppTheme.dark(this)
-        delegate.localNightMode = if (colours) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->

@@ -18,10 +18,11 @@ import org.junit.runner.RunWith
 class LightDarkTest {
     private val ins = InstrumentationRegistry.getInstrumentation()
     private val ctx = ins.targetContext
-    private fun night(on: Boolean) {
-        ParcelFileDescriptor.AutoCloseInputStream(ins.uiAutomation.executeShellCommand("cmd uimode night ${if (on) "yes" else "no"}")).use { it.readBytes() }
+    private fun shell(command: String) {
+        ParcelFileDescriptor.AutoCloseInputStream(ins.uiAutomation.executeShellCommand(command)).use { it.readBytes() }
         Thread.sleep(2_500)
     }
+    private fun night(on: Boolean) = shell("cmd uimode night ${if (on) "yes" else "no"}")
     private fun main(): MainActivity? {
         var found: MainActivity? = null
         ins.runOnMainSync { found = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).filterIsInstance<MainActivity>().firstOrNull() }
@@ -81,5 +82,45 @@ class LightDarkTest {
                 }
             }
         } finally { ins.runOnMainSync { ConnectionState.set(Phase.IDLE); AppTheme.choose(ctx, before) }; night(false) }
+    }
+
+    /** Light in the app, dark on the phone (and the other way round): still so after coming back from any other screen. */
+    @Test fun staysSoAfterAnotherScreen() {
+        assumeTrue(InstrumentationRegistry.getArguments().getString("night") == "yes")
+        SetupHelper.markSeen(ctx); MainActivity.holdAutoConnect()
+        val before = AppTheme.chosen(ctx)
+        val wrong = ArrayList<String>()
+        try {
+            for (light in listOf(true, false)) {
+                night(light)
+                ins.runOnMainSync { AppTheme.choose(ctx, AppTheme.PHONE) }
+                val a = ins.startActivitySync(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
+                // As in Settings, with the app open.
+                ins.runOnMainSync { a.showTab(MainActivity.Tab.RIDE); AppTheme.choose(ctx, if (light) AppTheme.LIGHT else AppTheme.DARK); a.followColours(chose = true) }
+                Thread.sleep(2_000)
+                fun check(after: String) {
+                    val m = main() ?: return Unit.also { wrong += "$after: gone" }
+                    val asked = android.view.ContextThemeWrapper(ctx.createConfigurationContext(android.content.res.Configuration(ctx.resources.configuration).apply {
+                        uiMode = if (light) android.content.res.Configuration.UI_MODE_NIGHT_NO else android.content.res.Configuration.UI_MODE_NIGHT_YES
+                    }), 0).getColor(R.color.text_primary)
+                    if (m.getColor(R.color.text_primary) != asked || m.resources.getBoolean(R.bool.day) != light) wrong += "light $light, after $after"
+                }
+                check("opening")
+                val hud = ins.startActivitySync(Intent(ctx, HudViewActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                val over = ins.startActivitySync(Intent(ctx, ControlsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                Thread.sleep(1_500); ins.runOnMainSync { over.finish() }; Thread.sleep(1_500)
+                if (hud.resources.getBoolean(R.bool.day)) wrong += "light $light: the dash view isn't dark"
+                ins.runOnMainSync { hud.finish() }; Thread.sleep(1_000)
+                for (c in listOf(RidesActivity::class.java, TripMapActivity::class.java, DesignActivity::class.java, HudViewActivity::class.java, GarageActivity::class.java)) {
+                    val o = ins.startActivitySync(Intent(ctx, c).putExtra("all_trips", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    Thread.sleep(1_500); ins.runOnMainSync { o.finish() }; Thread.sleep(1_500)
+                    check(c.simpleName)
+                }
+                shell("settings put system font_scale 1.1"); check("larger text"); shell("settings put system font_scale 1.0"); check("text as before")
+                night(!light); check("the phone changing"); night(light); check("the phone changing back")
+                main()?.let { m -> ins.runOnMainSync { m.finish() } }; Thread.sleep(800)
+            }
+        } finally { ins.runOnMainSync { AppTheme.choose(ctx, before) }; night(false) }
+        org.junit.Assert.assertEquals(emptyList<String>(), wrong)
     }
 }
