@@ -49,6 +49,64 @@ class StillPictureTest {
         } finally { vp.stop() }
     }
 
+    /** The bike's Wi-Fi drops with something changing all the time, and comes back a while later. */
+    @Test fun nobodyWatching() {
+        val vp = VideoPipeline(InstrumentationRegistry.getInstrumentation().targetContext, 0, 0, ::say, compositor = true)
+        vp.start()
+        try {
+            vp.configureBikeCanvas(1280, 528)
+            val b = Bitmap.createBitmap(1280, 528, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.DKGRAY) }
+            var looks = 0
+            vp.setLiveLayer({ _, _ -> b }, { ++looks }, { 200L })
+            Thread.sleep(1_000); vp.onBikeDataStart()
+            repeat(20) { assertNotNull(vp.nextFrame()) }
+            Thread.sleep(7_000)
+            val looked = looks; val dropped = vp.droppedFramesTotal()
+            Thread.sleep(8_000)
+            say("idle= alone for 8 s: ${looks - looked} looks at the readings, ${vp.droppedFramesTotal() - dropped} pictures dropped")
+            assertEquals(looked, looks); assertEquals(dropped, vp.droppedFramesTotal())
+            for (start in listOf(true, false)) {      // with the usual greeting, and just asking again
+                val t = SystemClock.elapsedRealtime()
+                if (start) vp.onBikeDataStart()
+                val first = vp.nextFrame(); val wait = SystemClock.elapsedRealtime() - t
+                assertNotNull(first)
+                val sps = first!!.size > 5 && (first[4].toInt() and 0x1f) == 7
+                say("idle= back (greeting $start): first picture after $wait ms, ${first.size} bytes, whole $sps")
+                assertTrue("$wait ms", wait < 1_000); assertTrue("a whole picture", sps)
+                repeat(10) { assertNotNull(vp.nextFrame()) }
+                Thread.sleep(7_000)
+            }
+        } finally { vp.stop() }
+    }
+
+    @Test fun theDashboardIsStillWantedAfterARoute() {
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        NextTurn.load(ctx); val was = NextTurn.enabled; NextTurn.setEnabled(ctx, true)
+        val vp = VideoPipeline(ctx, 0, 0, ::say, compositor = true)
+        vp.start(); AaVideoBridge.pipeline = vp
+        try {
+            vp.configureBikeCanvas(1280, 528)
+            Dashboard.show(ctx, true); assertTrue(Dashboard.shown)
+            Dashboard.stepAside(ctx); assertEquals("Android Auto while the route comes up", false, Dashboard.shown)
+            Dashboard.onDashReady(ctx, vp); assertTrue("reconnected before guidance began", Dashboard.shown)
+            Dashboard.stepAside(ctx); repeat(3) { Dashboard.onGuidance(ctx) }
+            Thread.sleep(2_500); assertTrue("back by itself", Dashboard.shown)
+            Dashboard.stepAside(ctx); Dashboard.onGuidance(ctx); Dashboard.show(ctx, false)
+            Thread.sleep(2_500); assertEquals("the rider wanted Android Auto", false, Dashboard.shown)
+            Dashboard.onDashReady(ctx, vp); assertEquals(false, Dashboard.shown)
+        } finally { Dashboard.reset(); vp.stop(); AaVideoBridge.pipeline = null; NextTurn.setEnabled(ctx, was) }
+    }
+
+    @Test fun knowsADeadNetwork() {
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        val cm = ctx.getSystemService(android.net.ConnectivityManager::class.java)
+        assertEquals("Wi-Fi Direct and hotspots have none", false, EasyConnProber.gone(ctx, null))
+        cm.activeNetwork?.let { assertEquals("alive", false, EasyConnProber.gone(ctx, it)) }
+        // Networks are numbered; far beyond any this phone has now.
+        val dead = android.net.Network.fromNetworkHandle((60_000L shl 32) or ((cm.activeNetwork?.networkHandle ?: 0xcafed00dL) and 0xffffffffL))
+        assertTrue("$dead", EasyConnProber.gone(ctx, dead))
+    }
+
     @Test fun zontes368() = run(3_000L, 2_500L..4_500L, 30)
     @Test fun everyOther() = run(null, 0L..1_300L, 12)
 }

@@ -87,11 +87,23 @@ class VideoPipeline(
     // freshly-attached bike client receives is a full SPS+PPS+IDR. See onBikeDataStart().
     @Volatile private var awaitKeyframe = false
 
+    /** Whether a dash is there: it asks for one picture after another, so silence means it is gone. */
+    internal class Watch(private val nowMs: () -> Long) {
+        @Volatile private var askedAt = nowMs()
+        val on: Boolean get() = nowMs() - askedAt <= QUIET_MS
+        /** Somebody wants pictures. True if nobody did for a while. */
+        fun ask(): Boolean { val back = !on; askedAt = nowMs(); return back }
+        /** Longer than any wait between two questions, however slow the link. */
+        companion object { const val QUIET_MS = 5_000L }
+    }
+    private val watch = Watch { android.os.SystemClock.elapsedRealtime() }
+
     /** Latest Annex-B SPS/PPS from the encoder (null until [BUFFER_FLAG_CODEC_CONFIG]). */
     fun codecConfigBytes(): ByteArray? = codecConfig
 
     /** Ask the running encoder for an immediate IDR (no queue flush). */
     fun requestKeyframe(reason: String = "manual") {
+        watch.ask()
         try {
             codec?.setParameters(android.os.Bundle().apply {
                 putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0)
@@ -119,7 +131,7 @@ class VideoPipeline(
             // Android Auto (letterbox) mode: bring up the compositor now so the AA decoder has an
             // input surface and can reach steady video; the encoder is created later, once the bike
             // tells us its canvas size (see [configureBikeCanvas]).
-            aaCompositor = AaCompositor(log).also { it.start() }
+            aaCompositor = AaCompositor(log).also { it.watched = { watch.on }; it.start() }
             log("[VIDEO] COMPOSITOR mode — decoder input ready; awaiting bike canvas")
             return
         }
@@ -225,6 +237,7 @@ class VideoPipeline(
      */
     fun configureBikeCanvas(w: Int, h: Int, force: Boolean = false) {
         if (!compositor) return
+        watch.ask()   // the dash is about to
         if (codec != null) {
             if (encoderW == w && encoderH == h) return
             if (!force) {
@@ -487,7 +500,12 @@ class VideoPipeline(
                     log("[VIDEO] got codec config (SPS/PPS) ${bytes.size}b")
                 } else {
                     val isKey = info.flags and MediaCodec.BUFFER_FLAG_KEY_FRAME != 0
-                    if (awaitKeyframe && !isKey) {
+                    if (!watch.on) {
+                        // Nobody to send it to (the encoder repeats its last picture by itself for a while). Not a slow
+                        // link, so not a dropped frame; whoever comes starts on a keyframe.
+                        frameQueue.clear()
+                        awaitKeyframe = true
+                    } else if (awaitKeyframe && !isKey) {
                         // A bike client just attached but this is a P-frame — it references frames the
                         // client never received, so serving it would leave the dash decoder uninitialised
                         // (black). Drop until the next keyframe. (Buffer still released below.)
@@ -619,8 +637,10 @@ class VideoPipeline(
     }
 
     /** Called by the data socket on each REQ_RV_DATA_NEXT(114). Returns one access unit. */
-    fun pollFrame(timeoutMs: Long): ByteArray? =
-        try { frameQueue.pollFirst(timeoutMs, TimeUnit.MILLISECONDS) } catch (e: InterruptedException) { null }
+    fun pollFrame(timeoutMs: Long): ByteArray? {
+        if (watch.ask()) requestKeyframe("the dash asks again")
+        return try { frameQueue.pollFirst(timeoutMs, TimeUnit.MILLISECONDS) } catch (e: InterruptedException) { null }
+    }
 
     /**
      * A bike video client is (re)attaching and about to pull frames (REQ_RV_DATA_START). Guarantee the
@@ -635,6 +655,7 @@ class VideoPipeline(
      * (Mirror mode avoided this only by creating its encoder lazily right as the bike attaches.)
      */
     fun onBikeDataStart() {
+        watch.ask()
         frameQueue.clear()
         awaitKeyframe = true
         try {

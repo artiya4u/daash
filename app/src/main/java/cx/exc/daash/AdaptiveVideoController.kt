@@ -115,7 +115,7 @@ class AdaptiveVideoController(
      * behind — encoded frames dropped tick after tick, the grey-screen reports — gets fewer bits per
      * frame until it keeps up, then recovers. On a clean link nothing changes.
      */
-    private fun linkOnly(pipe: VideoPipeline) {
+    private fun linkOnly(pipe: VideoPipeline, linked: Boolean) {
         val base = pipe.targetBitrate()
         if (base <= 0) return
         val total = pipe.droppedFramesTotal()
@@ -125,7 +125,7 @@ class AdaptiveVideoController(
             appliedBitrate = base
             return
         }
-        val drops = (total - lastDropTotal).coerceAtLeast(0L).toInt()
+        val drops = if (linked) (total - lastDropTotal).coerceAtLeast(0L).toInt() else 0
         lastDropTotal = total
         linkFactor = AdaptivePolicy.nextLinkFactor(linkFactor, drops)
         val bitrate = (base * linkFactor).toInt().coerceIn(AdaptivePolicy.MIN_BITRATE.coerceAtMost(base), base)
@@ -136,13 +136,14 @@ class AdaptiveVideoController(
         }
     }
 
-    fun onTick(pipeline: VideoPipeline?) {
+    /** [linked]: a dash is there. Without one, what isn't fetched says nothing about the link, which recovers meanwhile. */
+    fun onTick(pipeline: VideoPipeline?, linked: Boolean = true) {
         val pipe = pipeline ?: return
 
         if (VideoPrefs.power(context) != PowerMode.SMOOTH) {
             // Rider switched to a fixed mode mid-session: hand the rate back once.
             if (adapting && autoAdapted) restoreFixed(pipe)
-            linkOnly(pipe)
+            linkOnly(pipe, linked)
             return
         }
         autoAdapted = true
@@ -155,7 +156,7 @@ class AdaptiveVideoController(
         }
 
         val total = pipe.droppedFramesTotal()
-        val dropsThisTick = (total - lastDropTotal).coerceAtLeast(0L).toInt()
+        val dropsThisTick = if (linked) (total - lastDropTotal).coerceAtLeast(0L).toInt() else 0
         lastDropTotal = total
 
         val d = AdaptivePolicy.decide(

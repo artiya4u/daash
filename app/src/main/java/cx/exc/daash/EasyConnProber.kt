@@ -37,6 +37,14 @@ class EasyConnProber(
     private val log: (String) -> Unit,
 ) {
     companion object {
+        /**
+         * The Wi-Fi we were given no longer exists: nothing can be sent there, each try only waits for its timeout (ENONET).
+         * Asked of the network itself: Wi-Fi Direct and the phone's own hotspot have none, and [BikeWifi] doesn't know them.
+         */
+        internal fun gone(context: Context, network: Network?): Boolean = network != null && try {
+            (context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager).getNetworkCapabilities(network) == null
+        } catch (_: Exception) { false }
+
         const val PORT_MEDIA_DATA = 10920   // MediaProjectService data
         const val PORT_MEDIA_CTRL = 10921   // MediaProjectService ctrl
         const val PORT_PXC_CTRL   = 10922   // PXCService ctrl (channel selects + CLIENT_INFO)
@@ -46,6 +54,8 @@ class EasyConnProber(
         /** How many times to auto re-probe after a link drop before giving up (user taps Connect). */
         /** Cap before Phase.ERROR; watchdog [rearmFromError] resets this so a bike back in range recovers. */
         private const val MAX_RECONNECT_ATTEMPTS = 20
+        /** Then it is an error, tried again by the watchdog; long outages park Android Auto anyway. */
+        private const val WIFI_GONE_MAX_MS = 180_000L
         private const val MAX_EMPTY_SESSIONS = 3
         private const val MAX_CONTROL_ONLY_SESSIONS = 12
         /** Proactive PXC heartbeat interval on each :10922 channel socket (CAR_CTRL + CAR_DATA). */
@@ -465,7 +475,7 @@ class EasyConnProber(
         attempts: Int,
     ) {
         var attempt = 0
-        while (running && attempt < attempts && !probed) {
+        while (running && attempt < attempts && !probed && !gone(network)) {
             attempt++
             try {
                 BikeWifi.rebindProcessToBike(context)
@@ -593,6 +603,8 @@ class EasyConnProber(
      * kept listening. Re-send the mDNS probe to invite it straight back — no user Stop/Start — with a
      * capped, backed-off retry so a genuinely-gone bike doesn't spin forever.
      */
+    private fun gone(network: Network?) = gone(context, network)
+
     private fun onAllConnectionsClosed() {
         if (!running || !everConnected || reprobing) return
         val noFrames = framesSent == 0 && (yunmo?.framesSent ?: 0) == 0
@@ -624,9 +636,24 @@ class EasyConnProber(
         }
         reprobing = true
         if (controlOnlySessions == 0) ConnectionState.set(Phase.RECONNECTING, str(R.string.conn_attempt, reconnectAttempts + 1))
+        val network = network
         thread(name = "ec-reprobe", isDaemon = true) {
             try {
+                var waited = 0L
                 while (running && liveConns.get() == 0 && reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
+                    // Started again on the Wi-Fi that came back ([BikeLink.onWifiReacquired]): that one has its own probes.
+                    if (this.network != network) return@thread
+                    if (gone(network)) {
+                        if (waited == 0L) log("[reconnect] the bike's Wi-Fi is gone — waiting for it to come back")
+                        if (waited >= WIFI_GONE_MAX_MS) {
+                            log("[reconnect] no Wi-Fi from the bike for ${waited / 1000} s")
+                            ConnectionState.set(Phase.ERROR, str(R.string.conn_lost))
+                            return@thread
+                        }
+                        try { Thread.sleep(500) } catch (_: InterruptedException) { return@thread }
+                        waited += 500
+                        continue
+                    }
                     reconnectAttempts++
                     // Faster early retries (1s, 1.5s, 2s…) then cap — don't burn the budget on long waits.
                     val backoff = minOf(500L + 500L * reconnectAttempts, 4_000L)
@@ -641,11 +668,12 @@ class EasyConnProber(
                     yunmo = null
                     // Fast path for reconnect — classic wake → NSD → Yunmo SoftAP :8200.
                     probeTarget(bi, BIKE_PROBE_PORT, mi, network, attempts = 2)
+                    if (gone(network)) continue
                     if (!probed && running && liveConns.get() == 0) {
                         val ep = EasyConnDiscovery.discoverNsd(context, log)
                         if (ep != null) probeTarget(ep.host, ep.port, mi, network, attempts = 2)
                     }
-                    if (!probed && running && liveConns.get() == 0) {
+                    if (!probed && running && liveConns.get() == 0 && !gone(network)) {
                         tryYunmoFallback(bi, network)
                     }
                     // Give the dash a moment to connect back before deciding to try again.

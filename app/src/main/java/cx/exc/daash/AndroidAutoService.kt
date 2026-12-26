@@ -108,7 +108,7 @@ class AndroidAutoService : Service() {
                 if (!isRunning) return
                 try { tickReconnectSupervisor() } catch (_: Exception) {}
                 try { tickWatchdog() } catch (_: Exception) {}
-                try { adaptive.onTick(pipeline) } catch (_: Exception) {}
+                try { adaptive.onTick(pipeline, linked = ConnectionState.phase !in UNLINKED) } catch (_: Exception) {}
                 try { tickTripLogging() } catch (_: Exception) {}
                 try { Dashboard.tick(this@AndroidAutoService) } catch (_: Exception) {}
                 try { AaPace.tick(this@AndroidAutoService) } catch (_: Exception) {}
@@ -616,6 +616,7 @@ class AndroidAutoService : Service() {
         private const val WATCHDOG_TICK_MS = 5_000L
         private const val STALL_MS = 8_000L            // no frames this long while STREAMING = stalled
         private const val ACTION_COOLDOWN_MS = 20_000L // min gap between forced reconnects
+        private val UNLINKED = setOf(Phase.RECONNECTING, Phase.JOINING_WIFI, Phase.ERROR)
         private const val ERROR_COOLDOWN_MS = 20_000L  // min gap between re-arm attempts after ERROR
         private const val GRACE_MS = 180_000L          // SoftAP blinks; 60s was parking mid-ride
         private const val RESUME_STEADY_TIMEOUT_MS = 12_000L // wait for AA video before falling back

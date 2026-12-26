@@ -133,6 +133,9 @@ class AaCompositor(private val log: (String) -> Unit) {
     /** The dashboard is what is drawn. The "Adjust the picture" screen needs Android Auto and its yellow frame. */
     private fun liveOn(): Boolean = liveReady && !calibrating
 
+    /** False while no dash takes the pictures (its Wi-Fi is gone): then only the phone's own preview is drawn. */
+    @Volatile var watched: () -> Boolean = { true }
+
     /**
      * Our dashboard over Android Auto ([build] runs on this thread; [sig] says what it would paint), or Android Auto
      * again with null. [every]: milliseconds until the next look.
@@ -168,7 +171,8 @@ class AaCompositor(private val log: (String) -> Unit) {
     private val liveTick = object : Runnable {
         override fun run() {
             val build = liveBuild ?: return
-            if (!calibrating && canvasW > 0 && canvasH > 0 && windowSurface != EGL14.EGL_NO_SURFACE) {
+            if (!calibrating && canvasW > 0 && canvasH > 0 && windowSurface != EGL14.EGL_NO_SURFACE &&
+                (watched() || previewSurface != EGL14.EGL_NO_SURFACE)) {
                 try {
                     val sig = listOf(liveSig?.invoke(), canvasW, canvasH)
                     if (sig != lastLiveSig) {   // the keep-alive sends an unchanged picture again without redrawing it
@@ -625,7 +629,7 @@ class AaCompositor(private val log: (String) -> Unit) {
         surfaceTexture.getTransformMatrix(texMatrix)
         // vpY is measured from the top (touch mapping); GL viewports are from the bottom. Same
         // result for symmetric margins, but a top-only inset used to land at the bottom.
-        if (windowSurface != EGL14.EGL_NO_SURFACE) renderTo(windowSurface, vpX, canvasH - vpY - vpH, vpW, vpH)
+        if (windowSurface != EGL14.EGL_NO_SURFACE && watched()) renderTo(windowSurface, vpX, canvasH - vpY - vpH, vpW, vpH)
         if (previewSurface != EGL14.EGL_NO_SURFACE) renderTo(previewSurface, ppX, ppY, ppW, ppH)
         lastDrawMs = android.os.SystemClock.uptimeMillis()
         pendingFrame = false

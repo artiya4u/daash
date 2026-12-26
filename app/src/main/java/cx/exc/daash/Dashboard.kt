@@ -109,16 +109,25 @@ object Dashboard {
 
     fun stepAside(ctx: Context) {
         if (!shown) return
-        show(ctx, false)
-        if (NextTurn.enabled) aside.step()
+        if (!NextTurn.enabled) { show(ctx, false); return }
+        // Not the rider's choice: if the dash reconnects meanwhile, it gets the dashboard.
+        main.removeCallbacks(comeBack)      // a route just before this one
+        aside.step()
+        AaVideoBridge.pipeline?.takeIf { it.canvasSize() != null }?.let { put(ctx.applicationContext, it, false) }
+    }
+
+    @Volatile private var backTo: Context? = null
+    private val comeBack = Runnable {
+        val app = backTo ?: return@Runnable
+        if (aside.back()) { LogBus.log("[DASHBOARD] guidance is on: back by itself"); show(app, true) }
     }
 
     /** Google Maps started guiding ([NextTurn]). */
     fun onGuidance(ctx: Context) {
         if (!aside.waiting) return
-        main.postDelayed({
-            if (aside.back()) { LogBus.log("[DASHBOARD] guidance is on: back by itself"); show(ctx, true) }
-        }, BACK_AFTER_MS)
+        backTo = ctx.applicationContext
+        main.removeCallbacks(comeBack)
+        main.postDelayed(comeBack, BACK_AFTER_MS)
     }
 
     /** The rider's own switch. */
@@ -147,6 +156,7 @@ object Dashboard {
     /** Called by [VideoPipeline] each time the bike's canvas is configured: first connection and reconnections. */
     fun onDashReady(ctx: Context, vp: VideoPipeline) {
         val app = ctx.applicationContext
+        aside.cancel()
         put(app, vp, choice ?: startsOnConnect(app))
     }
 
@@ -220,19 +230,20 @@ object Dashboard {
         private val binds = listOf(true, false).flatMap { design.pack.layers(it) }.mapNotNullTo(HashSet()) { DashPack.bindOf(it) }
         val showsRevs = "rpm" in binds
         private val showsSun = binds.any { it in SUN }
+        private val showsDay = binds.any { it in DAY }
 
         /** The readings [signature] looked at, for the [render] that follows. */
         private var seen: Pair<Data, Boolean>? = null
 
         fun signature(): String {
-            val d = collect(app, showsSun)
+            val d = collect(app, showsSun, showsDay)
             val day = day()
             seen = d to day
             return "$day|" + DashPackRenderer.signature(design.pack.layers(day), d, speedMax, rpmMax)
         }
 
         fun render(w: Int, h: Int): Bitmap {
-            val (d, day) = seen ?: (collect(app, showsSun) to day())
+            val (d, day) = seen ?: (collect(app, showsSun, showsDay) to day())
             return render(w, h, d, day)
         }
 
@@ -274,13 +285,15 @@ object Dashboard {
     // ── readings
 
     private val SUN = setOf("sunset", "daylight", "daylight_low")
+    /** What needs the rides already saved today. */
+    private val DAY = setOf("day_km", "avg_kmh", "max_kmh")
 
-    private fun collect(ctx: Context, sun: Boolean): Data {
+    private fun collect(ctx: Context, sun: Boolean, wholeDay: Boolean): Data {
         val fix = lastFix?.takeIf { SystemClock.elapsedRealtimeNanos() - it.elapsedRealtimeNanos < FIX_FRESH_MS * 1_000_000 }
         val trip = TripLogger.current?.snapshot()?.takeIf { it.recording }
         val pkeVolt = PkeBattery.freshVolts()
         val cluster = BikeCluster.fresh()
-        val day = today(ctx, trip)
+        val day = if (wholeDay) today(ctx, trip) else Sums()
         val sunset = if (sun) fix?.let { sunset(it.latitude, it.longitude) } else null
         return Data(
             speedKmh = fix?.takeIf { it.hasSpeed() }?.let { cleanSpeed(Math.round(it.speed * 3.6).toDouble()) },
