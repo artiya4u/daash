@@ -3,7 +3,7 @@
     android:id="@+id/hud_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000">
+    android:background="@android:color/black">
 
     <SurfaceView
         android:id="@+id/hud_surface"
@@ -20,7 +20,7 @@
         android:gravity="center"
         android:padding="24dp"
         android:text="@string/hud_start_android_auto_and_connect_to_your_bike_to_s"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/text_primary"
         android:textSize="16sp"
         android:visibility="gone" />
 
@@ -32,17 +32,16 @@
         android:layout_gravity="top"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:background="#66000000"
+        android:background="@color/scrim"
         android:paddingHorizontal="8dp"
         android:paddingVertical="6dp">
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/hud_close"
-            android:layout_width="wrap_content"
-            android:layout_height="44dp"
-            android:minWidth="44dp"
-            android:text="@string/hud_str"
-            android:textSize="18sp" />
+            style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:text="@string/hud_str" />
 
         <TextView
             android:id="@+id/hud_title"
@@ -51,63 +50,116 @@
             android:layout_weight="1"
             android:layout_marginStart="8dp"
             android:text="@string/hud_dash_view"
-            android:textColor="#FFFFFF"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:textColor="@color/text_primary"
+            android:textSize="20sp"
+            android:fontFamily="@font/aun_sans_bold" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/hud_theme"
-            android:layout_width="wrap_content"
-            android:layout_height="44dp"
-            android:layout_marginStart="4dp"
-            android:minWidth="44dp"
-            android:text="@string/hud_str_2"
-            android:textSize="16sp" />
+            style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:text="@string/hud_str_2" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/hud_toggle_controls"
+            style="@style/Widget.OpenCfMoto.Button.Text"
             android:layout_width="wrap_content"
-            android:layout_height="44dp"
-            android:layout_marginStart="4dp"
+            android:layout_height="48dp"
             android:text="@string/controls_controls" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/hud_fullscreen"
-            android:layout_width="wrap_content"
-            android:layout_height="44dp"
-            android:minWidth="44dp"
-            android:layout_marginStart="4dp"
-            android:text="@string/hud_str_3"
-            android:textSize="18sp" />
+            style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:text="@string/hud_str_3" />
     </LinearLayout>
 
     <!-- Bottom control bar (works on every dash via the AAP INPUT channel) -->
-    <HorizontalScrollView
+    <!-- One line on its side, two lines upright (HudViewActivity). -->
+    <LinearLayout
         android:id="@+id/hud_controls"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:background="#66000000"
-        android:paddingHorizontal="6dp"
-        android:paddingVertical="6dp"
-        android:scrollbars="none">
+        android:background="@color/scrim"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="8dp">
 
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:divider="@null">
+            android:orientation="horizontal">
 
-            <Button android:id="@+id/hud_knob_back" android:layout_width="wrap_content" android:layout_height="48dp" android:minWidth="52dp" android:text="@string/hud_str_4" android:textSize="18sp" />
-            <Button android:id="@+id/hud_left" android:layout_width="wrap_content" android:layout_height="48dp" android:minWidth="52dp" android:text="@string/controls_str_2" />
-            <Button android:id="@+id/hud_up" android:layout_width="wrap_content" android:layout_height="48dp" android:minWidth="52dp" android:text="@string/controls_str" />
-            <Button android:id="@+id/hud_ok" android:layout_width="wrap_content" android:layout_height="48dp" android:minWidth="60dp" android:text="OK" />
-            <Button android:id="@+id/hud_down" android:layout_width="wrap_content" android:layout_height="48dp" android:minWidth="52dp" android:text="@string/controls_str_4" />
-            <Button android:id="@+id/hud_right" android:layout_width="wrap_content" android:layout_height="48dp" android:minWidth="52dp" android:text="@string/controls_str_3" />
-            <Button android:id="@+id/hud_knob_fwd" android:layout_width="wrap_content" android:layout_height="48dp" android:minWidth="52dp" android:text="@string/hud_str_5" android:textSize="18sp" />
-            <Button android:id="@+id/hud_back" android:layout_width="wrap_content" android:layout_height="48dp" android:minWidth="64dp" android:text="@string/controls_back" />
-            <Button android:id="@+id/hud_home" android:layout_width="wrap_content" android:layout_height="48dp" android:minWidth="64dp" android:text="@string/controls_home" />
-            <Button android:id="@+id/hud_voice" android:layout_width="wrap_content" android:layout_height="48dp" android:minWidth="64dp" android:text="@string/hud_str_6" android:textSize="16sp" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/hud_knob_back"
+                style="@style/HudButton"
+                android:layout_width="44dp"
+                android:text="@string/hud_str_4" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/hud_left"
+                style="@style/HudButton"
+                android:layout_width="44dp"
+                android:layout_marginStart="4dp"
+                android:text="@string/controls_str_2" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/hud_up"
+                style="@style/HudButton"
+                android:layout_width="44dp"
+                android:layout_marginStart="4dp"
+                android:text="@string/controls_str" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/hud_ok"
+                style="@style/HudButton"
+                android:layout_width="52dp"
+                android:layout_marginStart="4dp"
+                android:text="OK" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/hud_down"
+                style="@style/HudButton"
+                android:layout_width="44dp"
+                android:layout_marginStart="4dp"
+                android:text="@string/controls_str_4" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/hud_right"
+                style="@style/HudButton"
+                android:layout_width="44dp"
+                android:layout_marginStart="4dp"
+                android:text="@string/controls_str_3" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/hud_knob_fwd"
+                style="@style/HudButton"
+                android:layout_width="44dp"
+                android:layout_marginStart="4dp"
+                android:text="@string/hud_str_5" />
         </LinearLayout>
-    </HorizontalScrollView>
+
+        <LinearLayout
+            android:id="@+id/hud_keys"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/hud_back"
+                style="@style/HudButton"
+                android:layout_width="wrap_content"
+                android:text="@string/controls_back" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/hud_home"
+                style="@style/HudButton"
+                android:layout_width="wrap_content"
+                android:layout_marginStart="4dp"
+                android:text="@string/controls_home" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/hud_voice"
+                style="@style/HudButton"
+                android:layout_width="52dp"
+                android:layout_marginStart="4dp"
+                android:text="@string/hud_str_6" />
+        </LinearLayout>
+    </LinearLayout>
 </FrameLayout>

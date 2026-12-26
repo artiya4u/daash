@@ -96,14 +96,13 @@ object PhoneHotspotAssist {
         onContinue: () -> Unit,
         onCancel: () -> Unit = {},
     ) {
-        val pad = (16 * activity.resources.displayMetrics.density).toInt()
+        val pad = (24 * activity.resources.displayMetrics.density).toInt()
         val saved = loadCreds(activity)
         val ssidField = EditText(activity).apply {
             hint = activity.getString(R.string.main_phone_hotspot_ssid_hint)
             setText(saved.ssid)
             setSingleLine()
             imeOptions = EditorInfo.IME_ACTION_NEXT
-            setPadding(pad, pad, pad, pad / 2)
         }
         val pwdField = EditText(activity).apply {
             hint = activity.getString(R.string.main_phone_hotspot_pwd_hint)
@@ -111,13 +110,13 @@ object PhoneHotspotAssist {
             setSingleLine()
             imeOptions = EditorInfo.IME_ACTION_DONE
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
-            setPadding(pad, pad / 2, pad, pad)
         }
         val box = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(pad, pad / 2, pad, 0)
-            addView(ssidField)
-            addView(pwdField)
+            setPadding(pad, pad / 3, pad, 0)
+            fun row(top: Int) = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = top }
+            addView(ssidField, row(0))
+            addView(pwdField, row(pad / 3))
         }
         val macHint = qr.mac?.takeIf { it.isNotBlank() }?.let { "\nMAC: $it" }.orEmpty()
         MaterialAlertDialogBuilder(activity)

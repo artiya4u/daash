@@ -47,6 +47,6 @@
             android:fontFamily="monospace"
             android:textColor="@color/text_secondary"
             android:textIsSelectable="true"
-            android:textSize="11sp" />
+            android:textSize="12sp" />
     </ScrollView>
 </LinearLayout>

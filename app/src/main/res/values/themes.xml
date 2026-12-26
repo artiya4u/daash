@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- The rules are in docs/design/APP-UI.md, and UiStyleTest keeps the screens to them. -->
+
     <!-- Always dark, whatever the phone's setting (OpenCfMotoApp tells AppCompat, for the system bars and dialogs). -->
     <style name="Base.Theme.OpenCfMoto" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/accent</item>
@@ -32,14 +34,17 @@
         <item name="colorControlHighlight">@color/press</item>
         <item name="android:selectableItemBackground">@drawable/press_row</item>
         <item name="selectableItemBackground">@drawable/press_row</item>
-        <item name="materialButtonOutlinedStyle">@style/Widget.OpenCfMoto.Segment</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.OpenCfMoto.Button.Secondary</item>
         <item name="colorError">@color/status_error</item>
         <item name="materialButtonStyle">@style/Widget.OpenCfMoto.Button</item>
         <item name="elevationOverlayEnabled">false</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.OpenCfMoto.Dialog</item>
 
         <!-- Aun Sans everywhere; its Bold for headline numbers and titles (TextAppearance.Ocm.Display). -->
         <!-- Only android:fontFamily here: a theme-level app:fontFamily makes AppCompat override every
              view's own android:fontFamily (bold headlines came out regular). -->
+        <item name="editTextStyle">@style/Widget.OpenCfMoto.Field</item>
+        <item name="android:editTextStyle">@style/Widget.OpenCfMoto.Field</item>   <!-- the ones made in code -->
         <item name="android:fontFamily">@font/aun_sans</item>
         <item name="textAppearanceDisplaySmall">@style/TextAppearance.Ocm.Display</item>
         <item name="textAppearanceHeadlineLarge">@style/TextAppearance.Ocm.Headline</item>
@@ -62,6 +67,22 @@
     </style>
 
     <style name="Theme.OpenCfMoto" parent="Base.Theme.OpenCfMoto" />
+
+    <!-- A question over the screen: its title as a screen's. -->
+    <style name="ThemeOverlay.OpenCfMoto.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="materialAlertDialogTitleTextStyle">@style/DialogTitle</item>
+    </style>
+    <style name="DialogTitle" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textAppearance">@style/TextAppearance.Ocm.DialogTitle</item>
+        <!-- Here as well: the theme's own android:fontFamily wins over a text appearance. -->
+        <item name="android:fontFamily">@font/aun_sans_bold</item>
+    </style>
+    <style name="TextAppearance.Ocm.DialogTitle" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/aun_sans_bold</item>
+        <item name="fontFamily">@font/aun_sans_bold</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">20sp</item>
+    </style>
 
     <style name="TextAppearance.Ocm.Display" parent="TextAppearance.Material3.DisplaySmall">
         <item name="android:fontFamily">@font/aun_sans_bold</item>
@@ -119,55 +140,77 @@
         <item name="iconTint">@color/button_ink</item>
         <item name="rippleColor">@color/press</item>
     </style>
-    <style name="Widget.OpenCfMoto.Button.Connect">
+    <!-- The one thing to do on a screen or a card: a blue pill. -->
+    <style name="Widget.OpenCfMoto.Button.Primary">
+        <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:minHeight">@dimen/btn_connect_min_height</item>
-        <item name="android:textSize">@dimen/btn_connect_text</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:maxLines">1</item>
-        <item name="android:ellipsize">end</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
         <item name="cornerRadius">32dp</item>
-        <item name="android:minHeight">64dp</item>
-        <item name="android:letterSpacing">0</item>
-        <item name="android:textAllCaps">false</item>
         <item name="android:fontFamily">@font/aun_sans_bold</item>
         <item name="fontFamily">@font/aun_sans_bold</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:ellipsize">end</item>
         <item name="iconGravity">textStart</item>
-        <item name="iconPadding">@dimen/btn_icon_padding</item>
+        <item name="iconPadding">8dp</item>
     </style>
 
-
-
     <!-- Text/ghost actions for the log toolbar. -->
+    <!-- An action without a shape: at the top of a screen, or under the primary button. Blue, as all that can be pressed. -->
     <style name="Widget.OpenCfMoto.Button.Text" parent="Widget.Material3.Button.TextButton">
-        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textColor">@color/accent</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="rippleColor">@color/press</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
         <item name="iconGravity">textStart</item>
-        <item name="iconTint">@color/text_secondary</item>
-        <item name="iconPadding">6dp</item>
-        <item name="iconSize">18dp</item>
+        <item name="iconTint">@color/accent</item>
+        <item name="iconPadding">8dp</item>
+        <item name="iconSize">20dp</item>
     </style>
 
     <!-- Segmented-control option (selection highlight is applied in code). -->
-    <style name="Widget.OpenCfMoto.Segment" parent="Widget.Material3.Button.TonalButton">
+    <!-- Any other button. One of several to choose from gets the blue ground of the chosen one in code. -->
+    <style name="Widget.OpenCfMoto.Button.Secondary" parent="Widget.Material3.Button.TonalButton">
         <item name="backgroundTint">@color/segment_bg</item>
         <item name="strokeColor">@color/segment_edge</item>
         <item name="rippleColor">@color/press</item>
         <item name="android:textColor">@color/segment_ink</item>
         <item name="iconTint">@color/segment_ink</item>
         <item name="iconGravity">textStart</item>
+        <item name="iconPadding">8dp</item>
         <item name="strokeWidth">1dp</item>
         <item name="cornerRadius">12dp</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:textSize">@dimen/btn_segment_text</item>
+        <item name="android:minHeight">48dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
-        <item name="android:minHeight">@dimen/btn_segment_min_height</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0</item>
         <item name="android:maxLines">2</item>
         <item name="android:ellipsize">end</item>
     </style>
 
+    <!-- Every text field, in dialogs too (editTextStyle). The search boxes are cards of their own. -->
+    <style name="Widget.OpenCfMoto.Field" parent="Widget.AppCompat.EditText">
+        <item name="android:background">@drawable/bg_field</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingHorizontal">14dp</item>
+        <item name="android:paddingVertical">10dp</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColorHint">@color/text_secondary</item>
+        <item name="android:textSize">16sp</item>
+    </style>
 
     <style name="HeroStatValue">
         <item name="android:layout_width">wrap_content</item>
@@ -175,10 +218,10 @@
         <item name="android:fontFamily">@font/aun_sans_bold</item>
         <item name="android:maxLines">1</item>
         <item name="android:textColor">@color/text_primary</item>
-        <item name="android:textSize">25sp</item>
+        <item name="android:textSize">24sp</item>
         <item name="autoSizeTextType">uniform</item>
         <item name="autoSizeMinTextSize">16sp</item>
-        <item name="autoSizeMaxTextSize">25sp</item>
+        <item name="autoSizeMaxTextSize">24sp</item>
     </style>
 
     <style name="HeroStatLabel">
@@ -197,16 +240,6 @@
         <item name="strokeWidth">0dp</item>
         <item name="contentPadding">16dp</item>
     </style>
-
-
-
-
-
-
-
-
-
-
 
     <style name="SetupLabel">
         <item name="android:layout_width">match_parent</item>
@@ -233,7 +266,7 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">4dp</item>
         <item name="android:textColor">@color/text_secondary</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:textSize">14sp</item>
     </style>
 
     <!-- Under a switch, whose 48dp touch height already leaves room. -->
@@ -250,22 +283,35 @@
         <item name="android:textSize">16sp</item>
     </style>
 
-
-
-    <style name="SetupButton" parent="Widget.OpenCfMoto.Segment">
+    <!-- Across the whole card. -->
+    <style name="SetupButton" parent="Widget.OpenCfMoto.Button.Secondary">
         <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">8dp</item>
-        <item name="android:minHeight">48dp</item>
-        <item name="android:textSize">14sp</item>
+    </style>
+
+    <!-- A switch that is what its card is about. -->
+    <style name="SetupSwitch.Title">
+        <item name="android:layout_marginTop">-8dp</item>
+        <item name="android:fontFamily">@font/aun_sans_semibold</item>
+        <item name="fontFamily">@font/aun_sans_semibold</item>
+        <item name="android:textSize">17sp</item>
     </style>
 
     <!-- Zoom buttons over the camera; the one in use is in the accent colour (QrScanActivity). -->
-    <style name="QrZoom" parent="Widget.OpenCfMoto.Segment">
+    <style name="QrZoom" parent="Widget.OpenCfMoto.Button.Secondary">
         <item name="android:layout_width">64dp</item>
         <item name="android:layout_height">48dp</item>
         <item name="android:minWidth">0dp</item>
         <item name="android:padding">0dp</item>
+    </style>
+
+    <!-- The buttons under the dash's picture (HudViewActivity): seven fit across a narrow phone. -->
+    <style name="HudButton" parent="Widget.OpenCfMoto.Button.Secondary">
+        <item name="android:layout_height">48dp</item>
+        <item name="android:minWidth">44dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:maxLines">1</item>
     </style>
 
     <!-- The three tabs -->
@@ -284,14 +330,7 @@
         <item name="android:drawablePadding">6dp</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:maxLines">2</item>
-        <item name="android:textSize">13sp</item>
-    </style>
-    <style name="OnboardButton" parent="Widget.OpenCfMoto.Button.Connect">
-        <item name="android:minHeight">56dp</item>
-        <item name="android:maxLines">2</item>
-        <item name="android:textSize">17sp</item>
-        <item name="android:letterSpacing">0</item>
-        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">14sp</item>
     </style>
     <style name="TabTitle" parent="TabSection">
         <item name="android:layout_marginTop">0dp</item>

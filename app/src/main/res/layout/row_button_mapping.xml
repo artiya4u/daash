@@ -19,7 +19,7 @@
             android:layout_height="wrap_content"
             android:textColor="@color/text_primary"
             android:textSize="16sp"
-            android:textStyle="bold"
+            android:fontFamily="@font/aun_sans_semibold"
             tools:text="▲ press"
             xmlns:tools="http://schemas.android.com/tools" />
 
@@ -29,7 +29,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="1dp"
             android:textColor="@color/text_secondary"
-            android:textSize="12sp"
+            android:textSize="14sp"
             tools:text="dash sends volume up"
             xmlns:tools="http://schemas.android.com/tools" />
     </LinearLayout>
@@ -40,8 +40,16 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
         android:gravity="end"
-        android:textColor="@color/text_primary"
+        android:textColor="@color/text_secondary"
         android:textSize="14sp"
         tools:text="Knob back"
         xmlns:tools="http://schemas.android.com/tools" />
+
+    <ImageView
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:layout_marginStart="8dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_chevron_down"
+        android:tint="@color/text_secondary" />
 </LinearLayout>

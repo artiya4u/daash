@@ -18,7 +18,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/speed_volume_desc"
                 android:textColor="@color/text_secondary"
-                android:textSize="13sp" />
+                android:textSize="14sp" />
             <LinearLayout android:id="@+id/pick_volume" style="@style/PickRow" />
             <TextView
                 android:id="@+id/spdvol_status"
@@ -31,13 +31,10 @@
 
         <LinearLayout style="@style/TabCard">
             <com.google.android.material.materialswitch.MaterialSwitch
-                android:layout_marginTop="-8dp"
                 android:id="@+id/spdvol_custom_switch"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/speed_volume_custom"
-                android:textColor="@color/text_primary"
-                android:textSize="15sp" />
+                style="@style/SetupSwitch"
+                android:layout_marginTop="-8dp"
+                android:text="@string/speed_volume_custom" />
             <TextView
                 android:id="@+id/spdvol_start_label"
                 android:layout_width="match_parent"
@@ -83,7 +80,7 @@
                 android:layout_marginTop="8dp"
                 android:text="@string/speed_volume_custom_hint"
                 android:textColor="@color/text_secondary"
-                android:textSize="13sp" />
+                android:textSize="14sp" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

@@ -114,11 +114,11 @@
             <!-- Connect becomes Disconnect while linking or projecting. Under the status, and always in view like it. -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_connect"
-                style="@style/Widget.OpenCfMoto.Button.Connect"
+                style="@style/Widget.OpenCfMoto.Button.Primary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="10dp"
                 android:text="@string/main_connect" />
 
             <androidx.core.widget.NestedScrollView
@@ -162,8 +162,8 @@
                                     android:layout_height="wrap_content"
                                     android:text="@string/hus_title"
                                     android:textColor="@color/status_busy"
-                                    android:textSize="15sp"
-                                    android:textStyle="bold" />
+                                    android:textSize="17sp"
+                                    android:fontFamily="@font/aun_sans_semibold" />
 
                                 <!-- The steps, filled in by MainActivity.renderHusBanner(). -->
                                 <LinearLayout
@@ -183,7 +183,7 @@
 
                                 <com.google.android.material.button.MaterialButton
                                     android:id="@+id/hus_open"
-                                    style="@style/OnboardButton"
+                                    style="@style/Widget.OpenCfMoto.Button.Primary"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="12dp"
@@ -233,7 +233,7 @@
                                     android:layout_height="wrap_content"
                                     android:text="@string/design_short"
                                     android:textColor="@color/text_secondary"
-                                    android:textSize="13sp" />
+                                    android:textSize="14sp" />
 
                                 <TextView
                                     android:id="@+id/design_name"

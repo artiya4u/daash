@@ -21,6 +21,9 @@
     <!-- Edge of what can be pressed -->
     <color name="control_outline">#717B85</color>
 
+    <!-- Behind the bars that float over the dash's picture -->
+    <color name="scrim">#CC0A0C0E</color>
+
     <!-- Over what is being pressed -->
     <color name="press">#14FFFFFF</color>
 

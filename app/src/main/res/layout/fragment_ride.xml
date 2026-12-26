@@ -45,6 +45,7 @@
                 android:layout_marginStart="14dp"
                 android:layout_weight="1"
                 android:background="@null"
+                android:paddingHorizontal="0dp"
                 android:hint="@string/main_search_a_place_or_address"
                 android:imeOptions="actionGo"
                 android:inputType="textPostalAddress"
@@ -147,7 +148,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/ride_stop"
-                style="@style/Widget.OpenCfMoto.Segment"
+                style="@style/Widget.OpenCfMoto.Button.Secondary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
@@ -221,14 +222,14 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/rides_map"
-                style="@style/Widget.OpenCfMoto.Segment"
+                style="@style/Widget.OpenCfMoto.Button.Secondary"
                 android:layout_width="wrap_content"
                 android:layout_marginEnd="8dp"
                 android:text="@string/rides_map" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/rides_import"
-                style="@style/Widget.OpenCfMoto.Segment"
+                style="@style/Widget.OpenCfMoto.Button.Secondary"
                 android:layout_width="wrap_content"
                 android:text="@string/rides_import" />
         </LinearLayout>
@@ -258,7 +259,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/rides_more"
-            style="@style/Widget.OpenCfMoto.Segment"
+            style="@style/Widget.OpenCfMoto.Button.Secondary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"

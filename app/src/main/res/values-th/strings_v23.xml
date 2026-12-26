@@ -2,8 +2,7 @@
 <resources>
     <string name="sound_setting">เสียงเมื่อเชื่อมต่อ</string>
     <string name="sound_setting_desc">มีเสียงหนึ่งเมื่อ Android Auto ขึ้นบนหน้าจอรถ และอีกเสียงเมื่อการเชื่อมต่อหลุด ถ้าต่ออินเตอร์คอมไว้จะได้ยินในหมวก</string>
-    <string name="sound_style_button">เสียง: %1$s ›</string>
-    <string name="sound_style_title">เลือกเสียง (แตะเพื่อฟัง)</string>
+    <string name="sound_style">เสียง</string>
     <string name="sound_chime">กริ่ง (สองโน้ต)</string>
     <string name="sound_arpeggio">ไล่โน้ต (สามโน้ต)</string>
     <string name="sound_fob">รีโมตรถ (ปี๊บ ปี๊บ)</string>

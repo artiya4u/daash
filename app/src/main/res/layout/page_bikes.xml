@@ -29,6 +29,7 @@
             android:layout_marginStart="12dp"
             android:layout_weight="1"
             android:background="@null"
+                android:paddingHorizontal="0dp"
             android:hint="@string/bikes_search"
             android:imeOptions="actionSearch"
             android:importantForAutofill="no"

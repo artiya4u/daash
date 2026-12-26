@@ -74,11 +74,11 @@ class ConnectWidget : AppWidgetProvider() {
         }
 
         private const val SIZE = 320
-        private const val ACCENT = 0xFF7DB2FF.toInt()
-        private const val GREEN = 0xFF4FD67C.toInt()
 
         private fun draw(ctx: Context, st: St): Bitmap {
             val s = SIZE.toFloat()
+            val accent = ctx.getColor(R.color.accent)
+            val green = ctx.getColor(R.color.status_live)
             val out = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
             val c = Canvas(out)
             val r = s * 0.24f
@@ -86,11 +86,11 @@ class ConnectWidget : AppWidgetProvider() {
             val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
 
             // Card, with a green tint once connected, and its edge.
-            p.color = if (st == St.CONNECTED) 0xFF14291C.toInt() else 0xFF16191C.toInt()
+            p.color = if (st == St.CONNECTED) 0xFF14291C.toInt() else ctx.getColor(R.color.surface)
             c.drawRoundRect(rect, r, r, p)
             p.style = Paint.Style.STROKE
             p.strokeWidth = s * 0.018f
-            p.color = ACCENT
+            p.color = accent
             val inset = p.strokeWidth / 2
             c.drawRoundRect(RectF(inset, inset, s - inset, s - inset), r, r, p)
 
@@ -103,17 +103,17 @@ class ConnectWidget : AppWidgetProvider() {
                 St.READY -> {
                     p.color = 0x59FFFFFF
                     c.drawCircle(cx, cy, ringR, p)
-                    power(c, p, cx, cy, s, 0xFFF2F4F7.toInt())
+                    power(c, p, cx, cy, s, ctx.getColor(R.color.text_primary))
                 }
                 St.CONNECTING -> {
                     p.color = 0x40FFFFFF
                     c.drawCircle(cx, cy, ringR, p)
-                    p.color = ACCENT
+                    p.color = accent
                     c.drawArc(ringBox, -90f, 260f, false, p)
-                    power(c, p, cx, cy, s, ACCENT)
+                    power(c, p, cx, cy, s, accent)
                 }
                 St.CONNECTED -> {
-                    p.color = GREEN
+                    p.color = green
                     c.drawCircle(cx, cy, ringR, p)
                     p.strokeWidth = s * 0.06f
                     p.strokeJoin = Paint.Join.ROUND

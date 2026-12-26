@@ -10,20 +10,15 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="@string/row_saved_place_name_e_g_home"
-        android:inputType="textCapWords"
-        android:textColor="@color/text_primary"
-        android:textColorHint="@color/text_secondary"
-        android:textSize="15sp" />
+        android:inputType="textCapWords" />
 
     <EditText
         android:id="@+id/et_place_query"
+        android:layout_marginTop="8dp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="@string/row_saved_place_address_or_place"
-        android:inputType="textPostalAddress"
-        android:textColor="@color/text_primary"
-        android:textColorHint="@color/text_secondary"
-        android:textSize="15sp" />
+        android:inputType="textPostalAddress" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btn_place_map"

@@ -70,7 +70,7 @@ class ScreenFitActivity : AppCompatActivity() {
         val scroll = ScrollView(this).apply { setBackgroundColor(color(R.color.bg)) }
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), 0, dp(16), dp(24)) }
         scroll.addView(root)
-        status = TextView(this).apply { textSize = 13f; setPadding(0, dp(4), 0, dp(8)) }
+        status = TextView(this).apply { textSize = 14f; setPadding(0, dp(4), 0, dp(8)) }
         root.addView(status)
         root.addView(body(getString(R.string.fit_how)))
 
@@ -98,7 +98,7 @@ class ScreenFitActivity : AppCompatActivity() {
         markStep()
         steps.isBaselineAligned = false
         steps.setPadding(0, dp(10), 0, 0)
-        for (s in listOf(s1, s2)) steps.addView(s, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
+        for (s in listOf(s1, s2)) steps.addView(s, steps.cell())
         grid.addView(steps)
         pad.addView(grid)
         root.addView(pad)
@@ -113,7 +113,7 @@ class ScreenFitActivity : AppCompatActivity() {
         )) {
             val btn = small(getString(label)) { setFit(fit) }
             fitButtons[fit] = btn
-            fits.addView(btn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
+            fits.addView(btn, fits.cell())
         }
         root.addView(fits)
         root.addView(body(getString(R.string.fit_mode_hint)))
@@ -126,34 +126,32 @@ class ScreenFitActivity : AppCompatActivity() {
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         shapeW = number(aw); shapeH = number(ah)
         row.addView(shapeW, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        row.addView(TextView(this).apply { text = " × "; textSize = 18f; setTextColor(color(R.color.text_primary)) })
+        row.addView(TextView(this).apply { text = " × "; textSize = 17f; setTextColor(color(R.color.text_primary)) })
         row.addView(shapeH, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         root.addView(row)
-        val shapeBtns = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val shapeBtns = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(8), 0, 0) }
         shapeBtns.addView(small(getString(R.string.fit_shape_from_frame)) {
             val (cw, ch) = canvas()
             shapeW.setText((cw - l - r).coerceAtLeast(16).toString())
             shapeH.setText((ch - t - b).coerceAtLeast(16).toString())
             saveShape(MatchAspectMode.MANUAL)
-        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
-        shapeBtns.addView(small(getString(R.string.fit_shape_save)) { saveShape(MatchAspectMode.MANUAL) },
-            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
+        }, shapeBtns.cell())
+        shapeBtns.addView(small(getString(R.string.fit_shape_save)) { saveShape(MatchAspectMode.MANUAL) }, shapeBtns.cell())
         root.addView(shapeBtns)
         val shapeModes = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(8), 0, 0) }
         for ((mode, label) in listOf(MatchAspectMode.AUTO to R.string.fit_shape_auto, MatchAspectMode.OFF to R.string.res_off))
-            shapeModes.addView(small(getString(label)) { saveShape(mode) }.also { shapeButtons[mode] = it }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
+            shapeModes.addView(small(getString(label)) { saveShape(mode) }.also { shapeButtons[mode] = it }, shapeModes.cell())
         root.addView(shapeModes)
         root.addView(body(getString(R.string.fit_shape_hint)))
 
         // ── Bottom actions
         val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(16), 0, 0) }
-        actions.addView(small(getString(R.string.fit_undo)) { undo() },
-            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
+        actions.addView(small(getString(R.string.fit_undo)) { undo() }, actions.cell())
         actions.addView(small(getString(R.string.fit_reset)) {
             ScreenMargins.reset(this)
             t = ScreenMargins.top; b = ScreenMargins.bottom; l = ScreenMargins.left; r = ScreenMargins.right
             refresh()
-        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
+        }, actions.cell())
         root.addView(actions)
 
         setScreen(scroll, getString(R.string.fit_title))
@@ -291,12 +289,15 @@ class ScreenFitActivity : AppCompatActivity() {
         strokeWidth = 0
         cardElevation = 0f
         setCardBackgroundColor(color(R.color.surface))
-        setContentPadding(dp(10), dp(12), dp(10), dp(12))
+        setContentPadding(dp(16), dp(16), dp(16), dp(16))
     }
+
+    /** The next of the buttons that share a row. */
+    private fun LinearLayout.cell() = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { marginStart = if (childCount == 0) 0 else dp(8) }
 
     private fun header(s: String) = TextView(this).apply {
         text = s
-        textSize = 16f
+        textSize = 17f
         setTextColor(color(R.color.text_primary))
         typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.aun_sans_semibold)
         setPadding(0, dp(18), 0, dp(6))
@@ -304,7 +305,7 @@ class ScreenFitActivity : AppCompatActivity() {
 
     private fun body(s: String) = TextView(this).apply {
         text = s
-        textSize = 13f
+        textSize = 14f
         setTextColor(color(R.color.text_secondary))
         setPadding(0, dp(4), 0, 0)
     }
@@ -318,8 +319,6 @@ class ScreenFitActivity : AppCompatActivity() {
     private fun small(label: String, onClick: () -> Unit) =
         MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
             text = label
-            isAllCaps = false
-            textSize = 13f
             maxLines = 3
             setPadding(dp(6), paddingTop, dp(6), paddingBottom)
             setOnClickListener { onClick() }
@@ -329,7 +328,6 @@ class ScreenFitActivity : AppCompatActivity() {
         inputType = InputType.TYPE_CLASS_NUMBER
         setText(v.toString())
         gravity = Gravity.CENTER
-        setTextColor(color(R.color.text_primary))
     }
 
     private fun color(id: Int) = ContextCompat.getColor(this, id)
@@ -339,10 +337,10 @@ class ScreenFitActivity : AppCompatActivity() {
     private class FramePreview(ctx: Context) : View(ctx) {
         private var cw = 800; private var ch = 480
         private var t = 0; private var b = 0; private var l = 0; private var r = 0
-        private val bg = Paint().apply { color = Color.rgb(40, 40, 44) }
-        private val area = Paint().apply { color = Color.rgb(20, 60, 90) }
+        private val bg = Paint().apply { color = ctx.getColor(R.color.surface_high) }
+        private val area = Paint().apply { color = ctx.getColor(R.color.accent_soft) }
         private val frame = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.rgb(255, 209, 26); style = Paint.Style.STROKE; strokeWidth = 5f
+            color = ctx.getColor(R.color.status_busy); style = Paint.Style.STROKE; strokeWidth = 5f
         }
 
         fun set(cw: Int, ch: Int, t: Int, b: Int, l: Int, r: Int) {

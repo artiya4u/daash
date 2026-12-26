@@ -68,7 +68,7 @@ object QuickDestinations {
             hint = activity.getString(R.string.dest_address_hint)
             setText(SavedPlaces.query(activity, slot))
         }
-        val pad = (20 * activity.resources.displayMetrics.density).toInt()
+        val pad = (24 * activity.resources.displayMetrics.density).toInt()
         MaterialAlertDialogBuilder(activity)
             .setTitle(activity.getString(R.string.dest_set_title, name))
             .setView(FrameLayout(activity).apply { setPadding(pad, pad / 2, pad, 0); addView(input) })

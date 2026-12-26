@@ -53,7 +53,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="20dp"
+            android:paddingHorizontal="16dp"
             android:paddingTop="16dp"
             android:paddingBottom="12dp">
 
@@ -64,7 +64,7 @@
                 android:fontFamily="@font/aun_sans_semibold"
                 android:text="@string/qr_point"
                 android:textColor="@color/text_primary"
-                android:textSize="18sp" />
+                android:textSize="17sp" />
 
             <TextView
                 android:id="@+id/hint_detail"
@@ -77,7 +77,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_qr_photo"
-                style="@style/Widget.OpenCfMoto.Segment"
+                style="@style/Widget.OpenCfMoto.Button.Secondary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
@@ -85,10 +85,10 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_manual_wifi"
-                style="@style/Widget.OpenCfMoto.Segment"
+                style="@style/Widget.OpenCfMoto.Button.Secondary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="8dp"
                 android:text="@string/garage_enter_wi_fi_manually" />
         </LinearLayout>
     </ScrollView>

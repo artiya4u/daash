@@ -236,10 +236,10 @@ class GarageActivity : AppCompatActivity() {
             setSelection(text.length)
             hint = str(R.string.bike_name)
         }
-        val pad = dp(20)
+        val pad = dp(24)
         val wrap = LinearLayout(this).apply {
             setPadding(pad, dp(8), pad, 0)
-            addView(input)
+            addView(input, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
         MaterialAlertDialogBuilder(this)
             .setTitle(str(R.string.bike_rename_title))

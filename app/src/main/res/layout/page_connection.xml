@@ -37,17 +37,10 @@
         </LinearLayout>
 
         <LinearLayout style="@style/TabCard">
-            <TextView
-                style="@style/SetupLabel"
-                android:layout_marginTop="0dp"
-                android:text="@string/setup_bt_trigger" />
+            <LinearLayout android:id="@+id/pick_bt_trigger" style="@style/PickRow" />
             <TextView
                 style="@style/SetupHint"
                 android:text="@string/setup_bt_trigger_desc" />
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_bt_trigger"
-                style="@style/SetupButton"
-                android:text="@string/setup_bt_trigger_none" />
         </LinearLayout>
 
         <LinearLayout style="@style/TabCard">
@@ -73,9 +66,7 @@
             <TextView
                 style="@style/SetupHint.Switch"
                 android:text="@string/sound_setting_desc" />
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_connect_sound_style"
-                style="@style/SetupButton" />
+            <LinearLayout android:id="@+id/pick_connect_sound" style="@style/PickRow" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

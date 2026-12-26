@@ -40,6 +40,21 @@ class HudViewActivity : AppCompatActivity() {
     private var fullscreen = false
     private lateinit var insetsController: WindowInsetsControllerCompat
 
+    /** All of the buttons in view: beside each other if the phone is on its side, else in two lines. */
+    private fun lines() {
+        val wide = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        val gap = ((if (wide) 12 else 8) * resources.displayMetrics.density).toInt()
+        findViewById<android.widget.LinearLayout>(R.id.hud_controls).orientation = if (wide) android.widget.LinearLayout.HORIZONTAL else android.widget.LinearLayout.VERTICAL
+        findViewById<View>(R.id.hud_keys).run {
+            layoutParams = (layoutParams as android.widget.LinearLayout.LayoutParams).apply { marginStart = if (wide) gap else 0; topMargin = if (wide) 0 else gap }
+        }
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        lines()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_hud_view)
@@ -51,6 +66,14 @@ class HudViewActivity : AppCompatActivity() {
 
         insetsController = WindowInsetsControllerCompat(window, findViewById(R.id.hud_root)).apply {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+        // The last line of buttons stays clear of the phone's own bar.
+        val keys = findViewById<View>(R.id.hud_controls)
+        val room = keys.paddingBottom; val side = keys.paddingLeft
+        ViewCompat.setOnApplyWindowInsetsListener(keys) { v, insets ->
+            val bars = insets.getInsets(SafeInsets.BARS)
+            v.setPadding(side + bars.left, v.paddingTop, side + bars.right, room + bars.bottom)
+            insets
         }
         val topbar = findViewById<View>(R.id.hud_topbar)
         val baseTopPad = topbar.paddingTop
@@ -96,6 +119,7 @@ class HudViewActivity : AppCompatActivity() {
 
         surface.setOnTouchListener { _, e -> onSurfaceTouch(e); true }
 
+        lines()
         for ((id, icon) in listOf(
             R.id.hud_close to R.drawable.ic_x, R.id.hud_theme to R.drawable.ic_moon, R.id.hud_fullscreen to R.drawable.ic_maximize,
             R.id.hud_knob_back to R.drawable.ic_rotate_ccw, R.id.hud_knob_fwd to R.drawable.ic_rotate_cw,

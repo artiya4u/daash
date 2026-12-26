@@ -21,26 +21,23 @@
                 android:background="@drawable/hint_pill"
                 android:text="@string/controls_your_dash_is_a_touchscreen_just_tap_the_screen_t"
                 android:textColor="@color/text_primary"
-                android:textSize="13sp"
+                android:textSize="14sp"
                 android:visibility="gone" />
             <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/switch_control_aa"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@string/controls_handlebar_buttons_drive_android_auto"
-                android:textColor="@color/text_primary"
-                android:textSize="15sp" />
+                style="@style/SetupSwitch"
+                android:layout_marginTop="-8dp"
+                android:text="@string/controls_handlebar_buttons_drive_android_auto" />
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:text="@string/controls_requires_the_phone_paired_to_the_bike_over_bluet"
                 android:textColor="@color/text_secondary"
-                android:textSize="13sp" />
+                android:textSize="14sp" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_customize"
-                style="@style/Widget.OpenCfMoto.Segment"
+                style="@style/Widget.OpenCfMoto.Button.Secondary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"

@@ -45,7 +45,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_reset"
-                    style="@style/Widget.OpenCfMoto.Segment"
+                    style="@style/Widget.OpenCfMoto.Button.Secondary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
@@ -61,7 +61,7 @@
             android:background="?attr/selectableItemBackground"
             android:paddingVertical="6dp"
             android:textColor="@color/text_secondary"
-            android:textSize="13sp"
+            android:textSize="14sp"
             android:text="@string/buttons_bt_status_placeholder" />
 
         <TextView
@@ -70,11 +70,11 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="4dp"
             android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
+            android:textSize="14sp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_teach_handlebar"
-            style="@style/Widget.OpenCfMoto.Segment"
+            style="@style/Widget.OpenCfMoto.Button.Secondary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="0dp"
@@ -99,7 +99,7 @@
                     android:text="@string/buttons_allow_navigate_from_handlebars"
                     android:textColor="@color/text_primary"
                     android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:fontFamily="@font/aun_sans_semibold" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -107,11 +107,11 @@
                     android:layout_marginTop="4dp"
                     android:text="@string/buttons_starting_navigation_from_a_handlebar_button_whil"
                     android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
+                    android:textSize="14sp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_overlay"
-                    style="@style/Widget.OpenCfMoto.Segment"
+                    style="@style/Widget.OpenCfMoto.Button.Secondary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
@@ -140,7 +140,7 @@
                     android:layout_marginTop="8dp"
                     android:text="@string/buttons_map_a_gesture_to_navigate_to_saved_place_and_a_p"
                     android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
+                    android:textSize="14sp" />
 
                 <LinearLayout
                     android:id="@+id/places_container"
@@ -173,7 +173,7 @@
                     android:layout_marginTop="8dp"
                     android:text="@string/buttons_cfmoto_ships_a_few_different_left_pods_pick_the_"
                     android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
+                    android:textSize="14sp" />
 
                 <TextView
                     android:id="@+id/tv_cluster_active"
@@ -181,7 +181,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:textColor="@color/text_secondary"
-                    android:textSize="13sp"
+                    android:textSize="14sp"
                     android:text="@string/buttons_no_preset_shipped_defaults_your_custom_map" />
 
                 <LinearLayout
@@ -193,7 +193,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_cluster_preset"
-                        style="@style/Widget.OpenCfMoto.Segment"
+                        style="@style/Widget.OpenCfMoto.Button.Secondary"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -201,7 +201,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_cluster_clear"
-                        style="@style/Widget.OpenCfMoto.Segment"
+                        style="@style/Widget.OpenCfMoto.Button.Secondary"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -222,46 +222,18 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <TextView
-                    style="@style/CardTitle"
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/remote_pad"
+                    style="@style/SetupSwitch.Title"
                     android:text="@string/buttons_remote_pad" />
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="@string/buttons_remote_pad_desc"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/remote_pad_on"
-                        style="@style/Widget.OpenCfMoto.Segment"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="4dp"
-                        android:layout_weight="1"
-                        android:text="@string/gpx_on" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/remote_pad_off"
-                        style="@style/Widget.OpenCfMoto.Segment"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp"
-                        android:layout_weight="1"
-                        android:text="@string/res_off" />
-                </LinearLayout>
+                    style="@style/SetupHint.Switch"
+                    android:text="@string/buttons_remote_pad_desc" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_teach_remote"
-                    style="@style/Widget.OpenCfMoto.Segment"
+                    style="@style/Widget.OpenCfMoto.Button.Secondary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
@@ -286,25 +258,18 @@
                     android:text="@string/ext_control_title" />
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/ext_control_desc"
-                    android:textAppearance="?attr/textAppearanceBodySmall" />
+                    style="@style/SetupHint"
+                    android:text="@string/ext_control_desc" />
 
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/sw_external_control"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/ext_control_switch"
-                    android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
+                    style="@style/SetupSwitch"
+                    android:text="@string/ext_control_switch" />
 
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_external_copy"
-                    style="@style/Widget.OpenCfMoto.Segment"
+                    style="@style/Widget.OpenCfMoto.Button.Secondary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
@@ -316,12 +281,13 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:textAppearance="?attr/textAppearanceBodyMedium" />
+                    android:textColor="@color/text_secondary"
+                    android:textSize="14sp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_dedicated_pick"
                     android:visibility="gone"
-                    style="@style/Widget.OpenCfMoto.Segment"
+                    style="@style/Widget.OpenCfMoto.Button.Secondary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"

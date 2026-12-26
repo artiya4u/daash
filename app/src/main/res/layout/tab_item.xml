@@ -27,5 +27,5 @@
         android:fontFamily="@font/aun_sans_semibold"
         android:maxLines="1"
         android:textColor="@color/tab_ink"
-        android:textSize="13sp" />
+        android:textSize="14sp" />
 </LinearLayout>

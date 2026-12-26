@@ -30,7 +30,7 @@
             android:fontFamily="@font/aun_sans_semibold"
             android:text="@string/garage_none"
             android:textColor="@color/text_primary"
-            android:textSize="18sp" />
+            android:textSize="17sp" />
     </LinearLayout>
 
     <ScrollView
@@ -45,6 +45,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
+            android:paddingTop="10dp"
             android:paddingBottom="16dp" />
     </ScrollView>
 
@@ -58,7 +59,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/garage_scan"
-            style="@style/OnboardButton"
+            style="@style/Widget.OpenCfMoto.Button.Primary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/garage_scan_new_bike"
@@ -66,11 +67,10 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/garage_manual"
-            style="@style/Widget.Material3.Button.TextButton"
+            style="@style/Widget.OpenCfMoto.Button.Text"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:minHeight="48dp"
             android:text="@string/garage_no_qr" />
     </LinearLayout>
 </LinearLayout>

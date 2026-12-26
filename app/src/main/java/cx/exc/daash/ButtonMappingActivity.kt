@@ -46,8 +46,10 @@ class ButtonMappingActivity : AppCompatActivity() {
             BluetoothHelper.openBluetoothSettings(this)
         }
         findViewById<MaterialButton>(R.id.btn_teach_handlebar).setOnClickListener { teachHandlebar() }
-        findViewById<MaterialButton>(R.id.remote_pad_on).setOnClickListener { setRemotePad(true) }
-        findViewById<MaterialButton>(R.id.remote_pad_off).setOnClickListener { setRemotePad(false) }
+        findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.remote_pad).run {
+            isSaveEnabled = false   // the saved value is the setting's, not the view's
+            setOnCheckedChangeListener { _, on -> if (on != RemotePad.enabled(this@ButtonMappingActivity)) setRemotePad(on) }
+        }
         findViewById<MaterialButton>(R.id.btn_teach_remote).setOnClickListener { teachRemote() }
         findViewById<MaterialButton>(R.id.btn_dedicated_pick).setOnClickListener { pickDedicatedRemote() }
         setupExternalControl()
@@ -183,7 +185,7 @@ class ButtonMappingActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tv_bt_status).text = BluetoothHelper.status(this).shortLine()
         findViewById<TextView>(R.id.tv_presence).text =
             str(R.string.buttons_found, ButtonPresencePrefs.summarize(this))
-        highlightOnOff(R.id.remote_pad_on, R.id.remote_pad_off, RemotePad.enabled(this))
+        findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.remote_pad).isChecked = RemotePad.enabled(this)
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -250,21 +252,6 @@ class ButtonMappingActivity : AppCompatActivity() {
             true
         }
         dlg.show()
-    }
-
-    private fun highlightOnOff(onId: Int, offId: Int, on: Boolean) {
-        val onColor = androidx.core.content.ContextCompat.getColor(this, R.color.accent_fill)
-        val onText = androidx.core.content.ContextCompat.getColor(this, R.color.on_accent)
-        val offColor = androidx.core.content.ContextCompat.getColor(this, R.color.surface_high)
-        val offText = androidx.core.content.ContextCompat.getColor(this, R.color.text_primary)
-        listOf(onId to true, offId to false).forEach { (id, value) ->
-            val btn = findViewById<MaterialButton>(id)
-            val selected = value == on
-            btn.backgroundTintList = android.content.res.ColorStateList.valueOf(
-                if (selected) onColor else offColor,
-            )
-            btn.setTextColor(if (selected) onText else offText)
-        }
     }
 
     private fun teachHandlebar() {

@@ -76,21 +76,28 @@ class SettingsPageActivity : AppCompatActivity() {
 
     private fun button(id: Int, tap: () -> Unit) = findViewById<MaterialButton>(id).setOnClickListener { tap(); show() }
 
-    /** One row: what it is, the one chosen, and the others in a menu that floats over it. [options] by name; a second line explains. */
-    private fun <T> choice(id: Int, title: Int, options: List<Pair<CharSequence, T>>, get: () -> T, set: (T) -> Unit) {
+    /** One row: what it is and [value], which a tap changes. */
+    private fun pick(id: Int, title: Int, value: () -> CharSequence, tap: (View) -> Unit) {
         val row = findViewById<LinearLayout>(id)
         fun line(size: Float, color: Int) = TextView(this).apply { textSize = size; setTextColor(getColor(color)) }
-        val value = line(14f, R.color.text_secondary)
+        val now = line(14f, R.color.text_secondary)
         val px = resources.displayMetrics.density
         row.addView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(line(16f, R.color.text_primary).apply { setText(title) })
-            addView(value)
-        }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            addView(now)
+        }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = (12 * px).toInt() })
         row.addView(iconView(this, R.drawable.ic_chevron_down, getColor(R.color.text_secondary)), LinearLayout.LayoutParams((20 * px).toInt(), (20 * px).toInt()))
+        row.setOnClickListener { tap(row) }
+        shown += { now.text = value() }
+    }
+
+    /** [pick] with the others in a menu that floats over it. [options] by name; a second line explains. */
+    private fun <T> choice(id: Int, title: Int, options: List<Pair<CharSequence, T>>, get: () -> T, set: (T) -> Unit) {
         fun current() = options.indexOfFirst { it.second == get() }.coerceAtLeast(0)
-        row.setOnClickListener { ChoiceMenu.show(row, options.map { it.first }, current()) { set(options[it].second); show() } }
-        shown += { value.text = options[current()].first.lines().joinToString(" · ") }
+        pick(id, title, { options[current()].first.lines().joinToString(" · ") }) { row ->
+            ChoiceMenu.show(row, options.map { it.first }, current()) { set(options[it].second); show() }
+        }
     }
 
     /** A name with what it means under it. */
@@ -117,10 +124,9 @@ class SettingsPageActivity : AppCompatActivity() {
             if (!it) BikeWatchService.stop(this)
         }
         switch(R.id.switch_recovery, { AppSettings.autoRecovery(this) }) { AppSettings.setAutoRecovery(this, it) }
-        button(R.id.btn_bt_trigger) { pickBtTrigger() }
-        text(R.id.btn_bt_trigger) {
+        pick(R.id.pick_bt_trigger, R.string.setup_bt_trigger, {
             AppSettings.btTriggerName(this)?.let { getString(R.string.setup_bt_trigger_set, it) } ?: getString(R.string.setup_bt_trigger_none)
-        }
+        }) { pickBtTrigger() }
         button(R.id.resume_perm_btn) { requestOverlayPermission() }
         shown += {
             val ok = SetupHelper.canAutoResume(this)
@@ -134,24 +140,14 @@ class SettingsPageActivity : AppCompatActivity() {
             ConnectSound.setEnabled(this, it)
             if (it) ConnectSound.preview(this)
         }
-        shown += { findViewById<View>(R.id.btn_connect_sound_style).isEnabled = ConnectSound.enabled(this) }
-        // Which chime: each choice plays as you pick it.
-        findViewById<MaterialButton>(R.id.btn_connect_sound_style).apply {
-            fun label() { text = getString(R.string.sound_style_button, getString(ConnectSound.style(this@SettingsPageActivity).labelRes)) }
-            label()
-            setOnClickListener {
-                val styles = ConnectSound.Style.values()
-                var picked = styles.indexOf(ConnectSound.style(this@SettingsPageActivity))
-                MaterialAlertDialogBuilder(this@SettingsPageActivity)
-                    .setTitle(R.string.sound_style_title)
-                    .setSingleChoiceItems(styles.map { getString(it.labelRes) }.toTypedArray(), picked) { _, i ->
-                        picked = i
-                        ConnectSound.preview(this@SettingsPageActivity, styles[i])
-                    }
-                    .setPositiveButton(android.R.string.ok) { _, _ -> ConnectSound.setStyle(this@SettingsPageActivity, styles[picked]); label() }
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .show()
-            }
+        // Each plays as it is picked.
+        choice(R.id.pick_connect_sound, R.string.sound_style, ConnectSound.Style.values().map { getString(it.labelRes) to it }, { ConnectSound.style(this) }) {
+            ConnectSound.setStyle(this, it)
+            ConnectSound.preview(this, it)
+        }
+        shown += {
+            val on = ConnectSound.enabled(this)
+            findViewById<View>(R.id.pick_connect_sound).run { isEnabled = on; alpha = if (on) 1f else 0.5f }
         }
     }
 
