@@ -1,5 +1,7 @@
 # DAASH
 
+**[⬇ Download for Android](https://github.com/artiya4u/daash/releases/latest)** · [How to install](#install)
+
 DAASH shows Android Auto, or a dashboard of its own, on your motorbike's screen over Wi‑Fi. You need an Android phone (Android 10 or newer) and a bike whose dash pairs with a QR code (EasyConn / Carbit). See the [list of bikes](docs/SUPPORTED-BIKES.md).
 
 On the **Zontes 368** and **703** ranges it can also show the bike's own readings: revs, engine temperature, fuel, tyres and more. It is made and tested on a 368G.
@@ -69,7 +71,13 @@ The rides weren't identical, and another phone will give other numbers. The paus
 
 ## Install
 
-Download the APK from the [latest release](https://github.com/artiya4u/daash/releases/latest) and open it on your phone.
+You need a 64-bit phone with Android 10 or newer.
+
+1. On your phone, open the [latest release](https://github.com/artiya4u/daash/releases/latest) and tap the file that ends in **.apk**, under Assets.
+2. Open the downloaded file. Android asks once to allow installing apps from your browser: allow it, and go back.
+3. If Play Protect warns that it doesn't know the app, tap **More details → Install anyway**. DAASH isn't on the Play Store; this page is its only home.
+
+DAASH tells you when there is a new version. It installs over the old one and keeps your bikes and rides. [Obtainium](https://github.com/ImranR98/Obtainium) can also do that for you, with this page's address.
 
 > **Coming from v0.0.1?** Uninstall it first: it was signed with another key, so Android won't update it. Your bikes and rides in the app are deleted with it. From v1.0.0 on, updates install over the app and keep everything.
 
