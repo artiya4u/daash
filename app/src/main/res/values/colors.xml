@@ -3,11 +3,11 @@
     <!-- By day; values-night has the same names for the night. The roles are those of Material Design 3 (themes.xml). AppColorsTest checks the contrast of both. -->
 
     <!-- Text, icons and the edges of what is chosen -->
-    <color name="accent">#0B57D0</color>
+    <color name="accent">#0A48AE</color>
     <color name="on_accent_line">#FFFFFF</color>
 
     <!-- Filled buttons, with on_accent on them -->
-    <color name="accent_fill">#0B57D0</color>
+    <color name="accent_fill">#0A48AE</color>
     <color name="on_accent">#FFFFFF</color>
 
     <!-- Ground of what is chosen -->
@@ -20,17 +20,17 @@
     <color name="outline">#DFE1E6</color>
 
     <!-- Edge of what can be pressed -->
-    <color name="control_outline">#74777F</color>
+    <color name="control_outline">#5F636B</color>
 
     <!-- Text -->
-    <color name="text_primary">#1B1C1F</color>
-    <color name="text_secondary">#54575E</color>
+    <color name="text_primary">#0E0F12</color>
+    <color name="text_secondary">#3A3D44</color>
 
     <!-- Status -->
-    <color name="status_live">#146C2E</color>
-    <color name="status_busy">#8A5000</color>
-    <color name="status_error">#B3261E</color>
-    <color name="status_idle">#74777F</color>
+    <color name="status_live">#0F5A25</color>
+    <color name="status_busy">#744300</color>
+    <color name="status_error">#9C1C15</color>
+    <color name="status_idle">#5A5E66</color>
 
     <!-- Ground of what is connected -->
     <color name="live_soft">#D5F2DC</color>

@@ -6,6 +6,7 @@
 
 The app follows the phone, unless light or dark is chosen in its Settings (`AppTheme`). Every colour has one name and two values, in `values/colors.xml` and `values-night/colors.xml`; `AppColorsTest` checks the contrast of both. A colour is never written in a layout.
 
+- By day text is darker than Material asks, at least 6.5:1, and ordinary text one step heavier (`font/body.xml`), for the sun.
 - The main screen changes only when nothing is connected: making it again ends a mirrored picture (`MainActivity.followColours`, `LightDarkTest`).
 - What lies over the dash's picture is always dark (`HudViewActivity`).
 

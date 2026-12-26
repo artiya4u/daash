@@ -14,7 +14,11 @@ class AppColorsTest {
     private var c = colours("values")
 
     @Test fun theNightHasThemAll() = org.junit.Assert.assertEquals(colours("values").keys - "frame", colours("values-night").keys)
-    @Test fun readableByDay() { c = colours("values"); readable() }
+    @Test fun readableByDay() {
+        c = colours("values"); readable()
+        // In the sun: more than the usual least.
+        for (ground in listOf("bg", "surface", "surface_high")) for (t in listOf("text_secondary", "accent", "status_live", "status_busy", "status_error")) check(t, ground, 6.5)
+    }
     @Test fun readableByNight() { c = colours("values-night"); readable() }
 
     private fun light(c: Int): Double {
