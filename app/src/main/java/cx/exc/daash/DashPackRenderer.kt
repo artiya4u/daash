@@ -191,8 +191,8 @@ internal object DashPackRenderer {
         "volt_yellow" -> d.volt?.takeIf { it >= VOLT_LOW && it < VOLT_WEAK }
         "volt_green" -> d.volt?.takeIf { it in VOLT_WEAK..VOLT_HIGH }
         // What needs doing something about.
-        "tpms_front_low" -> d.tpmsFrontPsi?.takeIf { it < TYRE_LOW }
-        "tpms_rear_low" -> d.tpmsRearPsi?.takeIf { it < TYRE_LOW }
+        "tpms_front_low" -> d.tpmsFrontPsi?.takeIf { it < TYRE_LOW || d.tpmsFrontWarn }
+        "tpms_rear_low" -> d.tpmsRearPsi?.takeIf { it < TYRE_LOW || d.tpmsRearWarn }
         "phone_low" -> if (d.phoneLow) d.phoneBatteryPct?.toDouble() else null
         "bike_low" -> if ((d.volt ?: 99.0) < VOLT_LOW) 1.0 else null
         "alert" -> if ((d.volt ?: 99.0) < VOLT_LOW) 2.0 else if (d.phoneLow) 1.0 else null

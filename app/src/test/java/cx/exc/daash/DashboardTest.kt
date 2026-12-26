@@ -172,6 +172,11 @@ class DashboardTest {
         assertEquals(29.9, v(soft, "tpms_front_low")!!, 0.0)
         assertEquals(null, v(soft, "tpms_rear_low"))
         assertEquals(null, v(Dashboard.Data(), "tpms_front_low"))
+        // Or when the bike itself warns, whatever the pressure.
+        val warned = Dashboard.Data(tpmsFrontPsi = 33.0, tpmsRearPsi = 36.0, tpmsRearWarn = true)
+        assertEquals(null, v(warned, "tpms_front_low"))
+        assertEquals(36.0, v(warned, "tpms_rear_low")!!, 0.0)
+        assertEquals("no pressure to colour", null, v(Dashboard.Data(tpmsRearWarn = true), "tpms_rear_low"))
         for (i in 90..160) assertEquals("${i / 10.0} V", 1, listOf("volt_red", "volt_yellow", "volt_green").count { v(Dashboard.Data(volt = i / 10.0), it) != null })
     }
 

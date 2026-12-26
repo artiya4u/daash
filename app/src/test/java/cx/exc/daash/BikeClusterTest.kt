@@ -68,6 +68,15 @@ class BikeClusterTest {
         assertNull("standing still", BikeCluster.parse(idling)!!.econNowL100)
     }
 
+    @Test fun theBikesOwnTyreWarnings() {
+        fun of(b: Int) = BikeCluster.parse(frame(0x4E to b))!!.let { it.tpmsFrontWarn to it.tpmsRearWarn }
+        assertEquals("both were soft, and the bike said so", true to true, BikeCluster.parse(idling)!!.let { it.tpmsFrontWarn to it.tpmsRearWarn })
+        assertEquals(false to false, of(0))
+        for (bit in listOf(0, 3, 5)) assertEquals("bit $bit", true to false, of(1 shl bit))
+        for (bit in listOf(1, 4, 6)) assertEquals("bit $bit", false to true, of(1 shl bit))
+        assertEquals("the general lamp names no tyre", false to false, of(1 shl 2))
+    }
+
     @Test fun heatedGripsDontStopTheEngine() {
         assertTrue(BikeCluster.parse(frame(0x62 to 2))!!.engineOn!!)
     }

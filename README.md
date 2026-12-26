@@ -22,7 +22,7 @@ DAASH is built on [OpenCfMoto](https://github.com/zanderp/open-cfmoto), by way o
 |---|---|
 | **About half the battery use** | While a dashboard is on the bike, Android Auto stops drawing the map nobody sees. Spoken directions and the next turn go on. [Measured on rides](#battery): about 1,390 mW before, 680 mW now. |
 | **The bike's own readings** (Zontes 368G) | Revs, engine temperature, fuel, battery, fuel economy, tyre pressure and temperature, trip and odometer, live over the bike's Wi‑Fi. No adapter to buy, and it only reads: nothing on the bike is changed. |
-| **Five new dashboards** | Each answers one question at a glance, by day and night. Yellow means do something: a turn is near, a tyre is under 30 psi, a battery is running out. |
+| **Five new dashboards** | Each answers one question at a glance, by day and night. Yellow means do something: a turn is near, a tyre is low or the bike warns about it, a battery is running out. |
 | **Gauges that fit the bike** | Speed and revs go as far as each Zontes model does, or as far as you set for your bike. |
 | **Back to the dashboard by itself** | Choose a destination and Android Auto comes up with the route. Once directions start, your dashboard returns. |
 | **Calmer when the link drops** | Without the bike's Wi‑Fi, nothing more is drawn for it, and reconnecting waits until it is back. |

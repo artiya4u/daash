@@ -78,7 +78,10 @@ object BikeCluster {
         val odoKm: Double?, val tripKm: Double?, val fuelBars: Int?,
         /** Average, and right now. */
         val econL100: Double?, val econNowL100: Double?, val tpmsFrontPsi: Double?, val tpmsRearPsi: Double?,
-        val tpmsFrontTempC: Double?, val tpmsRearTempC: Double?, val engineOn: Boolean?,
+        val tpmsFrontTempC: Double?, val tpmsRearTempC: Double?,
+        /** The bike's own tyre warnings: when its dash paints that wheel red. */
+        val tpmsFrontWarn: Boolean, val tpmsRearWarn: Boolean,
+        val engineOn: Boolean?,
         val atMs: Long = System.currentTimeMillis(),
     )
 
@@ -138,6 +141,8 @@ object BikeCluster {
             econNowL100 = econ(0x35),
             tpmsFrontPsi = front, tpmsRearPsi = rear,
             tpmsFrontTempC = tyreTemp(front, 0x48), tpmsRearTempC = tyreTemp(rear, 0x49),
+            // Three reasons for each tyre, which the dash doesn't tell apart (Launcher's UISport::Tire).
+            tpmsFrontWarn = u8(0x4E) and 0x29 != 0, tpmsRearWarn = u8(0x4E) and 0x52 != 0,
             engineOn = rpm?.let { it > 0 },
         )
     }

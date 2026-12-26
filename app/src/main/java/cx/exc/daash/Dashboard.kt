@@ -50,7 +50,8 @@ object Dashboard {
         /** The bike itself says it is moving, faster than [RIDING_KMH]. */
         val bikeRiding: Boolean = false,
         val tpmsFrontPsi: Double? = null, val tpmsRearPsi: Double? = null,
-        val tpmsFrontTempC: Double? = null, val tpmsRearTempC: Double? = null, val engineOn: Boolean? = null,
+        val tpmsFrontTempC: Double? = null, val tpmsRearTempC: Double? = null,
+        val tpmsFrontWarn: Boolean = false, val tpmsRearWarn: Boolean = false, val engineOn: Boolean? = null,
         val rideMin: Int? = null, val stoppedMin: Int? = null, val voltLow: Double? = null, val voltHigh: Double? = null,
         val phoneTempC: Double? = null, val gpsM: Int? = null, val sunsetMin: Int? = null,
     )
@@ -332,6 +333,8 @@ object Dashboard {
             tpmsRearPsi = cluster?.tpmsRearPsi,
             tpmsFrontTempC = cluster?.tpmsFrontTempC,
             tpmsRearTempC = cluster?.tpmsRearTempC,
+            tpmsFrontWarn = cluster?.tpmsFrontWarn == true,
+            tpmsRearWarn = cluster?.tpmsRearWarn == true,
         )
     }
 

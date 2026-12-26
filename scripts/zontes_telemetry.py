@@ -262,8 +262,8 @@ def decode_frame(buf: bytes, verify_header: bool = True, verify_checksum: bool =
         "steering_lock_fault": bool(st5b & 0x01),
         "ecu_locked": bool(st5b & 0x80),
         "tpms_warning": bool(tpms_warn & 0x04),
-        "tpms_front_alert": bool(tpms_warn & 0x09),
-        "tpms_rear_alert": bool(tpms_warn & 0x12),
+        "tpms_front_alert": bool(tpms_warn & 0x29),
+        "tpms_rear_alert": bool(tpms_warn & 0x52),
         "rear_abs_off": not bool((cfg55 >> 1) & 1),
     }
 

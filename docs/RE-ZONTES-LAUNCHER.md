@@ -96,7 +96,7 @@ Decoded in `SerialPortWriterReader::mSerialPort_RecvHandle` (`0x5dd930`), `CMppC
 | **Front / Rear Pressure** | `0x3c..0x3d` / `0x3e..0x3f` | `u16` each | `+0x134` / `+0x138` (u32) | **kPa** (`bar = raw * 0.01`, `psi = raw * 0.1450368`; `0xFFFF` = invalid) |
 | **Front / Rear Sensor ID** | `0x40..0x43` / `0x44..0x47` | `u32` each | `+0x13c` / `+0x140` (u32) | 32-bit hex ID (`%08x`) |
 | **Front / Rear Tire Temp** | `0x48` / `0x49` | `u8` each | `+0x144` / `+0x148` (u32) | **`°C = raw - 50`** (`0xFF` = invalid) |
-| **TPMS Warning Flags** | `0x4e` | `u8` bitfield | `+0x150..0x156` (u8×7) | b0/b3 = Front alert, b1/b4 = Rear alert, b2 = TPMS warning icon `(!)`, b5..6 = extra flags |
+| **TPMS Warning Flags** | `0x4e` | `u8` bitfield | `+0x150..0x156` (u8×7) | b0/b3/b5 = Front alert, b1/b4/b6 = Rear alert (any one paints that wheel red: `UISport::Tire` @ `0x533050`, `…_F_Wheel_red` / `…_R_Wheel_red`; what sets the three apart isn't known), b2 = TPMS warning icon `(!)`. Seen on the 368G: `0x1c` with 28.7 / 29.4 psi |
 | **TPMS Config / Unit** | `0x55` | `u8` bitfield | `+0x179` (b2), `+0x17a` (b4..5) | b2 = TPMS enabled, b4..5 = display unit (`0`=kPa, `1`=bar, `2`=psi) |
 
 ### 3.3 Warning lights, riding mode, switches, faults & config
