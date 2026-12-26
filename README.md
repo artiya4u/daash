@@ -82,7 +82,7 @@ You need the Android SDK and a recent JDK. With the phone connected by USB:
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The maps inside the app, the search suggestions and the petrol stations need a Google Maps key, with Maps SDK for Android and Places API (New): put `MAPS_API_KEY=…` in `local.properties`. **The APK published here has the maps only:** anyone could take its key, and suggestions and petrol stations cost money for each use. Searches open in Google Maps instead. A release build of your own takes `MAPS_API_KEY_RELEASE`, or draws your rides without a map. The rest works without one.
+The maps inside the app, the search suggestions and the petrol stations need a Google Maps key, with Maps SDK for Android and Places API (New): put `MAPS_API_KEY=…` in `local.properties`. **The APK published here has none,** as anyone could take it from there: it draws your rides without a map, you type the addresses of Home and Work, and searches open in Google Maps. A release build of your own takes `MAPS_API_KEY_RELEASE`, for the maps only. The rest works without one.
 
 `./gradlew testDebugUnitTest` runs the tests, as GitHub does before each build.
 
