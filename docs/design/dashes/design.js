@@ -77,7 +77,7 @@ globalThis.Dashes = (() => {
     const CELL = [[8, 262], [274, 528], [540, 792]], CY = 236, CH1 = 42, BASE = CY + 32;                                  // key cells
     const TURN = { x: 8, y: 288, h: 36, base: 316 };
     const keyW = (k) => k.length * 28 * CH + 14;
-    const cells = [['ODO', { bind: 'odo', unit: 'km' }], ['TRIP', { bind: 'trip_bike', decimals: 1, unit: 'km' }], ['ECON', { bind: 'econ', decimals: 1, unit: 'L' }]];
+    const cells = [['ODO', { bind: 'odo', unit: 'km' }], ['TRIP', { bind: 'trip_bike', decimals: 1, unit: 'km' }], ['ECON', { bind: 'econ_kml', decimals: 1, unit: 'km/L' }]];
     back((g) => {
       fill(g, p.bg, 0, 0, DP.W, DP.H); fill(g, p.bar, 0, 0, DP.W, 37);
       bracket(g, SPD.open, SPD.y - 4, SPD.h + 8, 1); bracket(g, SPD.r, SPD.y - 4, SPD.h + 8, -1); pipes(g, SPD.x, SPD.y, SPD.h, SPD.n, p.faint);
@@ -258,6 +258,7 @@ globalThis.Dashes = (() => {
     return { ...d, turn: kind, turn_m: near ? m : null, turn_km: m != null && !near ? m / 1000 : null, turn_near: near ? kind : null, turn_near_m: near ? m : null, turn_near_exit: near ? d.turn_exit : null,
       turn_soon: m != null && m <= 500 ? m : null, speed_nav: kind == null ? null : d.speed, clock_nav: kind == null ? null : d.clock,
       volt_red: v != null && (v < 11.8 || v > 14.9) ? v : null, volt_yellow: v >= 11.8 && v < 12.4 ? v : null, volt_green: v >= 12.4 && v <= 14.9 ? v : null,
+      econ_kml: d.econ > 0 ? 100 / d.econ : null,
       tpms_front_low: d.tpms_front != null && d.tpms_front < 30 ? d.tpms_front : null, tpms_rear_low: d.tpms_rear != null && d.tpms_rear < 30 ? d.tpms_rear : null,
       phone_low: d.phone_battery != null && d.phone_battery <= 15 ? d.phone_battery : null, bike_low: v != null && v < 11.8 ? 1 : null,
       alert: v != null && v < 11.8 ? 2 : d.phone_battery != null && d.phone_battery <= 15 ? 1 : null,
@@ -270,7 +271,7 @@ globalThis.Dashes = (() => {
     roundabout: { turn: 6, next_turn_m: 250, turn_exit: 3, speed: 42, road: 'Carretera de la Vall d\u2019Uix\u00f3' }, slight: { turn: 4, next_turn_m: 60 }, uturn: { turn: 8, next_turn_m: 950, speed: 9 }, arrive: { turn: 7, next_turn_m: 120 },
     low: { phone_battery: 9, volt: 12.9 }, bike_low: { volt: 11.4, next_turn_m: 800 }, weak: { volt: 12.1 }, soft_tyre: { tpms_front: 29.9, tpms_rear: 30 }, soft_tyres: { tpms_front: 28.7, tpms_rear: 29.4 }, late: { ride_min: 104, daylight: 38, phone_battery: 12 },
     start: { ...none(...Object.keys(RIDE)), clock: 480, phone_battery: 88 }, nothing: none(...Object.keys(RIDE)),
-    max: { speed: 288, clock: 1439, day_km: 1288, avg_kmh: 188, max_kmh: 299, altitude: 4810, ride_min: 599, daylight: 1000, phone_battery: 100, volt: 16, rpm: 10950, coolant: 118, turn: 5, next_turn_m: 188800, road: 'Autopista de la Mediterr\u00e0nia' },
+    max: { speed: 288, clock: 1439, day_km: 1288, avg_kmh: 188, max_kmh: 299, altitude: 4810, ride_min: 599, daylight: 1000, phone_battery: 100, volt: 16, rpm: 10950, coolant: 118, econ: 1.1, odo: 199999, trip_bike: 9999.9, turn: 5, next_turn_m: 188800, road: 'Autopista de la Mediterr\u00e0nia' },
   }).map(([k, v]) => [k, derived({ ...RIDE, ...v })]));
   function shot(v, name, k) {
     const c = document.createElement('canvas'); c.width = DP.W * k; c.height = CONTENT * k;

@@ -115,11 +115,12 @@ internal object DashPackRenderer {
         "baro" -> d.baro
         "absolute_load" -> d.absoluteLoad
         "relative_throttle" -> d.relativeThrottle
-        // The bike's own cluster: its odometer and trip, fuel bars out of 8, L/100 km, tyres in psi and °C.
+        // The bike's own cluster: its odometer and trip, fuel bars out of 8, L/100 km (or km/L), tyres in psi and °C.
         "odo" -> d.odoKm
         "trip_bike" -> d.tripBikeKm
         "fuel" -> d.fuelBars?.toDouble()
         "econ" -> d.econL100
+        "econ_kml" -> d.econL100?.takeIf { it > 0 }?.let { 100 / it }
         "tpms_front" -> d.tpmsFrontPsi
         "tpms_rear" -> d.tpmsRearPsi
         "tpms_front_t" -> d.tpmsFrontTempC

@@ -38,7 +38,7 @@ object DashPack {
     val BINDS = setOf(
         "speed", "rpm", "coolant", "throttle", "volt", "load", "intake", "baro", "absolute_load", "relative_throttle",
         "clock", "trip_km", "avg_kmh", "max_kmh", "phone_battery", "altitude", "heading", "next_turn_m",
-        "odo", "trip_bike", "fuel", "econ", "tpms_front", "tpms_rear", "tpms_front_t", "tpms_rear_t", "engine_on",
+        "odo", "trip_bike", "fuel", "econ", "econ_kml", "tpms_front", "tpms_rear", "tpms_front_t", "tpms_rear_t", "engine_on",
     )
     /** Readings of a group ride, new in format 2: missing without an active group. */
     val GROUP_BINDS = setOf("group_count", "group_last_km", "group_first_km", "group_stop_km")

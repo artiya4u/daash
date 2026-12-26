@@ -121,6 +121,10 @@ class DashboardTest {
         assertEquals(2.0, v(bad, "alert")!!, 0.0); assertEquals(9.0, v(bad, "phone_low")!!, 0.0); assertEquals(104.0, v(bad, "break_due")!!, 0.0)
         assertEquals(38.0, v(bad, "daylight_low")!!, 0.0); assertEquals(420.0, v(bad, "turn_soon")!!, 0.0); assertEquals(50.0, v(bad, "speed_nav")!!, 0.0)
         // Every voltage has exactly one colour.
+        // Fuel economy the other way round: 6.2 L/100 km is 16.1 km/L.
+        assertEquals(16.13, v(Dashboard.Data(econL100 = 6.2), "econ_kml")!!, 0.01)
+        assertEquals(null, v(Dashboard.Data(econL100 = 0.0), "econ_kml"))
+        assertEquals(null, v(Dashboard.Data(), "econ_kml"))
         // A tyre under 30 psi, each on its own.
         val soft = Dashboard.Data(tpmsFrontPsi = 29.9, tpmsRearPsi = 30.0)
         assertEquals(29.9, v(soft, "tpms_front_low")!!, 0.0)
