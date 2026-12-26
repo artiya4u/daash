@@ -1912,12 +1912,12 @@ class MainActivity : AppCompatActivity() {
         renderDashTab()
     }
 
-    /** The design whose picture is on the Dash tab, with light or dark. */
+    /** The design whose picture is on the Dash tab, with light or dark and the bike's gauges. */
     private var designShown = ""
 
     private fun renderDesign() {
         val id = DashDesign.chosen(this)
-        val key = "$id|${NightPrefs.isNightNow(this)}"
+        val key = "$id|${NightPrefs.isNightNow(this)}|${BikeScale.of(this)}"
         if (key == designShown) return
         designShown = key
         Thread({
