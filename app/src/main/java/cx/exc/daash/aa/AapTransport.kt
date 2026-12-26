@@ -60,11 +60,23 @@ class AapTransport(
     val isAlive: Boolean
         get() = pollThread?.isAlive ?: false
 
+    /** Takes Android Auto's picture away and gives it back. */
+    internal val picture = PictureFocus({ SystemClock.elapsedRealtime() }) { gain ->
+        cx.exc.daash.LogBus.log("[AA] Android Auto asked to ${if (gain) "draw again" else "stop drawing"}")
+        cx.exc.daash.AaVideoBridge.picturePaused = !gain
+        send(VideoFocusEvent(gain = gain, unsolicited = true))
+    }
+
     private fun triggerFocusCycleRecovery() {
+        if (picture.paused) {
+            // Nothing to recover while nobody looks; otherwise the picture comes back with a keyframe by itself.
+            if (!cx.exc.daash.AaVideoBridge.videoHidden) picture.resume()
+            return
+        }
         AaLog.w("AapTransport: Requesting recovery keyframe via focus cycle.")
         send(VideoFocusEvent(gain = false, unsolicited = false))
         Handler(Looper.getMainLooper()).postDelayed({
-            if (isAlive) send(VideoFocusEvent(gain = true, unsolicited = true))
+            if (isAlive && !picture.paused) send(VideoFocusEvent(gain = true, unsolicited = true))
         }, 100)
     }
 

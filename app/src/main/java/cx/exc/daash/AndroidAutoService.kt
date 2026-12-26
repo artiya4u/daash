@@ -110,6 +110,7 @@ class AndroidAutoService : Service() {
                 try { tickWatchdog() } catch (_: Exception) {}
                 try { adaptive.onTick(pipeline) } catch (_: Exception) {}
                 try { tickTripLogging() } catch (_: Exception) {}
+                try { PowerLog.tick(this@AndroidAutoService) } catch (_: Exception) {}
                 watchdogHandler.postDelayed(this, WATCHDOG_TICK_MS)
             }
         }, WATCHDOG_TICK_MS)

@@ -30,12 +30,16 @@ internal class AapControlMedia(private val aapTransport: AapTransport) : AapCont
             Media.MsgType.MEDIA_MESSAGE_VIDEO_FOCUS_REQUEST_VALUE -> {
                 val focusRequest = message.parse(Media.VideoFocusRequestNotification.newBuilder()).build()
                 AaLog.i("RX: Video Focus Request - mode: %s, reason: %s", focusRequest.mode, focusRequest.reason)
-                if (focusRequest.mode == Media.VideoFocusMode.VIDEO_FOCUS_NATIVE) {
+                if (focusRequest.mode == Media.VideoFocusMode.VIDEO_FOCUS_NATIVE && !aapTransport.picture.isExit()) {
+                    AaLog.i("Video Focus NATIVE received: the answer to our own pause.")
+                } else if (focusRequest.mode == Media.VideoFocusMode.VIDEO_FOCUS_NATIVE) {
                     AaLog.i("Video Focus NATIVE received. User likely clicked Exit. Stopping transport.")
                     aapTransport.wasUserExit = true
                     aapTransport.stop()
                 } else if (focusRequest.mode == Media.VideoFocusMode.VIDEO_FOCUS_PROJECTED) {
                     AaLog.i("Video Focus PROJECTED received. Replying with VideoFocusEvent GAIN.")
+                    aapTransport.picture.granted()
+                    cx.exc.daash.AaVideoBridge.picturePaused = false
                     aapTransport.send(VideoFocusEvent(gain = true, unsolicited = false))
                 }
                 return 0

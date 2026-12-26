@@ -51,4 +51,6 @@
     <string name="gauges_revs">Top revs (rpm)</string>
     <string name="gauges_auto">Automatic: %1$d</string>
     <string name="gauges_range">From %1$d to %2$d</string>
+    <string name="pause_picture">Pause Android Auto behind the dashboard</string>
+    <string name="pause_picture_desc">Being tried out. While the dashboard is on the bike, Android Auto stops drawing its map, to save battery. Check that spoken directions go on; if they don\'t, turn this off.</string>
 </resources>

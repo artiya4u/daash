@@ -51,4 +51,6 @@
     <string name="gauges_revs">Vueltas máximas (rpm)</string>
     <string name="gauges_auto">Automático: %1$d</string>
     <string name="gauges_range">De %1$d a %2$d</string>
+    <string name="pause_picture">Pausar Android Auto detrás del panel</string>
+    <string name="pause_picture_desc">En pruebas. Mientras el panel está en la moto, Android Auto deja de dibujar el mapa para ahorrar batería. Comprueba que las indicaciones de voz siguen; si no, desactívalo.</string>
 </resources>

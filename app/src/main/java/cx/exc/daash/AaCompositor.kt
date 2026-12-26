@@ -115,7 +115,7 @@ class AaCompositor(private val log: (String) -> Unit) {
     private var liveEvery: (() -> Long)? = null
     /** Back to Android Auto, but still on the dashboard until its first new picture: the last one is old. */
     private var leaving = false
-    private val LEAVE_MAX_MS = 1_500L
+    private val LEAVE_MAX_MS = 3_000L
     private var liveTexW = 0
     private var liveTexH = 0
     private val liveQuad: FloatBuffer = ByteBuffer

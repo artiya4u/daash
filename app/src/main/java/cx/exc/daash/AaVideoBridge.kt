@@ -38,6 +38,13 @@ object AaVideoBridge {
     @Volatile var videoHidden: Boolean = false
         private set
 
+    /** It is hidden now: the live session may ask Android Auto not to draw it at all ([AppSettings.pausePicture]). */
+    @Volatile var onVideoHidden: (() -> Unit)? = null
+    /** Android Auto was asked not to draw. */
+    @Volatile var picturePaused: Boolean = false
+    /** Lets Android Auto draw again though the dashboard stays up: the setting was turned off. */
+    @Volatile var resumePicture: (() -> Unit)? = null
+
     /** Android Auto's picture is wanted again: the live session asks for a fresh keyframe. */
     @Volatile var onVideoShown: (() -> Unit)? = null
 
@@ -46,7 +53,7 @@ object AaVideoBridge {
         if (hidden == videoHidden) return
         videoHidden = hidden
         LogBus.log("[AA] picture ${if (hidden) "hidden by the dashboard — not decoding it" else "wanted again"}")
-        if (!hidden && ask) try { onVideoShown?.invoke() } catch (_: Exception) {}
+        try { if (hidden) onVideoHidden?.invoke() else if (ask) onVideoShown?.invoke() } catch (_: Exception) {}
     }
 
     /**

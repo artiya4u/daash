@@ -51,4 +51,6 @@
     <string name="gauges_revs">Giri massimi (rpm)</string>
     <string name="gauges_auto">Automatico: %1$d</string>
     <string name="gauges_range">Da %1$d a %2$d</string>
+    <string name="pause_picture">Metti in pausa Android Auto dietro il cruscotto</string>
+    <string name="pause_picture_desc">In prova. Mentre il cruscotto è sulla moto, Android Auto smette di disegnare la mappa per risparmiare batteria. Controlla che le indicazioni vocali continuino; altrimenti disattivalo.</string>
 </resources>

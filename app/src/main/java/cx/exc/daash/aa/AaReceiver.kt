@@ -9,6 +9,7 @@ package cx.exc.daash.aa
 import android.content.Context
 import android.net.ConnectivityManager
 import cx.exc.daash.AaVideoBridge
+import cx.exc.daash.AppSettings
 import cx.exc.daash.BikeWifi
 import cx.exc.daash.NightPrefs
 import android.view.Surface
@@ -90,6 +91,7 @@ class AaReceiver(
             if (!steadyVideoFired && (fps >= 25 || slowVideoSeconds >= 2)) {
                 steadyVideoFired = true
                 mayPause = true
+                pausePicture()   // the dashboard may be up already
                 log("[AA] steady video reached (fps=$fps) — signalling ready for bike hand-off")
                 try { AaVideoBridge.onSteadyVideo?.invoke() } catch (_: Exception) {}
             }
@@ -208,6 +210,14 @@ class AaReceiver(
         t.onQuit = { clean ->
             val userExit = t.wasUserExit
             log("[AA] transport quit (clean=$clean, userExit=$userExit)")
+            AaVideoBridge.onVideoHidden = null
+            AaVideoBridge.resumePicture = null
+            AaVideoBridge.onVideoShown = null
+            AaVideoBridge.picturePaused = false
+            if (running && t.picture.endedSession()) {
+                AppSettings.setPausePicture(context, false)
+                log("[AA] the session ended right after Android Auto was asked to stop drawing — that setting is off again")
+            }
             AaVideoBridge.aaSessionLive = false
             AaVideoBridge.aaDecoding = false
             AaVideoBridge.touchSink = null
@@ -231,6 +241,9 @@ class AaReceiver(
         steadyVideoFired = false; slowVideoSeconds = 0
         videoDecoder.mayPause = false
         AaVideoBridge.onVideoShown = { videoDecoder.videoShown() }
+        AaVideoBridge.onVideoHidden = { pausePicture() }
+        AaVideoBridge.resumePicture = { t.picture.resume() }
+        AaVideoBridge.picturePaused = false
 
         // Bike touchscreen → Android Auto: EasyConnProber decodes dash touches (PXC cmdType 32) and
         // calls this sink with raw bike-canvas coords + a normalised action. Letterbox-map into AA
@@ -290,6 +303,11 @@ class AaReceiver(
         videoDecoder.setSurface(encoderSurface)
         t.startReading()
         log("[AA] read loop started — expecting ServiceDiscovery then video")
+    }
+
+    /** The dashboard hides Android Auto's picture: if the rider wants, it stops being drawn. Only once the session is settled. */
+    private fun pausePicture() {
+        if (steadyVideoFired && AaVideoBridge.videoHidden && AppSettings.pausePicture(context)) transport?.picture?.pause()
     }
 
     /** Claim the single session slot; false when one is live or another path got there first. */

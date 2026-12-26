@@ -56,5 +56,16 @@
                 style="@style/SetupHint.Switch"
                 android:text="@string/setup_turn_on_for_a_touch_panel_on_a_focus_knob_profil" />
         </LinearLayout>
+
+        <LinearLayout style="@style/TabCard">
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switch_pause_picture"
+                style="@style/SetupSwitch"
+                android:layout_marginTop="-8dp"
+                android:text="@string/pause_picture" />
+            <TextView
+                style="@style/SetupHint.Switch"
+                android:text="@string/pause_picture_desc" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

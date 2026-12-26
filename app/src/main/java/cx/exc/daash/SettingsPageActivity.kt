@@ -284,6 +284,11 @@ class SettingsPageActivity : AppCompatActivity() {
         // Each turns the other off.
         switch(R.id.switch_nontouch, { AppSettings.forceNonTouch(this) }) { AppSettings.setForceNonTouch(this, it); nextConnect() }
         switch(R.id.switch_forcetouch, { AppSettings.forceTouch(this) }) { AppSettings.setForceTouch(this, it); nextConnect() }
+        // At once, if the dashboard is up.
+        switch(R.id.switch_pause_picture, { AppSettings.pausePicture(this) }) {
+            AppSettings.setPausePicture(this, it)
+            if (it) AaVideoBridge.onVideoHidden?.invoke() else if (AaVideoBridge.picturePaused) AaVideoBridge.resumePicture?.invoke()
+        }
     }
 
     private fun clock() {
