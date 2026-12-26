@@ -79,7 +79,7 @@ nav{display:flex;align-items:center;gap:24px;padding:20px 0}nav b{font-size:24px
 .bar{display:grid;gap:8px;margin-bottom:22px}.bar span{display:flex;align-items:center;justify-content:flex-end;height:72px;padding:0 20px;border-radius:12px;background:light-dark(#c2d0ea,#3d434f);font-weight:700;font-size:clamp(22px,3vw,32px);white-space:nowrap}.bar.now span{background:#ffc93c;color:#0e0f12}
 .makes{display:flex;flex-wrap:wrap;gap:4px 32px;list-style:none;margin:28px 0;font-weight:700;font-size:clamp(24px,3.4vw,38px);line-height:1.35}
 .two{display:grid;gap:20px;max-width:760px}
-.sky{background:var(--tile)}.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,56px);margin-top:44px}.shots img{display:block;width:100%;height:auto;border-radius:clamp(18px,2.4vw,30px);border:clamp(5px,.7vw,9px) solid #0b0c0f}.shots figcaption{margin-top:16px;font-size:18px}
+.sky{background:var(--tile)}.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,56px);margin-top:44px}.shots img{display:block;width:100%;height:auto;border-radius:clamp(18px,2.4vw,30px);border:clamp(5px,.7vw,9px) solid light-dark(#0b0c0f,#3d434f)}.shots figcaption{margin-top:16px;font-size:18px}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin:40px 0;padding:0;list-style-position:inside}.steps li{border-top:4px solid var(--link);padding-top:18px}.steps li::marker{font-weight:700;font-size:20px}.steps h3{display:inline}.steps p{margin-top:8px;color:var(--soft)}
 .end{text-align:center}.end .in{display:grid;gap:20px;justify-items:center}footer{padding:36px max(5vw,20px) 48px}footer .in{display:grid;gap:16px}footer ul{display:flex;flex-wrap:wrap;gap:4px 28px;list-style:none}footer li a{display:inline-flex;min-height:44px;align-items:center}
 @media(max-width:720px){.shots{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-20px;padding:0 20px 8px}.shots figure{flex:0 0 72%;scroll-snap-align:center}.steps{grid-template-columns:minmax(0,1fr)}nav{gap:18px}}
@@ -118,7 +118,7 @@ function page(lang) {
 <ul class="makes">${MAKES.map((m) => `<li>${m}</li>`).join('')}</ul>
 <div class="two"><p>${t.zontes}</p><p><a href="${doc('docs/SUPPORTED-BIKES.md')}">${t.bikesLink}</a></p></div></div></section>
 <section class="band sky"><div class="in"><h2>${t.appH}</h2>
-<div class="shots">${t.shots.map(([f, c]) => `<figure><img src="${base}img/${f}.webp" width="540" height="1090" loading="lazy" alt=""><figcaption>${c}</figcaption></figure>`).join('')}</div></div></section>
+<div class="shots">${t.shots.map(([f, c]) => `<figure><picture><source media="(prefers-color-scheme: dark)" srcset="${base}img/${f}-${lang}-dark.webp"><img src="${base}img/${f}-${lang}-light.webp" width="540" height="1090" loading="lazy" alt=""></picture><figcaption>${c}</figcaption></figure>`).join('')}</div></div></section>
 <section class="band"><div class="in"><h2>${t.startH}</h2>
 <ol class="steps">${t.steps.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ol>
 <div class="two"><p>${t.need}</p><p class="small">${t.warn}</p></div></div></section>
