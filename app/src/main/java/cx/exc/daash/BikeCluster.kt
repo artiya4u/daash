@@ -26,22 +26,24 @@ import java.net.Socket
  *    is recognised and dropped. It is always metric and it arrives whatever the dash has on screen;
  *    Launcher's decoded copy follows its unit setting and is only updated when it draws.
  *
- * READ ONLY by design: the only shell commands it ever sends are `pidof` and a loop of `dd … | base64`
- * of that frame, which ends by itself after a minute (we then start it again). It writes nothing, changes nothing, and installs nothing on the dash. The address
- * belongs to one 368G firmware build, so this is gated to the 368 screen setup and simply backs off
- * (leaving the fields empty) on any other dash or when telnet isn't open.
+ * READ ONLY by design: the only shell commands it ever sends are `pidof`, a loop of `dd … | base64`
+ * of that frame, which ends by itself within seconds (we then start it again), and, when the frame isn't where it
+ * should be, `head` of Launcher's memory map and `dd … | gzip | base64` of its variables, to look for it ([Search]).
+ * It writes nothing, changes nothing, and installs nothing on the dash. The address belongs to one 368G firmware
+ * build. This is gated to the 368 screen setup and simply backs off (leaving the fields empty) on any other dash or
+ * when telnet isn't open.
  */
 object BikeCluster {
     private const val PORT = 23
     private const val FRESH_MS = 6_000L
-    /** How often to read. [pauseUs] is the dash's own wait; reading takes it about 20 ms more. [readings]: about a minute. */
+    /** How often to read. [pauseUs] is the dash's own wait; reading takes it about 20 ms more. [readings]: in one go; then the pace is looked at again. */
     internal enum class Pace(val pauseUs: Int, val readings: Int) {
         /** Revs on show: five a second, as often as they are drawn. */
-        REVS(180_000, 300),
+        REVS(180_000, 50),
         /** For a design without revs: nothing else changes that fast. */
-        SLOW(480_000, 120),
+        SLOW(480_000, 10),
         /** Standing still, engine off or idling. */
-        RESTING(980_000, 60),
+        RESTING(980_000, 1),
     }
     private const val REST_AFTER_MS = 10_000L
     private const val IDLE_RPM = 2_500.0
@@ -51,13 +53,17 @@ object BikeCluster {
     /** This many bad frames in a row isn't bad timing: the frame isn't there. */
     private const val MAX_BAD_FRAMES = 50
 
-    /** Launcher's `Update_pro_receive_buf`. */
-    private const val FRAME_VA = 0x07eac1a8L
-    /** A block size for which one block holds the whole frame: one read on the dash, so rarely half-written. */
-    internal const val BLOCK = 133
-    internal const val FRAME_AT = (FRAME_VA % BLOCK).toInt()
+    /** Launcher's `Update_pro_receive_buf`, in the firmware of December 2026. */
+    internal const val FRAME_VA = 0x07eac1a8L
     /** Its longest telemetry frame; the frame gives its own length. */
     internal const val FRAME_LEN = 114
+    /** Where the frame is, and a block size for which one block holds all of it: one read on the dash, so rarely half-written. */
+    internal data class Spot(val va: Long) {
+        val block: Int = (FRAME_LEN..4096).first { va % it <= it - FRAME_LEN }
+        val at: Int = (va % block).toInt()
+        val skip: Long = va / block
+    }
+
     /** Where the last field we read (coolant) ends. */
     private const val LAST_FIELD_END = 0x67
 
@@ -143,13 +149,8 @@ object BikeCluster {
     /** Read from the head unit until [stopPolling]. Does nothing unless this is a 368 dash. */
     @Synchronized
     fun startPolling(ctx: Context, fast: Boolean) {
-        if (thread != null) {
-            if (fast == this.fast) return
-            thread?.interrupt()          // the last readings stay until the new pace brings others
-            hangUp()
-        }
-        this.fast = fast
-        if (!is368(ctx)) { thread = null; return }
+        this.fast = fast                 // a running one takes it up within seconds
+        if (thread != null || !is368(ctx)) return
         val app = ctx.applicationContext
         val t = Thread({ run(app) }, "bike-cluster").apply { isDaemon = true }
         thread = t
@@ -189,9 +190,11 @@ object BikeCluster {
         val rate = Rate()
         val rest = Rest()
         resting = false
+        val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        var spot = Spot(prefs.getLong(KEY_VA, FRAME_VA))
+        var search = false
         while (running()) {
-            val pace = pace()
-            val session = connect(app, pace)
+            val session = connect(app)
             if (session == null) {
                 // The bike's Wi-Fi coming back is worth noticing sooner than a dash that doesn't answer.
                 if (running()) sleepQuiet(if (BikeWifi.currentNetwork == null) 3_000L else BACKOFF_MS)
@@ -199,9 +202,19 @@ object BikeCluster {
             }
             var good = false
             try {
+                if (search) {
+                    search = false
+                    log("looking for the readings elsewhere in Launcher's memory")
+                    val found = session.find()
+                    if (!running()) break
+                    log(if (found == null) "not found: the dash's own controller may be silent" else "found at 0x${found.toString(16)}")
+                    spot = Spot(found ?: FRAME_VA)
+                    if (found != null) prefs.edit().putLong(KEY_VA, found).apply()
+                }
+                session.spot = spot
                 var bad = 0
-                // Another pace is another connection: how a loop is stopped from outside differs between shells.
-                while (running() && pace == pace()) {
+                while (running()) {
+                    session.pace = pace()
                     val frame = session.nextFrame()
                     if (frame == null) { if (running()) log("the dash stopped answering"); break }
                     val s = parse(frame)
@@ -216,6 +229,8 @@ object BikeCluster {
                         bad = 0
                     } else if (++bad >= MAX_BAD_FRAMES) {
                         log("no readings where this dash should have them — other firmware?")
+                        val t = android.os.SystemClock.elapsedRealtime()
+                        if (searchedAt == 0L || t - searchedAt > SEARCH_EVERY_MS) { searchedAt = t; search = true }
                         break
                     }
                 }
@@ -225,7 +240,51 @@ object BikeCluster {
                 drop(session)
             }
             fails = if (good) 0 else fails + 1
-            if (running() && !(good && pace != pace())) sleepQuiet(if (fails >= 3) BACKOFF_MS else RETRY_MS)
+            if (running()) sleepQuiet(if (fails >= 3) BACKOFF_MS else RETRY_MS)
+        }
+    }
+
+    private const val PREFS = "bike_cluster"
+    private const val KEY_VA = "frame_va"
+    /** Looking costs the dash little, but not finding it (its controller asleep) shouldn't mean looking all the time. */
+    private const val SEARCH_EVERY_MS = 600_000L
+    @Volatile private var searchedAt = 0L
+
+    /**
+     * Finds the frame in another firmware, where its address differs. It is a variable of Launcher's own, so only those
+     * are looked through. Pure parts, unit-tested; [Session.find] does the reading.
+     */
+    internal object Search {
+        const val PAGE = 4096L
+        private const val MAX_BYTES = 4L shl 20
+
+        /** Launcher's variables in the first lines of its /proc/…/maps: its writable part and what follows directly (.bss). */
+        fun regions(maps: String): List<LongRange> {
+            val out = ArrayList<LongRange>()
+            var end = -1L
+            for (line in maps.lines()) {
+                val m = Regex("^([0-9a-f]+)-([0-9a-f]+) (\\S+) \\S+ \\S+ \\S+ *(.*)$").find(line.trim()) ?: continue
+                val from = m.groupValues[1].toLong(16); val to = m.groupValues[2].toLong(16)
+                val path = m.groupValues[4]
+                val own = path.substringAfterLast('/') == "Launcher" || from == end && (path.isEmpty() || path == "[heap]")
+                if (!own || !m.groupValues[3].startsWith("rw")) continue
+                end = to
+                if (to > from) out += from until minOf(to, from + MAX_BYTES)
+            }
+            return out
+        }
+
+        /**
+         * Where [now] holds a whole frame that isn't the one [before] had there. The controller sends ten a second and
+         * something in them always changes, so one that stays the same is an old copy, and would freeze the dashboard.
+         */
+        fun live(before: ByteArray, now: ByteArray): Int? {
+            for (i in 0..minOf(before.size, now.size) - FRAME_LEN) {
+                if (now[i] != 0x55.toByte() || now[i + 1] != 0xAE.toByte()) continue
+                val f = now.copyOfRange(i, i + FRAME_LEN)
+                if (parse(f) != null && !f.contentEquals(before.copyOfRange(i, i + FRAME_LEN))) return i
+            }
+            return null
         }
     }
 
@@ -260,7 +319,7 @@ object BikeCluster {
 
     // ── the telnet session
 
-    private fun connect(app: Context, pace: Pace): Session? {
+    private fun connect(app: Context): Session? {
         // Pin only our own socket to the bike Wi-Fi via its socketFactory; never touch the process-wide
         // binding — Android Auto relies on 127.0.0.1, and rebinding the process would break its video.
         // Only ever the bike's own network: without it the phone's gateway is somebody's router, not a dash.
@@ -271,7 +330,7 @@ object BikeCluster {
         try {
             sock.connect(InetSocketAddress(host, PORT), 4000)
             sock.soTimeout = 6000
-            val s = Session(sock, pace)
+            val s = Session(sock)
             mine = s
             // With [stopPolling]'s own lock: it either sees this one to hang up on, or we see that it is over.
             val on = synchronized(this) { running().also { if (it) active = s } }
@@ -338,10 +397,13 @@ object BikeCluster {
     /** A telnet shell on the head unit. Handles option negotiation, logs in as root (the 368G dash's
      *  shell is passwordless; if it ever asks for a password we give up rather than guess), then reads
      *  the frames as the dash's shell sends them, one after the other. */
-    internal class Session(private val sock: Socket, private val pace: Pace = Pace.REVS) {
+    internal class Session(private val sock: Socket) {
         private val out: OutputStream = sock.getOutputStream()
         private val inp: InputStream = sock.getInputStream().buffered()
         var pid: String = ""
+        /** Taken up with the dash's next loop. How a loop is stopped from outside differs between shells, so they are short. */
+        var pace: Pace = Pace.REVS
+        var spot = Spot(FRAME_VA)
 
         fun login(): Boolean {
             // Land on a shell prompt. Some telnetd drop straight to a shell (no login prompt); others
@@ -374,7 +436,7 @@ object BikeCluster {
                 if (piece == LOOP_OVER) { streaming = false; continue }
                 if (piece.isEmpty()) return null       // nothing could be read
                 val block = try { java.util.Base64.getMimeDecoder().decode(piece) } catch (_: IllegalArgumentException) { return ByteArray(0) }
-                return if (block.size < FRAME_AT + FRAME_LEN) ByteArray(0) else block.copyOfRange(FRAME_AT, FRAME_AT + FRAME_LEN)
+                return if (block.size < spot.at + FRAME_LEN) ByteArray(0) else block.copyOfRange(spot.at, spot.at + FRAME_LEN)
             }
         }
 
@@ -385,10 +447,36 @@ object BikeCluster {
             val us = pace.pauseUs
             val pause = "usleep $us 2>/dev/null || sleep ${us / 1e6} 2>/dev/null || sleep 1"
             send("echo $TYPE_BEGIN; n=0; while [ \$n -lt ${pace.readings} ] && [ -d /proc/$pid ]; do " +
-                "dd if=/proc/$pid/mem bs=$BLOCK skip=${FRAME_VA / BLOCK} count=1 2>/dev/null | base64; echo $SEP; " +
+                "dd if=/proc/$pid/mem bs=${spot.block} skip=${spot.skip} count=1 2>/dev/null | base64; echo $SEP; " +
                 "n=\$((n+1)); $pause; done; echo $LOOP_OVER$SEP\r\n")
             // Stops right after the marker, so what follows is the first reading.
             return expect(listOf(BEGIN), 8000).also { drain() }
+        }
+
+        /** The frame's address, looked for; null if there is none. Not while the readings are coming. */
+        fun find(): Long? {
+            val regions = Search.regions(run("head -n 12 /proc/$pid/maps") ?: return null)
+            val before = HashMap<LongRange, ByteArray>()
+            repeat(5) { n ->
+                if (n > 0) try { Thread.sleep(500) } catch (_: InterruptedException) { Thread.currentThread().interrupt(); return null }
+                for (r in regions) {
+                    val now = dump(r) ?: continue
+                    before.put(r, now)?.let { old -> Search.live(old, now)?.let { return r.first + it } }
+                }
+            }
+            return null
+        }
+
+        private fun dump(r: LongRange): ByteArray? {
+            drain()
+            send("echo $TYPE_BEGIN; dd if=/proc/$pid/mem bs=${Search.PAGE} skip=${r.first / Search.PAGE} " +
+                "count=${(r.last + 1 - r.first) / Search.PAGE} 2>/dev/null | gzip | base64; echo $SEP\r\n")
+            if (!expect(listOf(BEGIN), 8000)) return null
+            drain()
+            room = 8 shl 20
+            return try {
+                java.util.zip.GZIPInputStream(java.util.Base64.getMimeDecoder().decode(readPiece() ?: return null).inputStream()).use { it.readBytes() }
+            } catch (_: IOException) { null } catch (_: IllegalArgumentException) { null } finally { room = ROOM }
         }
 
         /** What comes before the next [SEP]; null if nothing does for a while, or the shell went away. */
@@ -417,6 +505,8 @@ object BikeCluster {
         // ── low-level telnet I/O (strips IAC option negotiation, refusing every option)
 
         private val acc = StringBuilder()
+        private val ROOM = 65_536
+        private var room = ROOM
 
         private fun send(s: String) { out.write(s.toByteArray(Charsets.US_ASCII)); out.flush() }
 
@@ -433,7 +523,7 @@ object BikeCluster {
                 }
             } else {
                 acc.append(c.toChar())
-                if (acc.length > 65_536) acc.delete(0, acc.length - 32_768)
+                if (acc.length > room) acc.delete(0, acc.length - room / 2)
             }
             return true
         }

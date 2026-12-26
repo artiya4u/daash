@@ -675,7 +675,7 @@ class AndroidAutoService : Service() {
         private const val START_GRACE_MS = 2_500L
         @Volatile private var lastStartRequestMs = 0L
         private var pendingStop: Runnable? = null
-        private val mainHandler = Handler(Looper.getMainLooper())
+        private val mainHandler by lazy { Handler(Looper.getMainLooper()) }   // lazy: unit tests have no looper
 
         fun start(ctx: Context) {
             // A fresh start cancels any stop that was deferred (e.g. the teardown of a mode switch).

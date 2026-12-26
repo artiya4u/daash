@@ -141,8 +141,9 @@ class BikeClusterTest {
                             if (cmd.contains("while ")) {
                                 say("__DAASH_B__\r\n")
                                 if (mem != null) repeat(perLoop) {
-                                    val block = ByteArray(BikeCluster.BLOCK)
-                                    mem.copyInto(block, BikeCluster.FRAME_AT)
+                                    val spot = BikeCluster.Spot(BikeCluster.FRAME_VA)
+                                    val block = ByteArray(spot.block)
+                                    mem.copyInto(block, spot.at)
                                     say(Base64.getMimeEncoder().encodeToString(block) + "\r\n@\r\n")
                                 }
                                 say("-@\r\n")
@@ -171,6 +172,34 @@ class BikeClusterTest {
         repeat(12) { assertArrayEquals(idling, s.nextFrame()) }
     }
 
+    @Test fun oneBlockHoldsTheWholeFrameWhereverItIs() {
+        assertEquals("as read on the bike since December", 133 to 8, BikeCluster.Spot(BikeCluster.FRAME_VA).let { it.block to it.at })
+        for (va in 0x07eac100L..0x07eaf100L) BikeCluster.Spot(va).let {
+            assertEquals(va, it.skip * it.block + it.at); assertTrue(it.at + BikeCluster.FRAME_LEN <= it.block)
+        }
+    }
+
+    @Test fun looksOnlyThroughLaunchersOwnVariables() {
+        val maps = """
+            00400000-07e7d000 r-xp 00000000 b3:06 1021 /usr/bin/Launcher
+            07e8d000-07e8f000 rw-p 07a7d000 b3:06 1021 /usr/bin/Launcher
+            07e8f000-07eca000 rw-p 00000000 00:00 0
+            2a1b0000-2c9d1000 rw-p 00000000 00:00 0 [heap]
+            7f8a000000-7f8a021000 rw-p 00000000 00:00 0
+            7f9b1c0000-7f9b1c2000 rw-p 00012000 b3:06 88 /usr/lib/libz.so.1"""
+        assertEquals(listOf(0x07e8d000L until 0x07e8f000L, 0x07e8f000L until 0x07eca000L), BikeCluster.Search.regions(maps))
+        assertTrue(BikeCluster.Search.regions("head: /proc/412/maps: No such file").isEmpty())
+    }
+
+    @Test fun findsTheFrameThatIsAliveNotAnOldCopy() {
+        fun mem(vararg at: Pair<Int, ByteArray>) = ByteArray(20_000).also { m -> at.forEach { (o, f) -> f.copyInto(m, o) } }
+        val old = 500 to engineOff
+        assertEquals(12_345, BikeCluster.Search.live(mem(old, 12_345 to idling), mem(old, 12_345 to frame(0x17 to 1))))
+        assertNull("nothing changes", BikeCluster.Search.live(mem(old), mem(old)))
+        assertNull("half-written", BikeCluster.Search.live(mem(), mem(9 to idling.copyOf().also { it[0x16] = 0x20 })))
+        assertEquals("at the very end", 20_000 - 114, BikeCluster.Search.live(mem(), mem(20_000 - 114 to idling)))
+    }
+
     @Test fun closingEndsAReadThatIsWaiting() = withDash(idling, perLoop = 1) { s ->
         assertTrue(s.login())
         // Nothing asked, so nothing comes: the read waits, for 2 s here and 6 in the app.
@@ -186,5 +215,43 @@ class BikeClusterTest {
         assertTrue(s.login())
         s.pid = s.pid()!!
         assertNull(s.nextFrame())
+    }
+
+    /**
+     * Against a real Linux with a telnet login and something called Launcher: `DAASH_DASH=host:port ./gradlew …`, with
+     * `DAASH_MOVED=yes` if its frame isn't where the bike has it. Skipped without.
+     */
+    @Test fun againstARealShell() {
+        val (host, port) = System.getenv("DAASH_DASH")?.split(":").also { org.junit.Assume.assumeTrue(it != null) }!!
+        val moved = System.getenv("DAASH_MOVED") == "yes"
+        fun open(test: (BikeCluster.Session) -> Unit) = Socket(host, port.toInt()).use { sock ->
+            sock.soTimeout = 6000
+            val s = BikeCluster.Session(sock)
+            assertTrue("login", s.login()); s.pid = s.pid()!!
+            test(s)
+        }
+        var spot = BikeCluster.Spot(BikeCluster.FRAME_VA)
+        if (moved) open { s ->
+            val t = System.currentTimeMillis(); val found = s.find()
+            println("found 0x${found?.toString(16)} in ${System.currentTimeMillis() - t} ms")
+            assertNotNull(found); assertTrue(found != BikeCluster.FRAME_VA); spot = BikeCluster.Spot(found!!)
+        }
+        if (moved) open { s -> repeat(10) { assertNull("nothing at the old place", s.nextFrame()?.let { BikeCluster.parse(it) }) } }
+        open { s ->
+            s.spot = spot
+            for (pace in listOf(BikeCluster.Pace.REVS, BikeCluster.Pace.RESTING, BikeCluster.Pace.REVS, BikeCluster.Pace.SLOW, BikeCluster.Pace.RESTING)) {
+                // Another pace, the same connection: how long until it is taken up, and how fast it is then.
+                s.pace = pace
+                val asked = System.currentTimeMillis(); val at = ArrayList<Long>(); var ok = 0; val revs = HashSet<Double>()
+                while (System.currentTimeMillis() - asked < 22_000) {
+                    val f = s.nextFrame(); assertNotNull("the shell went away", f)
+                    at += System.currentTimeMillis(); BikeCluster.parse(f!!)?.let { ok++; revs += it.rpm!! }
+                }
+                val gaps = at.zipWithNext { a, b -> b - a }; val late = gaps.takeLast(gaps.size / 3)
+                println("$pace: ${at.size} in 22 s, $ok good, ${revs.size} different revs, settled at ${late.average().toInt()} ms, longest gap ${gaps.max()} ms")
+                assertTrue("$pace $late", late.average() in pace.pauseUs / 1000.0..pace.pauseUs / 1000.0 + 120)
+                assertTrue("mostly good: $ok of ${at.size}", ok > at.size * 0.75); assertTrue(revs.size > ok / 2)
+            }
+        }
     }
 }
