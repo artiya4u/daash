@@ -1,18 +1,73 @@
 # DAASH
 
-DAASH puts Android Auto on your motorbike's dash, over Wi‑Fi. You need an Android phone (Android 10 or newer) and a dash that pairs with a QR code (EasyConn / Carbit). See the [list of bikes](docs/SUPPORTED-BIKES.md).
+DAASH shows Android Auto, or a dashboard of its own, on your motorbike's screen over Wi‑Fi. You need an Android phone (Android 10 or newer) and a bike whose dash pairs with a QR code (EasyConn / Carbit). See the [list of bikes](docs/SUPPORTED-BIKES.md).
+
+It is made and tested on a **Zontes 368G**, where it also shows the bike's own readings: revs, engine temperature, fuel, tyres and more.
+
+![Terminal: speed, revs, engine temperature, fuel, battery, tyres, economy, trip and odometer](docs/screenshots/terminal.png)
+
+| Route | Classic |
+|---|---|
+| ![Route: the next turn, its distance and its road](docs/screenshots/route.png) | ![Classic: a round speedometer and rev counter](docs/screenshots/classic.png) |
+| **Tour** | **Speed** |
+| ![Tour: today's ride, tyres, fuel and economy](docs/screenshots/tour.png) | ![Speed: only the speed, as big as it fits](docs/screenshots/speed.png) |
+
+*Drawn by the design tool with example readings.*
+
+## What DAASH adds
+
+DAASH is built on [OpenCfMoto](https://github.com/zanderp/open-cfmoto), by way of [RideScreen AA](https://github.com/mgb1982/ridescreen-aa). These are the biggest changes since:
+
+| | In DAASH |
+|---|---|
+| **About half the battery use** | While a dashboard is on the bike, Android Auto stops drawing the map nobody sees. Spoken directions and the next turn go on. [Measured on rides](#battery): about 1,390 mW before, 680 mW now. |
+| **The bike's own readings** (Zontes 368G) | Revs, engine temperature, fuel, battery, fuel economy, tyre pressure and temperature, trip and odometer, live over the bike's Wi‑Fi. No adapter to buy, and it only reads: nothing on the bike is changed. |
+| **Five new dashboards** | Each answers one question at a glance, by day and night. Yellow means do something: a turn is near, a tyre is under 30 psi, a battery is running out. |
+| **Gauges that fit the bike** | Speed and revs go as far as each Zontes model does, or as far as you set for your bike. |
+| **Back to the dashboard by itself** | Choose a destination and Android Auto comes up with the route. Once directions start, your dashboard returns. |
+| **Calmer when the link drops** | Without the bike's Wi‑Fi, nothing more is drawn for it, and reconnecting waits until it is back. |
+| **A simpler app** | Three tabs: Dash, Ride and Settings, and a setup guide with pictures. In English, Spanish, Catalan, Italian and Thai. |
+
+**From the original projects:** Android Auto on the dash, the connection to all these bikes, handlebar buttons, automatic reconnection, ride logging, the battery reading of keyless Zontes bikes, and the file format of the dashboards. DAASH wouldn't exist without them.
+
+**Left out on purpose:** OpenCfMoto's own map and GPX, and RideScreen AA's maintenance log, fall detector, ride videos and watch app. If you want those, use the originals.
 
 ## What it does
 
-- **Dash:** connect to the bike and choose what its screen shows: a dashboard with your speed, ride, bike battery and phone, Android Auto, or your phone's screen.
-- **Five dashboard designs**, by day and night: Terminal (everything at once), Speed (only the speed, as big as it fits), Route (the next turn and its road, from Google Maps), Tour (how long you've been riding, km today, daylight and phone battery left) and Classic (a round speedometer and a clock with hands). Tap the one shown in the Dash tab to change it.
-- **Bike battery:** on Zontes bikes with a keyless system, the dashboard can show the battery voltage. Enter the bike's PKE code in **Settings → Bikes → your bike**.
-- **Ride:** search for a place with Google's suggestions, find the nearest petrol stations, set Home and Work on a map, see this ride's numbers, find your parked bike and look back at saved rides.
+- **Dash:** connect to the bike and choose what its screen shows: a dashboard, Android Auto, or your phone's screen. Tap the design shown to change it.
+- **Ride:** search for a place, find the nearest petrol stations, set Home and Work on a map, find your parked bike and look back at saved rides.
 - **Settings:** bikes, handlebar buttons, connection and picture.
+
+| Dashboard | The question it answers |
+|---|---|
+| **Terminal** | How is everything? |
+| **Route** | Where do I turn? |
+| **Classic** | Can I just ride? |
+| **Tour** | How is the day going? |
+| **Speed** | How fast am I going? |
+
+Other bikes get the same dashboards, without the readings that only the 368G gives. On Zontes bikes with a keyless system, the battery voltage can be shown too: enter the bike's PKE code in **Settings → Bikes → your bike**.
 
 It has no ads, no account and no tracking. See [privacy](PRIVACY.md).
 
+## Battery
+
+Averages from the app's own log, on one phone with its screen off and a Zontes 368G, 26 December 2026:
+
+| On the bike's screen | Power | Riding time measured |
+|---|---|---|
+| Dashboard, Android Auto still drawing behind it | about 1,390 mW | 33 min |
+| Dashboard, Android Auto paused | about 680 mW | 15 min |
+
+The rides weren't identical, and another phone will give other numbers. The pause is on by default. If Android Auto disconnects right after pausing, DAASH turns it off. You find it in **Settings → Advanced → Dash compatibility**.
+
 ## Install
+
+Download the APK from the [latest release](https://github.com/artiya4u/daash/releases/latest) and open it on your phone.
+
+> **v0.0.1 is older than this page.** The battery saving, the return to the dashboard and the calmer reconnecting come with the next release. Until then, build the app to have them.
+
+### Build it yourself
 
 You need the Android SDK and a recent JDK. With the phone connected by USB:
 
@@ -23,6 +78,8 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 The maps, the search suggestions and the petrol stations need a Google Maps key, with Maps SDK for Android and Places API (New): put `MAPS_API_KEY=…` in `local.properties`. The rest works without one.
 
+`./gradlew testDebugUnitTest` runs the tests, as GitHub does before each build.
+
 ## First ride
 
 1. Open the app. A short guide asks for the permissions and helps you prepare Android Auto. From version 17.4, that means starting its server by hand: in Android Auto's settings, tap **Version** 10 times, then **⋮ → Start head unit server**. Repeat the last step whenever you restart the phone.
@@ -31,10 +88,15 @@ The maps, the search suggestions and the petrol stations need a Google Maps key,
 
 You can open the guide again from **Settings → Setup guide**.
 
-Next time, just tap **Connect**.
+Next time, just tap **Connect**. Set your destination before you ride off.
 
 If something goes wrong, go to **Settings → About and credits → View logs** and share them in an [issue](https://github.com/artiya4u/daash/issues). Hide anything private first.
 
+## More
+
+- [How the dashboards are designed](docs/design/dashes/README.md)
+- [How the 368G's readings are read](docs/RE-ZONTES-LAUNCHER.md)
+
 ## Licence
 
-[AGPL‑3.0](LICENSE). Notices are in [NOTICE](NOTICE).
+[AGPL‑3.0](LICENSE). Notices are in [NOTICE](NOTICE). DAASH isn't endorsed by the makers of the bikes, of Android Auto, or of the projects it is built on.
