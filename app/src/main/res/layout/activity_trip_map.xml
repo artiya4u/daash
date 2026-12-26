@@ -112,4 +112,18 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1" />
+
+    <!-- Only for a single ride. -->
+    <FrameLayout
+        android:id="@+id/map_again_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="16dp"
+        android:visibility="gone">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/map_again"
+            style="@style/Widget.OpenCfMoto.Button.Primary"
+            android:text="@string/ride_again" />
+    </FrameLayout>
 </LinearLayout>

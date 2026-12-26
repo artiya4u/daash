@@ -39,7 +39,7 @@ DAASH is built on [OpenCfMoto](https://github.com/zanderp/open-cfmoto), by way o
 ## What it does
 
 - **Dash:** connect to the bike and choose what its screen shows: a dashboard, Android Auto, or your phone's screen. Tap the design shown to change it.
-- **Ride:** search for a place, find the nearest petrol stations, set Home and Work on a map, find your parked bike and look back at saved rides.
+- **Ride:** search for a place, find the nearest petrol stations, set Home and Work on a map, find your parked bike, look back at saved rides and ride one again with Google Maps.
 - **Settings:** bikes, handlebar buttons, connection and picture.
 - **When Android Auto isn't running,** DAASH says so within seconds, shows the steps to start it, and goes on connecting once it runs.
 

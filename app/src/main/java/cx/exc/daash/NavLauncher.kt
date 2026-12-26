@@ -107,6 +107,10 @@ object NavLauncher {
         return startFirst(context, intents, log)
     }
 
+    /** Directions as Google Maps shows them before setting off ([RideAgain]). */
+    fun open(context: Context, link: String, log: (String) -> Unit): Boolean =
+        startFirst(context, listOf(Intent(Intent.ACTION_VIEW, Uri.parse(link)).setPackage(MAPS_PKG), Intent(Intent.ACTION_VIEW, Uri.parse(link))), log)
+
     private fun startFirst(
         context: Context,
         intents: List<Intent>,

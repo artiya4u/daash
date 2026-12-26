@@ -39,6 +39,7 @@
     <string name="ride_gps_off">เปิดตำแหน่งเพื่อบันทึกทริป</string>
     <string name="rides_none">ยังไม่มีทริปที่บันทึกไว้</string>
     <string name="rides_all">ทริปทั้งหมด (%1$d)</string>
+    <string name="ride_again">ขี่เส้นทางนี้อีกครั้งใน Google Maps</string>
     <string name="settings_bikes">รถของฉัน</string>
     <string name="step_wifi">Wi‑Fi รถ</string>
     <string name="step_dash">หน้าจอรถ</string>

@@ -71,6 +71,16 @@ class TripMapActivity : AppCompatActivity() {
         showScale(trip)
 
         withMap { renderRoute(trip) }
+        if (trip.points.size > 1) {
+            findViewById<View>(R.id.map_again_bar).visibility = View.VISIBLE
+            findViewById<MaterialButton>(R.id.map_again).apply {
+                icon(R.drawable.ic_navigation)
+                setOnClickListener {
+                    val link = RideAgain.link(trip.points, here()) ?: return@setOnClickListener
+                    if (!NavLauncher.open(this@TripMapActivity, link, LogBus::log)) Toast.makeText(context, R.string.main_no_google_maps, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
         findViewById<MaterialButton>(R.id.map_share).apply {
             visibility = View.VISIBLE
             iconOnly(R.drawable.ic_upload)
@@ -82,6 +92,12 @@ class TripMapActivity : AppCompatActivity() {
             setOnClickListener { confirmDelete(trip) }
         }
     }
+
+    /** Where the phone last was, if it may be known. */
+    private fun here(): Pair<Double, Double>? = try {
+        val lm = getSystemService(android.location.LocationManager::class.java)
+        lm.getProviders(true).mapNotNull { lm.getLastKnownLocation(it) }.maxByOrNull { it.time }?.takeIf { System.currentTimeMillis() - it.time < 10 * 60_000L }?.let { it.latitude to it.longitude }
+    } catch (_: SecurityException) { null }
 
     /** Runs [then] once the map is there and has its size, which the framing needs. */
     private fun withMap(then: () -> Unit) {
