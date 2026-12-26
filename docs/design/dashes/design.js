@@ -178,7 +178,7 @@ globalThis.Dashes = (() => {
 
   // ── Tour: "How is the day going?" ───────────────────────────────────────────────────────────────
   // For a day out: when to stop, and whether the fuel and the phone will last. Yellow only once it is time to do
-  // something: 90 minutes without a break, a phone under 15 %, a tyre under 30 psi. Fuel and
+  // something: 90 minutes without a break, a phone under 15 %, a tyre the bike warns about. Fuel and
   // economy take the place of the day's top speed and average on a bike that gives them.
   async function tour(p, s, files, back) {
     const C = [372, 588], Y = [0, 100, 199], V = 58;
@@ -290,7 +290,7 @@ globalThis.Dashes = (() => {
       turn_soon: m != null && m <= 500 ? m : null, speed_nav: kind == null ? null : d.speed, clock_nav: kind == null ? null : d.clock, clock_revs: d.rpm == null ? null : d.clock,
       volt_red: v != null && (v < 11.8 || v > 14.9) ? v : null, volt_yellow: v >= 11.8 && v < 12.4 ? v : null, volt_green: v >= 12.4 && v <= 14.9 ? v : null,
       econ_kml: ((e) => (e > 0 ? Math.min(100 / e, 99.9) : null))(d.speed > 4 ? d.econ_now : d.econ),
-      tpms_front_low: d.tpms_front != null && d.tpms_front < 30 ? d.tpms_front : null, tpms_rear_low: d.tpms_rear != null && d.tpms_rear < 30 ? d.tpms_rear : null,
+      tpms_front_low: d.tpms_front_warn ? d.tpms_front : null, tpms_rear_low: d.tpms_rear_warn ? d.tpms_rear : null,
       phone_low: d.phone_battery != null && d.phone_battery <= 15 ? d.phone_battery : null, bike_low: v != null && v < 11.8 ? 1 : null,
       alert: v != null && v < 11.8 ? 2 : d.phone_battery != null && d.phone_battery <= 15 ? 1 : null,
       break_due: d.ride_min >= 90 ? d.ride_min : null, daylight_low: d.daylight != null && d.daylight <= 60 ? d.daylight : null };
@@ -300,7 +300,7 @@ globalThis.Dashes = (() => {
   const CASES = Object.fromEntries(Object.entries({
     preview: { next_turn_m: 350, road: 'Sukhumvit Rd' }, no_route: {}, far: { turn: 2, next_turn_m: 12400, speed: 118, road: 'ถนนมิตรภาพ' },
     roundabout: { turn: 6, next_turn_m: 250, turn_exit: 3, speed: 42, road: 'Carretera de la Vall d\u2019Uix\u00f3' }, slight: { turn: 4, next_turn_m: 60 }, uturn: { turn: 8, next_turn_m: 950, speed: 9 }, arrive: { turn: 7, next_turn_m: 120 },
-    low: { phone_battery: 9, volt: 12.9 }, bike_low: { volt: 11.4, next_turn_m: 800 }, weak: { volt: 12.1 }, no_revs: { rpm: null, engine_on: null }, stopped: { speed: 0, rpm: 1670, econ_now: null }, soft_tyre: { tpms_front: 29.9, tpms_rear: 30 }, soft_tyres: { tpms_front: 28.7, tpms_rear: 29.4 }, late: { ride_min: 104, daylight: 38, phone_battery: 12 },
+    low: { phone_battery: 9, volt: 12.9 }, bike_low: { volt: 11.4, next_turn_m: 800 }, weak: { volt: 12.1 }, no_revs: { rpm: null, engine_on: null }, stopped: { speed: 0, rpm: 1670, econ_now: null }, soft_tyre: { tpms_front: 28.7, tpms_front_warn: true }, soft_tyres: { tpms_front: 28.7, tpms_rear: 29.4, tpms_front_warn: true, tpms_rear_warn: true }, late: { ride_min: 104, daylight: 38, phone_battery: 12 },
     start: { ...none(...Object.keys(RIDE)), clock: 480, phone_battery: 88 }, nothing: none(...Object.keys(RIDE)),
     max: { speed: 288, clock: 1439, day_km: 1288, avg_kmh: 188, max_kmh: 299, altitude: 4810, ride_min: 599, daylight: 1000, phone_battery: 100, volt: 16, rpm: 10950, coolant: 118, econ: 1.1, econ_now: 0.1, odo: 199999, trip_bike: 9999.9, turn: 5, next_turn_m: 188800, road: 'Autopista de la Mediterr\u00e0nia' },
   }).map(([k, v]) => [k, derived({ ...RIDE, ...v })]));

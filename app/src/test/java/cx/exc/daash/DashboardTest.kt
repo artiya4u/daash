@@ -44,8 +44,8 @@ class DashboardTest {
         assertNotEquals(sig("terminal", Dashboard.Data(rpm = 5200.0)), sig("terminal", Dashboard.Data(rpm = 5300.0)))
         assertEquals("Tour has no revs", sig("tour", Dashboard.Data(rpm = 5200.0)), sig("tour", Dashboard.Data(rpm = 6000.0)))
         assertNotEquals(sig("route", Dashboard.Data(nextTurn = 1, nextTurnM = 300, road = "A")), sig("route", Dashboard.Data(nextTurn = 1, nextTurnM = 300, road = "B")))
-        // A tyre going soft changes its colour, and its figure.
-        assertNotEquals(sig("terminal", Dashboard.Data(tpmsFrontPsi = 30.0)), sig("terminal", Dashboard.Data(tpmsFrontPsi = 29.9)))
+        // The bike's warning alone changes a tyre's colour.
+        assertNotEquals(sig("terminal", Dashboard.Data(tpmsFrontPsi = 30.0)), sig("terminal", Dashboard.Data(tpmsFrontPsi = 30.0, tpmsFrontWarn = true)))
     }
 
     @Test fun comesBackOnceWhenGuidanceStarts() {
@@ -167,15 +167,11 @@ class DashboardTest {
         assertEquals(16.13, v(Dashboard.Data(econL100 = 6.2, econNowL100 = 5.1), "econ_kml")!!, 0.01)
         assertEquals(null, v(Dashboard.Data(econL100 = 6.2, bikeRiding = true), "econ_kml"))
         assertEquals(99.9, v(Dashboard.Data(econNowL100 = 0.1, bikeRiding = true), "econ_kml")!!, 0.0)
-        // A tyre under 30 psi, each on its own.
-        val soft = Dashboard.Data(tpmsFrontPsi = 29.9, tpmsRearPsi = 30.0)
-        assertEquals(29.9, v(soft, "tpms_front_low")!!, 0.0)
-        assertEquals(null, v(soft, "tpms_rear_low"))
-        assertEquals(null, v(Dashboard.Data(), "tpms_front_low"))
-        // Or when the bike itself warns, whatever the pressure.
-        val warned = Dashboard.Data(tpmsFrontPsi = 33.0, tpmsRearPsi = 36.0, tpmsRearWarn = true)
+        // A tyre the bike warns about, each on its own, whatever the pressure.
+        val warned = Dashboard.Data(tpmsFrontPsi = 20.0, tpmsRearPsi = 36.0, tpmsRearWarn = true)
         assertEquals(null, v(warned, "tpms_front_low"))
         assertEquals(36.0, v(warned, "tpms_rear_low")!!, 0.0)
+        assertEquals(null, v(Dashboard.Data(), "tpms_front_low"))
         assertEquals("no pressure to colour", null, v(Dashboard.Data(tpmsRearWarn = true), "tpms_rear_low"))
         for (i in 90..160) assertEquals("${i / 10.0} V", 1, listOf("volt_red", "volt_yellow", "volt_green").count { v(Dashboard.Data(volt = i / 10.0), it) != null })
     }
