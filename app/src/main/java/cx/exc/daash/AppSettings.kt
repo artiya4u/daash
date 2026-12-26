@@ -47,8 +47,11 @@ object AppSettings {
     fun waitForBike(ctx: Context): Boolean = prefs(ctx).getBoolean("wait_for_bike", true)
     fun setWaitForBike(ctx: Context, on: Boolean) = prefs(ctx).edit().putBoolean("wait_for_bike", on).apply()
 
-    /** Android Auto stops drawing while our dashboard is on the dash. Off by default until riders have tried it. */
-    fun pausePicture(ctx: Context): Boolean = prefs(ctx).getBoolean("pause_aa_picture", false)
+    /**
+     * Android Auto stops drawing while our dashboard is on the dash; guidance goes on. On a 368G it halved what the phone
+     * uses, about 1390 to 680 mW. If a session ends right after, it is turned off ([cx.exc.daash.aa.PictureFocus.endedSession]).
+     */
+    fun pausePicture(ctx: Context): Boolean = prefs(ctx).getBoolean("pause_aa_picture", true)
     fun setPausePicture(ctx: Context, on: Boolean) = prefs(ctx).edit().putBoolean("pause_aa_picture", on).apply()
 
     fun autoRecovery(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_AUTO_RECOVERY, true)

@@ -52,5 +52,5 @@
     <string name="gauges_auto">อัตโนมัติ: %1$d</string>
     <string name="gauges_range">ตั้งแต่ %1$d ถึง %2$d</string>
     <string name="pause_picture">พัก Android Auto ขณะแสดงแดชบอร์ด</string>
-    <string name="pause_picture_desc">อยู่ระหว่างทดลอง ขณะแสดงแดชบอร์ดบนจอรถ Android Auto จะหยุดวาดแผนที่เพื่อประหยัดแบต ตรวจดูว่าเสียงนำทางยังทำงานอยู่ ถ้าไม่ ให้ปิดตัวเลือกนี้</string>
+    <string name="pause_picture_desc">ขณะแสดงแดชบอร์ดบนจอรถ Android Auto จะหยุดวาดแผนที่ ช่วยประหยัดแบตได้มาก เสียงนำทางยังทำงานตามปกติ ถ้าโทรศัพท์ของคุณไม่มีเสียงนำทาง ให้ปิดตัวเลือกนี้</string>
 </resources>
