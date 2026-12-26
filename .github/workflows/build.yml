@@ -5,7 +5,7 @@ on:
     branches: [main, 'test/**', 'feature/**', 'release/**', 'prerelease/**']
     tags: ['v*']
     # Text-only pushes build nothing (root *.md = PRIVACY, README).
-    paths-ignore: ['*.md', 'docs/**', 'tools/**']
+    paths-ignore: ['*.md', 'docs/**', 'tools/**', 'site/**', '.github/workflows/site.yml']
 
 permissions:
   contents: write

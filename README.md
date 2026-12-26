@@ -1,6 +1,6 @@
 # DAASH
 
-**[⬇ Download for Android](https://github.com/artiya4u/daash/releases/latest)** · [How to install](#install)
+**[⬇ Download for Android](https://github.com/artiya4u/daash/releases/latest)** · [How to install](#install) · [Website](https://artiya4u.github.io/daash/)
 
 DAASH shows Android Auto, or a dashboard of its own, on your motorbike's screen over Wi‑Fi. You need an Android phone (Android 10 or newer) and a bike whose dash pairs with a QR code (EasyConn / Carbit). See the [list of bikes](docs/SUPPORTED-BIKES.md).
 

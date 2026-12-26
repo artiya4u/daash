@@ -60,3 +60,6 @@ agent-tools/
 /Launcher.bin
 /*.bin
 
+
+# The website, built by site/build.mjs
+/site/dist/
