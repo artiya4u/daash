@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Between rows with an icon: from their text to the page's margin. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/line_between"
+    android:insetLeft="56dp"
+    android:insetRight="16dp" />

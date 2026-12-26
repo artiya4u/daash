@@ -43,7 +43,7 @@ Aun Sans. Heavier text uses its SemiBold or Bold file, not `textStyle`.
 
 ## Cards and fields
 
-- Lists and settings lie on the page itself, without a card (`SettingsList`, `Section`), with a line between groups of settings.
+- Lists and settings lie on the page itself, without a card (`SettingsList`, `Section`), with a line between groups of settings, and between the choices on the Dash tab (`line_rows`).
 - A filled card, with 16 dp corners, is for something of its own: the bike, a warning, this ride, a design (`Card.Filled`, `Tile`).
 - A list that can grow long shows its last few and opens a screen of its own (`RidesActivity`).
 - The screen's edge is 16 dp.

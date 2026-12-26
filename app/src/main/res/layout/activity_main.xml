@@ -194,10 +194,17 @@
                             android:paddingHorizontal="16dp"
                             android:text="@string/dash_shows" />
 
-                        <LinearLayout android:id="@+id/show_dashboard" style="@style/ShowRow" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:divider="@drawable/line_rows"
+                            android:orientation="vertical"
+                            android:showDividers="middle">
 
-                        <LinearLayout android:id="@+id/show_android_auto" style="@style/ShowRow" />
-                        <LinearLayout android:id="@+id/show_mirror" style="@style/ShowRow" />
+                            <LinearLayout android:id="@+id/show_dashboard" style="@style/ShowRow" />
+                            <LinearLayout android:id="@+id/show_android_auto" style="@style/ShowRow" />
+                            <LinearLayout android:id="@+id/show_mirror" style="@style/ShowRow" />
+                        </LinearLayout>
 
                         <!-- Its design as the dash will show it; tap to change it. Only while the dashboard is the one chosen. -->
                         <LinearLayout
