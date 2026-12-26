@@ -185,7 +185,7 @@ globalThis.Dashes = (() => {
     back((g) => { fill(g, p.line, 340, 14, 2, CONTENT - 28); for (const y of [Y[1], Y[2]]) fill(g, p.line, 372, y - 1, 412, 2); fill(g, p.dim, 16, 296, 300, 16); });
     const cell = (c, r, name, ...layers) => [label(name, C[c], Y[r] + 34, p.label, { size: 28, spacing: 0.02, maxWidth: 200 }), ...layers.map((o) => text({ x: C[c], y: Y[r] + 84, size: V, unitSize: 30, color: p.ink, maxWidth: 196, ...o }))];
     const due = { color: p.near, missing: '' }, brk = { bind: 'ride_min', x: 316, y: 282, size: 58, align: 'right', color: p.ink };
-    const low = { y: Y[2] + 84, size: V, unitSize: 30, color: p.ink, maxWidth: 196, missing: '' };
+    const mine = { y: Y[1] + 84, size: V, unitSize: 30, color: p.ink, maxWidth: 196, missing: '' };
     // Yellow over the white, a little heavier, while the tyre is soft.
     const tyre = (bind, x, more = {}) => [{ bind, color: p.ink }, { bind: bind + '_low', color: p.near, stroke: { color: p.near, width: 1 } }].map((o) => text({ x, y: 227, size: 40, align: 'right', decimals: 1, missing: '', ...more, ...o }));
     const bar = { type: 'bar', x: 16, y: 296, w: 300, h: 16, min: 0, max: 120 };
@@ -194,10 +194,11 @@ globalThis.Dashes = (() => {
       label('RIDE', 16, 279, p.label, { size: 28, spacing: 0.02 }), text(brk), text({ ...brk, ...due, bind: 'break_due' }),
       { ...bar, bind: 'ride_min', color: p.quiet }, { ...bar, bind: 'break_due', color: p.near },
       ...cell(0, 0, 'CLOCK', { bind: 'clock', missing: '--:--' }), ...cell(1, 0, 'TODAY', { bind: 'day_km', unit: 'km' }),
-      ...cell(0, 1, 'ALTITUDE', { bind: 'altitude', unit: 'm' }), ...cell(1, 1, 'PHONE', { bind: 'phone_battery', unit: '%' }, { bind: 'phone_low', unit: '%', ...due }),
-      ...cell(0, 2, 'MAX', { bind: 'max_kmh', unit: 'km/h' }), ...cell(1, 2, 'AVERAGE', { bind: 'avg_kmh', unit: 'km/h' }),
-      await bikeLabel(p, files, s, 'fuel', 'fuel', 'FUEL', { x: C[0], y: Y[2] + 4, w: 204, h: 90 }, 28), text({ ...low, bind: 'fuel', unit: '/8', x: C[0] }),
-      await bikeLabel(p, files, s, 'fuel', 'econ', 'ECONOMY', { x: C[1], y: Y[2] + 4, w: 200, h: 90 }, 28), text({ ...low, bind: 'econ_kml', decimals: 1, unit: 'km/L', x: C[1] }),
+      ...cell(0, 1, 'MAX', { bind: 'max_kmh', unit: 'km/h' }), ...cell(1, 1, 'AVERAGE', { bind: 'avg_kmh', unit: 'km/h' }),
+      // Beside it stays free, for the bike's battery warning.
+      ...cell(0, 2, 'PHONE', { bind: 'phone_battery', unit: '%' }, { bind: 'phone_low', unit: '%', ...due }),
+      await bikeLabel(p, files, s, 'fuel', 'fuel', 'FUEL', { x: C[0], y: Y[1] + 4, w: 204, h: 90 }, 28), text({ ...mine, bind: 'fuel', unit: '/8', x: C[0] }),
+      await bikeLabel(p, files, s, 'fuel', 'econ', 'ECONOMY', { x: C[1], y: Y[1] + 4, w: 200, h: 90 }, 28), text({ ...mine, bind: 'econ_kml', decimals: 1, unit: 'km/L', x: C[1] }),
       await bikeLabel(p, files, s, 'tpms_front', 'tyres', 'TYRES', { x: 16, y: 199, w: 80, h: 34 }, 28),
       ...tyre('tpms_front', 178), ...tyre('tpms_rear', 316, { unit: 'psi', unitSize: 25 }),
       await pictures(files, s, 'bike_low', ['bike'], { x: 584, y: 206, w: 202, h: 78 }, (g) => { fill(g, p.near, 584, 206, 202, 78); PR.draw(g, [text({ text: 'BIKE', x: 596, y: 245, size: 39, color: p.nearInk }), text({ text: 'BATTERY LOW', x: 596, y: 273, size: 28, color: p.nearInk })], {}, () => null); }),
