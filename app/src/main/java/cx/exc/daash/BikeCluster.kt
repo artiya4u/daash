@@ -13,7 +13,7 @@ import java.net.InetSocketAddress
 import java.net.Socket
 
 /**
- * The Zontes 368G's own cluster readings — revs, coolant, battery, odometer, trip, fuel, fuel economy
+ * The Zontes 368's own cluster readings (made on a 368G; the range has the same dash) — revs, coolant, battery, odometer, trip, fuel, fuel economy
  * and tyre pressures — read live from the dash head unit over Wi-Fi, the same Wi-Fi the app already
  * uses to project to the dash. The app has no engine adapter (OBD), so without this they stay empty
  * ([Dashboard.Data]).
@@ -319,8 +319,18 @@ object BikeCluster {
     private fun sleepQuiet(ms: Long) { try { Thread.sleep(ms) } catch (e: InterruptedException) { Thread.currentThread().interrupt() } }
 
     internal fun is368(ctx: Context): Boolean = try {
-        BikePicker.selected(ctx)?.dashKey == "368" || BikeMemory.lastBikeName(ctx)?.contains("368") == true
+        is368(BikePicker.selected(ctx), BikeMemory.lastBikeName(ctx), BikeMemory.lastQr(ctx)?.modelId)
     } catch (_: Exception) { false }
+
+    /**
+     * The whole range has the same dash. The model the rider picked decides; without one, the bike's name, and then its
+     * QR code. The 703 has the same code: named after its model ("703F"), it isn't asked.
+     */
+    internal fun is368(picked: BikePicker.Model?, name: String?, modelId: String?): Boolean = when {
+        picked?.dashKey == "368" || name?.contains("368") == true -> true
+        picked != null && picked.dashKey != null || Regex("[0-9]{3}").containsMatchIn(name.orEmpty()) -> false
+        else -> modelId?.trim() == PxcHandshake.ZONTES_368_CHANNEL
+    }
 
     // ── the telnet session
 

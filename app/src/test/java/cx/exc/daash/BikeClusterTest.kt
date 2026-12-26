@@ -77,6 +77,18 @@ class BikeClusterTest {
         assertEquals("the general lamp names no tyre", false to false, of(1 shl 2))
     }
 
+    @Test fun theWhole368Range() {
+        val m = BikePicker.Model::valueOf
+        for (k in listOf("Z368G", "Z368K", "Z368E")) assertTrue(k, BikeCluster.is368(m(k), "My scooter", null))
+        assertTrue("by name", BikeCluster.is368(m("OTHER"), "Zontes 368D", null))
+        assertTrue("renamed, no model picked", BikeCluster.is368(m("OTHER"), "My scooter", "21334"))
+        assertTrue(BikeCluster.is368(null, null, " 21334 "))
+        assertFalse("the same code, another bike", BikeCluster.is368(m("OTHER"), "Zontes 703F", "21334"))
+        assertFalse(BikeCluster.is368(m("Z125X"), "My scooter", "21334"))
+        assertFalse(BikeCluster.is368(m("OTHER"), "My scooter", "21340"))
+        assertFalse(BikeCluster.is368(null, null, null))
+    }
+
     @Test fun heatedGripsDontStopTheEngine() {
         assertTrue(BikeCluster.parse(frame(0x62 to 2))!!.engineOn!!)
     }
