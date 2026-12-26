@@ -1,0 +1,57 @@
+name: Tests
+# Every unit test, on each pull request, and before each APK that build.yml makes (so before any release too).
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Run all unit tests
+        shell: bash
+        run: |
+          set +e
+          bash ./gradlew testDebugUnitTest > test.log 2>&1
+          rc=$?
+          # Annotations can be read without opening the raw log.
+          if [ $rc -ne 0 ]; then
+            grep -E " FAILED$|What went wrong|^e: |rror:" test.log | head -20 \
+              | while IFS= read -r l; do echo "::error::${l:0:900}"; done
+            tail -n 60 test.log
+          fi
+          exit $rc
+      - name: Summary
+        if: always()
+        shell: bash
+        run: |
+          python3 - >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          n = dict.fromkeys(("tests", "failures", "errors", "skipped"), 0); bad = []
+          for f in glob.glob("app/build/test-results/testDebugUnitTest/*.xml"):
+              s = ET.parse(f).getroot()
+              for k in n: n[k] += int(s.get(k, 0))
+              bad += [f"{c.get('classname')} > {c.get('name')}" for c in s.iter("testcase") if c.find("failure") is not None or c.find("error") is not None]
+          print(f"**{n['tests']} tests**, {n['failures'] + n['errors']} failed, {n['skipped']} skipped")
+          for b in bad: print(f"- `{b}`")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: unit-test-report
+          path: app/build/reports/tests/testDebugUnitTest
+          if-no-files-found: ignore
