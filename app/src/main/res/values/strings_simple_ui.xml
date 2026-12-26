@@ -47,7 +47,7 @@
     <string name="design_title">Dashboard design</string>
     <string name="design_in_use">In use</string>
     <string name="step_phone">Phone</string>
-    <string name="dash_ready_hint">Open phone mirroring on the dash, then connect</string>
+    <string name="dash_ready_hint">Open mirroring on the dash first</string>
     <string name="design_short">Design</string>
     <string name="design_change">Change</string>
     <string name="design_terminal_for">Speed, revs, battery, fuel, engine temperature, tyre pressures, trip and odometer, all at once</string>
