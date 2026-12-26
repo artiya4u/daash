@@ -277,6 +277,7 @@ class PxcHandshake(
         }
         lastClientInfo = json
         carHuid = json.optString("HUID").ifEmpty { json.optString("huid") }.ifEmpty { null }
+        BikeProfileHolder.idlePictureMs = BikeProfileHolder.idlePictureFor(json.optString("channel"), json.optInt("socketTimeoutPeriodWifi", 0))
         log("[$tag] carHuid=$carHuid HUName=${json.optString("HUName")} channel=${json.optString("channel")}")
         logClockLabBanner()
 

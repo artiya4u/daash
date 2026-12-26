@@ -220,6 +220,15 @@ object BikeProfiles {
  * [ProjectionHolder] / [AaVideoBridge]).
  */
 object BikeProfileHolder {
+    /**
+     * How long an unchanging picture may go without being sent again. Null keeps the pace every dash has had, about once
+     * a second; longer only for the one this was tried on, when it says itself that it waits long enough.
+     */
+    @Volatile var idlePictureMs: Long? = null
+
+    /** From the dash's own CLIENT_INFO: its [channel] and socketTimeoutPeriodWifi. */
+    internal fun idlePictureFor(channel: String, waitsS: Int): Long? = if (channel.trim() == "21334" && waitsS >= 9) 3_000L else null
+
     @Volatile var active: BikeProfile = BikeProfiles.legacy
 
     /**

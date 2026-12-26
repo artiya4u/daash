@@ -802,7 +802,7 @@ class EasyConnProber(
                 sendReqBase(out, 113, null)
             }
             114 -> { // REQ_RV_DATA_NEXT — bike pulling a frame (data socket); send one access unit raw
-                val frame = video?.pollFrame(1500)
+                val frame = video?.nextFrame()
                 if (frame == null) {
                     log("[$tag] REQ_RV_DATA_NEXT(114): no frame ready")
                 } else {

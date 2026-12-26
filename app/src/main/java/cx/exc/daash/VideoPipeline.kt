@@ -96,6 +96,7 @@ class VideoPipeline(
             codec?.setParameters(android.os.Bundle().apply {
                 putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0)
             })
+            aaCompositor?.redraw()
             log("[VIDEO] requested IDR ($reason)")
         } catch (e: Exception) {
             log("[VIDEO] requestKeyframe($reason) failed: $e")
@@ -164,7 +165,7 @@ class VideoPipeline(
                 // encoder only needs a backstop below that timeout — not a 10fps re-encode of an
                 // unchanging map, which was pure wasted heat/battery. At real frame rates the compositor delivers new buffers well before this
                 // fires, so it never caps motion.
-                setLong(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, IDLE_ENCODER_REPEAT_US)
+                setLong(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, idleRepeatUs(BikeProfileHolder.idlePictureMs))
                 // Force strictly-ascending output with no B-frame reordering: the bike wire format
                 // sends raw access units with NO timestamps, so a decoder that received reordered
                 // (B-)frames could never reassemble display order → black/garbage. Baseline already
@@ -605,6 +606,18 @@ class VideoPipeline(
     fun canvasSize(): Pair<Int, Int>? = if (encoderW > 0 && encoderH > 0) encoderW to encoderH else null
     val compositing: Boolean get() = aaCompositor != null
 
+    /**
+     * The dash asked for a picture and waits for the answer: the next one, however long an unchanging screen takes to
+     * send another. Null only when there will be none, or after [NEXT_MAX_MS], still short of the dash's own patience.
+     * Dashes with the usual pace ([BikeProfileHolder.idlePictureMs] null) keep the usual wait too.
+     */
+    fun nextFrame(): ByteArray? {
+        if (BikeProfileHolder.idlePictureMs == null) return pollFrame(1500)
+        val until = android.os.SystemClock.elapsedRealtime() + NEXT_MAX_MS
+        while (running && android.os.SystemClock.elapsedRealtime() < until) pollFrame(500)?.let { return it }
+        return null
+    }
+
     /** Called by the data socket on each REQ_RV_DATA_NEXT(114). Returns one access unit. */
     fun pollFrame(timeoutMs: Long): ByteArray? =
         try { frameQueue.pollFirst(timeoutMs, TimeUnit.MILLISECONDS) } catch (e: InterruptedException) { null }
@@ -628,6 +641,7 @@ class VideoPipeline(
             codec?.setParameters(android.os.Bundle().apply {
                 putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0)
             })
+            aaCompositor?.redraw()   // a still screen would send that keyframe only with its next idle picture
             log("[VIDEO] bike attached → flushed queue + requested IDR (first frame will be a keyframe)")
         } catch (e: Exception) {
             log("[VIDEO] requestKeyframe failed: $e")
@@ -723,6 +737,10 @@ class VideoPipeline(
          * 100ms/10fps value which re-encoded a still screen ~10× more than needed. AaCompositor's ~2s
          * idle redraw is the primary keep-alive; this is the encoder-side backstop.
          */
+        /** The encoder's own repeat is only the backstop: a second after the compositor's, which is seen to every 0.5 s. */
+        internal fun idleRepeatUs(idlePictureMs: Long?): Long = if (idlePictureMs == null) IDLE_ENCODER_REPEAT_US else (idlePictureMs + 1_000) * 1_000
+        private const val NEXT_MAX_MS = 6_000L
+
         const val IDLE_ENCODER_REPEAT_US = 900_000L   // 0.9s → ≈1fps floor on a static screen
 
         /** Diagnostic build flag: dump the H.264 we send to the bike (bounded). Turn on to capture a

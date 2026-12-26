@@ -488,6 +488,9 @@ class AaCompositor(private val log: (String) -> Unit) {
         }
     }
 
+    /** The picture once more, now: somebody just started looking. */
+    fun redraw() { handler.post { if (hasContent || liveOn()) drawFrame() } }
+
     /** Show / hide the yellow calibration frame on the dash. */
     fun setCalibration(on: Boolean) {
         handler.post {
@@ -603,7 +606,7 @@ class AaCompositor(private val log: (String) -> Unit) {
                 if (pendingFrame && pacer.take(now)) {
                     // Flush the last coalesced live frame so motion doesn't stall at the cap.
                     drawFrame()
-                } else if (idleMs >= IDLE_REDRAW_MS) {
+                } else if (idleMs >= (BikeProfileHolder.idlePictureMs ?: IDLE_REDRAW_MS)) {
                     // Static screen: a rare re-emit purely to hold the bike's media socket open.
                     drawFrame()
                 }
