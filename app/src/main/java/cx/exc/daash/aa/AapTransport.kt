@@ -67,6 +67,9 @@ class AapTransport(
         send(VideoFocusEvent(gain = gain, unsolicited = true))
     }
 
+    /** Is Android Auto still there? It answers, which is all that is wanted. */
+    internal fun ping() = send(AapMessage(Channel.ID_CTR, Control.ControlMsgType.MESSAGE_PING_REQUEST_VALUE, Control.PingRequest.newBuilder().setTimestamp(System.nanoTime()).build()))
+
     private fun triggerFocusCycleRecovery() {
         if (picture.paused) {
             // Nothing to recover while nobody looks; otherwise the picture comes back with a keyframe by itself.

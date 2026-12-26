@@ -1,7 +1,30 @@
 // Ported from headunit-revived (AGPLv3): aap/AapReadSingleMessage.kt
 package cx.exc.daash.aa
 
-internal class AapReadSingleMessage(connection: AccessoryConnection, ssl: AapSsl, handler: AapMessageHandler)
+/**
+ * What silence means. Android Auto normally sends its picture all the time, so 15 s without anything is a lost connection.
+ * Asked not to draw ([PictureFocus]) it has nothing to say: then it is asked whether it is still there.
+ */
+internal class Silence(private val paused: () -> Boolean, private val ping: () -> Unit) {
+    private var unanswered = 0
+    private var asked = false
+
+    /** How long to wait for the next message. */
+    fun timeoutMs(): Int { asked = paused(); return if (asked) 5_000 else 15_000 }
+
+    fun heard() { unanswered = 0 }
+
+    /** Nothing came for [timeoutMs]. True if the connection is lost. */
+    fun lost(): Boolean {
+        if (!asked && !paused()) return true
+        if (unanswered >= 4) return true
+        unanswered++
+        ping()
+        return false
+    }
+}
+
+internal class AapReadSingleMessage(connection: AccessoryConnection, ssl: AapSsl, handler: AapMessageHandler, private val silence: Silence)
     : AapRead.Base(connection, ssl, handler) {
 
     private val recvHeader = AapMessageIncoming.EncryptedHeader()
@@ -12,7 +35,7 @@ internal class AapReadSingleMessage(connection: AccessoryConnection, ssl: AapSsl
     override fun doRead(connection: AccessoryConnection): Int {
         try {
             val isSocket = connection is SocketAccessoryConnection
-            val timeout = if (isSocket) 15000 else 0
+            val timeout = if (isSocket) silence.timeoutMs() else 0
             val headerSize = connection.recvBlocking(recvHeader.buf, recvHeader.buf.size, timeout, true)
             if (headerSize != AapMessageIncoming.EncryptedHeader.SIZE) {
                 if (headerSize == -1) {
@@ -20,7 +43,8 @@ internal class AapReadSingleMessage(connection: AccessoryConnection, ssl: AapSsl
                     return -1
                 } else if (headerSize == 0) {
                     if (isSocket) {
-                        AaLog.w("AapRead: WiFi read timeout (15s) - connection lost.")
+                        if (!silence.lost()) return 0
+                        AaLog.w("AapRead: nothing from Android Auto for too long - connection lost.")
                         return -1
                     }
                     return 0
@@ -30,6 +54,7 @@ internal class AapReadSingleMessage(connection: AccessoryConnection, ssl: AapSsl
                 }
             }
 
+            silence.heard()
             recvHeader.decode()
 
             if (isMagicGarbage(recvHeader.buf, 0, recvHeader.buf.size)) {

@@ -178,6 +178,10 @@ internal class AapControlService(private val aapTransport: AapTransport) : AapCo
                 val pingRequest = message.parse(Control.PingRequest.newBuilder()).build()
                 return pingRequest(pingRequest, message.channel)
             }
+            Control.ControlMsgType.MESSAGE_PING_RESPONSE_VALUE -> {
+                cx.exc.daash.LogBus.logThrottled("aa-ping", "[AA] Android Auto is still there (answered a ping)", 60_000L)
+                return 0
+            }
             Control.ControlMsgType.MESSAGE_NAV_FOCUS_REQUEST_VALUE -> {
                 val navigationFocusRequest = message.parse(Control.NavFocusRequestNotification.newBuilder()).build()
                 return navigationFocusRequest(navigationFocusRequest, message.channel)

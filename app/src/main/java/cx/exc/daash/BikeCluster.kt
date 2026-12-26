@@ -193,7 +193,8 @@ object BikeCluster {
             val pace = pace()
             val session = connect(app, pace)
             if (session == null) {
-                if (running()) sleepQuiet(BACKOFF_MS)
+                // The bike's Wi-Fi coming back is worth noticing sooner than a dash that doesn't answer.
+                if (running()) sleepQuiet(if (BikeWifi.currentNetwork == null) 3_000L else BACKOFF_MS)
                 continue
             }
             var good = false
@@ -262,9 +263,10 @@ object BikeCluster {
     private fun connect(app: Context, pace: Pace): Session? {
         // Pin only our own socket to the bike Wi-Fi via its socketFactory; never touch the process-wide
         // binding — Android Auto relies on 127.0.0.1, and rebinding the process would break its video.
-        val net = BikeWifi.currentNetwork
+        // Only ever the bike's own network: without it the phone's gateway is somebody's router, not a dash.
+        val net = BikeWifi.currentNetwork ?: return null
         val host = resolveGateway(app, net) ?: run { log("no bike gateway yet"); return null }
-        val sock = (net?.socketFactory?.createSocket() ?: Socket())
+        val sock = net.socketFactory.createSocket()
         var mine: Session? = null
         try {
             sock.connect(InetSocketAddress(host, PORT), 4000)
@@ -288,10 +290,9 @@ object BikeCluster {
 
     /** The bike's gateway on its Wi-Fi: the default-route gateway, else the ".1" of our subnet
      *  (the Wi-Fi Direct group-owner convention). Mirrors [EasyConnProber]'s resolver. */
-    private fun resolveGateway(app: Context, network: Network?): Inet4Address? {
+    private fun resolveGateway(app: Context, network: Network): Inet4Address? {
         val cm = app.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return null
-        val target = network ?: cm.activeNetwork ?: return null
-        val lp = cm.getLinkProperties(target) ?: return null
+        val lp = cm.getLinkProperties(network) ?: return null
         for (r in lp.routes) {
             if (r.isDefaultRoute) {
                 val gw = r.gateway

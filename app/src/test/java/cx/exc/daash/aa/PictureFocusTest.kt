@@ -33,11 +33,30 @@ class PictureFocusTest {
         assertEquals(listOf(false), sent)
     }
 
+    @Test fun silenceIsOnlyALostConnectionWhenThereShouldBeAPicture() {
+        var paused = false; var pings = 0
+        val s = Silence({ paused }) { pings++ }
+        assertEquals(15_000, s.timeoutMs())
+        assertTrue("as always", s.lost())
+        // The ride of 26 December: paused while a read of 15 s was already waiting.
+        assertEquals(15_000, s.timeoutMs()); paused = true
+        assertFalse(s.lost()); assertEquals(1, pings)
+        for (i in 1..100) { s.heard(); assertEquals(5_000, s.timeoutMs()); assertFalse("answered $i", s.lost()) }
+        s.heard(); paused = false
+        assertFalse("drawing again, but this read was a short one", s.lost())
+    }
+
+    @Test fun noAnswersMeansLost() {
+        val s = Silence({ true }) {}
+        repeat(4) { s.timeoutMs(); assertFalse(s.lost()) }
+        assertTrue(s.lost())
+    }
+
     @Test fun knowsWhenItEndedTheSession() {
         assertFalse(focus.endedSession())
         focus.pause(); now += 5_000
         assertTrue(focus.endedSession())
-        now += 60_000
+        now += 120_000
         assertFalse(focus.endedSession())
     }
 }

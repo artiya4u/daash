@@ -41,6 +41,6 @@ class PictureFocus(private val nowMs: () -> Long, private val send: (gain: Boole
 
     private companion object {
         const val ANSWER_MS = 3_000L
-        const val BLAME_MS = 15_000L
+        const val BLAME_MS = 90_000L
     }
 }

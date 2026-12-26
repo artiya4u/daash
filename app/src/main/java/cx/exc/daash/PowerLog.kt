@@ -44,7 +44,7 @@ object PowerLog {
         val mw = if (!streaming || b.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0) null
         else milliwatts(ctx.getSystemService(BatteryManager::class.java)?.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW), b.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0))
         val screen = if (ctx.getSystemService(PowerManager::class.java)?.isInteractive == true) "on" else "off"
-        val showing = if (Dashboard.shown) "dashboard ${DashDesign.chosen(ctx)}, Android Auto's picture ${if (AaVideoBridge.picturePaused) "paused" else "running"}" else "Android Auto"
+        val showing = if (Dashboard.shown) "dashboard ${DashDesign.chosen(ctx)}, Android Auto ${if (!AaVideoBridge.aaSessionLive) "not connected" else if (AaVideoBridge.picturePaused) "paused" else "drawing"}" else "Android Auto"
         average.add(SystemClock.elapsedRealtime(), mw, "$showing, power mode ${VideoPrefs.power(ctx).name.lowercase()}, phone screen $screen")?.let { LogBus.log("[POWER] $it") }
     }
 

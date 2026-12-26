@@ -29,7 +29,7 @@ internal interface AapRead {
         ): AapRead {
             val handler = AapMessageHandlerType(transport, aapVideo)
             return if (connection.isSingleMessage)
-                AapReadSingleMessage(connection, transport.ssl, handler)
+                AapReadSingleMessage(connection, transport.ssl, handler, Silence({ transport.picture.paused }, { transport.ping() }))
             else
                 AapReadMultipleMessages(connection, transport.ssl, handler)
         }
