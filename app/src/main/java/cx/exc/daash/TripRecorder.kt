@@ -56,6 +56,10 @@ class TripRecorder(private val appContext: Context) : LocationListener {
     private var hasFix = false
     private var lastAccuracy = 0
     private var curSpeedKmh = 0
+    @Volatile private var speedAt = 0L
+
+    /** The speed now; null when not recording, or without a recent fix. */
+    val freshSpeedKmh: Int? get() = curSpeedKmh.takeIf { recording && speedAt > 0 && SystemClock.elapsedRealtime() - speedAt < 5_000L }
 
     private fun hasPermission(): Boolean =
         appContext.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
@@ -118,7 +122,7 @@ class TripRecorder(private val appContext: Context) : LocationListener {
         if (!plausible(location) || jump) {
             if (jump) LogBus.log("[trip] ignored GPS jump of ${d.toInt()} m in ${dtMs} ms")
             // Keep the live speed readout alive (tunnels, poor sky) but don't add distance or points.
-            if (!jump && location.hasSpeed()) { curSpeedKmh = (location.speed * 3.6f).toInt(); emit() }
+            if (!jump && location.hasSpeed()) { curSpeedKmh = (location.speed * 3.6f).toInt(); speedAt = now; emit() }
             return
         }
         lastSeen = location
@@ -150,6 +154,7 @@ class TripRecorder(private val appContext: Context) : LocationListener {
 
         if (speedMs > maxSpeedMs) maxSpeedMs = speedMs
         curSpeedKmh = (speedMs * 3.6f).coerceAtLeast(0f).toInt()
+        speedAt = now
         hasFix = true
         lastAccuracy = if (location.hasAccuracy()) location.accuracy.toInt() else 0
 

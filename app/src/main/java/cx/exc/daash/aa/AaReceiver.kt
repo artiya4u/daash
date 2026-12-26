@@ -8,6 +8,7 @@ package cx.exc.daash.aa
 
 import android.content.Context
 import android.net.ConnectivityManager
+import cx.exc.daash.AaPace
 import cx.exc.daash.AaVideoBridge
 import cx.exc.daash.AppSettings
 import cx.exc.daash.BikeWifi
@@ -251,6 +252,7 @@ class AaReceiver(
         val input = AaInput(t, log)
         var loggedTouchMap = false
         AaVideoBridge.touchSink = { action, pointerId, cx, cy ->
+            AaPace.boost()
             val mapped = AaVideoBridge.pipeline?.mapBikeTouchToSource(cx, cy)
             if (mapped != null) {
                 if (!loggedTouchMap || action != AaInput.ACTION_MOVE) {
@@ -263,11 +265,11 @@ class AaReceiver(
 
         // Phone/handlebar D-pad + rotary knob → Android Auto (drives a non-touch dash, and lets the
         // handlebar buttons navigate AA — see MediaButtonBridge). Cleared on transport quit / stop().
-        AaVideoBridge.keySink = { keycode -> input.sendKey(keycode) }
-        AaVideoBridge.scrollSink = { delta -> input.sendScroll(delta) }
+        AaVideoBridge.keySink = { keycode -> AaPace.boost(); input.sendKey(keycode) }
+        AaVideoBridge.scrollSink = { delta -> AaPace.boost(); input.sendScroll(delta) }
 
         // In-app HUD preview (HudViewActivity) touches — already in AA source space, sent as-is.
-        AaVideoBridge.previewTouchSink = { action, pointerId, sx, sy -> input.sendTouch(action, pointerId, sx, sy) }
+        AaVideoBridge.previewTouchSink = { action, pointerId, sx, sy -> AaPace.boost(); input.sendTouch(action, pointerId, sx, sy) }
 
         // Map day/night → Android Auto NIGHT sensor (drives Maps' dark/light theme). Seed from the
         // user's Map theme setting, let the UI push live changes, and — in Auto mode — re-evaluate on

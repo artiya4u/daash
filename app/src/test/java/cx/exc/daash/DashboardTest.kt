@@ -41,7 +41,7 @@ class DashboardTest {
             // What no design shows doesn't redraw it.
             assertEquals(id, sig(id, Dashboard.Data(headingDeg = 10.0, gpsM = 4, altitudeM = 300.0)), sig(id, Dashboard.Data(headingDeg = 90.0, gpsM = 9, altitudeM = 310.0)))
         }
-        assertNotEquals(sig("terminal", Dashboard.Data(rpm = 5200.0)), sig("terminal", Dashboard.Data(rpm = 5250.0)))
+        assertNotEquals(sig("terminal", Dashboard.Data(rpm = 5200.0)), sig("terminal", Dashboard.Data(rpm = 5300.0)))
         assertEquals("Tour has no revs", sig("tour", Dashboard.Data(rpm = 5200.0)), sig("tour", Dashboard.Data(rpm = 6000.0)))
         assertNotEquals(sig("route", Dashboard.Data(nextTurn = 1, nextTurnM = 300, road = "A")), sig("route", Dashboard.Data(nextTurn = 1, nextTurnM = 300, road = "B")))
         // A tyre going soft changes its colour, and its figure.
@@ -52,7 +52,7 @@ class DashboardTest {
         var shown: Double? = null
         val seen = listOf(1670.0, 1680.0, 1660.0, 1690.0, 1655.0, 1676.0).map { shown = Dashboard.steadyRpm(shown, it); shown }.toSet()
         assertEquals(1, seen.size)
-        assertEquals(1750.0, Dashboard.steadyRpm(shown, 1760.0)!!, 0.0)
+        assertEquals(1800.0, Dashboard.steadyRpm(shown, 1810.0)!!, 0.0)
         assertEquals(0.0, Dashboard.steadyRpm(1650.0, 0.0)!!, 0.0)
         assertNull(Dashboard.steadyRpm(1650.0, null))
     }

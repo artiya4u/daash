@@ -246,6 +246,9 @@ class AaCompositor(private val log: (String) -> Unit) {
     /** With the dashboard on there are no late frames to flush, only the idle re-draw. */
     private val KEEPALIVE_LIVE_TICK_MS = 500L
     @Volatile private var frameCap = PowerMode.BALANCED.fps
+    /** Android Auto's picture follows the ride ([AaPace]); a mirrored phone keeps its rate. */
+    private var followsRide = false
+    @Volatile private var pacedAt = 0
     private val IDLE_REDRAW_MS = 2000L
 
     // Full-screen quad (triangle strip): pos.xy + tex.uv interleaved.
@@ -272,6 +275,7 @@ class AaCompositor(private val log: (String) -> Unit) {
                 initEgl()
                 initGl()
                 val mirrorBuf = bufferW > 0 && bufferH > 0
+                followsRide = !mirrorBuf
                 if (mirrorBuf) {
                     bufW = bufferW; bufH = bufferH
                     cropU = 1f; cropV = 1f
@@ -551,8 +555,9 @@ class AaCompositor(private val log: (String) -> Unit) {
     /** Set the live-frame cap (frames/sec) from the user's [cx.exc.daash.PowerMode]. */
     fun setFrameCap(fps: Int) {
         val clamped = fps.coerceIn(5, 60)
-        pacer.setRate(clamped)
         frameCap = clamped
+        pacer.setRate(clamped)
+        pacedAt = 0   // looked at again by the next tick
         log("[COMPOSITOR] frame cap → ${clamped}fps")
     }
 
@@ -587,6 +592,10 @@ class AaCompositor(private val log: (String) -> Unit) {
             if ((hasContent || liveOn()) && (windowSurface != EGL14.EGL_NO_SURFACE || previewSurface != EGL14.EGL_NO_SURFACE)) {
                 val now = android.os.SystemClock.uptimeMillis()
                 val idleMs = now - lastDrawMs
+                if (followsRide && !liveOn()) {
+                    val fps = AaPace.now(frameCap)
+                    if (fps != pacedAt) { pacedAt = fps; pacer.setRate(fps) }
+                }
                 if (pendingFrame && pacer.take(now)) {
                     // Flush the last coalesced live frame so motion doesn't stall at the cap.
                     drawFrame()

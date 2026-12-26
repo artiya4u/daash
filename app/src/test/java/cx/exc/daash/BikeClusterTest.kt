@@ -90,6 +90,17 @@ class BikeClusterTest {
         assertNull("short", BikeCluster.parse(ByteArray(20)))
     }
 
+    @Test fun restsOnlyAfterStandingStillForAWhile() {
+        val rest = BikeCluster.Rest()
+        val idle = BikeCluster.parse(idling)!!
+        assertFalse(rest.of(idle, 1_000)); assertFalse(rest.of(idle, 9_000))
+        assertTrue(rest.of(idle, 11_000))
+        assertFalse("revving", rest.of(BikeCluster.parse(frame(0x16 to 0x13, 0x17 to 0x88))!!, 12_000))
+        assertFalse("again from the start", rest.of(idle, 13_000))
+        assertTrue(rest.of(idle, 23_000))
+        assertFalse("moving", rest.of(BikeCluster.parse(frame(0x10 to 3))!!, 24_000))
+    }
+
     @Test fun logsHowFastReadingsCome() {
         val r = BikeCluster.Rate(since = 0)
         var line: String? = null

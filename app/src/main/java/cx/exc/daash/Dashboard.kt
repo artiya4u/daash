@@ -67,10 +67,11 @@ object Dashboard {
     private const val FIX_FRESH_MS = 5_000L
     private const val BATTERY_POLL_MS = 30_000L
     private const val PHONE_LOW_PCT = 15
-    private const val FAST_TICK_MS = 125L
+    private const val FAST_TICK_MS = 200L
     private const val SLOW_TICK_MS = 250L
+    private const val STOPPED_TICK_MS = 500L
     /** Revs are shown in steps of this many: finer than that only flickers. */
-    private const val RPM_STEP = 50.0
+    private const val RPM_STEP = 100.0
 
     /** The rider's choice for this ride; null = none yet, so [startsOnConnect] decides. Survives reconnections. */
     @Volatile private var choice: Boolean? = null
@@ -147,7 +148,13 @@ object Dashboard {
             BikeCluster.startPolling(app, fast = renderer.showsRevs)
             vp.setLiveLayer(
                 { w, h -> renderer.render(w, h) }, { renderer.signature() },
-                { if (renderer.showsRevs && BikeCluster.fresh() != null) FAST_TICK_MS else SLOW_TICK_MS },
+                {
+                    when {
+                        BikeCluster.resting -> STOPPED_TICK_MS
+                        renderer.showsRevs && !AaPace.saving && BikeCluster.fresh() != null -> FAST_TICK_MS
+                        else -> SLOW_TICK_MS
+                    }
+                },
             )
         }
         LogBus.log("[DASHBOARD] ${if (shown) "on" else "off"}")

@@ -34,13 +34,17 @@ import java.net.Socket
 object BikeCluster {
     private const val PORT = 23
     private const val FRESH_MS = 6_000L
-    /** The dash's pause between readings. With the reading itself that is about the bike's own ten a second. */
-    private const val PAUSE_US = 80_000
-    /** For a design without revs: nothing else changes that fast. */
-    private const val SLOW_PAUSE_US = 500_000
-    /** The dash's loop ends after this many readings, so nothing is left running there if we vanish. */
-    private const val LOOP_READINGS = 600
-    private const val SLOW_LOOP_READINGS = 115
+    /** How often to read. [pauseUs] is the dash's own wait; reading takes it about 20 ms more. [readings]: about a minute. */
+    internal enum class Pace(val pauseUs: Int, val readings: Int) {
+        /** Revs on show: five a second, as often as they are drawn. */
+        REVS(180_000, 300),
+        /** For a design without revs: nothing else changes that fast. */
+        SLOW(480_000, 120),
+        /** Standing still, engine off or idling. */
+        RESTING(980_000, 60),
+    }
+    private const val REST_AFTER_MS = 10_000L
+    private const val IDLE_RPM = 2_500.0
     private const val RETRY_MS = 1_000L
     /** After repeated failures, slow right down instead of hammering the head unit. */
     private const val BACKOFF_MS = 15_000L
@@ -75,6 +79,20 @@ object BikeCluster {
     @Volatile private var now: Snapshot? = null
     @Volatile private var thread: Thread? = null
     @Volatile private var fast = true
+
+    /** The bike has stood still for a while: nothing on it changes quickly. */
+    @Volatile var resting = false
+        private set
+
+    /** Tells [resting] from the readings: at once off again when it moves or revs. */
+    internal class Rest {
+        private var since = 0L
+        fun of(s: Snapshot, nowMs: Long = s.atMs): Boolean {
+            val still = s.speedKmh == 0 && (s.rpm ?: 0.0) < IDLE_RPM
+            if (!still) since = 0L else if (since == 0L) since = nowMs
+            return still && nowMs - since >= REST_AFTER_MS
+        }
+    }
 
     /** The latest readings for the dashboard, or null without a recent one. */
     fun fresh(): Snapshot? = now?.takeIf { System.currentTimeMillis() - it.atMs in 0..FRESH_MS }
@@ -142,14 +160,22 @@ object BikeCluster {
         thread?.interrupt()
         thread = null
         now = null
+        resting = false
     }
 
     private fun running() = thread === Thread.currentThread() && !Thread.currentThread().isInterrupted
 
+    private fun pace(): Pace = if (resting) Pace.RESTING else if (fast) Pace.REVS else Pace.SLOW
+
     private fun run(app: Context) {
         var fails = 0
+        var linked = false
+        val rate = Rate()
+        val rest = Rest()
+        resting = false
         while (running()) {
-            val session = connect(app)
+            val pace = pace()
+            val session = connect(app, pace)
             if (session == null) {
                 if (running()) sleepQuiet(BACKOFF_MS)
                 continue
@@ -157,16 +183,18 @@ object BikeCluster {
             var good = false
             try {
                 var bad = 0
-                val rate = Rate()
-                while (running()) {
+                // Another pace is another connection: how a loop is stopped from outside differs between shells.
+                while (running() && pace == pace()) {
                     val frame = session.nextFrame()
                     if (frame == null) { log("the dash stopped answering"); break }
                     val s = parse(frame)
                     rate.count(frame, s != null)?.let { log(it) }
                     if (s != null) {
                         if (!running()) break
-                        if (!good) log("linked to the dash — reading its readings")
+                        if (!linked) log("linked to the dash — reading its readings")
+                        linked = true
                         now = s
+                        resting = rest.of(s)
                         good = true
                         bad = 0
                     } else if (++bad >= MAX_BAD_FRAMES) {
@@ -180,7 +208,7 @@ object BikeCluster {
                 session.close()
             }
             fails = if (good) 0 else fails + 1
-            if (running()) sleepQuiet(if (fails >= 3) BACKOFF_MS else RETRY_MS)
+            if (running() && !(good && pace != pace())) sleepQuiet(if (fails >= 3) BACKOFF_MS else RETRY_MS)
         }
     }
 
@@ -215,7 +243,7 @@ object BikeCluster {
 
     // ── the telnet session
 
-    private fun connect(app: Context): Session? {
+    private fun connect(app: Context, pace: Pace): Session? {
         // Pin only our own socket to the bike Wi-Fi via its socketFactory; never touch the process-wide
         // binding — Android Auto relies on 127.0.0.1, and rebinding the process would break its video.
         val net = BikeWifi.currentNetwork
@@ -224,7 +252,7 @@ object BikeCluster {
         try {
             sock.connect(InetSocketAddress(host, PORT), 4000)
             sock.soTimeout = 6000
-            val s = Session(sock, fast)
+            val s = Session(sock, pace)
             if (!s.login()) { s.close(); log("telnet login didn't open a shell on ${host.hostAddress}"); return null }
             val pid = s.pid() ?: run { s.close(); log("no Launcher process on the dash"); return null }
             s.pid = pid
@@ -287,7 +315,7 @@ object BikeCluster {
     /** A telnet shell on the head unit. Handles option negotiation, logs in as root (the 368G dash's
      *  shell is passwordless; if it ever asks for a password we give up rather than guess), then reads
      *  the frames as the dash's shell sends them, one after the other. */
-    internal class Session(private val sock: Socket, private val fast: Boolean = true) {
+    internal class Session(private val sock: Socket, private val pace: Pace = Pace.REVS) {
         private val out: OutputStream = sock.getOutputStream()
         private val inp: InputStream = sock.getInputStream().buffered()
         var pid: String = ""
@@ -331,10 +359,9 @@ object BikeCluster {
         private fun startStream(): Boolean {
             drain()
             // Not every busybox has usleep, or a sleep that takes fractions.
-            val readings = if (fast) LOOP_READINGS else SLOW_LOOP_READINGS
-            val us = if (fast) PAUSE_US else SLOW_PAUSE_US
+            val us = pace.pauseUs
             val pause = "usleep $us 2>/dev/null || sleep ${us / 1e6} 2>/dev/null || sleep 1"
-            send("echo $TYPE_BEGIN; n=0; while [ \$n -lt $readings ] && [ -d /proc/$pid ]; do " +
+            send("echo $TYPE_BEGIN; n=0; while [ \$n -lt ${pace.readings} ] && [ -d /proc/$pid ]; do " +
                 "dd if=/proc/$pid/mem bs=$BLOCK skip=${FRAME_VA / BLOCK} count=1 2>/dev/null | base64; echo $SEP; " +
                 "n=\$((n+1)); $pause; done; echo $LOOP_OVER$SEP\r\n")
             // Stops right after the marker, so what follows is the first reading.
