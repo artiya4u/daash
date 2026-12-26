@@ -43,7 +43,7 @@ class PictureFocusTest {
         assertFalse(s.lost()); assertEquals(1, pings)
         for (i in 1..100) { s.heard(); assertEquals(5_000, s.timeoutMs()); assertFalse("answered $i", s.lost()) }
         s.heard(); paused = false
-        assertFalse("drawing again, but this read was a short one", s.lost())
+        assertFalse("drawing again, but this read began while paused", s.lost())
     }
 
     @Test fun noAnswersMeansLost() {

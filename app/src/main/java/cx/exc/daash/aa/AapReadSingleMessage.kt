@@ -10,17 +10,24 @@ internal class Silence(private val paused: () -> Boolean, private val ping: () -
     private var asked = false
 
     /** How long to wait for the next message. */
-    fun timeoutMs(): Int { asked = paused(); return if (asked) 5_000 else 15_000 }
+    fun timeoutMs(): Int { asked = paused(); return if (asked) PAUSED_MS else TIMEOUT_MS }
 
     fun heard() { unanswered = 0 }
 
     /** Nothing came for [timeoutMs]. True if the connection is lost. */
     fun lost(): Boolean {
         if (!asked && !paused()) return true
-        if (unanswered >= 4) return true
+        if (unanswered >= UNANSWERED) return true      // 25 s without a word
         unanswered++
         ping()
         return false
+    }
+
+    private companion object {
+        const val TIMEOUT_MS = 15_000
+        /** Tried with the real Android Auto (PausedAndroidAutoTest). Longer would wake both sides less: 15 s and 2 unanswered, once that is tried too. */
+        const val PAUSED_MS = 5_000
+        const val UNANSWERED = 4
     }
 }
 

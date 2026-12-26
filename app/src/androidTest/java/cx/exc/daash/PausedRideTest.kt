@@ -34,9 +34,11 @@ class PausedRideTest {
         val was = AppSettings.pausePicture(ctx)
         val all = TripStore.get(ctx, id!!)!!.points
         val track = all.dropWhile { it.speedMs < 3f }.take(210)            // from when it got going
+        NextTurn.load(ctx)
         val lm = ctx.getSystemService(LocationManager::class.java)
         val lines = java.util.Collections.synchronizedList(ArrayList<String>())
-        LogBus.listener = { lines += it; if ("[NAV]" in it || "asked to" in it || "transport quit" in it || "ended right" in it) say(it.take(120)) }
+        val before = LogBus.listener
+        LogBus.listener = { lines += it; before?.invoke(it); if ("[NAV]" in it || "asked to" in it || "transport quit" in it || "ended right" in it) say(it.take(120)) }
         fun count(s: String) = synchronized(lines) { lines.count { s in it } }
         val screen = ins.startActivitySync(Intent(ctx, AboutActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         ins.runOnMainSync { screen.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
@@ -48,7 +50,7 @@ class PausedRideTest {
             while (!over) {
                 val p = track[at]; val n = track[minOf(at + 1, track.size - 1)]
                 val b = FloatArray(2); Location.distanceBetween(p.lat, p.lon, n.lat, n.lon, b)
-                try { lm.setTestProviderLocation(gps, Location(gps).apply { latitude = p.lat; longitude = p.lon; accuracy = 4f; altitude = 200.0; speed = if (going) p.speedMs else 0f; if (b[0] > 1) bearing = (FloatArray(3).also { Location.distanceBetween(p.lat, p.lon, n.lat, n.lon, it) })[1]; time = System.currentTimeMillis(); elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos() }) } catch (_: Exception) {}
+                try { lm.setTestProviderLocation(gps, Location(gps).apply { latitude = p.lat; longitude = p.lon; accuracy = 4f; altitude = 200.0; speed = if (going) p.speedMs else 0f; if (b[0] > 1) bearing = b[1]; time = System.currentTimeMillis(); elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos() }) } catch (_: Exception) {}
                 if (going && at < track.size - 1) at++
                 Thread.sleep(1_000)
             }
@@ -89,7 +91,7 @@ class PausedRideTest {
             try { lm.removeTestProvider(gps) } catch (_: Exception) {}
             Dashboard.reset(); try { receiver.stop() } catch (_: Exception) {}
             vp.stop(); AaVideoBridge.pipeline = null; bike.join(2_000)
-            AppSettings.setPausePicture(ctx, was); LogBus.listener = null
+            AppSettings.setPausePicture(ctx, was); LogBus.listener = before
             ins.runOnMainSync { screen.finish() }
         }
     }
