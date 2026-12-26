@@ -14,7 +14,6 @@ import android.content.Context
 object SavedPlaces {
     const val COUNT = 3
     private const val PREF = "saved_places"
-    private val LANGUAGES = listOf("en", "es", "ca", "it", "th")
 
     fun name(context: Context, slot: Int): String =
         prefs(context).getString("name$slot", "") ?: ""
@@ -28,7 +27,7 @@ object SavedPlaces {
 
     /** Empty if the rider hasn't named it. Older versions saved the word "Home" itself, in the language of that moment. */
     fun ownName(context: Context, slot: Int): String =
-        name(context, slot).takeUnless { n -> LANGUAGES.any { n.equals(context.inLanguage(it).getString(usualRes(slot)), ignoreCase = true) } }.orEmpty()
+        name(context, slot).takeUnless { n -> Language.NAMES.keys.any { n.equals(context.inLanguage(it).getString(usualRes(slot)), ignoreCase = true) } }.orEmpty()
 
     private fun Context.inLanguage(tag: String) =
         createConfigurationContext(android.content.res.Configuration().apply { setLocale(java.util.Locale.forLanguageTag(tag)) })

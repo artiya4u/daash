@@ -20,7 +20,7 @@ import java.util.Locale
  */
 internal object Language {
     /** Those in res/values-*, each in its own language; also in xml/locales_config. */
-    val NAMES = linkedMapOf("ca" to "Català", "en" to "English", "es" to "Español", "it" to "Italiano", "th" to "ไทย")
+    val NAMES = linkedMapOf("en" to "English", "th" to "ไทย")
 
     private const val PREFS = "app_language"
     private const val KEY = "tag"
@@ -31,6 +31,12 @@ internal object Language {
     fun chosen(ctx: Context): String? =
         if (old) prefs(ctx).getString(KEY, null)
         else ctx.getSystemService(LocaleManager::class.java).applicationLocales.let { if (it.isEmpty) null else it[0].language }
+
+    /** A language the app no longer has was chosen (Spanish, Catalan and Italian, until December 2026): the phone's again. */
+    fun forgetGone(ctx: Context) {
+        val was = try { chosen(ctx) } catch (_: Exception) { null } ?: return
+        if (was !in NAMES) choose(ctx, null)
+    }
 
     /** The open screens are drawn again in it. */
     fun choose(ctx: Context, tag: String?) {

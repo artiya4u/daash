@@ -10,6 +10,7 @@ class OpenCfMotoApp : Application() {
     override fun onCreate() {
         super.onCreate()
         stringsFrom = this
+        Language.forgetGone(this)
         Language.applyOld(this)
         try {
             LogBus.includeSecrets = AppSettings.includeSecretsInLogs(this)

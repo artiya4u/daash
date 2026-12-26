@@ -306,12 +306,12 @@ globalThis.Dashes = (() => {
   }
 
   const DESIGNS = {
-    terminal: { make: terminal, names: { en: 'Terminal', es: 'Terminal', ca: 'Terminal', it: 'Terminale', th: 'เทอร์มินัล' } },
-    speed: { make: speed, names: { en: 'Speed', es: 'Velocidad', ca: 'Velocitat', it: 'Velocità', th: 'ความเร็ว' } },
-    route: { make: route, names: { en: 'Route', es: 'Ruta', ca: 'Ruta', it: 'Percorso', th: 'เส้นทาง' } },
-    tour: { make: tour, names: { en: 'Tour', es: 'Viaje', ca: 'Viatge', it: 'Viaggio', th: 'ออกทริป' } },
-    classic: { make: classic, names: { en: 'Classic', es: 'Clásico', ca: 'Clàssic', it: 'Classico', th: 'คลาสสิก' } },
-    photo: { make: photo, names: { en: 'Photo', es: 'Foto', ca: 'Foto', it: 'Foto', th: 'รูปของฉัน' } },
+    terminal: { make: terminal, names: { en: 'Terminal', th: 'เทอร์มินัล' } },
+    speed: { make: speed, names: { en: 'Speed', th: 'ความเร็ว' } },
+    route: { make: route, names: { en: 'Route', th: 'เส้นทาง' } },
+    tour: { make: tour, names: { en: 'Tour', th: 'ออกทริป' } },
+    classic: { make: classic, names: { en: 'Classic', th: 'คลาสสิก' } },
+    photo: { make: photo, names: { en: 'Photo', th: 'รูปของฉัน' } },
   };
 
   // ── build, open, draw ───────────────────────────────────────────────────────────────────────────

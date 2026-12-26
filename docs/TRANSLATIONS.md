@@ -2,14 +2,11 @@
 
 The app follows the **phone language**, unless another is chosen in its Settings tab, under **Language** (on Android 13+ also in *Settings → Apps → DAASH → Language*).
 
-It comes in five languages:
+It comes in the two languages its maintainer can check. A phone in any other gets English:
 
 | Folder | Language |
 |--------|----------|
 | `app/src/main/res/values/` | English (source of truth) |
-| `values-it/` | Italiano |
-| `values-es/` | Español |
-| `values-ca/` | Català |
 | `values-th/` | ไทย |
 
 ## How to improve a translation

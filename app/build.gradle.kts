@@ -15,6 +15,11 @@ android {
     val slimApk = (project.findProperty("slimApk") as String?)?.equals("false", ignoreCase = true) != true
     val abiFilter = (project.findProperty("abi") as String?)?.trim().orEmpty()
 
+    // The libraries bring dozens of languages; only the app's own (Language.kt), so that a screen is never in two.
+    androidResources {
+        localeFilters += listOf("en", "th")
+    }
+
     defaultConfig {
         applicationId = "cx.exc.daash"
         minSdk = 29

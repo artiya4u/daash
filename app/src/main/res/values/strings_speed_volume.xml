@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Speed-compensated volume (SpeedVolume.kt). Translated: en, es, ca; other locales fall back to English. -->
+<!-- Speed-compensated volume (SpeedVolume.kt). -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="speed_volume_title">Volume by speed</string>
     <string name="speed_volume_desc">Turns the phone\'s volume up as you ride faster, to beat the wind noise. Change the volume whenever you like and it adapts. Paused while the handlebar buttons control Android Auto.</string>
