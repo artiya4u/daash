@@ -22,7 +22,8 @@ DAASH is built on [OpenCfMoto](https://github.com/zanderp/open-cfmoto), by way o
 |---|---|
 | **About half the battery use** | While a dashboard is on the bike, Android Auto stops drawing the map nobody sees. Spoken directions and the next turn go on. [Measured on rides](#battery): about 1,390 mW before, 680 mW now. |
 | **The bike's own readings** (Zontes 368G) | Revs, engine temperature, fuel, battery, fuel economy, tyre pressure and temperature, trip and odometer, live over the bike's Wi‑Fi. No adapter to buy, and it only reads: nothing on the bike is changed. |
-| **Five new dashboards** | Each answers one question at a glance, by day and night. Yellow means do something: a turn is near, a tyre is low or the bike warns about it, a battery is running out. |
+| **The bike's own tyre warnings** (Zontes 368G) | A tyre turns yellow when the bike warns about it, or under 30 psi. On Terminal and Tour. |
+| **Five new dashboards** | Each answers one question at a glance, by day and night. Yellow means do something: a turn is near, a tyre needs checking, a battery is running out. |
 | **Gauges that fit the bike** | Speed and revs go as far as each Zontes model does, or as far as you set for your bike. |
 | **Back to the dashboard by itself** | Choose a destination and Android Auto comes up with the route. Once directions start, your dashboard returns. |
 | **Calmer when the link drops** | Without the bike's Wi‑Fi, nothing more is drawn for it, and reconnecting waits until it is back. |
@@ -65,7 +66,7 @@ The rides weren't identical, and another phone will give other numbers. The paus
 
 Download the APK from the [latest release](https://github.com/artiya4u/daash/releases/latest) and open it on your phone.
 
-> **v0.0.1 is older than this page.** The battery saving, the return to the dashboard and the calmer reconnecting come with the next release. Until then, build the app to have them.
+> **v0.0.1 is older than this page.** The battery saving, the bike's tyre warnings, the return to the dashboard and the calmer reconnecting come with the next release. Until then, build the app to have them.
 
 ### Build it yourself
 
