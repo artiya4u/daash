@@ -43,8 +43,11 @@ object Places {
     private const val GIVE_UP_MS = 20_000L
     private const val GOOD_M = 500f
 
-    /** False in a build without a key: then there are no suggestions, and searching goes straight to Google Maps. */
-    fun available(ctx: Context): Boolean = key(ctx).isNotEmpty()
+    /** False in the published app, and in a build without a key: then there are no suggestions, and searching goes straight to Google Maps. */
+    fun available(ctx: Context): Boolean = BuildConfig.PLACES && hasKey(ctx)
+
+    /** For Google's maps too. The published app's is for those only: anyone can read it there, and use it at our cost. */
+    fun hasKey(ctx: Context): Boolean = key(ctx).isNotEmpty()
 
     // Google's terms let an app store place ids, but not names and addresses: these stay in memory, for a short while.
     private val suggested = Recent<String, List<Place>>(100, 60 * 60_000L, SystemClock::elapsedRealtime)

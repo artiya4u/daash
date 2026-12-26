@@ -117,6 +117,7 @@ control it:
   to get the stations around you. DAASH keeps the results and the rounded position in memory
   for up to an hour, so it doesn't ask twice. They are never saved and are gone when the app closes; [Google's privacy policy](https://policies.google.com/privacy)
   applies.
+- **Ride it again.** Tapping it on a saved ride opens Google Maps with its start, its end and up to nine points between them. Nothing is sent until you tap.
 - **Home and Work on the map.** The map comes from Google. The place you save stays on your phone, and goes to Google
   Maps when you ask for directions there. If you typed an address in an older version, opening it on the map looks it up
   with Android's address service.

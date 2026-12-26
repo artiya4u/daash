@@ -113,7 +113,7 @@ class PickPlaceActivity : AppCompatActivity() {
         private const val MIN_ZOOM = 14f
 
         /** It takes a Google Maps key and Google Play services. */
-        fun available(ctx: Context) = Places.available(ctx) &&
+        fun available(ctx: Context) = Places.hasKey(ctx) &&
             GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(ctx) == ConnectionResult.SUCCESS
 
         fun intent(ctx: Context, slot: Int, name: String): Intent =
