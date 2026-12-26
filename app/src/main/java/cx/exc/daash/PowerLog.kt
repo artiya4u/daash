@@ -45,8 +45,11 @@ object PowerLog {
         else milliwatts(ctx.getSystemService(BatteryManager::class.java)?.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW), b.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0))
         val screen = if (ctx.getSystemService(PowerManager::class.java)?.isInteractive == true) "on" else "off"
         val showing = if (Dashboard.shown) "dashboard ${DashDesign.chosen(ctx)}, Android Auto's picture ${if (AaVideoBridge.picturePaused) "paused" else "running"}" else "Android Auto"
-        average.add(SystemClock.elapsedRealtime(), mw, "$showing, phone screen $screen")?.let { LogBus.log("[POWER] $it") }
+        average.add(SystemClock.elapsedRealtime(), mw, "$showing, power mode ${VideoPrefs.power(ctx).name.lowercase()}, phone screen $screen")?.let { LogBus.log("[POWER] $it") }
     }
+
+    /** The service is stopping: what there is of the last stretch. */
+    fun flush() { average.add(SystemClock.elapsedRealtime(), null, "")?.let { LogBus.log("[POWER] $it") } }
 
     /** Phones disagree on the sign, and some give mA instead of µA. */
     internal fun milliwatts(current: Long?, millivolts: Int): Double? {

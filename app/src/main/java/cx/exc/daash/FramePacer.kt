@@ -9,9 +9,14 @@ package cx.exc.daash
  */
 class FramePacer(fps: Int) {
     @Volatile private var intervalMs = 1000.0 / fps
-    private var due = 0.0
+    @Volatile private var due = 0.0
 
-    fun setRate(fps: Int) { intervalMs = 1000.0 / fps }
+    /** A faster rate starts at once, not after the wait of the slower one. */
+    fun setRate(fps: Int) {
+        val every = 1000.0 / fps
+        if (every < intervalMs) due = 0.0
+        intervalMs = every
+    }
 
     /** True when the frame at [nowMs] is one to draw. A frame a little early counts: arrivals are not exact. */
     fun take(nowMs: Long): Boolean {

@@ -110,6 +110,7 @@ class AndroidAutoService : Service() {
                 try { tickWatchdog() } catch (_: Exception) {}
                 try { adaptive.onTick(pipeline) } catch (_: Exception) {}
                 try { tickTripLogging() } catch (_: Exception) {}
+                try { Dashboard.tick(this@AndroidAutoService) } catch (_: Exception) {}
                 try { AaPace.tick(this@AndroidAutoService) } catch (_: Exception) {}
                 try { PowerLog.tick(this@AndroidAutoService) } catch (_: Exception) {}
                 watchdogHandler.postDelayed(this, WATCHDOG_TICK_MS)
@@ -586,6 +587,8 @@ class AndroidAutoService : Service() {
         aaParked = false
         if (active === this) active = null
         watchdogHandler.removeCallbacksAndMessages(null)
+        try { PowerLog.flush() } catch (_: Exception) {}
+        AaPace.stop()
         try { TripAutoLog.sync(this) } catch (_: Exception) {}
         try { SpeedVolume.sync(this) } catch (_: Exception) {}
         try { RideSession.sync(this) } catch (_: Exception) {}

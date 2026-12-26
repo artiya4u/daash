@@ -18,6 +18,12 @@ class PowerLogTest {
         assertNull("too short to mean anything", a.add(130_000, 2000.0, "dashboard"))
     }
 
+    @Test fun theLastStretchCountsToo() {
+        val a = PowerLog.Average()
+        for (t in 0..180 step 5) a.add(t * 1000L, 2000.0, "x")
+        assertEquals("2000 mW on average over 3 min: x", a.add(183_000, null, ""))
+    }
+
     @Test fun nothingWhileCharging() {
         val a = PowerLog.Average()
         for (t in 0..600 step 5) assertNull(a.add(t * 1000L, null, "x"))

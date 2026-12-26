@@ -576,7 +576,14 @@ class AaCompositor(private val log: (String) -> Unit) {
         if (liveOn()) return   // latched for when Android Auto comes back, but the dash shows the dashboard
         // Throttle live frames to the power-mode cap. A too-soon frame is kept (texture already
         // latched above) and drawn by the keep-alive tick, so we cap the rate without losing motion.
+        followRide()   // before asking the pacer: what a touch changed shows with its first frame
         if (pacer.take(android.os.SystemClock.uptimeMillis())) drawFrame() else pendingFrame = true
+    }
+
+    private fun followRide() {
+        if (!followsRide || liveOn()) return
+        val fps = AaPace.now(frameCap)
+        if (fps != pacedAt) { pacedAt = fps; pacer.setRate(fps) }
     }
 
     /**
@@ -592,10 +599,7 @@ class AaCompositor(private val log: (String) -> Unit) {
             if ((hasContent || liveOn()) && (windowSurface != EGL14.EGL_NO_SURFACE || previewSurface != EGL14.EGL_NO_SURFACE)) {
                 val now = android.os.SystemClock.uptimeMillis()
                 val idleMs = now - lastDrawMs
-                if (followsRide && !liveOn()) {
-                    val fps = AaPace.now(frameCap)
-                    if (fps != pacedAt) { pacedAt = fps; pacer.setRate(fps) }
-                }
+                followRide()
                 if (pendingFrame && pacer.take(now)) {
                     // Flush the last coalesced live frame so motion doesn't stall at the cap.
                     drawFrame()

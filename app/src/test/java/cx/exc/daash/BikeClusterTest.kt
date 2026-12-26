@@ -171,6 +171,17 @@ class BikeClusterTest {
         repeat(12) { assertArrayEquals(idling, s.nextFrame()) }
     }
 
+    @Test fun closingEndsAReadThatIsWaiting() = withDash(idling, perLoop = 1) { s ->
+        assertTrue(s.login())
+        // Nothing asked, so nothing comes: the read waits, for 2 s here and 6 in the app.
+        val waiting = thread { try { s.waitForTest() } catch (_: java.io.IOException) {} }
+        Thread.sleep(200)
+        val t = System.currentTimeMillis()
+        s.close(); waiting.join(1_500)
+        assertFalse(waiting.isAlive)
+        assertTrue("${System.currentTimeMillis() - t} ms", System.currentTimeMillis() - t < 1_000)
+    }
+
     @Test fun noFrameWhenLauncherIsGone() = withDash(null) { s ->
         assertTrue(s.login())
         s.pid = s.pid()!!

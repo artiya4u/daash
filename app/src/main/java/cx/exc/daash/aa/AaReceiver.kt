@@ -162,8 +162,8 @@ class AaReceiver(
         }
     }
 
-    fun stop() {
-        running = false
+    /** Nothing of a session that is over may be called any more. */
+    private fun unhook() {
         AaVideoBridge.aaSessionLive = false
         AaVideoBridge.aaDecoding = false
         AaVideoBridge.touchSink = null
@@ -171,6 +171,15 @@ class AaReceiver(
         AaVideoBridge.scrollSink = null
         AaVideoBridge.previewTouchSink = null
         AaVideoBridge.nightSink = null
+        AaVideoBridge.onVideoHidden = null
+        AaVideoBridge.onVideoShown = null
+        AaVideoBridge.resumePicture = null
+        AaVideoBridge.picturePaused = false
+    }
+
+    fun stop() {
+        running = false
+        unhook()
         try { transport?.quit() } catch (_: Exception) {}
         transport = null
         try { connection?.disconnect() } catch (_: Exception) {}
@@ -211,21 +220,11 @@ class AaReceiver(
         t.onQuit = { clean ->
             val userExit = t.wasUserExit
             log("[AA] transport quit (clean=$clean, userExit=$userExit)")
-            AaVideoBridge.onVideoHidden = null
-            AaVideoBridge.resumePicture = null
-            AaVideoBridge.onVideoShown = null
-            AaVideoBridge.picturePaused = false
             if (running && t.picture.endedSession()) {
                 AppSettings.setPausePicture(context, false)
                 log("[AA] the session ended right after Android Auto was asked to stop drawing — that setting is off again")
             }
-            AaVideoBridge.aaSessionLive = false
-            AaVideoBridge.aaDecoding = false
-            AaVideoBridge.touchSink = null
-            AaVideoBridge.keySink = null
-            AaVideoBridge.scrollSink = null
-            AaVideoBridge.previewTouchSink = null
-            AaVideoBridge.nightSink = null
+            unhook()
             try { t.microphone?.stop("transport quit") } catch (_: Exception) {}
             transport = null
             releaseSession()
@@ -295,6 +294,7 @@ class AaReceiver(
                 )
             }
             transport = null
+            unhook()
             releaseSession()
             try { conn.disconnect() } catch (_: Exception) {}
             connection = null

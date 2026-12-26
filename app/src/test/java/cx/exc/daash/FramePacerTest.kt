@@ -22,6 +22,15 @@ class FramePacerTest {
         assertTrue(p.take(0)); assertTrue(p.take(60_000)); assertEquals(false, p.take(60_033)); assertTrue(p.take(60_100))
     }
 
+    @Test fun aFasterRateStartsAtOnce() {
+        val p = FramePacer(4)
+        assertTrue(p.take(1_000)); assertEquals(false, p.take(1_033))
+        p.setRate(15)
+        assertTrue(p.take(1_040))
+        p.setRate(4)
+        assertEquals("a slower one doesn't let an extra frame through", false, p.take(1_041))
+    }
+
     @Test fun changesRateLive() {
         val p = FramePacer(30); drawn(p, 0)
         p.setRate(5); assertEquals(5.0, drawn(p, 4, from = 60_000), 0.5)

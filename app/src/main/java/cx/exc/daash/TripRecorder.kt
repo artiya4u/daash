@@ -55,7 +55,7 @@ class TripRecorder(private val appContext: Context) : LocationListener {
     private var lastMovingAt = 0L
     private var hasFix = false
     private var lastAccuracy = 0
-    private var curSpeedKmh = 0
+    @Volatile private var curSpeedKmh = 0
     @Volatile private var speedAt = 0L
 
     /** The speed now; null when not recording, or without a recent fix. */

@@ -146,6 +146,7 @@ object BikeCluster {
         if (thread != null) {
             if (fast == this.fast) return
             thread?.interrupt()          // the last readings stay until the new pace brings others
+            hangUp()
         }
         this.fast = fast
         if (!is368(ctx)) { thread = null; return }
@@ -159,8 +160,18 @@ object BikeCluster {
     fun stopPolling() {
         thread?.interrupt()
         thread = null
+        hangUp()
         now = null
         resting = false
+    }
+
+    @Volatile private var active: Session? = null
+
+    /** An interrupt doesn't end a read on a socket: closing it does. Not from here, as this may be the main thread. */
+    private fun hangUp() {
+        val s = active ?: return
+        active = null
+        Thread({ s.close() }, "bike-cluster-close").start()
     }
 
     private fun running() = thread === Thread.currentThread() && !Thread.currentThread().isInterrupted
@@ -186,7 +197,7 @@ object BikeCluster {
                 // Another pace is another connection: how a loop is stopped from outside differs between shells.
                 while (running() && pace == pace()) {
                     val frame = session.nextFrame()
-                    if (frame == null) { log("the dash stopped answering"); break }
+                    if (frame == null) { if (running()) log("the dash stopped answering"); break }
                     val s = parse(frame)
                     rate.count(frame, s != null)?.let { log(it) }
                     if (s != null) {
@@ -203,8 +214,9 @@ object BikeCluster {
                     }
                 }
             } catch (e: Exception) {
-                log("read stopped: ${e.javaClass.simpleName}: ${e.message}")
+                if (running()) log("read stopped: ${e.javaClass.simpleName}: ${e.message}")
             } finally {
+                if (active === session) active = null
                 session.close()
             }
             fails = if (good) 0 else fails + 1
@@ -253,6 +265,8 @@ object BikeCluster {
             sock.connect(InetSocketAddress(host, PORT), 4000)
             sock.soTimeout = 6000
             val s = Session(sock, pace)
+            if (!running()) { s.close(); return null }
+            active = s
             if (!s.login()) { s.close(); log("telnet login didn't open a shell on ${host.hostAddress}"); return null }
             val pid = s.pid() ?: run { s.close(); log("no Launcher process on the dash"); return null }
             s.pid = pid
@@ -382,6 +396,9 @@ object BikeCluster {
             send("echo $TYPE_BEGIN; $cmd; echo $TYPE_END\r\n")
             return readUntil(END, 8000)?.substringAfter(BEGIN, "")?.substringBefore(END)?.trim()
         }
+
+        /** Waits as [nextFrame] does. */
+        internal fun waitForTest() { readPiece() }
 
         fun close() {
             try { send("\u0003exit\r\n") /* Ctrl-C ends the loop */ } catch (_: Exception) {}

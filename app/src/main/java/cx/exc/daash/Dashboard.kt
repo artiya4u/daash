@@ -125,6 +125,10 @@ object Dashboard {
         BikeCluster.stopPolling()
     }
 
+    /** From the service's own tick: a ride may have started or stopped being saved. */
+    @Synchronized
+    fun tick(ctx: Context) { if (shown) startGps(ctx.applicationContext) }
+
     /** The rider stopped or started again: the next connection follows the setting. */
     fun reset() { choice = null }
 
@@ -372,8 +376,11 @@ object Dashboard {
     @Volatile private var lastFix: Location? = null
     @Volatile private var heading: Double? = null
     private var gps: LocationManager? = null
+    /** A ride being saved asks for the GPS already: its fixes are overheard instead of asking a second time. */
+    private var sharing = false
     private val gpsListener = object : LocationListener {
         override fun onLocationChanged(l: Location) {
+            if (l.provider != LocationManager.GPS_PROVIDER) return   // overhearing brings others' rough ones too
             val before = lastFix
             lastFix = l
             val today = java.time.LocalDate.now().toEpochDay()
@@ -390,11 +397,15 @@ object Dashboard {
 
     @SuppressLint("MissingPermission")   // checked on the first line
     private fun startGps(app: Context) {
-        if (gps != null || app.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return
+        val share = TripLogger.current?.recording == true
+        if ((gps != null && share == sharing) || app.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return
         val lm = app.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return
         try {
-            lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1_000L, 0f, gpsListener, Looper.getMainLooper())
+            // Asking again with the same listener replaces the request on its provider only.
+            gps?.removeUpdates(gpsListener)
+            lm.requestLocationUpdates(if (share) LocationManager.PASSIVE_PROVIDER else LocationManager.GPS_PROVIDER, 1_000L, 0f, gpsListener, Looper.getMainLooper())
             gps = lm
+            sharing = share
         } catch (e: Exception) { LogBus.log("[DASHBOARD] no GPS: $e") }
     }
 
