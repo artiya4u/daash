@@ -154,4 +154,82 @@ class HiddenVideoTest {
             say("DRAW %-9s redraw %.2f ms, look for changes %.3f ms".format(id, cost(150) { r.render(1280, 528, d, false) }, cost(500) { r.signature() }))
         }
     }
+
+    /**
+     * What the battery gives, unplugged: seven minutes, before-now-now-before 45 s each, so what else the phone does evens out.
+     * In a screen of its own that says what to do: some phones freeze a test that isn't in front with the screen on. Only when asked (`-e battery yes`, or `rehearse` to try it plugged in), as it waits for the cable to be pulled; the figures are in
+     * files/battery.txt of the app's own storage on the phone.
+     */
+    private inner class Instructions {
+        private val ins = InstrumentationRegistry.getInstrumentation()
+        private lateinit var big: android.widget.TextView
+        private lateinit var small: android.widget.TextView
+        private val screen = ins.startActivitySync(android.content.Intent(ins.targetContext, AboutActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+        init {
+            ins.runOnMainSync {
+                screen.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                // The same light throughout, whatever the room does.
+                screen.window.attributes = screen.window.attributes.apply { screenBrightness = 0.15f }
+                fun line(size: Float) = android.widget.TextView(screen).apply { textSize = size; setTextColor(Color.WHITE); gravity = android.view.Gravity.CENTER; setPadding(40, 30, 40, 30) }
+                big = line(38f); small = line(18f)
+                screen.setContentView(android.widget.LinearLayout(screen).apply {
+                    orientation = android.widget.LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER; setBackgroundColor(Color.BLACK)
+                    addView(big); addView(small)
+                })
+            }
+        }
+        fun say(title: String, detail: String) = ins.runOnMainSync { big.text = title; small.text = detail }
+        fun inFront() = screen.hasWindowFocus()
+        fun close() = ins.runOnMainSync { screen.finish() }
+    }
+
+    @Test fun whatItTakesFromTheBattery() {
+        val ins = InstrumentationRegistry.getInstrumentation(); val ctx = ins.targetContext
+        org.junit.Assume.assumeTrue(InstrumentationRegistry.getArguments().getString("battery") in setOf("yes", "rehearse"))
+        val rehearse = InstrumentationRegistry.getArguments().getString("battery") == "rehearse"   // plugged in, and short
+        val file = java.io.File(ctx.filesDir, "battery.txt").apply { writeText("") }
+        fun note(x: String) { say(x); file.appendText(x + "\n") }
+        val bm = ctx.getSystemService(android.os.BatteryManager::class.java)
+        fun state() = ctx.registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))!!
+        fun plugged() = state().getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0) != 0
+        val lock = ctx.getSystemService(android.os.PowerManager::class.java).newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "daash:bench")
+        lock.acquire(60 * 60_000L)
+        val ui = Instructions()
+        try {
+            ui.say("KEEP PLUGGED IN", "Getting ready…")
+            val video = encode(300, emptySet())
+            val dash = Dash(); val dec = VideoDecoder()
+            dec.setSurface(dash.compositor.inputSurface)
+            for (i in 0 until 40) { dec.decode(video[i], 0, video[i].size); Thread.sleep(20) }
+            dash.dashboard(true)
+            note("waiting for the cable to be pulled")
+            if (rehearse) ui.say("KEEP PLUGGED IN", "Checking the test. Don't touch the phone.")
+            else ui.say("UNPLUG THE CABLE", "Then put the phone down and leave it.\nThis screen stays on by itself.")
+            val until = SystemClock.elapsedRealtime() + 40 * 60_000L
+            while (!rehearse && plugged() && SystemClock.elapsedRealtime() < until) Thread.sleep(1_000)
+            if (!rehearse && plugged()) { note("never unplugged"); return }
+            note("unplugged, measuring")
+            Thread.sleep(10_000)
+            for ((round, kind) in listOf("before", "now", "now", "before", "before", "now", "now", "before").withIndex()) {
+                if (!rehearse) ui.say("MEASURING", "Don't touch the phone or plug it in.\nAbout ${Math.ceil((8 - round) * 50 / 60.0).toInt()} min left")
+                dec.mayPause = kind == "now"; Thread.sleep(5_000)
+                val mw = ArrayList<Double>(); val t = SystemClock.uptimeMillis(); val cpu = Process.getElapsedCpuTime()
+                val volts = state().getIntExtra(android.os.BatteryManager.EXTRA_VOLTAGE, 0) / 1000.0
+                for (i in 0 until if (rehearse) 90 else 1_360) {
+                    val v = video[i % video.size]; dec.decode(v, 0, v.size)
+                    if (i % 15 == 0) mw += bm.getLongProperty(android.os.BatteryManager.BATTERY_PROPERTY_CURRENT_NOW) / 1000.0 * volts
+                    val w = t + (i + 1) * 33L - SystemClock.uptimeMillis(); if (w > 0) Thread.sleep(w)
+                }
+                val on = ctx.getSystemService(android.os.PowerManager::class.java).isInteractive
+                note("BATTERY %-6s mean %.0f mW, median %.0f mW, app CPU %.0f ms/s, screen %s, took %.0f s%s".format(kind, mw.average(), mw.sorted()[mw.size / 2],
+                    (Process.getElapsedCpuTime() - cpu) * 1000.0 / (SystemClock.uptimeMillis() - t), if (on) "on" else "off", (SystemClock.uptimeMillis() - t) / 1000.0, (if (plugged()) ", PLUGGED IN" else "") + if (ui.inFront()) "" else ", NOT IN FRONT"))
+            }
+            note("done")
+            dec.stop("test"); dash.close()
+            ui.say("DONE", if (rehearse) "The check is finished." else "Plug the cable back in.")
+            val end = SystemClock.elapsedRealtime() + 20 * 60_000L
+            while (!rehearse && !plugged() && SystemClock.elapsedRealtime() < end) Thread.sleep(1_000)
+            Thread.sleep(3_000)
+        } finally { ui.close(); lock.release() }
+    }
 }
