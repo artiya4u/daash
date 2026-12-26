@@ -26,7 +26,7 @@ The app follows the phone, unless light or dark is chosen in its Settings (`AppT
 
 - **On or off** is a switch (`SetupSwitch`), never two buttons.
 - **One of a list** is a row with its value and an arrow, whose options float over it (`PickRow`, `SettingsList.choice`).
-- **One of two or three,** where seeing them all helps, is rows with a radio button, or a row of outlined buttons.
+- **One of two or three,** where seeing them all helps, is a card each with a radio button, the chosen one tinted with a blue edge (`bg_choice`: what the dash shows, the bikes, the designs), or a row of outlined buttons.
 
 ## Text
 
@@ -43,7 +43,7 @@ Aun Sans. Heavier text uses its SemiBold or Bold file, not `textStyle`.
 
 ## Cards and fields
 
-- Lists and settings lie on the page itself, without a card (`SettingsList`, `Section`), with a line between groups of settings, and between the choices on the Dash tab (`line_rows`).
+- Lists and settings lie on the page itself, without a card (`SettingsList`, `Section`), with a line between groups of settings.
 - A filled card, with 16 dp corners, is for something of its own: the bike, a warning, this ride, a design (`Card.Filled`, `Tile`).
 - A list that can grow long shows its last few and opens a screen of its own (`RidesActivity`).
 - The screen's edge is 16 dp.

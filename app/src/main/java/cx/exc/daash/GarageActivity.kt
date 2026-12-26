@@ -81,14 +81,14 @@ class GarageActivity : AppCompatActivity() {
         fun line(s: String, size: Float, color: Int) = TextView(context).apply { text = s; textSize = size; setTextColor(getColor(color)) }
         gravity = Gravity.CENTER_VERTICAL
         minimumHeight = dp(72)
-        setPadding(0, dp(8), 0, dp(8))
-        setBackgroundResource(context.pressed())
+        setPadding(dp(16), dp(10), dp(4), dp(10))
+        setBackgroundResource(R.drawable.bg_choice)
         isSelected = isActive   // read out by TalkBack
-        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        addView(iconView(context, R.drawable.ic_motorbike, getColor(R.color.text_secondary)), LinearLayout.LayoutParams(dp(24), dp(24)))
+        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(8) }
+        addView(iconView(context, R.drawable.ic_motorbike, getColor(R.color.accent)), LinearLayout.LayoutParams(dp(24), dp(24)))
         addView(LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            addView(line(bike.name, 16f, R.color.text_primary))
+            addView(line(bike.name, 16f, R.color.text_primary).apply { typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.aun_sans_semibold) })
             (batteryText(bike) ?: bike.qr?.ssid?.takeIf { it != bike.name })?.let { addView(line(it, 14f, R.color.text_secondary)) }
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(16); marginEnd = dp(8) })
         addView(MaterialRadioButton(context).apply {

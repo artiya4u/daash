@@ -1934,7 +1934,7 @@ class MainActivity : AppCompatActivity() {
             setTextColor(getColor(color))
             if (bold) typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.aun_sans_semibold)
         }
-        box.addView(iconView(this, icon, getColor(if (sub == 0) R.color.accent else R.color.text_secondary)), LinearLayout.LayoutParams(size, size))
+        box.addView(iconView(this, icon, getColor(R.color.accent)), LinearLayout.LayoutParams(size, size))
         if (sub == 0) box.addView(label(title, 12f, R.color.text_primary, true).apply {
             maxLines = 2
             gravity = android.view.Gravity.CENTER
@@ -1942,7 +1942,7 @@ class MainActivity : AppCompatActivity() {
         }) else {
             val texts = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                addView(label(title, 16f, R.color.text_primary, false))
+                addView(label(title, 16f, R.color.text_primary, true))
                 addView(label(sub, 14f, R.color.text_secondary, false))
             }
             box.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = (16 * dp).toInt(); marginEnd = (12 * dp).toInt() })
