@@ -272,7 +272,8 @@ class VideoPipeline(
     }
 
     /** Compositor mode: our own dashboard instead of the Android Auto picture, or null for Android Auto. */
-    fun setLiveLayer(build: ((Int, Int) -> android.graphics.Bitmap?)?, sig: (() -> Any?)?) = aaCompositor?.setLiveLayer(build, sig)
+    fun setLiveLayer(build: ((Int, Int) -> android.graphics.Bitmap?)?, sig: (() -> Any?)?, every: (() -> Long)? = null) =
+        aaCompositor?.setLiveLayer(build, sig, every)
 
     /**
      * Mirror the phone (whole display or a single app on Android 14+) into the bike encoder.

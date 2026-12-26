@@ -160,7 +160,8 @@ object PkeBattery {
         lateinit var turn: Runnable
         turn = Runnable {
             // Connecting to the bike goes first: don't compete with it for the radio.
-            if (!ConnectionState.phase.busy) {
+            // And a bike that gives its own voltage makes this scan and connection pointless.
+            if (!ConnectionState.phase.busy && BikeCluster.fresh()?.volts == null) {
                 val ok = try { read(app).reading != null } catch (e: Exception) { log("read failed: $e"); false }
                 misses = if (ok) 0 else misses + 1
             }

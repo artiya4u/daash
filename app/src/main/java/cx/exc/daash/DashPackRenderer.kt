@@ -101,6 +101,28 @@ internal object DashPackRenderer {
         }
     }
 
+    /**
+     * What [draw] would paint in its live pass, as text: the same as last time means nothing to redraw. Only what these
+     * layers show, as finely as it can be seen, so a reading the design doesn't use, or a change too small to see,
+     * costs nothing.
+     */
+    fun signature(layers: List<DashPack.Layer>, d: Dashboard.Data, speedMax: Int, rpmMax: Int): String = buildString {
+        for (l in layers) {
+            val bind = DashPack.bindOf(l) ?: continue
+            val v = value(d, bind)
+            fun f(min: Double, max: Double) = DashPack.fraction(v, min, DashPack.maxOf(max, l.scale, speedMax, rpmMax))
+            when (l) {
+                is DashPack.Layer.Text -> append(if (bind == "road") d.road else if (v == null) null else DashPack.format(bind, v, l.decimals, l.div, ""))
+                is DashPack.Layer.Arc -> append(f(l.min, l.max)?.let { Math.round(it * l.sweep * 2) })                       // half degrees
+                is DashPack.Layer.Needle -> append(f(l.min, l.max)?.let { Math.round(it * l.sweep * 2) })
+                is DashPack.Layer.Bar -> append(f(l.min, l.max)?.let { Math.round(DashPack.stepped(it, l.steps) * maxOf(l.w, l.h)) })
+                is DashPack.Layer.Lamps -> append(DashPack.litCount(f(l.min, l.max), l.items.size))
+                else -> append(v != null)
+            }
+            append('|')
+        }
+    }
+
     /** Rolling downhill hardly uses any: no more than two digits, as on any dash. */
     private fun kmPerL(l100: Double?): Double? = l100?.takeIf { it > 0 }?.let { (100 / it).coerceAtMost(99.9) }
 

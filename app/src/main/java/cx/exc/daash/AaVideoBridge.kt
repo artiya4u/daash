@@ -32,6 +32,24 @@ object AaVideoBridge {
     @Volatile var aaDecoding: Boolean = false
 
     /**
+     * Our dashboard covers Android Auto's picture on the dash. Its frames still arrive and are acknowledged, so
+     * audio, guidance and the session go on, but decoding them would be work for nothing ([cx.exc.daash.aa.VideoDecoder]).
+     */
+    @Volatile var videoHidden: Boolean = false
+        private set
+
+    /** Android Auto's picture is wanted again: the live session asks for a fresh keyframe. */
+    @Volatile var onVideoShown: (() -> Unit)? = null
+
+    @Synchronized
+    fun setVideoHidden(hidden: Boolean, ask: Boolean = true) {
+        if (hidden == videoHidden) return
+        videoHidden = hidden
+        LogBus.log("[AA] picture ${if (hidden) "hidden by the dashboard — not decoding it" else "wanted again"}")
+        if (!hidden && ask) try { onVideoShown?.invoke() } catch (_: Exception) {}
+    }
+
+    /**
      * Until this elapsedRealtime, AA is starting guidance / media sink audio. The button bridge
      * still holds AVRCP (no yield to music apps); this flag is informational for logs / timing.
      */

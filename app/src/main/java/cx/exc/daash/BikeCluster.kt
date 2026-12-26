@@ -36,8 +36,11 @@ object BikeCluster {
     private const val FRESH_MS = 6_000L
     /** The dash's pause between readings. With the reading itself that is about the bike's own ten a second. */
     private const val PAUSE_US = 80_000
+    /** For a design without revs: nothing else changes that fast. */
+    private const val SLOW_PAUSE_US = 500_000
     /** The dash's loop ends after this many readings, so nothing is left running there if we vanish. */
     private const val LOOP_READINGS = 600
+    private const val SLOW_LOOP_READINGS = 115
     private const val RETRY_MS = 1_000L
     /** After repeated failures, slow right down instead of hammering the head unit. */
     private const val BACKOFF_MS = 15_000L
@@ -71,6 +74,7 @@ object BikeCluster {
 
     @Volatile private var now: Snapshot? = null
     @Volatile private var thread: Thread? = null
+    @Volatile private var fast = true
 
     /** The latest readings for the dashboard, or null without a recent one. */
     fun fresh(): Snapshot? = now?.takeIf { System.currentTimeMillis() - it.atMs in 0..FRESH_MS }
@@ -120,8 +124,13 @@ object BikeCluster {
 
     /** Read from the head unit until [stopPolling]. Does nothing unless this is a 368 dash. */
     @Synchronized
-    fun startPolling(ctx: Context) {
-        if (thread != null || !is368(ctx)) return
+    fun startPolling(ctx: Context, fast: Boolean) {
+        if (thread != null) {
+            if (fast == this.fast) return
+            thread?.interrupt()          // the last readings stay until the new pace brings others
+        }
+        this.fast = fast
+        if (!is368(ctx)) { thread = null; return }
         val app = ctx.applicationContext
         val t = Thread({ run(app) }, "bike-cluster").apply { isDaemon = true }
         thread = t
@@ -135,7 +144,7 @@ object BikeCluster {
         now = null
     }
 
-    private fun running() = thread != null && !Thread.currentThread().isInterrupted
+    private fun running() = thread === Thread.currentThread() && !Thread.currentThread().isInterrupted
 
     private fun run(app: Context) {
         var fails = 0
@@ -215,7 +224,7 @@ object BikeCluster {
         try {
             sock.connect(InetSocketAddress(host, PORT), 4000)
             sock.soTimeout = 6000
-            val s = Session(sock)
+            val s = Session(sock, fast)
             if (!s.login()) { s.close(); log("telnet login didn't open a shell on ${host.hostAddress}"); return null }
             val pid = s.pid() ?: run { s.close(); log("no Launcher process on the dash"); return null }
             s.pid = pid
@@ -278,7 +287,7 @@ object BikeCluster {
     /** A telnet shell on the head unit. Handles option negotiation, logs in as root (the 368G dash's
      *  shell is passwordless; if it ever asks for a password we give up rather than guess), then reads
      *  the frames as the dash's shell sends them, one after the other. */
-    internal class Session(private val sock: Socket) {
+    internal class Session(private val sock: Socket, private val fast: Boolean = true) {
         private val out: OutputStream = sock.getOutputStream()
         private val inp: InputStream = sock.getInputStream().buffered()
         var pid: String = ""
@@ -322,8 +331,10 @@ object BikeCluster {
         private fun startStream(): Boolean {
             drain()
             // Not every busybox has usleep, or a sleep that takes fractions.
-            val pause = "usleep $PAUSE_US 2>/dev/null || sleep 0.1 2>/dev/null || sleep 1"
-            send("echo $TYPE_BEGIN; n=0; while [ \$n -lt $LOOP_READINGS ] && [ -d /proc/$pid ]; do " +
+            val readings = if (fast) LOOP_READINGS else SLOW_LOOP_READINGS
+            val us = if (fast) PAUSE_US else SLOW_PAUSE_US
+            val pause = "usleep $us 2>/dev/null || sleep ${us / 1e6} 2>/dev/null || sleep 1"
+            send("echo $TYPE_BEGIN; n=0; while [ \$n -lt $readings ] && [ -d /proc/$pid ]; do " +
                 "dd if=/proc/$pid/mem bs=$BLOCK skip=${FRAME_VA / BLOCK} count=1 2>/dev/null | base64; echo $SEP; " +
                 "n=\$((n+1)); $pause; done; echo $LOOP_OVER$SEP\r\n")
             // Stops right after the marker, so what follows is the first reading.

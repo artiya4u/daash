@@ -22,6 +22,8 @@ interface VideoDimensionsListener {
 class VideoDecoder {
     companion object {
         private const val TIMEOUT_US = 10000L
+        private const val KEYFRAME_RETRY_MS = 2_000L
+        private const val KEYFRAME_GIVE_UP_MS = 6_000L
     }
 
     private var codec: MediaCodec? = null
@@ -56,6 +58,8 @@ class VideoDecoder {
     /** When we last fed an input buffer — used to tell a real decoder stall (input flowing, no output)
      *  from Android Auto simply pausing video (no input) during a UI transition or call. */
     @Volatile private var lastInputMs = 0L
+    /** When input came back after a pause of over a second. */
+    @Volatile private var inputResumedMs = 0L
 
     /** Invoked when the decoder must be re-primed — the transport requests a fresh keyframe. */
     var onDecoderError: (() -> Unit)? = null
@@ -143,8 +147,48 @@ class VideoDecoder {
         decoderNeedsRestart = true
     }
 
+    /** Set once a session's video has been steady: before that, everything waits for decoded frames. */
+    @Volatile var mayPause = false
+        set(on) { field = on; if (!on) skipped = false }
+    /** Frames were left out, so nothing can be decoded until the next keyframe. */
+    @Volatile private var skipped = false
+    @Volatile private var shownAtMs = 0L
+    @Volatile private var askedAtMs = 0L
+
+    /** The picture is wanted again after [cx.exc.daash.AaVideoBridge.videoHidden]. */
+    fun videoShown() {
+        shownAtMs = SystemClock.elapsedRealtime()
+        askedAtMs = shownAtMs
+        onDecoderError?.invoke()
+    }
+
+    /** True for a frame to leave out: nobody sees it, or it builds on one that was left out. */
+    private fun leaveOut(buffer: ByteArray, offset: Int, size: Int): Boolean {
+        if (codec != null && mayPause && cx.exc.daash.AaVideoBridge.videoHidden) {
+            skipped = true
+            shownAtMs = SystemClock.elapsedRealtime()
+            askedAtMs = shownAtMs
+            return true
+        }
+        if (!skipped) return false
+        when (H264.kind(buffer, offset, size)) {
+            H264.Kind.KEY -> { skipped = false; return false }
+            H264.Kind.CONFIG -> return false
+            H264.Kind.OTHER -> {}
+        }
+        val now = SystemClock.elapsedRealtime()
+        if (now - shownAtMs > KEYFRAME_GIVE_UP_MS) {
+            AaLog.w("No keyframe since the picture came back — decoding what there is")
+            skipped = false
+            return false
+        }
+        if (now - askedAtMs > KEYFRAME_RETRY_MS) { askedAtMs = now; onDecoderError?.invoke() }
+        return true
+    }
+
     fun decode(buffer: ByteArray, offset: Int, size: Int) {
         synchronized(this) {
+            if (!decoderNeedsRestart && leaveOut(buffer, offset, size)) return
             if (decoderNeedsRestart) {
                 AaLog.w("Decoder restart requested: $decoderRestartReason")
                 stop("restart: $decoderRestartReason")
@@ -326,7 +370,9 @@ class VideoDecoder {
             inputBuffer.flip()
             val pts = (System.nanoTime() - startTime) / 1000
             currentCodec.queueInputBuffer(inputIndex, 0, inputBuffer.limit(), pts, flags)
-            lastInputMs = SystemClock.elapsedRealtime()
+            val now = SystemClock.elapsedRealtime()
+            if (now - lastInputMs > 1000L) inputResumedMs = now
+            lastInputMs = now
             inputCount++
             silenceLogged = false
             return true
@@ -349,7 +395,8 @@ class VideoDecoder {
                 continue
             }
             try {
-                val outputIndex = currentCodec.dequeueOutputBuffer(bufferInfo, 10000L)
+                // A frame wakes this at once; the timeout only sets how often an idle decoder is looked at.
+                val outputIndex = currentCodec.dequeueOutputBuffer(bufferInfo, 100_000L)
                 if (outputIndex >= 0) {
                     currentCodec.releaseOutputBuffer(outputIndex, true) // render=true → to Surface
                     lastFrameRenderedMs = SystemClock.elapsedRealtime()
@@ -377,14 +424,15 @@ class VideoDecoder {
 
                 if (lastOutputMs > 0) {
                     val now = SystemClock.elapsedRealtime()
-                    val stallGap = now - lastOutputMs
+                    // Counted from when input came back after a pause, or the first frame after it would look like a stall.
+                    val stallGap = now - maxOf(lastOutputMs, inputResumedMs)
                     val inputGap = now - lastInputMs
                     // Real stall = we're actively feeding input but getting no output → restart.
                     // If no input is arriving, Android Auto has just paused video (UI transition, call,
                     // decoder recovery) — stay idle and let it resume; the compositor keep-alive holds
                     // the bike connection meanwhile. This avoids tearing down a healthy decoder and
                     // fighting AA's own Media Stop/Start sequence.
-                    if (inputGap > 3000L && !silenceLogged) {
+                    if (inputGap > 3000L && !silenceLogged && !skipped) {
                         silenceLogged = true
                         AaLog.w("Android Auto sent no video for ${inputGap}ms (last output ${stallGap}ms ago, decoder $currentCodecName)")
                     }
@@ -429,6 +477,28 @@ class VideoDecoder {
         val lower = info.name.lowercase(Locale.ROOT)
         return !(lower.startsWith("omx.google.") || lower.startsWith("c2.android.") ||
                 lower.startsWith("omx.ffmpeg.") || lower.contains(".sw.") || lower.contains("software"))
+    }
+}
+
+/** What an Annex-B access unit starts with. */
+internal object H264 {
+    enum class Kind { KEY, CONFIG, OTHER }
+
+    fun kind(b: ByteArray, offset: Int, size: Int): Kind {
+        val end = minOf(offset + size, b.size)
+        var config = false
+        var i = offset
+        while (i + 3 < end) {
+            if (b[i].toInt() == 0 && b[i + 1].toInt() == 0 && b[i + 2].toInt() == 1) {
+                when (b[i + 3].toInt() and 0x1F) {
+                    5 -> return Kind.KEY
+                    7, 8 -> config = true
+                    1, 2, 3, 4 -> return Kind.OTHER      // a slice of an ordinary frame
+                }
+                i += 4
+            } else i++
+        }
+        return if (config) Kind.CONFIG else Kind.OTHER
     }
 }
 

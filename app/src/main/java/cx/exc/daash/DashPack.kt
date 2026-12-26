@@ -84,6 +84,17 @@ object DashPack {
      */
     enum class Scale(val id: String) { SPEED("speed"), RPM("rpm") }
 
+    /** The reading a layer shows, if any. */
+    fun bindOf(l: Layer): String? = when (l) {
+        is Layer.Text -> l.bind
+        is Layer.Arc -> l.bind
+        is Layer.Bar -> l.bind
+        is Layer.Needle -> l.bind
+        is Layer.Lamps -> l.bind
+        is Layer.Ticks -> l.bind
+        else -> null
+    }
+
     /** The top of a gauge: the bike's scale when it follows one, else its own. */
     fun maxOf(own: Double, scale: Scale?, speedMax: Int, rpmMax: Int): Double = when (scale) {
         Scale.SPEED -> speedMax.toDouble()

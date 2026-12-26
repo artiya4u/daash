@@ -99,12 +99,11 @@ class AaCompositor(private val log: (String) -> Unit) {
     private val texMatrix = FloatArray(16)
 
     // Live layer (our own dashboard, [Dashboard]): a bitmap that covers the whole bike canvas instead of Android Auto.
-    // Android Auto's frames are still decoded, so audio and guidance go on and going back is instant, but they are
-    // not drawn: the encoder only sees the dashboard, redrawn when what it shows changes.
+    // Meanwhile Android Auto's picture isn't even decoded ([AaVideoBridge.videoHidden]); audio and guidance go on. The
+    // encoder only sees the dashboard, redrawn when what it shows changes.
     private var liveBuild: ((Int, Int) -> Bitmap?)? = null
     private var liveSig: (() -> Any?)? = null
     private var lastLiveSig: Any? = null
-    private var lastLiveDrawMs = 0L
     private var livePending: Bitmap? = null
     /** The dashboard's first picture is ready; until then Android Auto stays on. Also read from the touch threads. */
     @Volatile private var liveReady = false
@@ -112,8 +111,13 @@ class AaCompositor(private val log: (String) -> Unit) {
     private var liveProg = 0
     private var livePos = 0
     private var liveTc = 0
-    private val LIVE_TICK_MS = 125L
-    private val LIVE_FORCE_MS = 2_000L
+    /** How often to look for something new to show; asked each time, as it depends on what the design shows. */
+    private var liveEvery: (() -> Long)? = null
+    /** Back to Android Auto, but still on the dashboard until its first new picture: the last one is old. */
+    private var leaving = false
+    private val LEAVE_MAX_MS = 1_500L
+    private var liveTexW = 0
+    private var liveTexH = 0
     private val liveQuad: FloatBuffer = ByteBuffer
         .allocateDirect(4 * 4 * 4).order(ByteOrder.nativeOrder()).asFloatBuffer().apply {
             // Same positions as [quad]; v flipped because a Bitmap's first row is the top.
@@ -131,48 +135,62 @@ class AaCompositor(private val log: (String) -> Unit) {
 
     /**
      * Our dashboard over Android Auto ([build] runs on this thread; [sig] says what it would paint), or Android Auto
-     * again with null.
+     * again with null. [every]: milliseconds until the next look.
      */
-    fun setLiveLayer(build: ((Int, Int) -> Bitmap?)?, sig: (() -> Any?)?) {
+    fun setLiveLayer(build: ((Int, Int) -> Bitmap?)?, sig: (() -> Any?)?, every: (() -> Long)? = null) {
         handler.post {
             handler.removeCallbacks(liveTick)
+            handler.removeCallbacks(leave)
+            leaving = false
             liveBuild = build
             liveSig = sig
+            liveEvery = every
             lastLiveSig = null
             if (build != null) liveTick.run()
-            else {
-                liveReady = false
-                livePending = null
-                if (hasContent) drawFrame()
-            }
+            else if (liveReady && AaVideoBridge.videoHidden) {
+                leaving = true
+                syncHidden()
+                handler.postDelayed(leave, LEAVE_MAX_MS)
+            } else leave.run()
         }
     }
+
+    private val leave = Runnable {
+        leaving = false
+        liveReady = false
+        livePending = null
+        syncHidden()
+        if (hasContent) drawFrame()
+    }
+
+    private fun syncHidden() = AaVideoBridge.setVideoHidden(liveOn() && !leaving)
 
     private val liveTick = object : Runnable {
         override fun run() {
             val build = liveBuild ?: return
             if (!calibrating && canvasW > 0 && canvasH > 0 && windowSurface != EGL14.EGL_NO_SURFACE) {
-                val now = android.os.SystemClock.uptimeMillis()
                 try {
                     val sig = listOf(liveSig?.invoke(), canvasW, canvasH)
-                    if (sig != lastLiveSig || now - lastLiveDrawMs >= LIVE_FORCE_MS) {
+                    if (sig != lastLiveSig) {   // the keep-alive sends an unchanged picture again without redrawing it
                         build(canvasW, canvasH)?.let {
                             livePending = it
                             liveReady = true
                             drawFrame()
                             lastLiveSig = sig
-                            lastLiveDrawMs = now
+                            syncHidden()
                         }
                     }
                 } catch (e: Exception) {
                     log("[DASHBOARD] draw failed, back to Android Auto: $e")
                     liveBuild = null
                     liveReady = false
+                    syncHidden()
                     if (hasContent) drawFrame()
                     return
                 }
             }
-            handler.postDelayed(this, LIVE_TICK_MS)
+            // Never faster than the power mode allows (or a hot phone: see AdaptiveVideoController).
+            handler.postDelayed(this, maxOf(liveEvery?.invoke() ?: 125L, 1000L / frameCap))
         }
     }
 
@@ -195,7 +213,8 @@ class AaCompositor(private val log: (String) -> Unit) {
             GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR)
             GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE)
             GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE)
-            GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, it, 0)
+            if (it.width == liveTexW && it.height == liveTexH) GLUtils.texSubImage2D(GLES20.GL_TEXTURE_2D, 0, 0, 0, it)
+            else { GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, it, 0); liveTexW = it.width; liveTexH = it.height }
         }
         GLES20.glViewport(x, y, w, h)
         GLES20.glUseProgram(liveProg)
@@ -224,6 +243,9 @@ class AaCompositor(private val log: (String) -> Unit) {
     // (CLIENT_INFO socketTimeoutPeriodWifi) to stay connected, so re-encoding a *static* screen more
     // than ~twice a second is wasted heat. This is the big idle-power win over the old 15fps floor.
     private val KEEPALIVE_TICK_MS = 150L
+    /** With the dashboard on there are no late frames to flush, only the idle re-draw. */
+    private val KEEPALIVE_LIVE_TICK_MS = 500L
+    @Volatile private var frameCap = PowerMode.BALANCED.fps
     private val IDLE_REDRAW_MS = 2000L
 
     // Full-screen quad (triangle strip): pos.xy + tex.uv interleaved.
@@ -467,6 +489,7 @@ class AaCompositor(private val log: (String) -> Unit) {
         handler.post {
             calibrating = on
             lastLiveSig = null   // the dashboard, if any, is repainted as soon as this ends
+            syncHidden()
             if (hasContent) drawFrame()
         }
     }
@@ -529,6 +552,7 @@ class AaCompositor(private val log: (String) -> Unit) {
     fun setFrameCap(fps: Int) {
         val clamped = fps.coerceIn(5, 60)
         pacer.setRate(clamped)
+        frameCap = clamped
         log("[COMPOSITOR] frame cap → ${clamped}fps")
     }
 
@@ -539,6 +563,11 @@ class AaCompositor(private val log: (String) -> Unit) {
             return
         }
         hasContent = true
+        if (leaving) {
+            handler.removeCallbacks(leave)
+            leave.run()
+            return
+        }
         if (liveOn()) return   // latched for when Android Auto comes back, but the dash shows the dashboard
         // Throttle live frames to the power-mode cap. A too-soon frame is kept (texture already
         // latched above) and drawn by the keep-alive tick, so we cap the rate without losing motion.
@@ -555,7 +584,7 @@ class AaCompositor(private val log: (String) -> Unit) {
      */
     private val keepAlive = object : Runnable {
         override fun run() {
-            if (hasContent && (windowSurface != EGL14.EGL_NO_SURFACE || previewSurface != EGL14.EGL_NO_SURFACE)) {
+            if ((hasContent || liveOn()) && (windowSurface != EGL14.EGL_NO_SURFACE || previewSurface != EGL14.EGL_NO_SURFACE)) {
                 val now = android.os.SystemClock.uptimeMillis()
                 val idleMs = now - lastDrawMs
                 if (pendingFrame && pacer.take(now)) {
@@ -566,7 +595,7 @@ class AaCompositor(private val log: (String) -> Unit) {
                     drawFrame()
                 }
             }
-            handler.postDelayed(this, KEEPALIVE_TICK_MS)
+            handler.postDelayed(this, if (liveOn()) KEEPALIVE_LIVE_TICK_MS else KEEPALIVE_TICK_MS)
         }
     }
 
@@ -649,8 +678,11 @@ class AaCompositor(private val log: (String) -> Unit) {
         handler.removeCallbacks(keepAlive)
         handler.post {
             handler.removeCallbacks(liveTick)
+            handler.removeCallbacks(leave)
             liveBuild = null
             liveReady = false
+            leaving = false
+            AaVideoBridge.setVideoHidden(false, ask = false)   // over: nobody to show it to
             try { inputSurface?.release() } catch (_: Exception) {}
             try { if (::surfaceTexture.isInitialized) surfaceTexture.release() } catch (_: Exception) {}
             if (eglDisplay != EGL14.EGL_NO_DISPLAY) {

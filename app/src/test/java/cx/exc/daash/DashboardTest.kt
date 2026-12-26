@@ -27,12 +27,34 @@ class DashboardTest {
         assertEquals(42.0, Dashboard.cleanSpeed(42.0), 0.0)
     }
 
+    private fun design(id: String): DashPack.Pack {
+        val f = listOf("src/main/assets", "app/src/main/assets").map { java.io.File(it, "dashpacks/$id.rsdash") }.first { it.exists() }
+        return DashPack.parse(String(f.inputStream().use { DashDesign.unzip(it) }.getValue(DashPack.MANIFEST), Charsets.UTF_8))
+    }
+
     @Test fun redrawsOnlyWhenSomethingVisibleChanges() {
-        fun sig(kmh: Double?, day: Boolean = false) = Dashboard.signatureOf(Dashboard.Data(speedKmh = kmh), day)
-        assertEquals(sig(50.1), sig(50.4))
-        assertNotEquals(sig(50.0), sig(51.0))
-        assertNotEquals(sig(0.0), sig(null))
-        assertNotEquals(sig(50.0), sig(50.0, day = true))
+        fun sig(id: String, d: Dashboard.Data) = DashPackRenderer.signature(design(id).layers(false), d, 180, 9_000)
+        for (id in listOf("terminal", "speed", "route", "tour", "classic")) {
+            assertNotEquals(id, sig(id, Dashboard.Data(speedKmh = 50.0)), sig(id, Dashboard.Data(speedKmh = 51.0)))
+            assertNotEquals(id, sig(id, Dashboard.Data(speedKmh = 0.0)), sig(id, Dashboard.Data()))
+            assertNotEquals(id, sig(id, Dashboard.Data(clockMs = 0)), sig(id, Dashboard.Data(clockMs = 60_000)))
+            // What no design shows doesn't redraw it.
+            assertEquals(id, sig(id, Dashboard.Data(headingDeg = 10.0, gpsM = 4, altitudeM = 300.0)), sig(id, Dashboard.Data(headingDeg = 90.0, gpsM = 9, altitudeM = 310.0)))
+        }
+        assertNotEquals(sig("terminal", Dashboard.Data(rpm = 5200.0)), sig("terminal", Dashboard.Data(rpm = 5250.0)))
+        assertEquals("Tour has no revs", sig("tour", Dashboard.Data(rpm = 5200.0)), sig("tour", Dashboard.Data(rpm = 6000.0)))
+        assertNotEquals(sig("route", Dashboard.Data(nextTurn = 1, nextTurnM = 300, road = "A")), sig("route", Dashboard.Data(nextTurn = 1, nextTurnM = 300, road = "B")))
+        // A tyre going soft changes its colour, and its figure.
+        assertNotEquals(sig("terminal", Dashboard.Data(tpmsFrontPsi = 30.0)), sig("terminal", Dashboard.Data(tpmsFrontPsi = 29.9)))
+    }
+
+    @Test fun revsHoldStillWhileIdling() {
+        var shown: Double? = null
+        val seen = listOf(1670.0, 1680.0, 1660.0, 1690.0, 1655.0, 1676.0).map { shown = Dashboard.steadyRpm(shown, it); shown }.toSet()
+        assertEquals(1, seen.size)
+        assertEquals(1750.0, Dashboard.steadyRpm(shown, 1760.0)!!, 0.0)
+        assertEquals(0.0, Dashboard.steadyRpm(1650.0, 0.0)!!, 0.0)
+        assertNull(Dashboard.steadyRpm(1650.0, null))
     }
 
     @Test fun sunsetIsRightWithinMinutes() {

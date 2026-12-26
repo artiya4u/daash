@@ -83,11 +83,13 @@ class AaReceiver(
         fallbackWidth = ServiceDiscoveryResponse.AA_WIDTH
         fallbackHeight = ServiceDiscoveryResponse.AA_HEIGHT
         onFpsChanged = { fps ->
-            log("[AA] decode fps=$fps")
+            // Every second until it is steady, then now and then: a line a second is work of its own.
+            if (steadyVideoFired) cx.exc.daash.LogBus.logThrottled("aa-fps", "[AA] decode fps=$fps", 15_000L) else log("[AA] decode fps=$fps")
             AaVideoBridge.aaDecoding = true
             slowVideoSeconds = if (fps >= 10) slowVideoSeconds + 1 else 0
             if (!steadyVideoFired && (fps >= 25 || slowVideoSeconds >= 2)) {
                 steadyVideoFired = true
+                mayPause = true
                 log("[AA] steady video reached (fps=$fps) — signalling ready for bike hand-off")
                 try { AaVideoBridge.onSteadyVideo?.invoke() } catch (_: Exception) {}
             }
@@ -227,6 +229,8 @@ class AaReceiver(
         AaVideoBridge.aaSessionSeen = true
         AaVideoBridge.aaDecoding = false
         steadyVideoFired = false; slowVideoSeconds = 0
+        videoDecoder.mayPause = false
+        AaVideoBridge.onVideoShown = { videoDecoder.videoShown() }
 
         // Bike touchscreen → Android Auto: EasyConnProber decodes dash touches (PXC cmdType 32) and
         // calls this sink with raw bike-canvas coords + a normalised action. Letterbox-map into AA

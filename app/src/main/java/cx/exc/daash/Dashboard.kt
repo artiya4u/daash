@@ -18,6 +18,7 @@ import android.os.BatteryManager
 import android.os.Bundle
 import android.os.Looper
 import android.os.SystemClock
+import kotlin.math.abs
 import kotlin.math.acos
 import kotlin.math.cos
 import kotlin.math.sin
@@ -66,6 +67,10 @@ object Dashboard {
     private const val FIX_FRESH_MS = 5_000L
     private const val BATTERY_POLL_MS = 30_000L
     private const val PHONE_LOW_PCT = 15
+    private const val FAST_TICK_MS = 125L
+    private const val SLOW_TICK_MS = 250L
+    /** Revs are shown in steps of this many: finer than that only flickers. */
+    private const val RPM_STEP = 50.0
 
     /** The rider's choice for this ride; null = none yet, so [startsOnConnect] decides. Survives reconnections. */
     @Volatile private var choice: Boolean? = null
@@ -137,9 +142,13 @@ object Dashboard {
         } else {
             startGps(app)
             PkeBattery.startPolling(app)
-            BikeCluster.startPolling(app)
             val renderer = Renderer(app, design)
-            vp.setLiveLayer({ w, h -> renderer.render(w, h) }, { renderer.signature() })
+            // Only the revs change several times a second; the rest is just as good read and looked at more slowly.
+            BikeCluster.startPolling(app, fast = renderer.showsRevs)
+            vp.setLiveLayer(
+                { w, h -> renderer.render(w, h) }, { renderer.signature() },
+                { if (renderer.showsRevs && BikeCluster.fresh() != null) FAST_TICK_MS else SLOW_TICK_MS },
+            )
         }
         LogBus.log("[DASHBOARD] ${if (shown) "on" else "off"}")
     }
@@ -163,9 +172,24 @@ object Dashboard {
             height = if (KnownDashes.coversBottom(app)) DashPack.H else design.pack.content
         }
 
-        fun signature(): String = signatureOf(collect(app), day())
+        private val binds = listOf(true, false).flatMap { design.pack.layers(it) }.mapNotNullTo(HashSet()) { DashPack.bindOf(it) }
+        val showsRevs = "rpm" in binds
+        private val showsSun = binds.any { it in SUN }
 
-        fun render(w: Int, h: Int): Bitmap = render(w, h, collect(app), day())
+        /** The readings [signature] looked at, for the [render] that follows. */
+        private var seen: Pair<Data, Boolean>? = null
+
+        fun signature(): String {
+            val d = collect(app, showsSun)
+            val day = day()
+            seen = d to day
+            return "$day|" + DashPackRenderer.signature(design.pack.layers(day), d, speedMax, rpmMax)
+        }
+
+        fun render(w: Int, h: Int): Bitmap {
+            val (d, day) = seen ?: (collect(app, showsSun) to day())
+            return render(w, h, d, day)
+        }
 
         /** One at a time: [DashPackRenderer] keeps its paints, and the previews on the phone use it too. */
         fun render(w: Int, h: Int, d: Data, day: Boolean): Bitmap = synchronized(DashPackRenderer) { paint(w, h, d, day) }
@@ -202,30 +226,19 @@ object Dashboard {
         private fun day() = !NightPrefs.isNightNow(app)
     }
 
-    /** What the dash would paint, rounded like the design: the same as last time means nothing to redraw. */
-    internal fun signatureOf(d: Data, day: Boolean): String {
-        fun r(v: Double?, step: Double = 1.0) = v?.let { Math.round(it / step) }
-        return listOf(
-            day, r(d.speedKmh), r(d.altitudeM), r(d.headingDeg), r(d.tripKm, 0.1), r(d.avgKmh), r(d.maxKmh),
-            d.clockMs?.div(60_000), d.phoneBatteryPct, d.nextTurnM?.div(10), r(d.volt, 0.1),
-            d.rideMin, d.stoppedMin, r(d.voltLow, 0.1), r(d.voltHigh, 0.1), r(d.phoneTempC), d.gpsM, d.sunsetMin,
-            d.nextTurn, d.turnExit, r(d.dayKm), d.daylightMin, d.road, d.phoneLow,
-            r(d.rpm, 50.0), r(d.coolant), d.engineOn, r(d.odoKm), r(d.tripBikeKm, 0.1), d.fuelBars, r(d.econL100, 0.1), r(d.econNowL100, 0.1), d.bikeRiding,
-            r(d.tpmsFrontPsi, 0.1), r(d.tpmsRearPsi, 0.1), r(d.tpmsFrontTempC), r(d.tpmsRearTempC),
-        ).joinToString("|")
-    }
-
     // ── readings
 
-    private fun collect(ctx: Context): Data {
+    private val SUN = setOf("sunset", "daylight", "daylight_low")
+
+    private fun collect(ctx: Context, sun: Boolean): Data {
         val fix = lastFix?.takeIf { SystemClock.elapsedRealtimeNanos() - it.elapsedRealtimeNanos < FIX_FRESH_MS * 1_000_000 }
         val trip = TripLogger.current?.snapshot()?.takeIf { it.recording }
         val pkeVolt = PkeBattery.freshVolts()
         val cluster = BikeCluster.fresh()
         val day = today(ctx, trip)
-        val sunset = fix?.let { sunset(it.latitude, it.longitude) }
+        val sunset = if (sun) fix?.let { sunset(it.latitude, it.longitude) } else null
         return Data(
-            speedKmh = fix?.takeIf { it.hasSpeed() }?.let { cleanSpeed(it.speed * 3.6) },
+            speedKmh = fix?.takeIf { it.hasSpeed() }?.let { cleanSpeed(Math.round(it.speed * 3.6).toDouble()) },
             altitudeM = fix?.takeIf { it.hasAltitude() }?.altitude,
             headingDeg = if (fix != null) heading else null,
             tripKm = trip?.let { it.distanceMeters / 1000.0 },
@@ -248,7 +261,7 @@ object Dashboard {
             gpsM = fix?.takeIf { it.hasAccuracy() }?.accuracy?.let { Math.round(it) },
             sunsetMin = sunset,
             daylightMin = sunset?.let { daylight(it, java.time.LocalTime.now().let { t -> t.hour * 60 + t.minute }) },
-            rpm = cluster?.rpm,
+            rpm = steadyRpm(shownRpm, cluster?.rpm).also { shownRpm = it },
             coolant = cluster?.coolantC,
             engineOn = cluster?.engineOn,
             odoKm = cluster?.odoKm,
@@ -262,6 +275,15 @@ object Dashboard {
             tpmsFrontTempC = cluster?.tpmsFrontTempC,
             tpmsRearTempC = cluster?.tpmsRearTempC,
         )
+    }
+
+    @Volatile private var shownRpm: Double? = null
+
+    /** The revs to show: in steps, and not back and forth between two of them while the engine idles in between. */
+    internal fun steadyRpm(shown: Double?, rpm: Double?): Double? = when {
+        rpm == null -> null
+        rpm > 0 && shown != null && shown > 0 && abs(rpm - shown) < RPM_STEP * 0.9 -> shown
+        else -> Math.round(rpm / RPM_STEP) * RPM_STEP
     }
 
     /** Minutes until sunset; 0 once it is dark. */
