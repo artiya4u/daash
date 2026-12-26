@@ -125,6 +125,8 @@ class DashboardTest {
         assertEquals(16.13, v(Dashboard.Data(econL100 = 6.2), "econ_kml")!!, 0.01)
         assertEquals(null, v(Dashboard.Data(econL100 = 0.0), "econ_kml"))
         assertEquals(null, v(Dashboard.Data(), "econ_kml"))
+        assertEquals(19.6, v(Dashboard.Data(econL100 = 6.2, econNowL100 = 5.1), "econ_now_kml")!!, 0.01)
+        assertEquals(99.9, v(Dashboard.Data(econNowL100 = 0.1), "econ_now_kml")!!, 0.0)
         // A tyre under 30 psi, each on its own.
         val soft = Dashboard.Data(tpmsFrontPsi = 29.9, tpmsRearPsi = 30.0)
         assertEquals(29.9, v(soft, "tpms_front_low")!!, 0.0)

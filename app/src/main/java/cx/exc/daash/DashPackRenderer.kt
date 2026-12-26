@@ -101,6 +101,9 @@ internal object DashPackRenderer {
         }
     }
 
+    /** Rolling downhill hardly uses any: no more than two digits, as on any dash. */
+    private fun kmPerL(l100: Double?): Double? = l100?.takeIf { it > 0 }?.let { (100 / it).coerceAtMost(99.9) }
+
     /** The reading a layer is bound to; null when there is none right now. */
     fun value(d: Dashboard.Data, bind: String): Double? = when (bind) {
         "speed" -> d.speedKmh
@@ -120,7 +123,8 @@ internal object DashPackRenderer {
         "trip_bike" -> d.tripBikeKm
         "fuel" -> d.fuelBars?.toDouble()
         "econ" -> d.econL100
-        "econ_kml" -> d.econL100?.takeIf { it > 0 }?.let { 100 / it }
+        "econ_kml" -> kmPerL(d.econL100)
+        "econ_now_kml" -> kmPerL(d.econNowL100)
         "tpms_front" -> d.tpmsFrontPsi
         "tpms_rear" -> d.tpmsRearPsi
         "tpms_front_t" -> d.tpmsFrontTempC

@@ -61,7 +61,8 @@ object BikeCluster {
     data class Snapshot(
         val rpm: Double?, val coolantC: Double?, val volts: Double?,
         val odoKm: Double?, val tripKm: Double?, val fuelBars: Int?,
-        val econL100: Double?, val tpmsFrontPsi: Double?, val tpmsRearPsi: Double?,
+        /** Average, and right now. */
+        val econL100: Double?, val econNowL100: Double?, val tpmsFrontPsi: Double?, val tpmsRearPsi: Double?,
         val tpmsFrontTempC: Double?, val tpmsRearTempC: Double?, val engineOn: Boolean?,
         val atMs: Long = System.currentTimeMillis(),
     )
@@ -92,6 +93,7 @@ object BikeCluster {
         fun tyre(shift: Int, kpaAt: Int) =
             if ((u8(0x3B) shr shift) and 3 in 1..2) u16(kpaAt).takeIf { it in 1..600 }?.let { round1(it * KPA_TO_PSI) } else null
         fun tyreTemp(psi: Double?, at: Int) = if (psi == null) null else u8(at).takeIf { it != 0xFF }?.let { it - 50.0 }
+        fun econ(at: Int) = u16(at).takeIf { it != 0 && it < 0xFFFE }?.let { it / 10.0 }
         val front = tyre(0, 0x3C)
         val rear = tyre(4, 0x3E)
         return Snapshot(
@@ -101,7 +103,8 @@ object BikeCluster {
             odoKm = u24(0x11).takeIf { it != 0xFFFFFF }?.let { (it / 10).toDouble() },   // whole km, like the dash
             tripKm = u24(0x18).takeIf { it != 0xFFFFFF }?.let { it / 10.0 },
             fuelBars = u8(0x1B).takeIf { it <= 8 },
-            econL100 = u16(0x33).takeIf { it != 0 && it < 0xFFFE }?.let { it / 10.0 },   // the average, not the instant one
+            econL100 = econ(0x33),
+            econNowL100 = econ(0x35),
             tpmsFrontPsi = front, tpmsRearPsi = rear,
             tpmsFrontTempC = tyreTemp(front, 0x48), tpmsRearTempC = tyreTemp(rear, 0x49),
             engineOn = rpm?.let { it > 0 },

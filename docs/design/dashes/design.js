@@ -74,10 +74,10 @@ globalThis.Dashes = (() => {
     const prompt = 'bike@road:~$ ', HEAD = 27;
     const M = { x: 350, open: 438, bar: 448, n: 29, val: 778, r: 792, h: 32, y: [42, 89, 136, 183] };                       // meters
     const SPD = { x: 22, y: 206, h: 18, n: 32, open: 10, r: 258 };
-    const CELL = [[8, 262], [274, 528], [540, 792]], CY = 236, CH1 = 42, BASE = CY + 32;                                  // key cells
+    const CELL = [[8, 236], [246, 470], [480, 792]], CY = 236, CH1 = 42, BASE = CY + 32;                                  // key cells
     const TURN = { x: 8, y: 288, h: 36, base: 316 };
     const keyW = (k) => k.length * 28 * CH + 14;
-    const cells = [['ODO', { bind: 'odo', unit: 'km' }], ['TRIP', { bind: 'trip_bike', decimals: 1, unit: 'km' }], ['ECON', { bind: 'econ_kml', decimals: 1, unit: 'km/L' }]];
+    const cells = [['ODO', { bind: 'odo', unit: 'km' }], ['TRIP', { bind: 'trip_bike', decimals: 1, unit: 'km' }], ['ECON']];
     back((g) => {
       fill(g, p.bg, 0, 0, DP.W, DP.H); fill(g, p.bar, 0, 0, DP.W, 37);
       bracket(g, SPD.open, SPD.y - 4, SPD.h + 8, 1); bracket(g, SPD.r, SPD.y - 4, SPD.h + 8, -1); pipes(g, SPD.x, SPD.y, SPD.h, SPD.n, p.faint);
@@ -109,7 +109,13 @@ globalThis.Dashes = (() => {
     }
     // A green block by RPM while the engine is running; gone when it is off.
     L.push(await whileKnown(files, s, 'engine_on', 'eng', { x: M.x + 58, y: M.y[0] + 12, w: 15, h: 15 }, (g) => fill(g, p.green, M.x + 58, M.y[0] + 12, 15, 15)));
-    cells.forEach(([k, o], i) => L.push(word(k, CELL[i][0] + 7, BASE, 28, p.keyInk), value(o, CELL[i][1] - 8, BASE + 1, 38, p.ink, { maxWidth: CELL[i][1] - CELL[i][0] - keyW(k) - 16, missing: '--' })));
+    cells.forEach(([k, o], i) => {
+      L.push(word(k, CELL[i][0] + 7, BASE, 28, p.keyInk));
+      if (o) L.push(value(o, CELL[i][1] - 8, BASE + 1, 38, p.ink, { maxWidth: CELL[i][1] - CELL[i][0] - keyW(k) - 16, missing: '--' }));
+    });
+    // Two economies in one cell: right now, then the average, quieter.
+    L.push(value({ bind: 'econ_now_kml', decimals: 1 }, 650, BASE + 1, 38, p.ink, { missing: '--' }),
+      value({ bind: 'econ_kml', decimals: 1, unit: 'km/L' }, 784, BASE + 1, 32, p.label, { unitSize: 25, missing: '--' }));
     // The tyres, on the line under them: front and rear pressure and temperature. The cyan key box is drawn in back().
     const T = { x: TURN.x + keyW('TURN') + 10 };
     // A soft tyre's pressure is written again in yellow over the white, a little heavier so no white shows round it.
@@ -258,20 +264,20 @@ globalThis.Dashes = (() => {
     return { ...d, turn: kind, turn_m: near ? m : null, turn_km: m != null && !near ? m / 1000 : null, turn_near: near ? kind : null, turn_near_m: near ? m : null, turn_near_exit: near ? d.turn_exit : null,
       turn_soon: m != null && m <= 500 ? m : null, speed_nav: kind == null ? null : d.speed, clock_nav: kind == null ? null : d.clock,
       volt_red: v != null && (v < 11.8 || v > 14.9) ? v : null, volt_yellow: v >= 11.8 && v < 12.4 ? v : null, volt_green: v >= 12.4 && v <= 14.9 ? v : null,
-      econ_kml: d.econ > 0 ? 100 / d.econ : null,
+      econ_kml: d.econ > 0 ? Math.min(100 / d.econ, 99.9) : null, econ_now_kml: d.econ_now > 0 ? Math.min(100 / d.econ_now, 99.9) : null,
       tpms_front_low: d.tpms_front != null && d.tpms_front < 30 ? d.tpms_front : null, tpms_rear_low: d.tpms_rear != null && d.tpms_rear < 30 ? d.tpms_rear : null,
       phone_low: d.phone_battery != null && d.phone_battery <= 15 ? d.phone_battery : null, bike_low: v != null && v < 11.8 ? 1 : null,
       alert: v != null && v < 11.8 ? 2 : d.phone_battery != null && d.phone_battery <= 15 ? 1 : null,
       break_due: d.ride_min >= 90 ? d.ride_min : null, daylight_low: d.daylight != null && d.daylight <= 60 ? d.daylight : null };
   };
   const RIDE = { speed: 87, clock: 754, day_km: 186, avg_kmh: 54, max_kmh: 131, altitude: 640, ride_min: 72, daylight: 328, phone_battery: 76, volt: 14.1, turn: 1, next_turn_m: null, turn_exit: null, road: null,
-    rpm: 5200, coolant: 88, engine_on: 1, odo: 33299, trip_bike: 6.9, fuel: 6, econ: 6.2, tpms_front: 32.5, tpms_rear: 36, tpms_front_t: 26, tpms_rear_t: 26 };
+    rpm: 5200, coolant: 88, engine_on: 1, odo: 33299, trip_bike: 6.9, fuel: 6, econ: 6.2, econ_now: 5.1, tpms_front: 32.5, tpms_rear: 36, tpms_front_t: 26, tpms_rear_t: 26 };
   const CASES = Object.fromEntries(Object.entries({
     preview: { next_turn_m: 350, road: 'Sukhumvit Rd' }, no_route: {}, far: { turn: 2, next_turn_m: 12400, speed: 118, road: 'ถนนมิตรภาพ' },
     roundabout: { turn: 6, next_turn_m: 250, turn_exit: 3, speed: 42, road: 'Carretera de la Vall d\u2019Uix\u00f3' }, slight: { turn: 4, next_turn_m: 60 }, uturn: { turn: 8, next_turn_m: 950, speed: 9 }, arrive: { turn: 7, next_turn_m: 120 },
-    low: { phone_battery: 9, volt: 12.9 }, bike_low: { volt: 11.4, next_turn_m: 800 }, weak: { volt: 12.1 }, soft_tyre: { tpms_front: 29.9, tpms_rear: 30 }, soft_tyres: { tpms_front: 28.7, tpms_rear: 29.4 }, late: { ride_min: 104, daylight: 38, phone_battery: 12 },
+    low: { phone_battery: 9, volt: 12.9 }, bike_low: { volt: 11.4, next_turn_m: 800 }, weak: { volt: 12.1 }, stopped: { speed: 0, rpm: 1670, econ_now: null }, soft_tyre: { tpms_front: 29.9, tpms_rear: 30 }, soft_tyres: { tpms_front: 28.7, tpms_rear: 29.4 }, late: { ride_min: 104, daylight: 38, phone_battery: 12 },
     start: { ...none(...Object.keys(RIDE)), clock: 480, phone_battery: 88 }, nothing: none(...Object.keys(RIDE)),
-    max: { speed: 288, clock: 1439, day_km: 1288, avg_kmh: 188, max_kmh: 299, altitude: 4810, ride_min: 599, daylight: 1000, phone_battery: 100, volt: 16, rpm: 10950, coolant: 118, econ: 1.1, odo: 199999, trip_bike: 9999.9, turn: 5, next_turn_m: 188800, road: 'Autopista de la Mediterr\u00e0nia' },
+    max: { speed: 288, clock: 1439, day_km: 1288, avg_kmh: 188, max_kmh: 299, altitude: 4810, ride_min: 599, daylight: 1000, phone_battery: 100, volt: 16, rpm: 10950, coolant: 118, econ: 1.1, econ_now: 0.1, odo: 199999, trip_bike: 9999.9, turn: 5, next_turn_m: 188800, road: 'Autopista de la Mediterr\u00e0nia' },
   }).map(([k, v]) => [k, derived({ ...RIDE, ...v })]));
   function shot(v, name, k) {
     const c = document.createElement('canvas'); c.width = DP.W * k; c.height = CONTENT * k;

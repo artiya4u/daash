@@ -60,7 +60,10 @@ class BikeClusterTest {
     }
 
     @Test fun averageEconomyIsNotMixedWithTheInstantOne() {
-        assertEquals(6.2, BikeCluster.parse(frame(0x35 to 0, 0x36 to 51))!!.econL100!!, 0.001)
+        val s = BikeCluster.parse(frame(0x35 to 0, 0x36 to 51))!!
+        assertEquals(6.2, s.econL100!!, 0.001)
+        assertEquals(5.1, s.econNowL100!!, 0.001)
+        assertNull("standing still", BikeCluster.parse(idling)!!.econNowL100)
     }
 
     @Test fun heatedGripsDontStopTheEngine() {
