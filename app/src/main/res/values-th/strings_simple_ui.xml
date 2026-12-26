@@ -51,7 +51,7 @@
     <string name="design_terminal_for">ความเร็ว รอบเครื่อง แบตรถ น้ำมัน อุณหภูมิเครื่องยนต์ ลมยาง ระยะทริปและเลขไมล์ ครบในหน้าเดียว</string>
     <string name="design_speed_for">แสดงแค่ความเร็ว ตัวใหญ่ที่สุดเท่าที่จอจะพอ จุดเลี้ยวจะขึ้นเมื่อใกล้ถึง</string>
     <string name="design_route_for">จุดเลี้ยวถัดไป ระยะทางที่เหลือ และชื่อถนน จาก Google Maps</string>
-    <string name="design_tour_for">สำหรับขี่ทางไกล: ขี่มานานแค่ไหน น้ำมันเหลือเท่าไร อีกนานไหมกว่าจะมืด และแบตมือถือเหลือเท่าไร</string>
+    <string name="design_tour_for">สำหรับขี่ทางไกล: ขี่มานานแค่ไหน น้ำมันเหลือเท่าไร และแบตมือถือเหลือเท่าไร</string>
     <string name="design_route_reconnect">จุดเลี้ยวจะแสดงเมื่อเชื่อมต่อครั้งหน้า</string>
     <string name="power_smooth">ลื่นไหล</string>
     <string name="power_balanced">สมดุล</string>

@@ -177,9 +177,9 @@ globalThis.Dashes = (() => {
   }
 
   // ── Tour: "How is the day going?" ───────────────────────────────────────────────────────────────
-  // For a day out: when to stop, and whether the light and the phone will last. Yellow only once it is time to do
-  // something: 90 minutes without a break, the last hour of light, a phone under 15 %, a tyre under 30 psi. Fuel and
-  // economy take the place of altitude and average on a bike that gives them.
+  // For a day out: when to stop, and whether the fuel and the phone will last. Yellow only once it is time to do
+  // something: 90 minutes without a break, a phone under 15 %, a tyre under 30 psi. Fuel and
+  // economy take the place of the day's top speed and average on a bike that gives them.
   async function tour(p, s, files, back) {
     const C = [372, 588], Y = [0, 100, 199], V = 58;
     back((g) => { fill(g, p.line, 340, 14, 2, CONTENT - 28); for (const y of [Y[1], Y[2]]) fill(g, p.line, 372, y - 1, 412, 2); fill(g, p.dim, 16, 296, 300, 16); });
@@ -194,8 +194,8 @@ globalThis.Dashes = (() => {
       label('RIDE', 16, 279, p.label, { size: 28, spacing: 0.02 }), text(brk), text({ ...brk, ...due, bind: 'break_due' }),
       { ...bar, bind: 'ride_min', color: p.quiet }, { ...bar, bind: 'break_due', color: p.near },
       ...cell(0, 0, 'CLOCK', { bind: 'clock', missing: '--:--' }), ...cell(1, 0, 'TODAY', { bind: 'day_km', unit: 'km' }),
-      ...cell(0, 1, 'DAYLIGHT LEFT', { bind: 'daylight' }, { bind: 'daylight_low', ...due }), ...cell(1, 1, 'PHONE', { bind: 'phone_battery', unit: '%' }, { bind: 'phone_low', unit: '%', ...due }),
-      ...cell(0, 2, 'ALTITUDE', { bind: 'altitude', unit: 'm' }), ...cell(1, 2, 'AVERAGE', { bind: 'avg_kmh', unit: 'km/h' }),
+      ...cell(0, 1, 'ALTITUDE', { bind: 'altitude', unit: 'm' }), ...cell(1, 1, 'PHONE', { bind: 'phone_battery', unit: '%' }, { bind: 'phone_low', unit: '%', ...due }),
+      ...cell(0, 2, 'MAX', { bind: 'max_kmh', unit: 'km/h' }), ...cell(1, 2, 'AVERAGE', { bind: 'avg_kmh', unit: 'km/h' }),
       await bikeLabel(p, files, s, 'fuel', 'fuel', 'FUEL', { x: C[0], y: Y[2] + 4, w: 204, h: 90 }, 28), text({ ...low, bind: 'fuel', unit: '/8', x: C[0] }),
       await bikeLabel(p, files, s, 'fuel', 'econ', 'ECONOMY', { x: C[1], y: Y[2] + 4, w: 200, h: 90 }, 28), text({ ...low, bind: 'econ_kml', decimals: 1, unit: 'km/L', x: C[1] }),
       await bikeLabel(p, files, s, 'tpms_front', 'tyres', 'TYRES', { x: 16, y: 199, w: 80, h: 34 }, 28),
