@@ -403,6 +403,7 @@ object Dashboard {
         try {
             // Asking again with the same listener replaces the request on its provider only.
             gps?.removeUpdates(gpsListener)
+            gps = null   // if asking fails, the next tick tries again
             lm.requestLocationUpdates(if (share) LocationManager.PASSIVE_PROVIDER else LocationManager.GPS_PROVIDER, 1_000L, 0f, gpsListener, Looper.getMainLooper())
             gps = lm
             sharing = share

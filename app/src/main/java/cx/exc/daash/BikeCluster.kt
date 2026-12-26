@@ -167,6 +167,11 @@ object BikeCluster {
 
     @Volatile private var active: Session? = null
 
+    private fun drop(s: Session) {
+        synchronized(this) { if (active === s) active = null }
+        s.close()
+    }
+
     /** An interrupt doesn't end a read on a socket: closing it does. Not from here, as this may be the main thread. */
     private fun hangUp() {
         val s = active ?: return
@@ -216,8 +221,7 @@ object BikeCluster {
             } catch (e: Exception) {
                 if (running()) log("read stopped: ${e.javaClass.simpleName}: ${e.message}")
             } finally {
-                if (active === session) active = null
-                session.close()
+                drop(session)
             }
             fails = if (good) 0 else fails + 1
             if (running() && !(good && pace != pace())) sleepQuiet(if (fails >= 3) BACKOFF_MS else RETRY_MS)
@@ -261,19 +265,23 @@ object BikeCluster {
         val net = BikeWifi.currentNetwork
         val host = resolveGateway(app, net) ?: run { log("no bike gateway yet"); return null }
         val sock = (net?.socketFactory?.createSocket() ?: Socket())
+        var mine: Session? = null
         try {
             sock.connect(InetSocketAddress(host, PORT), 4000)
             sock.soTimeout = 6000
             val s = Session(sock, pace)
-            if (!running()) { s.close(); return null }
-            active = s
-            if (!s.login()) { s.close(); log("telnet login didn't open a shell on ${host.hostAddress}"); return null }
-            val pid = s.pid() ?: run { s.close(); log("no Launcher process on the dash"); return null }
+            mine = s
+            // With [stopPolling]'s own lock: it either sees this one to hang up on, or we see that it is over.
+            val on = synchronized(this) { running().also { if (it) active = s } }
+            if (!on) { s.close(); return null }
+            if (!s.login()) { drop(s); if (running()) log("telnet login didn't open a shell on ${host.hostAddress}"); return null }
+            val pid = s.pid() ?: run { drop(s); if (running()) log("no Launcher process on the dash"); return null }
             s.pid = pid
             return s
         } catch (e: Exception) {
+            mine?.let { drop(it) }   // only this one: another thread may be on the next already
             try { sock.close() } catch (_: IOException) {}
-            log("couldn't reach the dash at ${host.hostAddress}:$PORT (${e.javaClass.simpleName})")
+            if (running()) log("couldn't reach the dash at ${host.hostAddress}:$PORT (${e.javaClass.simpleName})")
             return null
         }
     }

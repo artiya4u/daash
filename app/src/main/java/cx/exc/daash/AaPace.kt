@@ -64,9 +64,13 @@ object AaPace {
     @Volatile private var heard: Pair<Int, Long>? = null
     private fun overheardKmh(): Int? = heard?.takeIf { SystemClock.elapsedRealtime() - it.second < 5_000L }?.first
 
+    /** The GPS's own fixes, or good ones from Google's mix of sources, which is all some phones pass on; never rough ones. */
+    internal fun usable(provider: String?, accuracyM: Float?): Boolean =
+        provider == "gps" || (provider == "fused" && accuracyM != null && accuracyM < 30f)
+
     private val listener = object : LocationListener {
         override fun onLocationChanged(l: Location) {
-            if (l.provider == LocationManager.GPS_PROVIDER && l.hasSpeed()) heard = (l.speed * 3.6f).toInt() to SystemClock.elapsedRealtime()
+            if (l.hasSpeed() && usable(l.provider, if (l.hasAccuracy()) l.accuracy else null)) heard = (l.speed * 3.6f).toInt() to SystemClock.elapsedRealtime()
         }
         override fun onProviderEnabled(provider: String) {}
         override fun onProviderDisabled(provider: String) {}

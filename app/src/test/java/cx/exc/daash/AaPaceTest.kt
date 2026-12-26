@@ -22,6 +22,13 @@ class AaPaceTest {
         assertEquals("low phone battery", 10, cap(turn = 100, saving = true))
     }
 
+    @Test fun overhearsOnlyGoodFixes() {
+        assertEquals(true, AaPace.usable("gps", null))
+        assertEquals(true, AaPace.usable("fused", 8f))
+        assertEquals(false, AaPace.usable("fused", 60f)); assertEquals(false, AaPace.usable("fused", null))
+        assertEquals(false, AaPace.usable("network", 10f)); assertEquals(false, AaPace.usable(null, 5f))
+    }
+
     @Test fun smoothStaysSmoothWhileMoving() {
         assertEquals(30, cap(most = 30, smooth = true))
         assertEquals("a warm phone", 20, cap(most = 20, smooth = true))
