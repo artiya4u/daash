@@ -33,6 +33,14 @@ class BikeScaleTest {
         for (n in listOf(null, "", "Betty", "CFMOTO 450MT", "Voge 350", "KTM 125 Duke")) assertEquals(n, BikeScale.OTHER, of(n))
     }
 
+    @Test fun whatTheRiderTypes() {
+        assertEquals(200, BikeScale.typed(" 200 ", BikeScale.SPEEDS).getOrThrow())
+        assertEquals("empty is automatic", null, BikeScale.typed("", BikeScale.SPEEDS).getOrThrow())
+        for (bad in listOf("0", "20", "999", "abc", "-90")) assertEquals(bad, true, BikeScale.typed(bad, BikeScale.SPEEDS).isFailure)
+        assertEquals(true, BikeScale.typed("900", BikeScale.REVS).isFailure)
+        for (m in BikeScale.values()) assertEquals(m.name, true, m.speedMax in BikeScale.SPEEDS && m.rpmMax in BikeScale.REVS)
+    }
+
     @Test fun everySupportedZontesHasOne() {
         val file = listOf("src/main/assets", "app/src/main/assets").map { File(it, SupportedBikes.ASSET) }.first { it.exists() }
         val zontes = SupportedBikes.parse(file.readText()).filter { it.brand == "Zontes" }

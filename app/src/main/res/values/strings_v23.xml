@@ -45,4 +45,10 @@
     <string name="trips_import_exists">That ride is already in your rides</string>
     <string name="trips_import_empty">That file has no track with times</string>
     <string name="trips_import_failed">Couldn\'t import the ride: %1$s</string>
+    <string name="gauges_menu">Speed and rev gauges</string>
+    <string name="gauges_body">How far the gauges go on the dash. Leave one empty to use your model\'s.</string>
+    <string name="gauges_speed">Top speed (km/h)</string>
+    <string name="gauges_revs">Top revs (rpm)</string>
+    <string name="gauges_auto">Automatic: %1$d</string>
+    <string name="gauges_range">From %1$d to %2$d</string>
 </resources>

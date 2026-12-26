@@ -45,4 +45,10 @@
     <string name="trips_import_exists">Aquest viatge ja és als teus viatges</string>
     <string name="trips_import_empty">Aquest fitxer no té cap recorregut amb hores</string>
     <string name="trips_import_failed">No s\'ha pogut importar: %1$s</string>
+    <string name="gauges_menu">Escales de velocitat i voltes</string>
+    <string name="gauges_body">Fins on arriben els indicadors a la pantalla de la moto. Deixa\'n un de buit per fer servir el del teu model.</string>
+    <string name="gauges_speed">Velocitat màxima (km/h)</string>
+    <string name="gauges_revs">Voltes màximes (rpm)</string>
+    <string name="gauges_auto">Automàtic: %1$d</string>
+    <string name="gauges_range">De %1$d a %2$d</string>
 </resources>

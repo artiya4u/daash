@@ -157,9 +157,9 @@ object Dashboard {
         private val height: Float
 
         init {
-            val scale = BikeScale.of(app)
-            speedMax = scale.speedMax
-            rpmMax = scale.rpmMax
+            val (speed, revs) = BikeScale.of(app)
+            speedMax = speed
+            rpmMax = revs
             height = if (KnownDashes.coversBottom(app)) DashPack.H else design.pack.content
         }
 

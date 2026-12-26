@@ -45,4 +45,10 @@
     <string name="trips_import_exists">Questo viaggio è già tra i tuoi viaggi</string>
     <string name="trips_import_empty">Il file non ha un percorso con orari</string>
     <string name="trips_import_failed">Impossibile importare: %1$s</string>
+    <string name="gauges_menu">Scale di velocità e giri</string>
+    <string name="gauges_body">Fin dove arrivano gli indicatori sul cruscotto. Lasciane uno vuoto per usare quello del tuo modello.</string>
+    <string name="gauges_speed">Velocità massima (km/h)</string>
+    <string name="gauges_revs">Giri massimi (rpm)</string>
+    <string name="gauges_auto">Automatico: %1$d</string>
+    <string name="gauges_range">Da %1$d a %2$d</string>
 </resources>

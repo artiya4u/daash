@@ -45,4 +45,10 @@
     <string name="trips_import_exists">มีทริปนี้อยู่แล้ว</string>
     <string name="trips_import_empty">ไฟล์นี้ไม่มีเส้นทางที่ระบุเวลา</string>
     <string name="trips_import_failed">นำเข้าทริปไม่ได้: %1$s</string>
+    <string name="gauges_menu">สเกลความเร็วและรอบเครื่อง</string>
+    <string name="gauges_body">ค่าสูงสุดของเกจบนจอรถ เว้นว่างไว้เพื่อใช้ค่าของรุ่นรถ</string>
+    <string name="gauges_speed">ความเร็วสูงสุด (กม./ชม.)</string>
+    <string name="gauges_revs">รอบเครื่องสูงสุด (rpm)</string>
+    <string name="gauges_auto">อัตโนมัติ: %1$d</string>
+    <string name="gauges_range">ตั้งแต่ %1$d ถึง %2$d</string>
 </resources>

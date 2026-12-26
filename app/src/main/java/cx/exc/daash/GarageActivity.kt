@@ -110,10 +110,61 @@ class GarageActivity : AppCompatActivity() {
         val actions = listOf<Pair<Int, () -> Unit>>(
             R.string.bike_rename to { promptRename(bike) },
             R.string.bike_picker_menu to { BikePicker.show(this, bike.raw) { refresh() } },
+            R.string.gauges_menu to { askGauges(bike) },
             R.string.pke_menu to { askKeylessCode(bike) },
             R.string.bike_remove to { confirmRemove(bike) },
         )
         ChoiceMenu.show(dots, actions.map { getString(it.first) }, current = -1) { actions[it].second() }
+    }
+
+    // ── how far the speed and rev gauges go
+
+    /** Empty follows the model, whose figures show as hints. */
+    private fun askGauges(bike: SavedBike) {
+        val model = BikeScale.modelOf(this, bike)
+        val pad = dp(24)
+        val wrap = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, dp(8), pad, 0)
+        }
+        fun field(label: Int, own: Int?, auto: Int, digits: Int): EditText {
+            val input = EditText(this).apply {
+                id = View.generateViewId()
+                inputType = android.text.InputType.TYPE_CLASS_NUMBER
+                filters = arrayOf(android.text.InputFilter.LengthFilter(digits))
+                hint = getString(R.string.gauges_auto, auto)
+                own?.let { setText(it.toString()) }
+                setSelection(text.length)
+            }
+            wrap.addView(TextView(this).apply {
+                setText(label); textSize = 14f; setTextColor(getColor(R.color.text_secondary)); labelFor = input.id
+                setPadding(0, dp(8), 0, 0)
+            })
+            wrap.addView(input, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            return input
+        }
+        val speed = field(R.string.gauges_speed, BikeScale.ownSpeed(this, bike.raw), model.speedMax, 3)
+        val revs = field(R.string.gauges_revs, BikeScale.ownRevs(this, bike.raw), model.rpmMax, 5)
+        fun save(s: Int?, r: Int?) {
+            BikeScale.setOwn(this, bike.raw, s, r)
+            if (Dashboard.shown) Dashboard.show(this, true)   // drawn again with the new gauges
+        }
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.gauges_menu)
+            .setMessage(R.string.gauges_body)
+            .setView(wrap)
+            .setPositiveButton(R.string.dest_save, null)
+            .setNeutralButton(R.string.fit_shape_auto) { _, _ -> save(null, null) }
+            .setNegativeButton(R.string.dash_cancel, null)
+            .show()
+        // Stays open on a figure that can't be, with why under it.
+        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+            fun read(input: EditText, range: IntRange) = BikeScale.typed(input.text.toString(), range)
+                .onFailure { input.error = getString(R.string.gauges_range, range.first, range.last) }
+            val s = read(speed, BikeScale.SPEEDS)
+            val r = read(revs, BikeScale.REVS)
+            if (s.isSuccess && r.isSuccess) { save(s.getOrNull(), r.getOrNull()); dialog.dismiss() }
+        }
     }
 
     // ── battery voltage, from the bike's keyless box
@@ -208,6 +259,7 @@ class GarageActivity : AppCompatActivity() {
             .setPositiveButton(R.string.dest_clear) { _, _ ->
                 if (BikeMemory.lastRaw(this) == bike.raw) RideStop.forget(this)
                 PkeBattery.setCode(this, "", bike.raw)
+                BikeScale.setOwn(this, bike.raw, null, null)
                 BikeMemory.remove(this, bike.raw)
                 refresh()
             }

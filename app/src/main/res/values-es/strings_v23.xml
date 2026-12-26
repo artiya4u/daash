@@ -45,4 +45,10 @@
     <string name="trips_import_exists">Ese viaje ya está en tus viajes</string>
     <string name="trips_import_empty">Ese archivo no tiene un recorrido con horas</string>
     <string name="trips_import_failed">No se ha podido importar: %1$s</string>
+    <string name="gauges_menu">Escalas de velocidad y vueltas</string>
+    <string name="gauges_body">Hasta dónde llegan los indicadores en la pantalla de la moto. Deja uno vacío para usar el de tu modelo.</string>
+    <string name="gauges_speed">Velocidad máxima (km/h)</string>
+    <string name="gauges_revs">Vueltas máximas (rpm)</string>
+    <string name="gauges_auto">Automático: %1$d</string>
+    <string name="gauges_range">De %1$d a %2$d</string>
 </resources>

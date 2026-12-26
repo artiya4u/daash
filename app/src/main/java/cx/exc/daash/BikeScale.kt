@@ -6,7 +6,8 @@ import android.content.Context
 
 /**
  * How far a bike's speed and rev gauges go: a little over the top speed its own speedometer shows, and over the
- * revs of its peak power, so the whole gauge is used and never runs out.
+ * revs of its peak power, so the whole gauge is used and never runs out. The rider can set others for each bike
+ * (Bikes ▸ its dots ▸ Speed and rev gauges).
  */
 enum class BikeScale(val speedMax: Int, val rpmMax: Int) {
     /** 125 and 150 scooters: 115 to 125 km/h shown, peak power at 8,250 to 8,700 rpm. */
@@ -25,10 +26,45 @@ enum class BikeScale(val speedMax: Int, val rpmMax: Int) {
     OTHER(240, 14_000);
 
     companion object {
-        /** The bike in use: the model the rider picked, else what its name says, else what its dash is known as. */
-        fun of(ctx: Context): BikeScale = try {
-            of(BikePicker.selected(ctx)?.label, BikeMemory.lastBikeName(ctx), KnownDashes.nameOf(ctx))
-        } catch (_: Exception) { OTHER }
+        private const val PREFS = "bike_scale"
+        val SPEEDS = 60..400
+        val REVS = 3_000..20_000
+
+        /** Top speed and top revs of the gauges, for the bike in use: the rider's own, else its model's. */
+        fun of(ctx: Context): Pair<Int, Int> = try {
+            BikeMemory.selected(ctx)?.let { bike ->
+                val model = modelOf(ctx, bike)
+                (ownSpeed(ctx, bike.raw) ?: model.speedMax) to (ownRevs(ctx, bike.raw) ?: model.rpmMax)
+            }
+        } catch (_: Exception) { null } ?: (OTHER.speedMax to OTHER.rpmMax)
+
+        /** The model the rider picked, else what its name says, else what its dash is known as. */
+        fun modelOf(ctx: Context, bike: SavedBike): BikeScale =
+            of(BikePicker.modelFor(ctx, bike.raw)?.label, bike.name, KnownDashes.nameOf(bike.qr?.modelId))
+
+        private fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        private fun own(ctx: Context, key: String, raw: String, range: IntRange) =
+            prefs(ctx).getInt(key + BikeScope.idFor(raw), 0).takeIf { it in range }
+
+        /** What the rider set for this bike; null while it follows the model. */
+        fun ownSpeed(ctx: Context, raw: String): Int? = own(ctx, "speed#", raw, SPEEDS)
+        fun ownRevs(ctx: Context, raw: String): Int? = own(ctx, "revs#", raw, REVS)
+
+        /** Null goes back to the model's. */
+        fun setOwn(ctx: Context, raw: String, speed: Int?, revs: Int?) {
+            val id = BikeScope.idFor(raw)
+            prefs(ctx).edit().apply {
+                if (speed == null) remove("speed#$id") else putInt("speed#$id", speed)
+                if (revs == null) remove("revs#$id") else putInt("revs#$id", revs)
+            }.apply()
+        }
+
+        /** What was typed: a number in [range], null when empty (automatic), or a failure. */
+        internal fun typed(text: String, range: IntRange): Result<Int?> {
+            val t = text.trim()
+            if (t.isEmpty()) return Result.success(null)
+            return t.toIntOrNull()?.takeIf { it in range }?.let { Result.success(it) } ?: Result.failure(IllegalArgumentException(t))
+        }
 
         /** The first of [names] that says which model it is. */
         internal fun of(vararg names: String?): BikeScale = names.firstNotNullOfOrNull { it?.let(::named) } ?: OTHER
