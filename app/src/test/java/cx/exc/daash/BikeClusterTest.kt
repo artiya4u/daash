@@ -77,16 +77,18 @@ class BikeClusterTest {
         assertEquals("the general lamp names no tyre", false to false, of(1 shl 2))
     }
 
-    @Test fun theWhole368Range() {
+    @Test fun whichBikesHaveReadings() {
         val m = BikePicker.Model::valueOf
-        for (k in listOf("Z368G", "Z368K", "Z368E")) assertTrue(k, BikeCluster.is368(m(k), "My scooter", null))
-        assertTrue("by name", BikeCluster.is368(m("OTHER"), "Zontes 368D", null))
-        assertTrue("renamed, no model picked", BikeCluster.is368(m("OTHER"), "My scooter", "21334"))
-        assertTrue(BikeCluster.is368(null, null, " 21334 "))
-        assertFalse("the same code, another bike", BikeCluster.is368(m("OTHER"), "Zontes 703F", "21334"))
-        assertFalse(BikeCluster.is368(m("Z125X"), "My scooter", "21334"))
-        assertFalse(BikeCluster.is368(m("OTHER"), "My scooter", "21340"))
-        assertFalse(BikeCluster.is368(null, null, null))
+        for (k in listOf("Z368G", "Z368K", "Z368E")) assertTrue(k, BikeCluster.hasReadings(m(k), "My scooter", null))
+        assertTrue("by name", BikeCluster.hasReadings(m("OTHER"), "Zontes 368D", null))
+        assertTrue("renamed, no model picked", BikeCluster.hasReadings(m("OTHER"), "My scooter", "21334"))
+        assertTrue(BikeCluster.hasReadings(null, null, " 21334 "))
+        for (n in listOf("Zontes 703F", "Zontes 703T", "Zontes 703RR", "my 703 f", "703rr")) assertTrue(n, BikeCluster.hasReadings(m("OTHER"), n, "21334"))
+        for (k in listOf("Z703F", "Z703T", "Z703RR")) assertTrue(k, BikeCluster.hasReadings(m(k), m(k).label, null))
+        for (n in listOf("Zontes T350X", "Zontes 350E")) assertFalse(n, BikeCluster.hasReadings(m("OTHER"), n, "21334"))
+        assertFalse(BikeCluster.hasReadings(m("Z125X"), "My scooter", "21334"))
+        assertFalse(BikeCluster.hasReadings(m("OTHER"), "My scooter", "21340"))
+        assertFalse(BikeCluster.hasReadings(null, null, null))
     }
 
     @Test fun heatedGripsDontStopTheEngine() {

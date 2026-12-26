@@ -13,7 +13,7 @@ import java.net.InetSocketAddress
 import java.net.Socket
 
 /**
- * The Zontes 368's own cluster readings (made on a 368G; the range has the same dash) — revs, coolant, battery, odometer, trip, fuel, fuel economy
+ * The own cluster readings of the Zontes 368 and 703 ranges (made on a 368G) — revs, coolant, battery, odometer, trip, fuel, fuel economy
  * and tyre pressures — read live from the dash head unit over Wi-Fi, the same Wi-Fi the app already
  * uses to project to the dash. The app has no engine adapter (OBD), so without this they stay empty
  * ([Dashboard.Data]).
@@ -30,7 +30,7 @@ import java.net.Socket
  * of that frame, which ends by itself within seconds (we then start it again), and, when the frame isn't where it
  * should be, `head` of Launcher's memory map and `dd … | gzip | base64` of its variables, to look for it ([Search]).
  * It writes nothing, changes nothing, and installs nothing on the dash. The address belongs to one 368G firmware
- * build. This is gated to the 368 screen setup and simply backs off (leaving the fields empty) on any other dash or
+ * build. This is only asked of those bikes ([hasReadings]) and simply backs off (leaving the fields empty) on any other dash or
  * when telnet isn't open.
  */
 object BikeCluster {
@@ -151,11 +151,11 @@ object BikeCluster {
 
     // ── polling (while the dashboard is up on a 368 dash)
 
-    /** Read from the head unit until [stopPolling]. Does nothing unless this is a 368 dash. */
+    /** Read from the head unit until [stopPolling]. Does nothing unless this is a bike that has them. */
     @Synchronized
     fun startPolling(ctx: Context, fast: Boolean) {
         this.fast = fast                 // a running one takes it up within seconds
-        if (thread != null || !is368(ctx)) return
+        if (thread != null || !hasReadings(ctx)) return
         val app = ctx.applicationContext
         val t = Thread({ run(app) }, "bike-cluster").apply { isDaemon = true }
         thread = t
@@ -318,19 +318,21 @@ object BikeCluster {
 
     private fun sleepQuiet(ms: Long) { try { Thread.sleep(ms) } catch (e: InterruptedException) { Thread.currentThread().interrupt() } }
 
-    internal fun is368(ctx: Context): Boolean = try {
-        is368(BikePicker.selected(ctx), BikeMemory.lastBikeName(ctx), BikeMemory.lastQr(ctx)?.modelId)
+    internal fun hasReadings(ctx: Context): Boolean = try {
+        hasReadings(BikePicker.selected(ctx), BikeMemory.lastBikeName(ctx), BikeMemory.lastQr(ctx)?.modelId)
     } catch (_: Exception) { false }
 
     /**
-     * The whole range has the same dash. The model the rider picked decides; without one, the bike's name, and then its
-     * QR code. The 703 has the same code: named after its model ("703F"), it isn't asked.
+     * The 368 and 703 ranges. The 703F's and 703T's dashes give the 368's id and the 703RR's has the 703's screen; nobody
+     * has checked their readings yet. The model the rider picked decides, or the bike's name; one that names no model goes
+     * by its QR code.
      */
-    internal fun is368(picked: BikePicker.Model?, name: String?, modelId: String?): Boolean = when {
-        picked?.dashKey == "368" || name?.contains("368") == true -> true
+    internal fun hasReadings(picked: BikePicker.Model?, name: String?, modelId: String?): Boolean = when {
+        picked?.dashKey == "368" || WITH_READINGS.containsMatchIn(name.orEmpty()) -> true
         picked != null && picked.dashKey != null || Regex("[0-9]{3}").containsMatchIn(name.orEmpty()) -> false
         else -> modelId?.trim() == PxcHandshake.ZONTES_368_CHANNEL
     }
+    private val WITH_READINGS = Regex("368|703")
 
     // ── the telnet session
 

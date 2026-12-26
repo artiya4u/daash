@@ -168,7 +168,7 @@ object PkeBattery {
             try { ex.schedule(turn, if (misses >= 3) EVERY_AFTER_MISSES_S else EVERY_S, TimeUnit.SECONDS) } catch (_: RejectedExecutionException) {}
         }
         // A bike that may give its own voltage gets the time to.
-        ex.schedule(turn, if (BikeCluster.is368(app)) 25 else 5, TimeUnit.SECONDS)
+        ex.schedule(turn, if (BikeCluster.hasReadings(app)) 25 else 5, TimeUnit.SECONDS)
     }
 
     /** No interrupt: a read in progress ends by itself and closes its connection. */

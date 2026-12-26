@@ -18,6 +18,10 @@ object BikePicker {
         Z368G("Zontes 368G", "368"),
         Z368K("Zontes 368K", "368"),
         Z368E("Zontes 368E", "368"),
+        // Their screen is known by its QR code; the name brings the gauges and the bike's readings.
+        Z703F("Zontes 703F", null),
+        Z703T("Zontes 703T", null),
+        Z703RR("Zontes 703RR", null),
         OTHER("", null),
     }
 
