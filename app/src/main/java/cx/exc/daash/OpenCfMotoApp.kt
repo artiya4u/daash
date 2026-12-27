@@ -34,6 +34,15 @@ class OpenCfMotoApp : Application() {
         LogBus.logSessionBanner()
         try { LastExit.check(this) } catch (_: Exception) {}
         try { TripRecorder.recoverAtStart(this) } catch (_: Exception) {}
+        registerActivityLifecycleCallbacks(object : android.app.Application.ActivityLifecycleCallbacks {
+            override fun onActivityResumed(activity: android.app.Activity) = PhoneBack.cameBack()
+            override fun onActivityCreated(activity: android.app.Activity, state: android.os.Bundle?) {}
+            override fun onActivityStarted(activity: android.app.Activity) {}
+            override fun onActivityPaused(activity: android.app.Activity) {}
+            override fun onActivityStopped(activity: android.app.Activity) {}
+            override fun onActivitySaveInstanceState(activity: android.app.Activity, state: android.os.Bundle) {}
+            override fun onActivityDestroyed(activity: android.app.Activity) {}
+        })
         AppHttp.init(this)
         ConnectSound.init(this)
         ConnectWidget.init(this)

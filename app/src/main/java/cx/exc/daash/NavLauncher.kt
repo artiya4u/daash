@@ -92,12 +92,15 @@ object NavLauncher {
 
     private const val END_MAX_MS = 2_500L
     private const val END_LOOK_MS = 100L
+    /** Counts the destinations: one that still waits for the old route to end gives way to a newer one. */
+    private val asked = java.util.concurrent.atomic.AtomicInteger()
 
     /**
      * The first of [intents] that opens. A route that is on is ended first: Google Maps would make the new place one more stop
      * on it, after asking on its own screen for ten seconds.
      */
     private fun startFirst(context: Context, intents: List<Intent>, log: (String) -> Unit): Boolean {
+        val mine = asked.incrementAndGet()
         val end = AaVideoBridge.endRoute
         if (!NextTurn.guiding || end == null) return start(context, intents, log)
         log("[NAV] a route is on: ending it first")
@@ -105,6 +108,7 @@ object NavLauncher {
         val main = android.os.Handler(android.os.Looper.getMainLooper())
         var waited = 0L
         fun look() {
+            if (asked.get() != mine) return log("[NAV] another place was chosen meanwhile")
             if (NextTurn.guiding && waited < END_MAX_MS) {
                 waited += END_LOOK_MS
                 main.postDelayed(::look, END_LOOK_MS)

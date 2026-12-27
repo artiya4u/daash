@@ -81,6 +81,12 @@ internal object PhoneBack {
         }, 1_500L)
     }
 
+    /** Any screen of the app is in front: the rider is back already, and may go on to another app from here. */
+    fun cameBack() {
+        until = 0L
+        main.removeCallbacks(back)
+    }
+
     fun paused() { inFront = false }
 
     /** Of the main screen. */

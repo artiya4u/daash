@@ -203,7 +203,8 @@ object BikeWifi {
         val ctx = appContext ?: return
         val wm = ctx.getSystemService(Context.WIFI_SERVICE) as? WifiManager ?: return
         fun check() {
-            if (callback !== cb || !looking) return
+            // Refused: scheduleRejoin waits until the bike is seen, and asks then.
+            if (callback !== cb || !looking || refusedAt > 0L) return
             val now = SystemClock.elapsedRealtime()
             if (question.up || !WifiAsk.anew(allowed || firstDelivered || wouldShow, now - downSince)) return
             val joining = joiningBike(wm)
@@ -343,7 +344,7 @@ object BikeWifi {
             override fun onUnavailable() {
                 val tookMs = android.os.SystemClock.elapsedRealtime() - requestedAt
                 logCb?.invoke("Wi-Fi join unavailable after ${tookMs / 1000}s (bike off, out of range, declined, or no answer) — will retry")
-                refusedAt = if (firstDelivered && !question.up && WifiAsk.refused(tookMs)) SystemClock.elapsedRealtime() else 0L
+                refusedAt = if ((allowed || firstDelivered) && !question.up && WifiAsk.refused(tookMs)) SystemClock.elapsedRealtime() else 0L
                 if (!firstDelivered) try {
                     val ctx = appContext
                     val inRange = if (ctx != null) isSsidInRange(ctx, ssid) else null
@@ -381,6 +382,7 @@ object BikeWifi {
             )
         }
         requestedAt = android.os.SystemClock.elapsedRealtime()
+        refusedAt = 0L
         requests++
         cm.requestNetwork(req, cb, timeoutMs)
         keepAsking(cb)
@@ -546,6 +548,7 @@ if (refresh) try { wm.startScan() } catch (_: Exception) {}
             try { cm.unregisterNetworkCallback(it) } catch (_: Exception) {}
         }
         callback = null
+        refusedAt = 0L
         firstDelivered = false
         linkLogged = false
         unbindProcess(cm)

@@ -148,11 +148,11 @@ class PickPlaceActivity : AppCompatActivity() {
         val asked = ++searches
         thread(name = "pick-search") {
             val coder = Geocoder(this, Locale.getDefault())
+            fun look(where: () -> List<android.location.Address>?) =
+                try { where()?.firstOrNull() } catch (e: Exception) { LogBus.log("[places] search: ${e.javaClass.simpleName}"); null }
+            val (south, west, north, east) = around(near.latitude, near.longitude)
             @Suppress("DEPRECATION")
-            val found = try {
-                coder.getFromLocationName(text, 1, near.latitude - NEAR_DEG, near.longitude - NEAR_DEG, near.latitude + NEAR_DEG, near.longitude + NEAR_DEG)?.firstOrNull()
-                    ?: coder.getFromLocationName(text, 1)?.firstOrNull()
-            } catch (e: Exception) { LogBus.log("[places] search: ${e.javaClass.simpleName}"); null }
+            val found = look { coder.getFromLocationName(text, 1, south, west, north, east) } ?: look { coder.getFromLocationName(text, 1) }
             LogBus.log("[places] search ${if (found == null) "found nothing" else "found a place"}")
             runOnUiThread {
                 if (isDestroyed || asked != searches) return@runOnUiThread
@@ -167,7 +167,14 @@ class PickPlaceActivity : AppCompatActivity() {
     private fun find(text: String) {
         thread(name = "pick-place") {
             val found = try { @Suppress("DEPRECATION") Geocoder(this).getFromLocationName(text, 1)?.firstOrNull() } catch (e: Exception) { LogBus.log("[places] ${e.message}"); null }
-            runOnUiThread { if (!touched && !isDestroyed) if (found == null) showHere() else show(LatLng(found.latitude, found.longitude)) }
+            runOnUiThread {
+                when {
+                    isDestroyed -> {}
+                    touched -> finding(false)
+                    found == null -> showHere()
+                    else -> show(LatLng(found.latitude, found.longitude))
+                }
+            }
         }
     }
 
@@ -188,6 +195,11 @@ class PickPlaceActivity : AppCompatActivity() {
         private const val STREET_ZOOM = 17f
         /** About 100 km around the map. */
         private const val NEAR_DEG = 1.0
+        /** South, west, north, east; the address service refuses anything beyond the poles or the date line. */
+        internal fun around(lat: Double, lon: Double) = listOf(
+            (lat - NEAR_DEG).coerceIn(-90.0, 90.0), (lon - NEAR_DEG).coerceIn(-180.0, 180.0),
+            (lat + NEAR_DEG).coerceIn(-90.0, 90.0), (lon + NEAR_DEG).coerceIn(-180.0, 180.0),
+        )
         /** Good enough to open the map near the rider; the real position follows. */
         private const val LAST_SEEN_MS = 30 * 24 * 60 * 60_000L
         /** Farther out than this, the pin covers half a town. */
