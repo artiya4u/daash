@@ -36,6 +36,31 @@ If you ever update head-unit firmware to a newer `Launcher.bin`, re-verify the a
 nm -C Launcher.bin | grep -E 'Update_pro_receive_buf|SerialManager::data'
 ```
 
+### Automatic address resolution across firmware builds (DAASH)
+
+On other firmware builds (or other Zontes 368/703 dashes), `Update_pro_receive_buf` may live at a
+different address. DAASH ([`BikeCluster.kt`](../app/src/main/java/cx/exc/daash/BikeCluster.kt) +
+[`LauncherElf.kt`](../app/src/main/java/cx/exc/daash/LauncherElf.kt)) handles this automatically
+while staying 100% read-only and without needing `nm`/`readelf` on the dash:
+
+1. **Cached / known address first:** Starts at the last saved address (default `0x07eac1a8`).
+2. **ELF symbol lookup (`/proc/<pid>/exe`):** If 50 consecutive reads fail validation, DAASH reads
+   only the ELF header and symbol-table slices via page-aligned `dd ... | gzip | base64` (under
+   64 KB for the 128 MB `Launcher.bin`), resolving `Update_pro_receive_buf` even when the MCU is
+   silent:
+   - `.dynsym` first (smallest read; survives `strip`)
+   - `.symtab` second (unstripped fallback for non-exported globals)
+   - `PT_DYNAMIC` (`DT_SYMTAB`/`DT_STRTAB` + `DT_HASH` or `DT_GNU_HASH`) if section headers are
+     stripped
+   - Supports little-endian ELF32/ELF64, both non-PIE (`ET_EXEC`) and PIE (`ET_DYN`, deriving the
+     runtime load bias from `/proc/<pid>/maps`)
+3. **Writable-memory scan fallback (`BikeCluster.Search`):** If the symbol is absent (e.g., a
+   stripped or renamed binary), DAASH scans `Launcher`'s own writable `.data`/`.bss` mappings from
+   `/proc/<pid>/maps` for a checksum-valid frame whose bytes change between polls. (If ELF confirms
+   the symbol is still at the known address, the scan is skipped — the MCU is simply silent.)
+
+Once found, the resolved virtual address is cached in `SharedPreferences` for future rides.
+
 ### Why `Update_pro_receive_buf` (`0x07eac1a8`) is the best source
 
 1. **Torn-read protection via checksum:** Every cycle packet carries a header (`55 AE 00 21`) and
@@ -182,7 +207,9 @@ stdout or a UDP socket.
 
 ## 5. Kotlin decoder snippet for DAASH
 
-The app's own reader is `BikeCluster.kt`, which decodes the fields the dash designs use from this frame.
+The app's own reader is [`BikeCluster.kt`](../app/src/main/java/cx/exc/daash/BikeCluster.kt)
+(with ELF symbol resolution in [`LauncherElf.kt`](../app/src/main/java/cx/exc/daash/LauncherElf.kt)),
+which decodes the fields the dash designs use from this frame.
 The snippet below is the fuller reference.
 
 Drop-in decoder matching `Launcher.bin`'s exact packet layout and scaling formulas:

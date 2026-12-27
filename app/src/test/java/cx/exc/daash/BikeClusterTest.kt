@@ -7,10 +7,14 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.ByteArrayOutputStream
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.util.Base64
+import java.util.zip.GZIPOutputStream
 import kotlin.concurrent.thread
 
 class BikeClusterTest {
@@ -82,6 +86,8 @@ class BikeClusterTest {
         for (k in listOf("Z368G", "Z368K", "Z368E")) assertTrue(k, BikeCluster.hasReadings(m(k), "My scooter", null))
         assertTrue("by name", BikeCluster.hasReadings(m("OTHER"), "Zontes 368D", null))
         assertTrue("renamed, no model picked", BikeCluster.hasReadings(m("OTHER"), "My scooter", "21334"))
+        assertTrue("raw SSID hex MAC with 3 digits", BikeCluster.hasReadings(m("OTHER"), "ZT_a0b12345c6d7", "21334"))
+        assertFalse("raw SSID hex MAC containing 368 on another bike", BikeCluster.hasReadings(m("OTHER"), "ZT_a1b368cdef01", "21340"))
         assertTrue(BikeCluster.hasReadings(null, null, " 21334 "))
         for (n in listOf("Zontes 703F", "Zontes 703T", "Zontes 703RR", "my 703 f", "703rr")) assertTrue(n, BikeCluster.hasReadings(m("OTHER"), n, "21334"))
         for (k in listOf("Z703F", "Z703T", "Z703RR")) assertTrue(k, BikeCluster.hasReadings(m(k), m(k).label, null))
@@ -134,13 +140,25 @@ class BikeClusterTest {
     }
 
     /** A dash's telnet: login, then a shell that echoes each command back before running it. */
-    private fun withDash(mem: ByteArray?, perLoop: Int = 5, test: (BikeCluster.Session) -> Unit) {
+    private fun withDash(
+        mem: ByteArray?,
+        perLoop: Int = 5,
+        exe: ByteArray? = null,
+        mapsText: String? = null,
+        memPages: ((Long, Long, Int) -> ByteArray?)? = null,
+        test: (BikeCluster.Session) -> Unit,
+    ) {
         ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { server ->
             thread(isDaemon = true) {
                 try {
                     server.accept().use { s ->
                         val out = s.getOutputStream()
                         fun say(t: String) { out.write(t.toByteArray()); out.flush() }
+                        fun gzipB64(b: ByteArray): String {
+                            val gz = ByteArrayOutputStream()
+                            GZIPOutputStream(gz).use { it.write(b) }
+                            return Base64.getMimeEncoder().encodeToString(gz.toByteArray())
+                        }
                         out.write(byteArrayOf(-1, -3, 1, -1, -5, 1))          // IAC DO ECHO, IAC WILL ECHO
                         say("\r\nkunos login: ")
                         val inp = s.getInputStream()
@@ -157,6 +175,7 @@ class BikeClusterTest {
                         }
                         if (line() != "root") { say("Password: "); return@use }
                         say("root\r\n# ")
+                        var memDumpCall = 0
                         while (true) {
                             val cmd = line() ?: break
                             say("$cmd\r\n")
@@ -170,9 +189,29 @@ class BikeClusterTest {
                                     say(Base64.getMimeEncoder().encodeToString(block) + "\r\n@\r\n")
                                 }
                                 say("-@\r\n")
+                            } else if (cmd.contains("dd if=/proc/")) {
+                                val m = Regex("dd if=(\\S+) bs=(\\d+) skip=(\\d+) count=(\\d+)").find(cmd)
+                                say("__DAASH_B__\r\n")
+                                if (m != null) {
+                                    val path = m.groupValues[1]
+                                    val bs = m.groupValues[2].toLong()
+                                    val skip = m.groupValues[3].toLong()
+                                    val count = m.groupValues[4].toLong()
+                                    val bytes = when {
+                                        path.endsWith("/exe") && exe != null -> {
+                                            val from = (skip * bs).toInt().coerceAtMost(exe.size)
+                                            val to = ((skip + count) * bs).toInt().coerceAtMost(exe.size)
+                                            if (from < to) exe.copyOfRange(from, to) else ByteArray(0)
+                                        }
+                                        path.endsWith("/mem") && memPages != null -> memPages(skip, count, memDumpCall++) ?: ByteArray(0)
+                                        else -> ByteArray(0)
+                                    }
+                                    say(gzipB64(bytes) + "\r\n@\r\n")
+                                } else say("@\r\n")
                             } else for (part in cmd.split("; ")) when {
                                 part.startsWith("echo ") -> say(part.removePrefix("echo ").replace("\"", "") + "\r\n")
                                 part == "pidof Launcher" -> say("412\r\n")
+                                part.startsWith("head -n 12 /proc/") -> say((mapsText ?: "") + "\r\n")
                             }
                             say("# ")
                         }
@@ -238,6 +277,98 @@ class BikeClusterTest {
         assertTrue(s.login())
         s.pid = s.pid()!!
         assertNull(s.nextFrame())
+    }
+
+    /** Minimal ELF64 non-PIE binary exporting [symbol] at [va] via `.dynsym`. */
+    private fun minimalElf64(symbol: String, va: Long): ByteArray {
+        val img = ByteArray(6 * 4096)
+        val bb = ByteBuffer.wrap(img).order(ByteOrder.LITTLE_ENDIAN)
+        img[0] = 0x7F; img[1] = 'E'.code.toByte(); img[2] = 'L'.code.toByte(); img[3] = 'F'.code.toByte()
+        img[4] = 2; img[5] = 1; img[6] = 1
+        bb.putShort(16, 2) // ET_EXEC
+        bb.putLong(40, 0x3000) // e_shoff
+        bb.putShort(58, 64); bb.putShort(60, 3) // e_shentsize, e_shnum
+        // .dynstr at 0x1000
+        val nameBytes = symbol.toByteArray(Charsets.ISO_8859_1)
+        nameBytes.copyInto(img, 0x1001)
+        // .dynsym at 0x2000 (entry 1)
+        bb.putInt(0x2018, 1); img[0x2018 + 4] = 0x11; bb.putShort(0x2018 + 6, 1)
+        bb.putLong(0x2018 + 8, va); bb.putLong(0x2018 + 16, 264)
+        // Section 1: .dynstr, Section 2: .dynsym
+        bb.putInt(0x3040 + 4, 3); bb.putLong(0x3040 + 24, 0x1000); bb.putLong(0x3040 + 32, (nameBytes.size + 2).toLong())
+        bb.putInt(0x3080 + 4, 11); bb.putLong(0x3080 + 24, 0x2000); bb.putLong(0x3080 + 32, 48); bb.putInt(0x3080 + 40, 1); bb.putLong(0x3080 + 56, 24)
+        return img
+    }
+
+    @Test fun findsMovedAddressFromLauncherElfOverTelnetEvenWhenSilent() {
+        val movedVa = 0x08123450L
+        val exe = minimalElf64(BikeCluster.FRAME_SYMBOL, movedVa)
+        withDash(mem = null, exe = exe) { s ->
+            assertTrue(s.login())
+            s.pid = s.pid()!!
+            val found = s.locate(currentVa = BikeCluster.FRAME_VA)
+            assertEquals(BikeCluster.LocateResult.Found(movedVa, "${BikeCluster.FRAME_SYMBOL} via dynsym"), found)
+        }
+    }
+
+    @Test fun skipsMemoryScanWhenElfConfirmsKnownAddress() {
+        val exe = minimalElf64(BikeCluster.FRAME_SYMBOL, BikeCluster.FRAME_VA)
+        val maps = "07e8f000-07e93000 rw-p 00000000 00:00 0 /usr/bin/Launcher"
+        var memScanned = false
+        withDash(
+            mem = null,
+            exe = exe,
+            mapsText = maps,
+            memPages = { _, _, _ -> memScanned = true; ByteArray(0) },
+        ) { s ->
+            assertTrue(s.login())
+            s.pid = s.pid()!!
+            val result = s.locate(currentVa = BikeCluster.FRAME_VA)
+            assertEquals(BikeCluster.LocateResult.Unchanged(BikeCluster.FRAME_VA, "${BikeCluster.FRAME_SYMBOL} via dynsym"), result)
+            assertFalse("must not scan memory when ELF already confirmed the known VA", memScanned)
+        }
+    }
+
+    @Test fun fallsBackToMemoryScanWhenSymbolMissingFromElf() {
+        val exe = minimalElf64("Other_unrelated_symbol", 0x07ea0000L)
+        val maps = "07e8f000-07e93000 rw-p 00000000 00:00 0 /usr/bin/Launcher"
+        val realOffset = 500
+        withDash(
+            mem = null,
+            exe = exe,
+            mapsText = maps,
+            memPages = { _, count, call ->
+                ByteArray((count * BikeCluster.Search.PAGE).toInt()).also { buf ->
+                    val f = if (call == 0) idling else frame(0x17 to 1)
+                    f.copyInto(buf, realOffset)
+                }
+            },
+        ) { s ->
+            assertTrue(s.login())
+            s.pid = s.pid()!!
+            val found = s.locate(currentVa = BikeCluster.FRAME_VA)
+            assertEquals(BikeCluster.LocateResult.Found(0x07e8f000L + realOffset, "memory scan"), found)
+        }
+    }
+
+    @Test fun searchesQuicklyBeforeFirstLinkCachesVaPerBikeAndThrottlesPerBike() {
+        assertEquals(BikeCluster.INITIAL_BAD_FRAMES, BikeCluster.badFrameLimit(linked = false))
+        assertEquals(BikeCluster.MAX_BAD_FRAMES, BikeCluster.badFrameLimit(linked = true))
+        assertTrue(BikeCluster.badFrameLimit(linked = false) < BikeCluster.badFrameLimit(linked = true))
+
+        val k368 = BikeCluster.vaKey("qr-zontes-368g")
+        val k703 = BikeCluster.vaKey("qr-zontes-703f")
+        assertTrue(k368.startsWith("frame_va_"))
+        assertTrue(k703.startsWith("frame_va_"))
+        assertFalse(k368 == k703)
+        assertEquals("frame_va", BikeCluster.vaKey(null))
+        assertEquals("frame_va", BikeCluster.vaKey(""))
+
+        BikeCluster.resetSearchCooldownForTest()
+        assertTrue(BikeCluster.canSearchNow(k368, 1_000L))
+        assertFalse("throttled within 10 min for same bike", BikeCluster.canSearchNow(k368, 1_000L + 60_000L))
+        assertTrue("independent cooldown for another bike", BikeCluster.canSearchNow(k703, 1_000L + 60_000L))
+        assertTrue("allowed again after 10 min", BikeCluster.canSearchNow(k368, 1_000L + BikeCluster.SEARCH_EVERY_MS + 1L))
     }
 
     /**
