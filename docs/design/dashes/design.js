@@ -282,8 +282,8 @@ globalThis.Dashes = (() => {
       g.fillStyle = night ? '#15161c' : '#3a3f45'; g.beginPath(); g.moveTo(452, 224); g.lineTo(476, 224); g.lineTo(700, DP.H); g.lineTo(160, DP.H); g.closePath(); g.fill();
       g.fillStyle = night ? '#d9a441' : '#f3e3b0'; for (const [y, h] of [[232, 8], [250, 14], [278, 22], [318, 34]]) { const w = (y - 218) * 0.07; g.fillRect(464 - w / 2 - (y - 224) * 0.18, y, w, h); }
     });
-    const name = (bind, t, x) => whileKnown(files, s, bind, `p_${bind}`, { x: x - 12, y: 218, w: 104, h: 42 }, (g) => PR.draw(g, over(22, { text: t, x, y: 248, spacing: 0.03 }), {}, () => null));
-    const row = (i, o) => over(42, { x: ROW[i], y: 286, unitSize: 25, missing: '', maxWidth: [112, 86, 82][i], ...o });
+    const name = (bind, t, x) => whileKnown(files, s, bind, `p_${bind}`, { x: x - 12, y: 216, w: 104, h: 42 }, (g) => PR.draw(g, over(22, { text: t, x, y: 246, spacing: 0.03 }), {}, () => null));
+    const row = (i, o) => over(42, { x: ROW[i], y: 284, unitSize: 25, missing: '', maxWidth: [112, 86, 82][i], ...o });
     const plate = (g, b) => { g.fillStyle = p.near; g.beginPath(); g.roundRect(b.x, b.y, b.w, b.h, 14); g.fill(); };
     return [
       ...over(232, { bind: 'speed', unit: 'km/h', unitSize: 38, x: 24, y: 296, maxWidth: 372, missing: NO_GPS }),
