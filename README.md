@@ -1,9 +1,4 @@
-<h1>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
-    <img src="docs/logo-light.svg" alt="DAASH" width="420">
-  </picture>
-</h1>
+<h1><img src="docs/logo.svg" alt="DAASH" width="480"></h1>
 
 **[⬇ Download for Android](https://github.com/artiya4u/daash/releases/latest)** · [How to install](#install) · [Website](https://artiya4u.github.io/daash/)
 
