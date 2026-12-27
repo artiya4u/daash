@@ -31,6 +31,10 @@ object NextTurn {
 
     private var app: Context? = null
 
+    /** A route is being guided right now. */
+    @Volatile internal var guiding = false
+        private set
+
     fun load(ctx: Context) {
         app = ctx.applicationContext
         // On unless the rider turned it off: the designs show the turn, and it tells the dashboard when to come back (Dashboard.stepAside).
@@ -63,7 +67,10 @@ object NextTurn {
     fun onNavActive(active: Boolean) {
         heard++
         LogBus.log("[NAV] guidance ${if (active) "active" else "stopped"}")
-        if (!active) clear() else app?.let { Dashboard.onGuidance(it) }
+        if (!active) { clear(); Dashboard.onGuidanceStopped() } else {
+            guiding = true
+            app?.let { Dashboard.onGuidance(it) }
+        }
     }
 
     @Synchronized
@@ -85,6 +92,7 @@ object NextTurn {
     /** AA session ended (or nav channel reopened): forget any manoeuvre left over from before. */
     @Synchronized
     fun clear() {
+        guiding = false
         kind = Kind.NONE
         exit = 0
         road = ""

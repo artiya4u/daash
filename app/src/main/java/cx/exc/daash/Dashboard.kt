@@ -105,6 +105,8 @@ object Dashboard {
     private const val ASIDE_MAX_MS = 60_000L
     /** Long enough to see that the route is right. */
     private const val BACK_AFTER_MS = 2_000L
+    /** For Google Maps to work out another route, and to see it. */
+    private const val REROUTED_MS = 12_000L
     private val aside = Aside { SystemClock.elapsedRealtime() }
     private val main by lazy { android.os.Handler(Looper.getMainLooper()) }
 
@@ -115,6 +117,11 @@ object Dashboard {
         main.removeCallbacks(comeBack)      // a route just before this one
         aside.step()
         AaVideoBridge.pipeline?.takeIf { it.canvasSize() != null }?.let { put(ctx.applicationContext, it, false) }
+        // Another place while a route is on: Android Auto says "guiding" only once, so nothing will tell when the new one is up.
+        if (NextTurn.guiding) {
+            backTo = ctx.applicationContext
+            main.postDelayed(comeBack, REROUTED_MS)
+        }
     }
 
     @Volatile private var backTo: Context? = null
@@ -122,6 +129,9 @@ object Dashboard {
         val app = backTo ?: return@Runnable
         if (aside.back()) { LogBus.log("[DASHBOARD] guidance is on: back by itself"); show(app, true) }
     }
+
+    /** The old route ended first: the new one will say when it is on. */
+    fun onGuidanceStopped() { if (aside.waiting) main.removeCallbacks(comeBack) }
 
     /** Google Maps started guiding ([NextTurn]). */
     fun onGuidance(ctx: Context) {
