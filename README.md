@@ -79,8 +79,6 @@ You need a 64-bit phone with Android 10 or newer.
 
 DAASH tells you when there is a new version. It installs over the old one and keeps your bikes and rides. [Obtainium](https://github.com/ImranR98/Obtainium) can also do that for you, with this page's address.
 
-> **Coming from v0.0.1?** Uninstall it first: it was signed with another key, so Android won't update it. Your bikes and rides in the app are deleted with it. From v1.0.0 on, updates install over the app and keep everything.
-
 ### Build it yourself
 
 You need the Android SDK and a recent JDK. With the phone connected by USB:
