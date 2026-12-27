@@ -33,7 +33,8 @@ object NextTurn {
 
     fun load(ctx: Context) {
         app = ctx.applicationContext
-        enabled = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ON, false)
+        // On unless the rider turned it off: the designs show the turn, and it tells the dashboard when to come back (Dashboard.stepAside).
+        enabled = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ON, true)
         if (enabled) LogBus.log("[NAV] next turn ON: advertising the navigation-status service")
     }
 
