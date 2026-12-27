@@ -7,15 +7,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BikeWifiTest {
-    @Test fun asksAgainOnlyWhenItHelps() {
-        fun ask(allowed: Boolean = true, joining: Boolean = false, seen: Int? = 6, since: Int? = null, n: Int = 0) = WifiNudge.due(allowed, joining, seen, since, n)
-        assertTrue(ask())
-        assertFalse("not on the air", ask(seen = null))
-        assertFalse("Android gets a moment first", ask(seen = 5))
-        assertFalse("its question may be on the screen", ask(allowed = false))
-        assertFalse("already joining", ask(joining = true))
-        assertFalse(ask(seen = 20, since = 14, n = 1)); assertTrue(ask(seen = 21, since = 15, n = 1))
-        assertFalse("not for ever", ask(seen = 60, since = 40, n = 2))
+    @Test fun asksAnewWhileTheBikeMayComeOn() {
+        assertTrue(WifiAsk.anew(true, 0)); assertTrue(WifiAsk.anew(true, 299_000))
+        assertFalse("parked", WifiAsk.anew(true, 300_000))
+        assertFalse("Android's question may be on the screen", WifiAsk.anew(false, 5_300))
     }
 
     @Test fun the368GHasTheBiggerScreen() {
