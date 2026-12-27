@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['site/**', 'docs/screenshots/**', 'docs/icon.svg', '.github/workflows/site.yml']
+    paths: ['site/**', 'docs/screenshots/**', 'docs/icon.svg', 'docs/wordmark.svg', '.github/workflows/site.yml']
 
 permissions:
   contents: read

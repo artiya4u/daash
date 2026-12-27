@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""The name DAASH in Aun Sans Bold, as outlines, on its own blue so it can stand on any page: docs/logo.svg. Needs fonttools."""
+"""The name DAASH in Aun Sans Bold, as outlines, on its own blue so it can stand on any page: docs/logo.svg,
+and without it for the website: docs/wordmark.svg. Needs fonttools."""
 from pathlib import Path
+from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
@@ -8,16 +10,35 @@ from fontTools.ttLib import TTFont
 ROOT = Path(__file__).resolve().parent.parent
 font = TTFont(ROOT / 'app/src/main/res/font/aun_sans_bold.ttf')
 glyphs, names, height = font.getGlyphSet(), font.getBestCmap(), font['OS/2'].sCapHeight
-SIDE, OVER = 420, 300   # around the letters
-x, paths = SIDE, []
-for i, letter in enumerate('DAASH'):
-    glyph, pen = glyphs[names[ord(letter)]], SVGPathPen(glyphs, ntos=lambda v: str(round(v)))
-    glyph.draw(TransformPen(pen, (1, 0, 0, -1, x, height + OVER)))
-    paths.append(f'<path fill="{"#bcd4ff" if i in (1, 2) else "#fff"}" d="{pen.getCommands()}"/>')
-    x += glyph.width
-w, h = round(x + SIDE), height + 2 * OVER
-(ROOT / 'docs/logo.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" role="img" aria-label="DAASH">'
-                                    f'<rect width="{w}" height="{h}" rx="180" fill="#06296a"/>{"".join(paths)}</svg>\n')
+# D[AA]SH: the bike's screen around the AA, as in the app's icon. In font units.
+LINE, PAD_X, PAD_Y, GAP, ROUND = 74, 96, 120, 84, 150   # the outline; inside it, beside and over the letters; outside it; its corners
+def wordmark(left, top):
+    """The letters and the outline, from [left]; its outline starts at [top]. Also the width and the height."""
+    x, paths, base = left, [], top + LINE + PAD_Y + height
+    def bounds(letter):
+        pen = BoundsPen(glyphs); glyphs[names[ord(letter)]].draw(pen); return pen.bounds
+    def put(letter, at, colour):   # its ink starts at [at]
+        pen = SVGPathPen(glyphs, ntos=lambda v: str(round(v)))
+        glyphs[names[ord(letter)]].draw(TransformPen(pen, (1, 0, 0, -1, at - bounds(letter)[0], base)))
+        paths.append(f'<path fill="{colour}" d="{pen.getCommands()}"/>')
+        return at + bounds(letter)[2] - bounds(letter)[0]
+    x = put('D', x, '#fff') + GAP
+    box = x
+    x = put('A', x + LINE + PAD_X, '#fff')
+    x = put('A', x + 24, '#fff') + PAD_X + LINE
+    tall = height + 2 * (PAD_Y + LINE)
+    paths.append(f'<rect x="{round(box + LINE / 2)}" y="{round(top + LINE / 2)}" width="{round(x - box - LINE)}" height="{round(tall - LINE)}" rx="{ROUND}" fill="none" stroke="#4da3ff" stroke-width="{LINE}"/>')
+    x = put('S', x + GAP, '#fff')
+    x = put('H', x + 76, '#fff')
+    return ''.join(paths), x - left, tall
+
+head = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {} {}" role="img" aria-label="DAASH">'
+body, w, h = wordmark(0, 0)
+(ROOT / 'docs/wordmark.svg').write_text(head.format(round(w), round(h)) + body + '</svg>\n')   # for the website, on its blue
+SIDE, OVER = 400, 200   # around it
+body, w, h = wordmark(SIDE, OVER)
+w, h = round(w + 2 * SIDE), round(h + 2 * OVER)
+(ROOT / 'docs/logo.svg').write_text(head.format(w, h) + f'<rect width="{w}" height="{h}" rx="180" fill="#06296a"/>{body}</svg>\n')
 
 # The app's icon as phones show it, from the app's own files: docs/icon.svg, for the README and the website.
 import xml.etree.ElementTree as ET
