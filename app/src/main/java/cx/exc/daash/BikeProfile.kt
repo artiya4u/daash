@@ -240,31 +240,11 @@ object BikeProfileHolder {
     @Volatile var aaVideoOverride: AaVideoSpec? = null
 
     /**
-     * Setup ▸ Android Auto text size. When set, replaces [AaVideoSpec.dpi] on the effective spec
-     * so Maps / AA chrome scale without changing coded resolution.
-     */
-    @Volatile var aaDpiOverride: Int? = null
-
-    /**
      * Margins advertised to Android Auto so it renders at the dash panel's aspect ratio (see
      * [AaMargins]). Set before AA starts in [MainActivity]; read by [cx.exc.daash.aa.ServiceDiscoveryResponse]
      * (advertise) and the compositor (crop the source to the usable area). [AaMargins.NONE] = off.
      */
     @Volatile var aaContentMargins: AaMargins = AaMargins.NONE
-
-    /**
-     * Setup ▸ "Disable touchscreen" — when true, never advertise a touchscreen to Android Auto
-     * (focus/knob UI) even if the active profile claims touch. Synced from [AppSettings.forceNonTouch].
-     * Mutually exclusive with [forceTouch].
-     */
-    @Volatile var forceNonTouch: Boolean = false
-
-    /**
-     * Setup ▸ "Force touchscreen" — when true, always advertise a touchscreen to Android Auto
-     * (touch UI) even if the active profile is non-touch (e.g. 1000 MT‑X). Synced from
-     * [AppSettings.forceTouch]. Mutually exclusive with [forceNonTouch].
-     */
-    @Volatile var forceTouch: Boolean = false
 
     /**
      * Setup ▸ bike profile override. Synced from [ProfilePrefs]; [ProfileOverride.AUTO] means
@@ -273,26 +253,15 @@ object BikeProfileHolder {
     @Volatile var profileOverride: ProfileOverride = ProfileOverride.AUTO
 
     /** The effective Android Auto video spec: the user override if set, else the active profile's. */
-    val aaVideo: AaVideoSpec
-        get() {
-            val base = aaVideoOverride ?: active.aaVideo
-            val d = aaDpiOverride ?: return base
-            return if (d == base.dpi) base else AaVideoSpec(base.resolution, d)
-        }
+    val aaVideo: AaVideoSpec get() = aaVideoOverride ?: active.aaVideo
 
     /** Usable AA content size (coded frame minus [aaContentMargins]) — the aspect-correct area the
      *  compositor and the in-app Dash view actually show. Equals the coded size when margins are off. */
     val aaUsableWidth: Int get() = (aaVideo.width - aaContentMargins.marginW).coerceIn(1, aaVideo.width)
     val aaUsableHeight: Int get() = (aaVideo.height - aaContentMargins.marginH).coerceIn(1, aaVideo.height)
 
-    /** Whether AA / CLIENT_INFO should advertise a touchscreen.
-     *  [forceNonTouch] wins over [forceTouch]; otherwise profile default. */
-    val advertisesScreenTouch: Boolean
-        get() = when {
-            forceNonTouch -> false
-            forceTouch -> true
-            else -> active.supportsScreenTouch
-        }
+    /** Whether AA / CLIENT_INFO should advertise a touchscreen. */
+    val advertisesScreenTouch: Boolean get() = active.supportsScreenTouch
 }
 
 /** Shared base CLIENT_INFO reply. Keys/order match the original PxcHandshake.buildClientInfoReply so

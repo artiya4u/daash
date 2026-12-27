@@ -28,38 +28,6 @@
         </LinearLayout>
 
         <LinearLayout style="@style/Section">
-            <LinearLayout android:id="@+id/pick_dpi" style="@style/PickRow" />
-            <TextView
-                style="@style/SetupHint"
-                android:text="@string/setup_aa_dpi_desc" />
-        </LinearLayout>
-
-        <LinearLayout style="@style/Section">
-            <LinearLayout android:id="@+id/pick_mirror" style="@style/PickRow" />
-            <TextView
-                style="@style/SetupHint"
-                android:text="@string/setup_mirror_orientation_desc" />
-        </LinearLayout>
-
-        <LinearLayout style="@style/Section">
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/switch_nontouch"
-                style="@style/SetupSwitch"
-                android:layout_marginTop="0dp"
-                android:text="@string/setup_disable_touchscreen" />
-            <TextView
-                style="@style/SetupHint.Switch"
-                android:text="@string/setup_turn_on_if_handlebar_buttons_do_nothing_android_" />
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/switch_forcetouch"
-                style="@style/SetupSwitch"
-                android:text="@string/setup_force_touchscreen" />
-            <TextView
-                style="@style/SetupHint.Switch"
-                android:text="@string/setup_turn_on_for_a_touch_panel_on_a_focus_knob_profil" />
-        </LinearLayout>
-
-        <LinearLayout style="@style/Section">
             <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/switch_pause_picture"
                 style="@style/SetupSwitch"

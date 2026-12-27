@@ -119,7 +119,6 @@ object BikeLink {
         }
         LogBus.log("→ AA video + bike Wi-Fi both ready — starting EasyConn PXC flow …")
         ConnectionState.set(Phase.PXC_CONNECTING)
-        appContext?.let { DashClockBle.start(it) }
         try {
             p.start(bikeNetwork, gatewayOverride = p2pGatewayIp, bindIpOverride = p2pBindIp)
         } catch (e: Exception) {
@@ -173,7 +172,6 @@ object BikeLink {
         bikeNetwork = network
         networkReady = true
         proberStarted = true
-        appContext?.let { DashClockBle.start(it) }
         try {
             p.start(network)
         } catch (e: Exception) {

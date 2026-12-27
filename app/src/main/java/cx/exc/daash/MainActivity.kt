@@ -138,15 +138,10 @@ class MainActivity : AppCompatActivity() {
             autoGeo != null -> " (auto-orientation from last connect)"
             else -> ""
         }
-        val touchNote = when {
-            BikeProfileHolder.forceNonTouch -> " [Disable touchscreen ON — focus/knob AA]"
-            BikeProfileHolder.forceTouch -> " [Force touchscreen ON — touch AA]"
-            else -> ""
-        }
         val ov = BikeProfileHolder.profileOverride
         val ovNote = if (ov != ProfileOverride.AUTO) " [profile override: ${ov.shortLabel}]" else ""
         log("→ bike profile (QR ssid=${qr.ssid} modelId=${qr.modelId}): ${BikeProfileHolder.active.name} " +
-            "→ AA ${spec.width}x${spec.height} @${spec.dpi}dpi$note$touchNote$ovNote$aspectNote")
+            "→ AA ${spec.width}x${spec.height} @${spec.dpi}dpi$note$ovNote$aspectNote")
     }
 
     /**
@@ -1724,7 +1719,6 @@ class MainActivity : AppCompatActivity() {
         ProjectionHolder.projection?.let { try { it.stop() } catch (_: Exception) {} }
         ProjectionHolder.projection = null
         try { ProjectionService.stop(this) } catch (e: Exception) { log("projection stop: $e") }
-        try { DashClockBle.stop() } catch (_: Exception) {}
         try { BikeWifi.releaseSession(this, ::log) } catch (e: Exception) { log("wifi leave: $e") }
         ConnectionState.set(Phase.STOPPED, "")
     }

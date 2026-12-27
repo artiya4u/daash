@@ -35,7 +35,6 @@ enum class SettingsPage(@StringRes val title: Int, @LayoutRes val layout: Int) {
     BIKES(R.string.setup_supported_bikes, R.layout.page_bikes),
     ADVANCED(R.string.setup_advanced, R.layout.page_list),
     COMPAT(R.string.setup_sec_compat, R.layout.page_compat),
-    CLOCK(R.string.setup_sec_clock, R.layout.page_clock),
     WIFI(R.string.setup_wi_fi_logs, R.layout.page_wifi),
 }
 
@@ -57,7 +56,6 @@ class SettingsPageActivity : AppCompatActivity() {
             SettingsPage.VOLUME -> volume()
             SettingsPage.ADVANCED -> advanced()
             SettingsPage.COMPAT -> compat()
-            SettingsPage.CLOCK -> clock()
             SettingsPage.WIFI -> wifi()
             SettingsPage.BIKES -> bikes()
         }
@@ -140,15 +138,6 @@ class SettingsPageActivity : AppCompatActivity() {
             ConnectSound.setEnabled(this, it)
             if (it) ConnectSound.preview(this)
         }
-        // Each plays as it is picked.
-        choice(R.id.pick_connect_sound, R.string.sound_style, ConnectSound.Style.values().map { getString(it.labelRes) to it }, { ConnectSound.style(this) }) {
-            ConnectSound.setStyle(this, it)
-            ConnectSound.preview(this, it)
-        }
-        shown += {
-            val on = ConnectSound.enabled(this)
-            findViewById<View>(R.id.pick_connect_sound).run { isEnabled = on; alpha = if (on) 1f else 0.5f }
-        }
     }
 
     private fun handlebar() {
@@ -168,16 +157,6 @@ class SettingsPageActivity : AppCompatActivity() {
         button(R.id.btn_customize) { startActivity(Intent(this, ButtonMappingActivity::class.java)) }
         text(R.id.bt_status) { BluetoothHelper.status(this).describe(this) }
         button(R.id.bt_settings_btn) { BluetoothHelper.openBluetoothSettings(this) }
-
-        choice(R.id.pick_double_tap, R.string.setup_double_tap_delay, DoubleTapDelay.entries.map { getString(it.labelRes) to it },
-            { ButtonTimingPrefs.doubleTap(this) }) { ButtonTimingPrefs.setDoubleTap(this, it) }
-        switch(R.id.switch_holds, { ButtonTimingPrefs.holdsEnabled(this) }) { ButtonTimingPrefs.setHoldsEnabled(this, it) }
-        text(R.id.holds_desc) { getString(if (ButtonTimingPrefs.holdsEnabled(this)) R.string.setup_on_press_and_hold_can_fire_hold_gestures else R.string.setup_holds_off_desc) }
-        choice(R.id.pick_hold, R.string.setup_hold_delay, LongPressDelay.entries.map { getString(it.labelRes) to it },
-            { ButtonTimingPrefs.longPress(this) }) { ButtonTimingPrefs.setLongPress(this, it) }
-        shown += {
-            findViewById<View>(R.id.pick_hold).run { isEnabled = ButtonTimingPrefs.holdsEnabled(context); alpha = if (isEnabled) 1f else 0.5f }
-        }
     }
 
     private fun rides() {
@@ -265,7 +244,6 @@ class SettingsPageActivity : AppCompatActivity() {
                 fun open(p: SettingsPage): () -> Unit = { start(this@SettingsPageActivity, p) }
                 group {
                     row(R.drawable.ic_dash, SettingsPage.COMPAT.title, getString(R.string.setup_bike_profile) + ": " + ProfilePrefs.get(this@SettingsPageActivity).shortLabel, open = open(SettingsPage.COMPAT))
-                    row(R.drawable.ic_clock, SettingsPage.CLOCK.title, getString(R.string.setup_clock_sub), open = open(SettingsPage.CLOCK))
                     row(R.drawable.ic_wifi, SettingsPage.WIFI.title, AppSettings.transport(this@SettingsPageActivity).label, open = open(SettingsPage.WIFI))
                 }
             }
@@ -277,27 +255,11 @@ class SettingsPageActivity : AppCompatActivity() {
             { ProfilePrefs.get(this) }) { ProfilePrefs.set(this, it); nextConnect() }
         choice(R.id.pick_resolution, R.string.setup_resolution_orientation, ResolutionMode.entries.map { getString(it.labelRes) to it },
             { VideoPrefs.resolution(this) }) { VideoPrefs.setResolution(this, it); nextConnect() }
-        choice(R.id.pick_dpi, R.string.setup_aa_dpi, listOf<Int?>(null, 160, 180, 240, 320).map { (it?.toString() ?: getString(R.string.setup_aa_dpi_auto)) to it },
-            { VideoPrefs.dpiOverride(this) }) { VideoPrefs.setDpiOverride(this, it); nextConnect() }
-        choice(R.id.pick_mirror, R.string.setup_mirror_orientation, MirrorOrientation.entries.map { getString(it.labelRes) to it },
-            { VideoPrefs.mirrorOrientation(this) }) { VideoPrefs.setMirrorOrientation(this, it); nextConnect() }
-        // Each turns the other off.
-        switch(R.id.switch_nontouch, { AppSettings.forceNonTouch(this) }) { AppSettings.setForceNonTouch(this, it); nextConnect() }
-        switch(R.id.switch_forcetouch, { AppSettings.forceTouch(this) }) { AppSettings.setForceTouch(this, it); nextConnect() }
         // At once, if the dashboard is up.
         switch(R.id.switch_pause_picture, { AppSettings.pausePicture(this) }) {
             AppSettings.setPausePicture(this, it)
             if (it) AaVideoBridge.onVideoHidden?.invoke() else if (AaVideoBridge.picturePaused) AaVideoBridge.resumePicture?.invoke()
         }
-    }
-
-    private fun clock() {
-        choice(R.id.pick_resync, R.string.setup_clock_resync, listOf(
-            getString(R.string.setup_clock_resync_smart) to ClockResyncMode.SMART, getString(R.string.setup_clock_resync_once) to ClockResyncMode.ONCE,
-            getString(R.string.res_off) to ClockResyncMode.OFF,
-        ), { AppSettings.clockResyncMode(this) }) { AppSettings.setClockResyncMode(this, it); LogBus.log("→ clock resync ${it.id}") }
-        switch(R.id.switch_keep_wifi, { AppSettings.keepWifiAfterDisconnect(this) }) { AppSettings.setKeepWifiAfterDisconnect(this, it) }
-        switch(R.id.switch_bt_clock, { AppSettings.bluetoothClockSync(this) }) { AppSettings.setBluetoothClockSync(this, it) }
     }
 
     private fun wifi() {

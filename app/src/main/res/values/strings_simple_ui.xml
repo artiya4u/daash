@@ -4,7 +4,6 @@
     <string name="home_pair_bike">Pair your bike</string>
     <string name="setup_sec_connection">Connection</string>
     <string name="setup_sec_compat">Dash compatibility</string>
-    <string name="setup_sec_clock">Dash clock</string>
     <string name="setup_advanced">Advanced</string>
     <string name="setup_advanced_sub">Only if something looks or works wrong on your dash</string>
     <string name="setup_start_ready">App and permissions ready</string>
@@ -13,7 +12,6 @@
     <string name="setup_connection_manual">Connects when you tap Connect</string>
     <string name="setup_ride_sub">Saved rides, parking, next turn</string>
     <string name="setup_about_sub">Updates, logs and licence</string>
-    <string name="setup_clock_sub">If the dash shows the wrong time</string>
     <string name="setup_applies_next">Applies the next time you connect</string>
     <string name="tab_dash">Dash</string>
     <string name="tab_ride">Ride</string>

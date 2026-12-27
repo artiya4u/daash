@@ -321,7 +321,6 @@ class VideoPipeline(
                 MirrorShape.PORTRAIT -> if (initW > initH) {
                     val t = initW; initW = initH; initH = t
                 }
-                null -> Unit
             }
             if (initW != beforeW || initH != beforeH) {
                 log("[VIDEO] mirror buffer ${beforeW}x$beforeH → ${initW}x$initH (orientation lock)")

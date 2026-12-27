@@ -60,22 +60,5 @@
                 style="@style/SetupButton"
                 android:text="@string/setup_open_bluetooth_settings" />
         </LinearLayout>
-
-        <LinearLayout style="@style/Section">
-            <LinearLayout android:id="@+id/pick_double_tap" style="@style/PickRow" />
-        </LinearLayout>
-
-        <LinearLayout style="@style/Section">
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/switch_holds"
-                style="@style/SetupSwitch"
-                android:layout_marginTop="0dp"
-                android:text="@string/setup_hold_detection" />
-            <TextView
-                android:id="@+id/holds_desc"
-                style="@style/SetupHint.Switch"
-                android:text="@string/setup_on_press_and_hold_can_fire_hold_gestures" />
-            <LinearLayout android:id="@+id/pick_hold" style="@style/PickRow" />
-        </LinearLayout>
     </LinearLayout>
 </ScrollView>
