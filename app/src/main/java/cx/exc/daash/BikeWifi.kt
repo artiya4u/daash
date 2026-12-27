@@ -559,10 +559,39 @@ if (refresh) try { wm.startScan() } catch (_: Exception) {}
         val cm = context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         return try {
             cm.bindProcessToNetwork(n)
+            if (maps > 0) { mapHandler.removeCallbacks(backToMap); mapHandler.postDelayed(backToMap, 5_000L) }
             true
         } catch (_: Exception) {
             false
         }
+    }
+
+    // ── Google's maps in the app load from inside it, so with the process bound to the bike they would ask the bike, which has
+    // no internet. The links to the bike don't need the binding: each of their sockets is on the bike's network by itself.
+
+    @Volatile private var maps = 0
+    /** Its own: [join] and [leave] clear the other one. */
+    private val mapHandler = Handler(Looper.getMainLooper())
+    private var boundBefore = false
+
+    /** A map opens (main thread). Closed again with [mapClosed]. */
+    fun mapOpened(context: Context) {
+        val cm = context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        if (maps++ == 0) boundBefore = cm.boundNetworkForProcess != null
+        if (currentNetwork == null) return
+        AppHttp.ensureCellularUplink()
+        unbindProcess(cm)
+        LogBus.log("[NET] a map is open — loading it over the internet, not the bike's Wi-Fi")
+    }
+
+    fun mapClosed(context: Context) {
+        maps = (maps - 1).coerceAtLeast(0)
+        if (maps == 0 && boundBefore && currentNetwork != null) rebindProcessToBike(context)
+    }
+
+    /** A link to the bike being set up binds the process: its listening sockets need that. After it, back to the internet. */
+    private val backToMap = Runnable {
+        if (maps > 0) { boundBefore = true; unbindProcess() }
     }
 
     /**

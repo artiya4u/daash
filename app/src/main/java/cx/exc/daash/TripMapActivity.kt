@@ -50,6 +50,7 @@ class TripMapActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        BikeWifi.mapOpened(this)
         setScreen(R.layout.activity_trip_map, "", R.id.map_delete, R.id.map_share)
 
         if (intent.getBooleanExtra(EXTRA_ALL, false)) {
@@ -244,6 +245,11 @@ class TripMapActivity : AppCompatActivity() {
 
     private fun addMarker(point: LatLng, label: String, hue: Float) {
         map.addMarker(MarkerOptions().position(point).title(label).icon(BitmapDescriptorFactory.defaultMarker(hue)))
+    }
+
+    override fun onDestroy() {
+        BikeWifi.mapClosed(this)
+        super.onDestroy()
     }
 
     companion object {

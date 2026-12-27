@@ -17,7 +17,9 @@ import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
+import com.google.android.gms.maps.GoogleMapOptions
 import com.google.android.gms.maps.SupportMapFragment
+import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.MapColorScheme
 import com.google.android.material.button.MaterialButton
@@ -35,6 +37,7 @@ class PickPlaceActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        BikeWifi.mapOpened(this)
         setScreen(R.layout.activity_pick_place, name, R.id.pick_remove)
         findViewById<MaterialButton>(R.id.pick_remove).apply {
             iconOnly(R.drawable.ic_trash_2, getString(R.string.dest_clear))
@@ -45,12 +48,30 @@ class PickPlaceActivity : AppCompatActivity() {
             val at = map.cameraPosition.target
             save(String.format(Locale.US, "%.6f,%.6f", at.latitude, at.longitude))
         }
+        // Google's own start is at 0°, 0°, off Africa: it would load that first. After a rotation it is there already.
+        if (savedInstanceState == null) {
+            val start = start()
+            finding(start == null)
+            val options = GoogleMapOptions().mapColorScheme(if (resources.getBoolean(R.bool.day)) MapColorScheme.LIGHT else MapColorScheme.DARK)
+            if (start != null) options.camera(CameraPosition.fromLatLngZoom(start, STREET_ZOOM))
+            supportFragmentManager.beginTransaction().add(R.id.pick_map, SupportMapFragment.newInstance(options)).commitNow()
+        }
         (supportFragmentManager.findFragmentById(R.id.pick_map) as SupportMapFragment).getMapAsync { m ->
             map = m
             // After a rotation the map is still where it was.
             setUpMap(moved = savedInstanceState != null)
         }
     }
+
+    /** The saved place, or where the phone last was; null for an address still to be looked up, or if neither is known. */
+    private fun start(): LatLng? {
+        val at = SavedPlaces.at(this, slot).split(",").mapNotNull { it.toDoubleOrNull() }
+        if (at.size == 2) return LatLng(at[0], at[1])
+        if (SavedPlaces.query(this, slot).isNotEmpty()) return null
+        return RideExtras.lastLocation(this, LAST_SEEN_MS)?.let { LatLng(it.latitude, it.longitude) }
+    }
+
+    private fun finding(on: Boolean) { findViewById<View>(R.id.pick_finding).visibility = if (on) View.VISIBLE else View.GONE }
 
     @SuppressLint("MissingPermission")   // checked where it is used
     private fun setUpMap(moved: Boolean) {
@@ -69,7 +90,7 @@ class PickPlaceActivity : AppCompatActivity() {
         val at = SavedPlaces.at(this, slot).split(",").mapNotNull { it.toDoubleOrNull() }
         val typed = SavedPlaces.query(this, slot)
         when {
-            at.size == 2 -> show(LatLng(at[0], at[1]))
+            at.size == 2 -> {}   // it opened there
             typed.isNotEmpty() -> find(typed)
             else -> showHere()
         }
@@ -78,11 +99,17 @@ class PickPlaceActivity : AppCompatActivity() {
 
     /** Where the phone last was, at once, and then where it is, unless the map has been moved meanwhile. */
     private fun showHere() {
-        RideExtras.lastLocation(this, 24 * 60 * 60_000L)?.let { show(LatLng(it.latitude, it.longitude)) }
-        Places.locate(this) { if (it != null && !touched && !isDestroyed) show(LatLng(it.latitude, it.longitude)) }
+        RideExtras.lastLocation(this, LAST_SEEN_MS)?.let { show(LatLng(it.latitude, it.longitude)) }
+        Places.locate(this) {
+            if (isDestroyed) return@locate
+            if (it != null && !touched) show(LatLng(it.latitude, it.longitude)) else finding(false)
+        }
     }
 
-    private fun show(at: LatLng) = map.moveCamera(CameraUpdateFactory.newLatLngZoom(at, STREET_ZOOM))
+    private fun show(at: LatLng) {
+        map.moveCamera(CameraUpdateFactory.newLatLngZoom(at, STREET_ZOOM))
+        finding(false)
+    }
     private fun closeEnough() = map.cameraPosition.zoom >= MIN_ZOOM
 
     private fun render(moving: Boolean = false) {
@@ -105,10 +132,17 @@ class PickPlaceActivity : AppCompatActivity() {
         finish()
     }
 
+    override fun onDestroy() {
+        BikeWifi.mapClosed(this)
+        super.onDestroy()
+    }
+
     companion object {
         private const val EXTRA_SLOT = "slot"
         private const val EXTRA_NAME = "name"
         private const val STREET_ZOOM = 17f
+        /** Good enough to open the map near the rider; the real position follows. */
+        private const val LAST_SEEN_MS = 30 * 24 * 60 * 60_000L
         /** Farther out than this, the pin covers half a town. */
         private const val MIN_ZOOM = 14f
 

@@ -25,7 +25,6 @@
 
         <androidx.fragment.app.FragmentContainerView
             android:id="@+id/pick_map"
-            android:name="com.google.android.gms.maps.SupportMapFragment"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 
@@ -37,6 +36,19 @@
             android:importantForAccessibility="no"
             android:src="@drawable/pin_place"
             android:translationY="-24dp" />
+
+        <!-- Over the map, which would be showing the sea off Africa. -->
+        <TextView
+            android:id="@+id/pick_finding"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="?attr/colorSurfaceContainer"
+            android:clickable="true"
+            android:gravity="center"
+            android:text="@string/pick_finding"
+            android:textColor="@color/text_secondary"
+            android:textSize="16sp"
+            android:visibility="gone" />
     </FrameLayout>
 
     <LinearLayout

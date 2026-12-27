@@ -82,6 +82,7 @@
     <string name="parked_walk_to">เดินไปที่รถ</string>
     <string name="ride_too_short">ไม่ได้บันทึก เพราะทริปสั้นกว่า 300 m หรือ 30 วินาที</string>
     <string name="pick_move">เลื่อนแผนที่ให้หมุดอยู่ตรงจุดที่ต้องการ</string>
+    <string name="pick_finding">กำลังหาตำแหน่งของคุณ…</string>
     <string name="pick_zoom">ซูมเข้าเพื่อปักหมุด</string>
     <string name="pick_on_map">เลือกบนแผนที่</string>
     <string name="pick_place">สถานที่ที่บันทึกไว้</string>
