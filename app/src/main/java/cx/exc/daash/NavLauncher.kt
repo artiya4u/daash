@@ -114,13 +114,18 @@ object NavLauncher {
         intents: List<Intent>,
         log: (String) -> Unit,
     ): Boolean {
-        for (intent in intents) {
+        val same = NextTurn.sending(intents.first().data.toString())
+        // This one guides at once, without the page about the route first. It leaves the phone's own screen nearly empty ("showing
+        // on car display"), which doesn't matter when the app comes back over it.
+        val direct = intents.filter { it.data?.scheme == "google.navigation" && it.`package` != null }
+        val order = if (PhoneBack.willReturn(context) && PhoneBack.allowed(context)) direct + (intents - direct.toSet()) else intents
+        for (intent in order) {
             try {
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 context.startActivity(intent)
                 // The route is drawn by Android Auto: bring it back if our dashboard is covering it.
                 Dashboard.stepAside(context)
-                PhoneBack.sent(context)
+                PhoneBack.sent(context, same)
                 log("[NAV] → destination sent to Google Maps")
                 return true
             } catch (_: Exception) { /* try next */ }

@@ -74,6 +74,23 @@ object NextTurn {
         }
     }
 
+    /** Where the route goes, in Google Maps' words: another one means that the new route is on. Never logged. */
+    @Synchronized
+    fun onDestination(where: String) {
+        val was = destination
+        destination = where
+        if (was == null || where.isEmpty() || where == was) return
+        LogBus.log("[NAV] the route goes somewhere else now")
+        app?.let { Dashboard.onGuidance(it) }
+        PhoneBack.onGuidance()
+    }
+    private var destination: String? = null
+
+    /** What was last sent to Google Maps, while it guides there. */
+    @Volatile private var sentTo: String? = null
+    /** [dest] is on its way to Google Maps. True if it is guiding there already: then nothing will change. */
+    fun sending(dest: String): Boolean = (guiding && dest == sentTo).also { sentTo = dest }
+
     @Synchronized
     fun onManeuver(k: Kind, exitNumber: Int, roadName: String) {
         heard++
@@ -94,6 +111,7 @@ object NextTurn {
     @Synchronized
     fun clear() {
         guiding = false
+        destination = null
         kind = Kind.NONE
         exit = 0
         road = ""

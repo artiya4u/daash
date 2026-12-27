@@ -24,9 +24,11 @@ internal object PhoneBack {
     private const val KEY_ASKED_XIAOMI = "asked_xiaomi"
     private const val MAX_MS = 60_000L
     /** A moment after the dashboard is back on the bike. */
-    private const val AFTER_GUIDANCE_MS = 3_000L
+    private const val AFTER_GUIDANCE_MS = 1_500L
     /** When nothing will tell: a route was on already, or "Next turn" is off. */
     private const val BLIND_MS = 12_000L
+    /** To the same place again: there is no new route to wait for. */
+    private const val SAME_MS = 3_000L
 
     private val main by lazy { Handler(Looper.getMainLooper()) }
     @Volatile private var until = 0L
@@ -42,13 +44,16 @@ internal object PhoneBack {
     fun allowed(ctx: Context): Boolean = Settings.canDrawOverlays(ctx)
 
     /** A destination went to Google Maps from [from]. Only from a screen of the app: with the handlebar the phone is in a pocket. */
-    fun sent(from: Context) {
-        if (from !is Activity || !on(from) || !Dashboard.canSwitch()) return
+    fun sent(from: Context, same: Boolean) {
+        if (!willReturn(from)) return
         app = from.applicationContext
         until = System.nanoTime() / 1_000_000 + MAX_MS
         main.removeCallbacks(back)
-        if (NextTurn.guiding || !NextTurn.enabled) main.postDelayed(back, BLIND_MS)
+        if (NextTurn.guiding || !NextTurn.enabled) main.postDelayed(back, if (same) SAME_MS else BLIND_MS)
     }
+
+    /** The phone won't stay on Google Maps, if it goes there from [from]. */
+    fun willReturn(from: Context): Boolean = from is Activity && on(from) && Dashboard.canSwitch()
 
     fun onGuidance() {
         if (!waiting()) return

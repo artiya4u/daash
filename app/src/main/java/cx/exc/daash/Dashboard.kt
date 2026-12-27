@@ -104,9 +104,9 @@ object Dashboard {
     }
     private const val ASIDE_MAX_MS = 60_000L
     /** Long enough to see that the route is right. */
-    private const val BACK_AFTER_MS = 2_000L
-    /** For Google Maps to work out another route, and to see it. */
-    private const val REROUTED_MS = 12_000L
+    private const val BACK_AFTER_MS = 1_000L
+    /** With a route on already. Google Maps goes on working out the new one meanwhile. */
+    private const val REROUTED_MS = 5_000L
     private val aside = Aside { SystemClock.elapsedRealtime() }
     private val main by lazy { android.os.Handler(Looper.getMainLooper()) }
 
