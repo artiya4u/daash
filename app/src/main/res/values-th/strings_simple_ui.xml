@@ -111,6 +111,7 @@
     <string name="theme_light">สว่าง</string>
     <string name="theme_dark">มืด</string>
     <string name="theme_later">จะเปลี่ยนเมื่อเชื่อมต่อหรือแสดงจอมือถือเสร็จ</string>
+    <string name="conn_wifi_looking">กำลังหา Wi‑Fi ของรถ แอปจะเชื่อมต่อให้เอง</string>
     <string name="cluster_searching">กำลังหาค่าจากหน้าปัดรถ…</string>
     <string name="cluster_live">อ่านค่าจากรถอยู่</string>
     <string name="cluster_unavailable">ไม่ได้รับค่าจากรถ</string>

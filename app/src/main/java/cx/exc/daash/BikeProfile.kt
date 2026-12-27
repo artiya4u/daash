@@ -851,7 +851,10 @@ internal object KnownDashes {
         modelId?.trim()?.let { byModelId[it] }
             ?: ctx?.let { c -> BikePicker.selected(c)?.dashKey?.let { byPickedKey[it] } }
 
-    fun panelFor(modelId: String?, ctx: Context? = null): Pair<Int, Int>? = find(modelId, ctx)?.panel
+    fun panelFor(modelId: String?, ctx: Context? = null): Pair<Int, Int>? = panelOf(find(modelId, ctx)?.panel, ctx?.let { BikePicker.selected(it) })
+    /** The 368G has a bigger screen than the others with its QR code (368K, 703F): 1280×535, measured on one in December 2026. */
+    internal fun panelOf(panel: Pair<Int, Int>?, picked: BikePicker.Model?): Pair<Int, Int>? =
+        if (panel == byModelId.getValue("21334").panel && picked == BikePicker.Model.Z368G) 1280 to 535 else panel
     /** The dash draws its own strip over the bottom of the picture (Zontes 125X). */
     fun coversBottom(ctx: Context): Boolean = find(BikeMemory.lastQr(ctx)?.modelId, ctx)?.coversBottom == true
     /** What a bike is, going by its dash. */

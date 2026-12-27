@@ -521,6 +521,8 @@ class AndroidAutoService : Service() {
      */
     private fun onAaSessionEnded(userExit: Boolean) {
         if (!userExit) {
+            // We closed it ourselves, to save battery: [doResume] starts it when the bike is back.
+            if (aaParked) return
             LogBus.log("[AA] session dropped — receiver still listening for reconnect")
             if (BikeLink.takeAaDropRetry()) {
                 LogBus.log("[AA] re-triggering self-mode after handshake drop")
@@ -535,7 +537,7 @@ class AndroidAutoService : Service() {
             if (n > 0) {
                 LogBus.log("[AA] Android Auto dropped while the dash is linked — bringing it back (try $n/3)")
                 watchdogHandler.postDelayed({
-                    if (ConnectionState.phase == Phase.STOPPED) return@postDelayed
+                    if (aaParked || ConnectionState.phase == Phase.STOPPED) return@postDelayed
                     try {
                         cx.exc.daash.aa.AaSelfMode.trigger(this, log = LogBus::log)
                     } catch (e: Exception) {

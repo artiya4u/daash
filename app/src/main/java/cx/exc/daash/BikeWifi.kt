@@ -141,7 +141,63 @@ object BikeWifi {
             }
         }
         registerCallback()
+        lookForBike()
     }
+
+    // ── finding it (27 December 2026: a bike already allowed took Android 25 and over 32 s to find; the rider then joined by
+    // hand, which cancelled the join under way)
+
+    /** When to ask for a scan, in seconds from the start. An app may ask for four in two minutes. */
+    private val SCAN_AT_S = setOf(0, 8, 20, 40)
+    private const val LOOK_S = 80
+    /** Until the first join: scans, notes in the log when the bike's Wi-Fi shows up, and gives Android a push if it is slow. */
+    private fun lookForBike() {
+        val ctx = appContext ?: return
+        val wm = ctx.getSystemService(Context.WIFI_SERVICE) as? WifiManager ?: return
+        val allowed = BikeMemory.winningTransport(ctx, ssid) == "AP"
+        val startUs = SystemClock.elapsedRealtime() * 1000L
+        var second = 0
+        var seenAt: Int? = null
+        var nudgedAt: Int? = null
+        var nudges = 0
+        fun tick() {
+            if (!active || firstDelivered || second > LOOK_S) return
+            try {
+                @Suppress("DEPRECATION") if (second in SCAN_AT_S) wm.startScan()
+                val seen = seenAt ?: wm.scanResults.firstOrNull { it.SSID.equals(ssid, ignoreCase = true) && it.timestamp > startUs }?.let {
+                    logCb?.invoke("[wifi] the bike's Wi-Fi is on the air, seen after ${second}s (${it.frequency}MHz, ${it.level}dBm)")
+                    seenAt = second
+                    second
+                }
+                if (allowed && second >= 3 && ConnectionState.phase.busy &&
+                    (ConnectionState.detail.isBlank() || ConnectionState.detail == BikeMemory.lastBikeName(ctx))
+                ) ConnectionState.set(ConnectionState.phase, ctx.getString(R.string.conn_wifi_looking))
+                if (WifiNudge.due(allowed, joiningBike(wm), seen?.let { second - it }, nudgedAt?.let { second - it }, nudges)) {
+                    nudgedAt = second
+                    nudges++
+                    logCb?.invoke("[wifi] seen but not joined yet — asking Android again")
+                    registerCallback()
+                }
+            } catch (e: Exception) {
+                logCb?.invoke("[wifi] can't look for the bike: ${e.javaClass.simpleName}")
+                return
+            }
+            second++
+            handler.postDelayed(::tick, 1_000L)
+        }
+        handler.post(::tick)
+    }
+
+    /** The phone is on its way into some Wi-Fi, or on the bike's: asking again would cancel that. */
+    @Suppress("DEPRECATION")
+    private fun joiningBike(wm: WifiManager): Boolean {
+        val info = wm.connectionInfo ?: return false
+        return info.ssid?.trim('"').equals(ssid, ignoreCase = true) || info.supplicantState in JOINING
+    }
+    private val JOINING = setOf(
+        android.net.wifi.SupplicantState.AUTHENTICATING, android.net.wifi.SupplicantState.ASSOCIATING, android.net.wifi.SupplicantState.ASSOCIATED,
+        android.net.wifi.SupplicantState.FOUR_WAY_HANDSHAKE, android.net.wifi.SupplicantState.GROUP_HANDSHAKE,
+    )
 
     /**
      * Mode switches (AA↔Map↔Mirror) must keep bike Wi‑Fi and only rebuild PXC.
@@ -519,4 +575,16 @@ if (refresh) try { wm.startScan() } catch (_: Exception) {}
             }
         }
     }
+}
+
+/** When to ask Android again for a bike it is slow to join. */
+internal object WifiNudge {
+    /** On the air this long and still not joined: asked again, Android takes it from what it has just seen. */
+    private const val AFTER_S = 6
+    private const val AGAIN_S = 15
+    private const val MAX = 2
+
+    /** Never while Android may be showing its question ([allowed] before = no question) or the phone is [joining]. */
+    fun due(allowed: Boolean, joining: Boolean, seenForS: Int?, sinceLastS: Int?, asked: Int): Boolean =
+        allowed && !joining && seenForS != null && seenForS >= AFTER_S && asked < MAX && (sinceLastS == null || sinceLastS >= AGAIN_S)
 }

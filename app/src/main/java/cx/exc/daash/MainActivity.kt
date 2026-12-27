@@ -1100,7 +1100,7 @@ class MainActivity : AppCompatActivity() {
             // While connecting the steps say how far it is; only what the rider can do something about goes here.
             phase.busy -> detail.takeIf { d ->
                 d.isNotBlank() && intArrayOf(
-                    R.string.conn_wifi_stuck, R.string.conn_detail_bike_wifi_not_found, R.string.conn_detail_wifi_picker,
+                    R.string.conn_wifi_stuck, R.string.conn_detail_bike_wifi_not_found, R.string.conn_detail_wifi_picker, R.string.conn_wifi_looking,
                     R.string.conn_detail_dash_no_media_retry, R.string.main_phone_hotspot_status,
                 ).any { getString(it) == d }
             } ?: bike

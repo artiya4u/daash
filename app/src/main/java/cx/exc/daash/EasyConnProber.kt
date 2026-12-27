@@ -611,7 +611,9 @@ class EasyConnProber(
         // v2.3 · The dash talked on the control socket but never asked for the picture: that's the
         // dash not being on its projection screen (or still booting), not Android Auto failing.
         // Keep inviting it back and tell the rider what to do instead of blaming Android Auto.
-        if (noFrames && !mediaSeen && BikeLink.isAaVideoSteady()) {
+        // Not when its Wi-Fi went away: then the dash is off or far, and says nothing about its screen.
+        val wifiGone = gone(network)
+        if (noFrames && !mediaSeen && !wifiGone && BikeLink.isAaVideoSteady()) {
             controlOnlySessions++
             mediaSeen = false
             log("[reconnect] dash hung up without asking for the picture ($controlOnlySessions×) — Android Auto is live; the dash is probably not on screen 3")
@@ -622,7 +624,7 @@ class EasyConnProber(
             ConnectionState.set(Phase.RECONNECTING, context.getString(R.string.conn_detail_dash_no_media_retry))
         } else {
             mediaSeen = false
-            if (noFrames) emptySessions++ else emptySessions = 0
+            if (!noFrames) emptySessions = 0 else if (!wifiGone) emptySessions++
         }
         if (emptySessions >= MAX_EMPTY_SESSIONS) {
             log("[reconnect] dash hung up $emptySessions times without getting a single frame — no video source (Android Auto not running?). Stopping the re-probe loop.")
