@@ -303,7 +303,8 @@ class AndroidAutoService : Service() {
      */
     private fun syncWifiLocks() {
         val live = BikeLink.prober?.let { it.isRunning && it.msSinceLastFrame() < LIVE_LINK_MS } == true
-        if (!aaParked && bikeTransportConnected(BikeWifi.currentNetwork != null, BikeWifiP2p.isConnected, live)) acquireWifiLocks()
+        val p2p = BikeWifiP2p.isConnected
+        if (!aaParked && (p2p || !BikeWifi.looking) && bikeTransportConnected(BikeWifi.currentNetwork != null, p2p, live)) acquireWifiLocks()
         else releaseWifiLocks()
     }
 

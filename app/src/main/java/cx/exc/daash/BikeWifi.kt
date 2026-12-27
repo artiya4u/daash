@@ -35,7 +35,11 @@ import android.os.SystemClock
 object BikeWifi {
     private var cm: ConnectivityManager? = null
     private var callback: ConnectivityManager.NetworkCallback? = null
-    private var request: NetworkRequest? = null
+    private var request: (() -> NetworkRequest)? = null
+
+    /** The channel each bike was last on, in MHz. */
+    private fun channels(ctx: Context) = ctx.applicationContext.getSharedPreferences("bike_wifi", Context.MODE_PRIVATE)
+    private fun channelKey(ssid: String) = "mhz_" + ssid.hashCode().toString(16)
     private val handler = Handler(Looper.getMainLooper())
     private var appContext: Context? = null
 
@@ -43,6 +47,8 @@ object BikeWifi {
         private set
 
     @Volatile private var active = false
+    /** Trying to get onto the bike's Wi-Fi. */
+    val looking: Boolean get() = active && currentNetwork == null
     @Volatile private var firstDelivered = false
     private var rejoinAttempts = 0
     /** When the bike's Wi-Fi was last lost (or the join started); 0 while we're on it. */
@@ -69,6 +75,8 @@ object BikeWifi {
     // EasyConn times out ("device is not on the network") and needs a manual restart. Grabbing it back
     // immediately keeps us on the bike's network long enough for the dash to reconnect on its own.
     private const val REJOIN_FAST_MS = 300L
+    private const val REJOIN_EAGER_MS = 500L
+    private const val REJOIN_EAGER_FOR_MS = 5 * 60_000L
     private const val REJOIN_BASE_MS = 2500L
     private const val REJOIN_MAX_MS = 15000L
     /** After a failed *first* join (picker canceled / timed out), wait before re-prompting. */
@@ -116,19 +124,25 @@ object BikeWifi {
         this.quickFailures = 0
         this.downSince = android.os.SystemClock.elapsedRealtime()
 
-        val specifier = WifiNetworkSpecifier.Builder()
-            .setSsid(ssid)
-            .apply {
-                // No password = an open network (a Wi‑Fi Direct dash's group seen open in the scan).
-                if (psk.isNotEmpty()) setWpa2Passphrase(psk)
-                if (hidden) setIsHiddenSsid(true)
-            }
-            .build()
-        request = NetworkRequest.Builder()
-            .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
-            .removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-            .setNetworkSpecifier(specifier)
-            .build()
+        // Built for each try: the bike's channel is known after the first.
+        request = {
+            val specifier = WifiNetworkSpecifier.Builder()
+                .setSsid(ssid)
+                .apply {
+                    // No password = an open network (a Wi‑Fi Direct dash's group seen open in the scan).
+                    if (psk.isNotEmpty()) setWpa2Passphrase(psk)
+                    if (hidden) setIsHiddenSsid(true)
+                    // Looked at first, before all the others: that is much quicker.
+                    val mhz = channels(context).getInt(channelKey(ssid), 0)
+                    if (mhz > 0 && android.os.Build.VERSION.SDK_INT >= 34) setPreferredChannelsFrequenciesMhz(intArrayOf(mhz))
+                }
+                .build()
+            NetworkRequest.Builder()
+                .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+                .removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                .setNetworkSpecifier(specifier)
+                .build()
+        }
 
         log("requesting Wi-Fi join: $ssid …${if (hidden) " (also probing for it by name)" else ""}")
         // First join of a session: Android may show "<app> wants to connect to <bike>". Say so in
@@ -227,7 +241,7 @@ object BikeWifi {
 
     private fun registerCallback() {
         val cm = cm ?: return
-        val req = request ?: return
+        val req = request?.invoke() ?: return
         callback?.let { try { cm.unregisterNetworkCallback(it) } catch (_: Exception) {} }
 
         val cb = object : ConnectivityManager.NetworkCallback() {
@@ -325,6 +339,7 @@ object BikeWifi {
             val info = caps.transportInfo as? android.net.wifi.WifiInfo ?: return
             linkLogged = true
             val mhz = info.frequency
+            if (mhz > 0) appContext?.let { channels(it).edit().putInt(channelKey(ssid), mhz).apply() }
             val band = if (mhz in 2400..2500) "2.4GHz — SHARED WITH BLUETOOTH" else "${mhz / 1000}GHz"
             logCb?.invoke(
                 "[wifi] link: ${mhz}MHz ($band), rssi=${info.rssi}dBm, " +
@@ -348,6 +363,8 @@ object BikeWifi {
         val delay = when {
             !firstDelivered -> FIRST_JOIN_RETRY_MS
             rejoinAttempts <= 1 -> REJOIN_FAST_MS
+            // Just switched off, at a light or for fuel: nearly always looking, so it is back soon after the bike is.
+            down > 0L && SystemClock.elapsedRealtime() - down < REJOIN_EAGER_FOR_MS -> REJOIN_EAGER_MS
             else -> minOf(REJOIN_BASE_MS * (rejoinAttempts - 1), REJOIN_MAX_MS)
         }
         handler.postDelayed({
