@@ -18,3 +18,17 @@ for i, letter in enumerate('DAASH'):
 w, h = round(x + SIDE), height + 2 * OVER
 (ROOT / 'docs/logo.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" role="img" aria-label="DAASH">'
                                     f'<rect width="{w}" height="{h}" rx="180" fill="#06296a"/>{"".join(paths)}</svg>\n')
+
+# The app's icon as phones show it, from the app's own files: docs/icon.svg, for the README and the website.
+import xml.etree.ElementTree as ET
+A = '{http://schemas.android.com/apk/res/android}'
+def colour(c): return '#' + c[-6:]
+shapes = []
+for part in ('background', 'foreground'):
+    for p in ET.parse(ROOT / f'app/src/main/res/drawable/ic_launcher_{part}.xml').getroot().iter('path'):
+        fill, stroke = p.get(A + 'fillColor'), p.get(A + 'strokeColor')
+        line = f' stroke="{colour(stroke)}" stroke-width="{p.get(A + "strokeWidth")}" stroke-linejoin="round"' if stroke else ''
+        shapes.append(f'<path fill="{colour(fill) if fill else "none"}"{line} d="{p.get(A + "pathData")}"/>')
+# A launcher shows the middle 72 of the 108.
+(ROOT / 'docs/icon.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72"><clipPath id="c"><rect x="18" y="18" width="72" height="72" rx="17"/></clipPath>'
+                                    f'<g clip-path="url(#c)">{"".join(shapes)}</g><rect x="18.5" y="18.5" width="71" height="71" rx="16.5" fill="none" stroke="#3a4150"/></svg>\n')

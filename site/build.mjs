@@ -68,7 +68,7 @@ a{color:var(--link)}a:focus-visible,button:focus-visible{outline:3px solid #ffc9
 .skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;background:#fff;color:#000;padding:8px 16px;z-index:9}
 nav{display:flex;align-items:center;justify-content:flex-end;gap:24px;padding:16px 0 0}nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}nav a:hover{text-decoration:underline}
 .hero{padding:0;overflow-x:clip}.top{background:var(--blue);color:#fff;padding:0 max(5vw,20px)}.top a{color:#fff}.show{padding:0 max(5vw,20px) clamp(40px,5vw,64px)}.stage{position:relative}.stage::before{content:'';position:absolute;inset:-1px -50vw 45%;background:var(--blue)}.stage>*{position:relative}
-.say{padding:clamp(8px,1.4vw,20px) 0 clamp(32px,4vw,56px);display:grid;gap:20px}.say h1{max-width:820px}.say .logo{font-weight:700;font-size:clamp(84px,27vw,232px);line-height:.86;letter-spacing:-.01em;margin-left:-.04em;color:#fff;max-width:none}.logo i{font-style:normal;color:#bcd4ff}.say p{font-size:clamp(18px,2vw,21px);color:#e3ecfb;max-width:62ch}
+.say{padding:clamp(8px,1.4vw,20px) 0 clamp(32px,4vw,56px);display:grid;gap:20px}.say h1{max-width:820px}.brand{display:flex;align-items:center;gap:clamp(20px,3vw,40px)}.brand img{flex:none;width:clamp(120px,15vw,170px);height:auto;border-radius:23.6%;box-shadow:0 10px 30px #0005}.say .logo{font-weight:700;font-size:clamp(84px,27vw,232px);line-height:.86;letter-spacing:-.01em;margin-left:-.04em;color:#fff;max-width:none}.logo i{font-style:normal;color:#bcd4ff}.say p{font-size:clamp(18px,2vw,21px);color:#e3ecfb;max-width:62ch}
 .go{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-top:8px}
 .btn{display:inline-flex;align-items:center;min-height:56px;padding:0 30px;border-radius:28px;background:#fff;color:#06296a!important;font-weight:700;font-size:18px;text-decoration:none}.btn:hover{background:var(--sky)}
 .dash{background:#08090b;border-radius:clamp(18px,3vw,36px);padding:clamp(12px,2.4vw,30px);box-shadow:inset 0 2px 0 #3a3f48,inset 0 0 0 2px #1d2026,0 30px 60px -24px rgba(4,20,54,.6)}
@@ -82,7 +82,7 @@ nav{display:flex;align-items:center;justify-content:flex-end;gap:24px;padding:16
 .sky{background:var(--tile)}.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,56px);margin-top:44px}.shots img{display:block;width:100%;height:auto;border-radius:clamp(18px,2.4vw,30px);border:clamp(5px,.7vw,9px) solid light-dark(#0b0c0f,#3d434f)}.shots figcaption{margin-top:16px;font-size:18px}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin:40px 0;padding:0;list-style-position:inside}.steps li{border-top:4px solid var(--link);padding-top:18px}.steps li::marker{font-weight:700;font-size:20px}.steps h3{display:inline}.steps p{margin-top:8px;color:var(--soft)}
 .end{text-align:center}.end .in{display:grid;gap:20px;justify-items:center}footer{padding:36px max(5vw,20px) 48px}footer .in{display:grid;gap:16px}footer ul{display:flex;flex-wrap:wrap;gap:4px 28px;list-style:none}footer li a{display:inline-flex;min-height:44px;align-items:center}
-@media(max-width:720px){.shots{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-20px;padding:0 20px 8px}.shots figure{flex:0 0 72%;scroll-snap-align:center}.steps{grid-template-columns:minmax(0,1fr)}nav{gap:18px}}
+@media(max-width:720px){.shots{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-20px;padding:0 20px 8px}.shots figure{flex:0 0 72%;scroll-snap-align:center}.steps{grid-template-columns:minmax(0,1fr)}nav{gap:18px}.brand{flex-direction:column;align-items:flex-start;gap:16px;margin-top:-52px}.brand img{width:76px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}`
 
 function page(lang) {
@@ -105,7 +105,7 @@ function page(lang) {
 <a class="skip" href="#main">${t.skip}</a>
 <header class="hero"><div class="top"><div class="in">
 <nav><a href="${repo}">GitHub</a><a href="${t.otherHref}" lang="${lang === 'en' ? 'th' : 'en'}">${t.other}</a></nav>
-<div class="say"><p class="logo" aria-label="DAASH">D<i>AA</i>SH</p><h1>${t.h1}</h1><p>${t.lead}</p><div class="go">${get}<a href="${repo}">${t.source}</a></div></div></div></div>
+<div class="say"><div class="brand"><img src="${base}icon.svg" width="170" height="170" alt=""><p class="logo" aria-label="DAASH">D<i>AA</i>SH</p></div><h1>${t.h1}</h1><p>${t.lead}</p><div class="go">${get}<a href="${repo}">${t.source}</a></div></div></div></div>
 <div class="show"><div class="in"><div class="stage"><div class="dash"><img id="dash" src="${base}img/terminal.png" width="960" height="401" alt="${t.dashes.terminal[0]}: ${t.dashes.terminal[1]}"></div></div>
 <div class="tabs" role="group" aria-label="${t.pick}">${DASHES.map((d, i) => `<button type="button" data-dash="${d}" data-about="${t.dashes[d][1]}" aria-pressed="${i === 0}">${t.dashes[d][0]}</button>`).join('')}</div>
 <p class="about" id="about" aria-live="polite">${t.dashes.terminal[1]}</p>
@@ -144,5 +144,5 @@ cpSync(join(here, 'img'), join(out, 'img'), { recursive: true })
 for (const d of DASHES) cpSync(join(root, 'docs/screenshots', d + '.png'), join(out, 'img', d + '.png'))
 for (const f of ['medium', 'bold']) cpSync(join(root, `app/src/main/res/font/aun_sans_${f}.ttf`), join(out, 'fonts', `aun_sans_${f}.ttf`))
 cpSync(join(root, 'licenses/OFL-AunSans.txt'), join(out, 'fonts/OFL-AunSans.txt'))
-writeFileSync(join(out, 'icon.svg'), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0a48ae"/><rect x="9" y="17" width="46" height="30" rx="6" fill="none" stroke="#fff" stroke-width="5"/><path d="M20 39l6-14 6 14M32 39l6-14 6 14" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>')
+cpSync(join(root, 'docs/icon.svg'), join(out, 'icon.svg'))
 writeFileSync(join(out, 'index.html'), page('en')); writeFileSync(join(out, 'th/index.html'), page('th')); writeFileSync(join(out, '.nojekyll'), '')

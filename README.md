@@ -1,4 +1,4 @@
-<h1><img src="docs/logo.svg" alt="DAASH" width="480"></h1>
+<h1><img src="docs/icon.svg" alt="" height="126"> <img src="docs/logo.svg" alt="DAASH" height="126"></h1>
 
 **[⬇ Download for Android](https://github.com/artiya4u/daash/releases/latest)** · [How to install](#install) · [Website](https://artiya4u.github.io/daash/)
 
