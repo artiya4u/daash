@@ -13,7 +13,6 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
@@ -26,14 +25,6 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
     private val ui = Handler(Looper.getMainLooper())
     private var rides: List<Trip> = emptyList()
     private var loadGen = 0
-    private lateinit var search: PlaceSearch
-    /** Back closes the list first. Only on this tab: the others are on top of this one, not instead of it. */
-    private val closeList = object : OnBackPressedCallback(false) {
-        override fun handleOnBackPressed() {
-            requireView().findViewById<EditText>(R.id.et_destination).setText("")
-            search.clear()
-        }
-    }
 
     private val importLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) TripGpx.import(requireContext(), uri) { message, saved ->
@@ -50,19 +41,12 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, closeList)
         val field = view.findViewById<EditText>(R.id.et_destination)
-        search = PlaceSearch(view.findViewById(R.id.place_results), { closeList.isEnabled = it && isResumed }) {
-            hideKeyboard(field)
-            field.setText("")
-            main.navigateTo(it)
-        }
-        field.isSaveEnabled = false   // typed text coming back would search again
+        field.isSaveEnabled = false
         val clear = view.findViewById<MaterialButton>(R.id.btn_clear)
         clear.iconOnly(R.drawable.ic_x, getString(R.string.bikes_clear))
         clear.setOnClickListener { field.setText("") }
         field.doAfterTextChanged {
-            search.typed(it.toString())
             clear.visibility = if (it.isNullOrEmpty()) View.GONE else View.VISIBLE
             view.findViewById<View>(R.id.btn_go).isEnabled = !it.isNullOrBlank()
         }
@@ -71,7 +55,6 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
             if (dest.isEmpty()) return toast(R.string.main_type_place)
             hideKeyboard(field)
             field.setText("")
-            search.clear()
             if (!NavLauncher.search(requireContext(), dest, LogBus::log)) toast(R.string.main_no_google_maps)
         }
         field.setOnEditorActionListener { _, _, _ -> go(); true }
@@ -109,7 +92,6 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
     override fun onResume() {
         super.onResume()
         savingOff = null
-        closeList.isEnabled = search.shown
         renderDestinations()
         renderParked()
         loadRides()
@@ -117,7 +99,6 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
     }
 
     override fun onPause() {
-        closeList.isEnabled = false
         ui.removeCallbacks(tick)
         requireView().keepScreenOn = false
         super.onPause()

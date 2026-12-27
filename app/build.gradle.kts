@@ -52,7 +52,6 @@ android {
         // Google Maps key for the saved-rides map: MAPS_API_KEY in local.properties (not in git) or the environment.
         // It only works for this package and signing certificate. Without one the map is blank, but the route shows.
         manifestPlaceholders["MAPS_API_KEY"] = localKey("MAPS_API_KEY")
-        buildConfigField("boolean", "PLACES", "true")
         buildConfigField("String", "GIT_HASH", "\"${gitHash.get()}\"")
 
         if (slimApk || abiFilter.isNotEmpty()) {
@@ -91,9 +90,8 @@ android {
     buildTypes {
         release {
             // Anyone can read the key of a published app, so it has one of its own: never the one for building at home.
-            // It is for maps only, which are free. Suggestions while typing (Places) cost money, a thief's too.
+            // It is for maps only, which are free.
             manifestPlaceholders["MAPS_API_KEY"] = localKey("MAPS_API_KEY_RELEASE")
-            buildConfigField("boolean", "PLACES", "false")
             isMinifyEnabled = slimApk
             isShrinkResources = slimApk
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

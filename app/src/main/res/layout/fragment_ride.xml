@@ -19,7 +19,7 @@
             android:accessibilityHeading="true"
             android:text="@string/ride_where_to" />
 
-        <!-- Go, here or on the keyboard, opens what Google Maps finds; a suggestion starts directions. -->
+        <!-- Go, here or on the keyboard, opens what Google Maps finds. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -77,14 +77,6 @@
             android:layout_marginTop="8dp"
             android:baselineAligned="false"
             android:orientation="horizontal" />
-
-        <!-- Suggestions (PlaceSearch.kt). -->
-        <LinearLayout
-            android:id="@+id/place_results"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone" />
 
         <!-- This ride, only while it is recorded. -->
         <LinearLayout

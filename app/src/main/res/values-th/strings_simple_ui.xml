@@ -85,10 +85,6 @@
     <string name="pick_zoom">ซูมเข้าเพื่อปักหมุด</string>
     <string name="pick_on_map">เลือกบนแผนที่</string>
     <string name="pick_place">สถานที่ที่บันทึกไว้</string>
-    <string name="search_looking">กำลังค้นหาสถานที่</string>
-    <string name="search_none">ไม่พบสถานที่</string>
-    <string name="search_failed">โหลดคำแนะนำไม่ได้ เช็กการเชื่อมต่ออินเทอร์เน็ต</string>
-    <string name="search_used_up">วันนี้ค้นหาครบโควตาแล้ว ลองใหม่พรุ่งนี้</string>
     <string name="dest_saved">บันทึกแล้ว</string>
     <string name="map_slow">ช้า</string>
     <string name="map_fast">เร็ว</string>

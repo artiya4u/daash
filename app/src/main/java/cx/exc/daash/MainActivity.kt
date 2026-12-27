@@ -2055,11 +2055,6 @@ class MainActivity : AppCompatActivity() {
         if (!NavLauncher.navigate(this, dest, ::log)) Toast.makeText(this, R.string.main_no_google_maps, Toast.LENGTH_SHORT).show()
     }
 
-    fun navigateTo(place: Places.Place) {
-        if (AaVideoBridge.pipeline != null) Toast.makeText(this, getString(R.string.main_sent_aa, place.name), Toast.LENGTH_SHORT).show()
-        if (!NavLauncher.navigatePlace(this, place, ::log)) Toast.makeText(this, R.string.main_no_google_maps, Toast.LENGTH_SHORT).show()
-    }
-
     companion object {
         /** The rider went to Android Auto's settings to start its server for a connection. Outlives this screen being made again. */
         @Volatile private var husOpened = false

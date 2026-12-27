@@ -94,19 +94,6 @@ object NavLauncher {
         return startFirst(context, intents, log)
     }
 
-    /** A place Google found: its id says exactly which one, however common the name. */
-    fun navigatePlace(context: Context, place: Places.Place, log: (String) -> Unit): Boolean {
-        val name = Uri.encode(place.query)
-        val exact = if (place.lat != null && place.lon != null) String.format(java.util.Locale.US, "%.6f,%.6f", place.lat, place.lon) else name
-        val intents = listOf(
-            Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps/dir/?api=1&destination=$name&destination_place_id=${Uri.encode(place.id)}&travelmode=driving&dir_action=navigate"))
-                .setPackage(MAPS_PKG),
-            Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=$exact&mode=d")).setPackage(MAPS_PKG),
-            Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=$exact")),
-        )
-        return startFirst(context, intents, log)
-    }
-
     /** What Google Maps finds for [text], to choose from there. No directions yet, so the dash stays as it is. */
     fun search(context: Context, text: String, log: (String) -> Unit): Boolean {
         val link = Uri.parse("https://www.google.com/maps/search/?api=1&query=${Uri.encode(text.trim())}")
