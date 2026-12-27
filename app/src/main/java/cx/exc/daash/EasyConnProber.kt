@@ -164,6 +164,8 @@ class EasyConnProber(
      * [MAX_EMPTY_SESSIONS] and tell the rider instead.
      */
     @Volatile private var emptySessions = 0
+    /** Counts [start]s. A search for the dash can last 40 s: one left over from an earlier start must stop. */
+    @Volatile private var round = 0
     /** The dash opened its media plane (10921/10920) during the current session. */
     @Volatile private var mediaSeen = false
     /** Sessions where the dash only opened the control socket and hung up (19 Oct, realme/125X). */
@@ -268,8 +270,9 @@ class EasyConnProber(
         }
 
         // 2. Discover EasyConn (NSD → :10930 wake → nearby port scan), then MDNS_RESPOND.
+        val mine = ++round
         thread(name = "ec-probe", isDaemon = true) {
-            discoverAndProbe(bikeIp, myIp, network)
+            discoverAndProbe(bikeIp, myIp, network) { running && round == mine && !gone(network) }
         }
         startHeartbeatLog()
         stitchExec = java.util.concurrent.Executors.newSingleThreadScheduledExecutor { r ->
@@ -363,11 +366,11 @@ class EasyConnProber(
      * Find where EasyConn is listening, then send MDNS_RESPOND so the bike dials back.
      * Order: NSD `_EasyConn._tcp.` → classic `:10930` on gateway → TCP scan 10915–10935.
      */
-    private fun discoverAndProbe(bikeIp: Inet4Address, myIp: Inet4Address, network: Network?) {
+    private fun discoverAndProbe(bikeIp: Inet4Address, myIp: Inet4Address, network: Network?, on: () -> Boolean) {
         BikeWifi.rebindProcessToBike(context)
 
         val nsd = EasyConnDiscovery.discoverNsd(context, log)
-        if (!running) return
+        if (!on()) return
         if (nsd != null) {
             probeTarget(nsd.host, nsd.port, myIp, network, attempts = 3)
             if (probed) return
@@ -375,7 +378,7 @@ class EasyConnProber(
             log("[DISC] NSD endpoint did not accept probe — re-discovering…")
             BikeWifi.rebindProcessToBike(context)
             val nsd2 = EasyConnDiscovery.discoverNsd(context, log)
-            if (!running) return
+            if (!on()) return
             if (nsd2 != null) {
                 probeTarget(nsd2.host, nsd2.port, myIp, network, attempts = 3)
                 if (probed) return
@@ -384,31 +387,34 @@ class EasyConnProber(
 
         // Classic wake port on the SoftAP / P2P gateway.
         probeTarget(bikeIp, BIKE_PROBE_PORT, myIp, network, attempts = 5)
-        if (probed || !running) return
+        if (probed || !on()) return
 
         // Peer alive but :10930 closed (common on Morini SoftAP) — scan nearby ports.
         val open = EasyConnDiscovery.scanOpenPorts(
-            bikeIp, network, myIp, ::openOnBikeNetwork, log,
+            bikeIp, network, myIp, ::openOnBikeNetwork, log, on,
         )
-        if (!running) return
+        if (!on()) return
         val ordered = open.sortedBy { if (it == BIKE_PROBE_PORT) 0 else 1 }
         for (port in ordered) {
-            if (!running || probed) break
+            if (!on() || probed) break
             probeTarget(bikeIp, port, myIp, network, attempts = 2)
         }
-        if (probed || !running) return
+        if (probed || !on()) return
 
         if (!everConnected) {
             // X-Cape 1200 / MOTOMORINI SoftAP speaks Yunmo on :8200, not EasyConn :10930.
             if (tryYunmoFallback(bikeIp, network)) return
+            if (!on()) return
 
             // Kove / Thinkerride SoftAP: neither EasyConn nor Yunmo — log open ports for RE.
-            if (running) {
+            if (on()) {
                 EasyConnDiscovery.scanThinkerridePorts(
-                    bikeIp, network, myIp, ::openOnBikeNetwork, log,
+                    bikeIp, network, myIp, ::openOnBikeNetwork, log, on,
                 )
             }
 
+            // Nothing to say about the bike any more: its Wi-Fi went, or another search has begun.
+            if (!on()) return
             val bindErr = BikeWifi.testBikeSocketBind(context)
             if (BikeWifi.isVpnBindBlocked(context, bindErr)) {
                 log("!! VPN kill-switch blocked bike bind after probe failure: ${bindErr?.message}")

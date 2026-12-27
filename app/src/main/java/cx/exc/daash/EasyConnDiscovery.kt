@@ -163,9 +163,10 @@ object EasyConnDiscovery {
         myIp: Inet4Address,
         openSocket: (Network?, Inet4Address) -> Socket,
         log: (String) -> Unit,
+        on: () -> Boolean,
     ): List<Int> {
         log("[DISC] port-scanning ${bikeIp.hostAddress} ${SCAN_PORTS.first()}–${SCAN_PORTS.last()}…")
-        val open = scanPorts(bikeIp, network, myIp, openSocket, SCAN_PORTS, SCAN_CONNECT_MS)
+        val open = scanPorts(bikeIp, network, myIp, openSocket, SCAN_PORTS, SCAN_CONNECT_MS, on)
         log(
             if (open.isEmpty()) "[DISC] port-scan: none open"
             else "[DISC] port-scan open: $open",
@@ -183,12 +184,13 @@ object EasyConnDiscovery {
         myIp: Inet4Address,
         openSocket: (Network?, Inet4Address) -> Socket,
         log: (String) -> Unit,
+        on: () -> Boolean,
     ): List<Int> {
         log(
             "[DISC] thinkerride-scan ${bikeIp.hostAddress} " +
                 "(${THINKER_SCAN_PORTS.size} ports, log-only)…",
         )
-        val open = scanPorts(bikeIp, network, myIp, openSocket, THINKER_SCAN_PORTS, WIDE_SCAN_CONNECT_MS)
+        val open = scanPorts(bikeIp, network, myIp, openSocket, THINKER_SCAN_PORTS, WIDE_SCAN_CONNECT_MS, on)
         log(
             if (open.isEmpty()) "[DISC] thinkerride-scan: none open"
             else "[DISC] thinkerride-scan open: $open",
@@ -203,9 +205,11 @@ object EasyConnDiscovery {
         openSocket: (Network?, Inet4Address) -> Socket,
         ports: List<Int>,
         connectMs: Int,
+        on: () -> Boolean,
     ): List<Int> {
         val open = ArrayList<Int>()
         for (port in ports) {
+            if (!on()) break
             try {
                 val s = openSocket(network, myIp)
                 try {
