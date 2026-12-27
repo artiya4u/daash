@@ -53,6 +53,7 @@ internal class AapControlNav : AapControl {
                 }
                 NavigationStatus.MsgType.INSTRUMENT_CLUSTER_NAVIGATION_CURRENT_POSITION_VALUE -> {
                     val p = message.parse(NavigationStatus.NavigationCurrentPosition.newBuilder()).build()
+                    p.destinationDistancesList.lastOrNull()?.takeIf { it.hasDistance() }?.let { NextTurn.onToGo(it.distance.meters, p.destinationDistancesCount) }
                     if (p.hasStepDistance()) {
                         val sd = p.stepDistance
                         if (sd.hasDistance()) NextTurn.onDistance(sd.distance.meters)

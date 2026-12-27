@@ -43,7 +43,10 @@ object NavLauncher {
         if (!canLaunchFromBackground(context)) {
             log("[NAV] warning: \"Display over other apps\" is off — Android may block this launch")
         }
-        val enc = Uri.encode(dest)
+        // A spot goes as "lat,lon" with a plain comma, as Google describes it.
+        val spot = SPOT.matches(dest)
+        val enc = if (spot) dest.replace(" ", "") else Uri.encode(dest)
+        if (spot) log("[NAV] to a spot ${away(context, enc)} from here")
         val intents = listOf(
             // Phone + AA: directions UI on the phone, navigate action also feeds Android Auto.
             Intent(
@@ -108,6 +111,15 @@ object NavLauncher {
     /** Directions as Google Maps shows them before setting off ([RideAgain]). */
     fun open(context: Context, link: String, log: (String) -> Unit): Boolean =
         startFirst(context, listOf(Intent(Intent.ACTION_VIEW, Uri.parse(link)).setPackage(MAPS_PKG), Intent(Intent.ACTION_VIEW, Uri.parse(link))), log)
+
+    private val SPOT = Regex("-?\\d{1,2}(\\.\\d+)?\\s*,\\s*-?\\d{1,3}(\\.\\d+)?")
+
+    /** How far, as the crow flies: tells in the log whether Google Maps goes to the same place, without saying where. */
+    private fun away(context: Context, spot: String): String {
+        val here = RideExtras.lastLocation(context, 60 * 60_000L) ?: return "?"
+        val (lat, lon) = spot.split(",").map { it.toDouble() }
+        return "${FloatArray(1).also { android.location.Location.distanceBetween(here.latitude, here.longitude, lat, lon, it) }[0].toInt()} m"
+    }
 
     private const val END_MAX_MS = 2_500L
     private const val END_LOOK_MS = 100L

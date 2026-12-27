@@ -86,6 +86,15 @@ object NextTurn {
     }
     private var destination: String? = null
 
+    /** The first word on how long the route is, for the log: against [NavLauncher]'s "from here". */
+    @Synchronized
+    fun onToGo(meters: Int, places: Int) {
+        if (toldLength) return
+        toldLength = true
+        LogBus.log("[NAV] the route is $meters m long, with $places place(s) on it")
+    }
+    private var toldLength = false
+
     @Synchronized
     fun onManeuver(k: Kind, exitNumber: Int, roadName: String) {
         heard++
@@ -107,6 +116,7 @@ object NextTurn {
     fun clear() {
         guiding = false
         destination = null
+        toldLength = false
         kind = Kind.NONE
         exit = 0
         road = ""

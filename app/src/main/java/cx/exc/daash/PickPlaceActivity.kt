@@ -47,6 +47,10 @@ class PickPlaceActivity : AppCompatActivity() {
         setUpSearch()
         findViewById<View>(R.id.pick_save).setOnClickListener {
             val at = map.cameraPosition.target
+            RideExtras.lastLocation(this, 60 * 60_000L)?.let { h ->
+                val m = FloatArray(1).also { android.location.Location.distanceBetween(h.latitude, h.longitude, at.latitude, at.longitude, it) }[0].toInt()
+                LogBus.log("[places] saved a spot $m m from here")
+            }
             save(String.format(Locale.US, "%.6f,%.6f", at.latitude, at.longitude))
         }
         // Google's own start is at 0°, 0°, off Africa: it would load that first. After a rotation it is there already.
