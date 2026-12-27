@@ -7,10 +7,14 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.ByteArrayOutputStream
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.util.Base64
+import java.util.zip.GZIPOutputStream
 import kotlin.concurrent.thread
 
 class BikeClusterTest {
@@ -134,13 +138,25 @@ class BikeClusterTest {
     }
 
     /** A dash's telnet: login, then a shell that echoes each command back before running it. */
-    private fun withDash(mem: ByteArray?, perLoop: Int = 5, test: (BikeCluster.Session) -> Unit) {
+    private fun withDash(
+        mem: ByteArray?,
+        perLoop: Int = 5,
+        exe: ByteArray? = null,
+        mapsText: String? = null,
+        memPages: ((Long, Long, Int) -> ByteArray?)? = null,
+        test: (BikeCluster.Session) -> Unit,
+    ) {
         ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { server ->
             thread(isDaemon = true) {
                 try {
                     server.accept().use { s ->
                         val out = s.getOutputStream()
                         fun say(t: String) { out.write(t.toByteArray()); out.flush() }
+                        fun gzipB64(b: ByteArray): String {
+                            val gz = ByteArrayOutputStream()
+                            GZIPOutputStream(gz).use { it.write(b) }
+                            return Base64.getMimeEncoder().encodeToString(gz.toByteArray())
+                        }
                         out.write(byteArrayOf(-1, -3, 1, -1, -5, 1))          // IAC DO ECHO, IAC WILL ECHO
                         say("\r\nkunos login: ")
                         val inp = s.getInputStream()
@@ -157,6 +173,7 @@ class BikeClusterTest {
                         }
                         if (line() != "root") { say("Password: "); return@use }
                         say("root\r\n# ")
+                        var memDumpCall = 0
                         while (true) {
                             val cmd = line() ?: break
                             say("$cmd\r\n")
@@ -170,9 +187,29 @@ class BikeClusterTest {
                                     say(Base64.getMimeEncoder().encodeToString(block) + "\r\n@\r\n")
                                 }
                                 say("-@\r\n")
+                            } else if (cmd.contains("dd if=/proc/")) {
+                                val m = Regex("dd if=(\\S+) bs=(\\d+) skip=(\\d+) count=(\\d+)").find(cmd)
+                                say("__DAASH_B__\r\n")
+                                if (m != null) {
+                                    val path = m.groupValues[1]
+                                    val bs = m.groupValues[2].toLong()
+                                    val skip = m.groupValues[3].toLong()
+                                    val count = m.groupValues[4].toLong()
+                                    val bytes = when {
+                                        path.endsWith("/exe") && exe != null -> {
+                                            val from = (skip * bs).toInt().coerceAtMost(exe.size)
+                                            val to = ((skip + count) * bs).toInt().coerceAtMost(exe.size)
+                                            if (from < to) exe.copyOfRange(from, to) else ByteArray(0)
+                                        }
+                                        path.endsWith("/mem") && memPages != null -> memPages(skip, count, memDumpCall++) ?: ByteArray(0)
+                                        else -> ByteArray(0)
+                                    }
+                                    say(gzipB64(bytes) + "\r\n@\r\n")
+                                } else say("@\r\n")
                             } else for (part in cmd.split("; ")) when {
                                 part.startsWith("echo ") -> say(part.removePrefix("echo ").replace("\"", "") + "\r\n")
                                 part == "pidof Launcher" -> say("412\r\n")
+                                part.startsWith("head -n 12 /proc/") -> say((mapsText ?: "") + "\r\n")
                             }
                             say("# ")
                         }
@@ -238,6 +275,60 @@ class BikeClusterTest {
         assertTrue(s.login())
         s.pid = s.pid()!!
         assertNull(s.nextFrame())
+    }
+
+    /** Minimal ELF64 non-PIE binary exporting [symbol] at [va] via `.dynsym`. */
+    private fun minimalElf64(symbol: String, va: Long): ByteArray {
+        val img = ByteArray(6 * 4096)
+        val bb = ByteBuffer.wrap(img).order(ByteOrder.LITTLE_ENDIAN)
+        img[0] = 0x7F; img[1] = 'E'.code.toByte(); img[2] = 'L'.code.toByte(); img[3] = 'F'.code.toByte()
+        img[4] = 2; img[5] = 1; img[6] = 1
+        bb.putShort(16, 2) // ET_EXEC
+        bb.putLong(40, 0x3000) // e_shoff
+        bb.putShort(58, 64); bb.putShort(60, 3) // e_shentsize, e_shnum
+        // .dynstr at 0x1000
+        val nameBytes = symbol.toByteArray(Charsets.ISO_8859_1)
+        nameBytes.copyInto(img, 0x1001)
+        // .dynsym at 0x2000 (entry 1)
+        bb.putInt(0x2018, 1); img[0x2018 + 4] = 0x11; bb.putShort(0x2018 + 6, 1)
+        bb.putLong(0x2018 + 8, va); bb.putLong(0x2018 + 16, 264)
+        // Section 1: .dynstr, Section 2: .dynsym
+        bb.putInt(0x3040 + 4, 3); bb.putLong(0x3040 + 24, 0x1000); bb.putLong(0x3040 + 32, (nameBytes.size + 2).toLong())
+        bb.putInt(0x3080 + 4, 11); bb.putLong(0x3080 + 24, 0x2000); bb.putLong(0x3080 + 32, 48); bb.putInt(0x3080 + 40, 1); bb.putLong(0x3080 + 56, 24)
+        return img
+    }
+
+    @Test fun findsMovedAddressFromLauncherElfOverTelnetEvenWhenSilent() {
+        val movedVa = 0x08123450L
+        val exe = minimalElf64(BikeCluster.FRAME_SYMBOL, movedVa)
+        withDash(mem = null, exe = exe) { s ->
+            assertTrue(s.login())
+            s.pid = s.pid()!!
+            val found = s.findWithSource(skipVa = BikeCluster.FRAME_VA)
+            assertEquals(movedVa to "${BikeCluster.FRAME_SYMBOL} via dynsym", found)
+        }
+    }
+
+    @Test fun fallsBackToMemoryScanWhenElfPointsToSameBrokenAddress() {
+        val exe = minimalElf64(BikeCluster.FRAME_SYMBOL, BikeCluster.FRAME_VA)
+        val maps = "07e8f000-07e93000 rw-p 00000000 00:00 0 /usr/bin/Launcher"
+        val realOffset = 500
+        withDash(
+            mem = null,
+            exe = exe,
+            mapsText = maps,
+            memPages = { _, count, call ->
+                ByteArray((count * BikeCluster.Search.PAGE).toInt()).also { buf ->
+                    val f = if (call == 0) idling else frame(0x17 to 1)
+                    f.copyInto(buf, realOffset)
+                }
+            },
+        ) { s ->
+            assertTrue(s.login())
+            s.pid = s.pid()!!
+            val found = s.findWithSource(skipVa = BikeCluster.FRAME_VA)
+            assertEquals((0x07e8f000L + realOffset) to "memory scan", found)
+        }
     }
 
     /**

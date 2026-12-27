@@ -28,7 +28,8 @@ import java.net.Socket
  *
  * READ ONLY by design: the only shell commands it ever sends are `pidof`, a loop of `dd … | base64`
  * of that frame, which ends by itself within seconds (we then start it again), and, when the frame isn't where it
- * should be, `head` of Launcher's memory map and `dd … | gzip | base64` of its variables, to look for it ([Search]).
+ * should be, `head` of Launcher's memory map and `dd … | gzip | base64` of its ELF symbol table ([LauncherElf]) or
+ * writable memory ([Search]) to look for it.
  * It writes nothing, changes nothing, and installs nothing on the dash. The address belongs to one 368G firmware
  * build. This is only asked of those bikes ([hasReadings]) and simply backs off (leaving the fields empty) on any other dash or
  * when telnet isn't open.
@@ -55,6 +56,8 @@ object BikeCluster {
 
     /** Launcher's `Update_pro_receive_buf`, in the firmware of December 2026. */
     internal const val FRAME_VA = 0x07eac1a8L
+    /** Symbol name of the receive buffer inside Launcher's ELF symbol table. */
+    internal const val FRAME_SYMBOL = "Update_pro_receive_buf"
     /** Its longest telemetry frame; the frame gives its own length. */
     internal const val FRAME_LEN = 114
     /** Where the frame is, and a block size for which one block holds all of it: one read on the dash, so rarely half-written. */
@@ -209,12 +212,14 @@ object BikeCluster {
             try {
                 if (search) {
                     search = false
-                    log("looking for the readings elsewhere in Launcher's memory")
-                    val found = session.find()
+                    log("looking for the readings elsewhere in Launcher")
+                    val found = session.findWithSource(skipVa = spot.va)
                     if (!running()) break
-                    log(if (found == null) "not found: the dash's own controller may be silent" else "found at 0x${found.toString(16)}")
-                    spot = Spot(found ?: FRAME_VA)
-                    if (found != null) prefs.edit().putLong(KEY_VA, found).apply()
+                    log(if (found == null) "not found: the dash's own controller may be silent" else "found at 0x${found.first.toString(16)} (${found.second})")
+                    if (found != null) {
+                        spot = Spot(found.first)
+                        prefs.edit().putLong(KEY_VA, found.first).apply()
+                    }
                 }
                 session.spot = spot
                 var bad = 0
@@ -471,23 +476,49 @@ object BikeCluster {
         }
 
         /** The frame's address, looked for; null if there is none. Not while the readings are coming. */
-        fun find(): Long? {
-            val regions = Search.regions(run("head -n 12 /proc/$pid/maps") ?: return null)
+        fun find(skipVa: Long? = null): Long? = findWithSource(skipVa)?.first
+
+        /**
+         * Find the frame's address: first from Launcher's own ELF symbol table ([LauncherElf], fast and works even
+         * when the controller is silent), then by scanning Launcher's writable memory ([Search]) as a fallback.
+         */
+        internal fun findWithSource(skipVa: Long? = null): Pair<Long, String>? {
+            val maps = run("head -n 12 /proc/$pid/maps")
+            LauncherElf.findSymbol(listOf(FRAME_SYMBOL), maps = maps) { off, len -> readExe(off, len) }
+                ?.takeIf { it.va > 0L && it.va != skipVa }
+                ?.let { return it.va to "${it.name} via ${it.source}" }
+
+            val regions = Search.regions(maps ?: return null)
             val before = HashMap<LongRange, ByteArray>()
             repeat(5) { n ->
                 if (n > 0) try { Thread.sleep(500) } catch (_: InterruptedException) { Thread.currentThread().interrupt(); return null }
                 for (r in regions) {
                     val now = dump(r) ?: continue
-                    before.put(r, now)?.let { old -> Search.live(old, now)?.let { return r.first + it } }
+                    before.put(r, now)?.let { old -> Search.live(old, now)?.let { return (r.first + it) to "memory scan" } }
                 }
             }
             return null
         }
 
-        private fun dump(r: LongRange): ByteArray? {
+        private fun readExe(offset: Long, length: Int): ByteArray? {
+            if (offset < 0 || length <= 0 || offset > Long.MAX_VALUE - length) return null
+            val page = Search.PAGE
+            val startPage = offset / page
+            val endPage = (offset + length - 1) / page
+            val raw = dumpFile("/proc/$pid/exe", startPage, endPage - startPage + 1) ?: return null
+            val inPage = (offset - startPage * page).toInt()
+            if (inPage >= raw.size) return null
+            return raw.copyOfRange(inPage, minOf(inPage + length, raw.size))
+        }
+
+        private fun dump(r: LongRange): ByteArray? =
+            dumpFile("/proc/$pid/mem", r.first / Search.PAGE, (r.last + 1 - r.first) / Search.PAGE)
+
+        private fun dumpFile(path: String, skipPages: Long, countPages: Long): ByteArray? {
+            if (skipPages < 0 || countPages <= 0) return null
             drain()
-            send("echo $TYPE_BEGIN; dd if=/proc/$pid/mem bs=${Search.PAGE} skip=${r.first / Search.PAGE} " +
-                "count=${(r.last + 1 - r.first) / Search.PAGE} 2>/dev/null | gzip | base64; echo $SEP\r\n")
+            send("echo $TYPE_BEGIN; dd if=$path bs=${Search.PAGE} skip=$skipPages " +
+                "count=$countPages 2>/dev/null | gzip | base64; echo $SEP\r\n")
             if (!expect(listOf(BEGIN), 8000)) return null
             drain()
             room = 8 shl 20
