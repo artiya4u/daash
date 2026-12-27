@@ -119,9 +119,9 @@ control it:
 - **Home and Work on the map.** The map comes from Google. The place you save stays on your phone, and goes to Google
   Maps when you ask for directions there. If you typed an address in an older version, opening it on the map looks it up
   with Android's address service.
-- **Place search.** When you enter a destination without choosing a suggestion, while Android Auto is on the dash, the app looks it up first: the
-  text you type and your position, **rounded to about 100 m**, go to Photon (`photon.komoot.io`) and Nominatim. The place then goes
-  to Google Maps.
+- **Place search.** What you type in the search box goes to Google Maps when you tap **Go**. If Home or Work is an address you typed, tapping it while
+  Android Auto is on the dash looks it up first: the address and your position, **rounded to about 100 m**, go to
+  Photon (`photon.komoot.io`) and Nominatim. The place then goes to Google Maps.
 - **Updates.** The app asks GitHub's public API (`api.github.com`) for the latest
   DAASH release. GitHub receives the request like any website would, including your IP address.
   Nothing about you is sent.

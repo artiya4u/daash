@@ -34,6 +34,7 @@
     <string name="ride_waiting_gps">กำลังรอ GPS…</string>
     <string name="ride_hint_off">ยังไม่ได้เปิดบันทึกทริป</string>
     <string name="ride_stop">หยุดและบันทึก</string>
+    <string name="search_go">ไป</string>
     <string name="rides_none">ยังไม่มีทริป ทริปจะบันทึกเองเมื่อเชื่อมต่อกับรถ</string>
     <string name="rides_all">ทริปทั้งหมด (%1$d)</string>
     <string name="ride_again">ขี่เส้นทางนี้อีกครั้งใน Google Maps</string>

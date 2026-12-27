@@ -107,6 +107,17 @@ object NavLauncher {
         return startFirst(context, intents, log)
     }
 
+    /** What Google Maps finds for [text], to choose from there. No directions yet, so the dash stays as it is. */
+    fun search(context: Context, text: String, log: (String) -> Unit): Boolean {
+        val link = Uri.parse("https://www.google.com/maps/search/?api=1&query=${Uri.encode(text.trim())}")
+        for (intent in listOf(Intent(Intent.ACTION_VIEW, link).setPackage(MAPS_PKG), Intent(Intent.ACTION_VIEW, link))) try {
+            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            log("[NAV] → search opened in Google Maps")
+            return true
+        } catch (_: Exception) { /* try next */ }
+        return false
+    }
+
     /** Directions as Google Maps shows them before setting off ([RideAgain]). */
     fun open(context: Context, link: String, log: (String) -> Unit): Boolean =
         startFirst(context, listOf(Intent(Intent.ACTION_VIEW, Uri.parse(link)).setPackage(MAPS_PKG), Intent(Intent.ACTION_VIEW, Uri.parse(link))), log)

@@ -35,6 +35,7 @@
     <string name="ride_waiting_gps">Waiting for GPS…</string>
     <string name="ride_hint_off">Your rides aren\'t being saved</string>
     <string name="ride_stop">Stop and save</string>
+    <string name="search_go">Go</string>
     <string name="rides_none">No saved rides yet. They save by themselves while your bike is connected.</string>
     <string name="rides_all">All rides (%1$d)</string>
     <string name="ride_again">Ride it again in Google Maps</string>

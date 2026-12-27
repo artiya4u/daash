@@ -19,7 +19,7 @@
             android:accessibilityHeading="true"
             android:text="@string/ride_where_to" />
 
-        <!-- Choosing a suggestion goes there; the keyboard's Go sends what is typed to Google Maps. -->
+        <!-- Go, here or on the keyboard, opens what Google Maps finds; a suggestion starts directions. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -29,7 +29,7 @@
             android:minHeight="56dp"
             android:orientation="horizontal"
             android:paddingStart="16dp"
-            android:paddingEnd="8dp">
+            android:paddingEnd="6dp">
 
             <ImageView
                 android:layout_width="22dp"
@@ -60,6 +60,13 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_go"
+                style="@style/Widget.OpenCfMoto.Button.Primary"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:text="@string/search_go" />
         </LinearLayout>
 
         <!-- Home and Work (QuickDestinations.kt). -->

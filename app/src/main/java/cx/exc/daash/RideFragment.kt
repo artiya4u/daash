@@ -64,6 +64,7 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
         field.doAfterTextChanged {
             search.typed(it.toString())
             clear.visibility = if (it.isNullOrEmpty()) View.GONE else View.VISIBLE
+            view.findViewById<View>(R.id.btn_go).isEnabled = !it.isNullOrBlank()
         }
         fun go() {
             val dest = field.text.toString().trim()
@@ -71,9 +72,12 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
             hideKeyboard(field)
             field.setText("")
             search.clear()
-            main.navigateTo(dest)
+            if (!NavLauncher.search(requireContext(), dest, LogBus::log)) toast(R.string.main_no_google_maps)
         }
         field.setOnEditorActionListener { _, _, _ -> go(); true }
+        val goButton = view.findViewById<View>(R.id.btn_go)
+        goButton.isEnabled = false
+        goButton.setOnClickListener { go() }
 
         view.findViewById<MaterialButton>(R.id.parked_forget).iconOnly(R.drawable.ic_x, getString(R.string.parked_delete))
         view.findViewById<View>(R.id.parked_card).setOnClickListener {
