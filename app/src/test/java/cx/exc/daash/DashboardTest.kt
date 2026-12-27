@@ -71,9 +71,9 @@ class DashboardTest {
 
     @Test fun sunsetIsRightWithinMinutes() {
         fun near(expected: Int, got: Int?) = assertTrue("$got", got != null && kotlin.math.abs(got - expected) <= 4)
-        near(17 * 60 + 54, Dashboard.sunsetMinutes(18.79, 98.98, 359, 7 * 60))    // Chiang Mai, 25 December
-        near(21 * 60 + 21, Dashboard.sunsetMinutes(51.5, -0.13, 172, 60))         // London, 21 June
-        assertNull(Dashboard.sunsetMinutes(70.0, 25.0, 172, 180))                 // North Cape, 21 June: it doesn't set
+        near(17 * 60 + 54, Dashboard.sunMinutes(18.79, 98.98, 359, 7 * 60))    // Chiang Mai, 25 December
+        near(21 * 60 + 21, Dashboard.sunMinutes(51.5, -0.13, 172, 60))         // London, 21 June
+        assertNull(Dashboard.sunMinutes(70.0, 25.0, 172, 180))                 // North Cape, 21 June: it doesn't set
     }
 
     @Test fun timesShowAsHoursAndMinutes() {
@@ -122,7 +122,10 @@ class DashboardTest {
     }
 
     @Test fun daylightRunsOutAtSunset() {
-        assertEquals(328, Dashboard.daylight(1082, 754)); assertEquals(0, Dashboard.daylight(1082, 1200))
+        val rise = Dashboard.sunMinutes(18.79, 98.98, 359, 7 * 60, rise = true)!!   // Chiang Mai, 25 December
+        assertTrue("$rise", kotlin.math.abs(rise - (6 * 60 + 52)) <= 3)
+        assertEquals(328, Dashboard.daylight(rise, 1082, 754)); assertEquals(0, Dashboard.daylight(rise, 1082, 1082))
+        for (dark in listOf(1083, 1439, 0, 60, rise - 1)) assertNull("$dark", Dashboard.daylight(rise, 1082, dark))
     }
 
     /** Read from the font files themselves (cmap format 4 and hmtx): a figure must not move as its digits change. */

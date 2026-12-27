@@ -178,8 +178,9 @@ globalThis.Dashes = (() => {
 
   // ── Tour: "How is the day going?" ───────────────────────────────────────────────────────────────
   // For a day out: when to stop, and whether the fuel and the phone will last. Yellow only once it is time to do
-  // something: 90 minutes without a break, a phone under 15 %, a tyre the bike warns about. Fuel and
-  // economy take the place of the day's top speed and average on a bike that gives them.
+  // something: 90 minutes without a break, an hour of light left, a phone under 15 %, a tyre the bike warns about. Its
+  // economy takes the place of the day's top speed on a bike that gives it. Not fuel or engine temperature: the bike's own
+  // strip under the picture shows those. How long until sunset; in the dark, when it is.
   async function tour(p, s, files, back) {
     const C = [372, 588], Y = [0, 100, 199], V = 58;
     back((g) => { fill(g, p.line, 340, 14, 2, CONTENT - 28); for (const y of [Y[1], Y[2]]) fill(g, p.line, 372, y - 1, 412, 2); fill(g, p.dim, 16, 296, 300, 16); });
@@ -194,12 +195,12 @@ globalThis.Dashes = (() => {
       label('RIDE', 16, 279, p.label, { size: 28, spacing: 0.02 }), text(brk), text({ ...brk, ...due, bind: 'break_due' }),
       { ...bar, bind: 'ride_min', color: p.quiet }, { ...bar, bind: 'break_due', color: p.near },
       ...cell(0, 0, 'CLOCK', { bind: 'clock', missing: '--:--' }), ...cell(1, 0, 'TODAY', { bind: 'day_km', unit: 'km' }),
-      ...cell(0, 1, 'MAX', { bind: 'max_kmh', unit: 'km/h' }), ...cell(1, 1, 'AVERAGE', { bind: 'avg_kmh', unit: 'km/h' }),
-      // Beside it, the engine's temperature if the bike gives it, or the bike's battery warning.
+      ...cell(0, 1, 'AVERAGE', { bind: 'avg_kmh', unit: 'km/h' }), ...cell(1, 1, 'MAX', { bind: 'max_kmh', unit: 'km/h' }),
+      // Beside it, the bike's battery warning over all else.
+      ...cell(1, 2, 'SUNSET', { bind: 'sunset' }),
       ...cell(0, 2, 'PHONE', { bind: 'phone_battery', unit: '%' }, { bind: 'phone_low', unit: '%', ...due }),
-      await bikeLabel(p, files, s, 'fuel', 'fuel', 'FUEL', { x: C[0], y: Y[1] + 4, w: 204, h: 90 }, 28), text({ ...mine, bind: 'fuel', unit: '/8', x: C[0] }),
-      await bikeLabel(p, files, s, 'fuel', 'econ', 'ECONOMY', { x: C[1], y: Y[1] + 4, w: 200, h: 90 }, 28), text({ ...mine, bind: 'econ_kml', decimals: 1, unit: 'km/L', x: C[1] }),
-      await bikeLabel(p, files, s, 'coolant', 'engine', 'ENGINE', { x: C[1], y: Y[2] + 6, w: 200, h: 34 }, 28), text({ ...mine, y: Y[2] + 84, bind: 'coolant', unit: '°C', x: C[1] }),
+      await bikeLabel(p, files, s, 'fuel', 'econ', 'ECONOMY', { x: C[1], y: Y[1] + 6, w: 200, h: 88 }, 28), text({ ...mine, bind: 'econ_kml', decimals: 1, unit: 'km/L', x: C[1] }),
+      await bikeLabel(p, files, s, 'daylight', 'sun', 'SUNSET IN', { x: C[1], y: Y[2] + 6, w: 206, h: 90 }, 28), ...['daylight', 'daylight_low'].map((bind, i) => text({ ...mine, y: Y[2] + 84, bind, x: C[1], ...(i ? due : {}) })),
       await bikeLabel(p, files, s, 'tpms_front', 'tyres', 'TYRES', { x: 16, y: 199, w: 80, h: 34 }, 28),
       ...tyre('tpms_front', 178), ...tyre('tpms_rear', 316, { unit: 'psi', unitSize: 25 }),
       await pictures(files, s, 'bike_low', ['bike'], { x: 584, y: 206, w: 202, h: 78 }, (g) => { fill(g, p.near, 584, 206, 202, 78); PR.draw(g, [text({ text: 'BIKE', x: 596, y: 245, size: 39, color: p.nearInk }), text({ text: 'BATTERY LOW', x: 596, y: 273, size: 28, color: p.nearInk })], {}, () => null); }),
@@ -344,13 +345,14 @@ globalThis.Dashes = (() => {
       alert: v != null && v < 11.8 ? 2 : d.phone_battery != null && d.phone_battery <= 15 ? 1 : null,
       break_due: d.ride_min >= 90 ? d.ride_min : null, daylight_low: d.daylight != null && d.daylight <= 60 ? d.daylight : null };
   };
-  const RIDE = { speed: 87, clock: 754, day_km: 186, avg_kmh: 54, max_kmh: 131, altitude: 640, ride_min: 72, daylight: 328, phone_battery: 76, volt: 14.1, turn: 1, next_turn_m: null, turn_exit: null, road: null,
+  const RIDE = { speed: 87, clock: 754, day_km: 186, avg_kmh: 54, max_kmh: 131, altitude: 640, ride_min: 72, sunset: 1082, daylight: 328, phone_battery: 76, volt: 14.1, turn: 1, next_turn_m: null, turn_exit: null, road: null,
     rpm: 5200, coolant: 88, engine_on: 1, odo: 33299, trip_bike: 6.9, fuel: 6, econ: 6.2, econ_now: 5.1, tpms_front: 32.5, tpms_rear: 36, tpms_front_t: 26, tpms_rear_t: 26 };
   const CASES = Object.fromEntries(Object.entries({
     preview: { next_turn_m: 350, road: 'Sukhumvit Rd' }, no_route: {}, far: { turn: 2, next_turn_m: 12400, speed: 118, road: 'ถนนมิตรภาพ' },
     roundabout: { turn: 6, next_turn_m: 250, turn_exit: 3, speed: 42, road: 'Carretera de la Vall d\u2019Uix\u00f3' }, slight: { turn: 4, next_turn_m: 60 }, uturn: { turn: 8, next_turn_m: 950, speed: 9 }, arrive: { turn: 7, next_turn_m: 120 },
     low: { phone_battery: 9, volt: 12.9 }, bike_low: { volt: 11.4, next_turn_m: 800 }, weak: { volt: 12.1 }, no_revs: { rpm: null, engine_on: null }, stopped: { speed: 0, rpm: 1670, econ_now: null }, soft_tyre: { tpms_front: 28.7, tpms_front_warn: true }, soft_tyres: { tpms_front: 28.7, tpms_rear: 29.4, tpms_front_warn: true, tpms_rear_warn: true }, late: { ride_min: 104, daylight: 38, phone_battery: 12 },
     start: { ...none(...Object.keys(RIDE)), clock: 480, phone_battery: 88 }, nothing: none(...Object.keys(RIDE)),
+    evening: { daylight: null, clock: 1210, speed: 64 },
     max: { speed: 288, clock: 1439, day_km: 1288, avg_kmh: 188, max_kmh: 299, altitude: 4810, ride_min: 599, daylight: 1000, phone_battery: 100, volt: 16, rpm: 10950, coolant: 118, econ: 1.1, econ_now: 0.1, odo: 199999, trip_bike: 9999.9, turn: 5, next_turn_m: 188800, road: 'Autopista de la Mediterr\u00e0nia' },
   }).map(([k, v]) => [k, derived({ ...RIDE, ...v })]));
   function shot(v, name, k) {

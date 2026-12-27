@@ -12,7 +12,7 @@ On the **Zontes 368** and **703** ranges it can also show the bike's own reading
 |---|---|
 | ![Route: the next turn, its distance and its road](docs/screenshots/route.png) | ![Classic: a round speedometer and rev counter](docs/screenshots/classic.png) |
 | **Tour** | **Speed** |
-| ![Tour: today's ride, tyres, fuel and economy](docs/screenshots/tour.png) | ![Speed: only the speed, as big as it fits](docs/screenshots/speed.png) |
+| ![Tour: today's ride, tyres, economy and time until sunset](docs/screenshots/tour.png) | ![Speed: only the speed, as big as it fits](docs/screenshots/speed.png) |
 | **Photo** | |
 | ![Photo: your own picture behind the speed, the time and a few readings](docs/screenshots/photo.png) | Put your own picture behind it |
 

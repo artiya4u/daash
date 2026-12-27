@@ -295,7 +295,8 @@ object Dashboard {
         val pkeVolt = PkeBattery.freshVolts()
         val cluster = BikeCluster.fresh()
         val day = if (wholeDay) today(ctx, trip) else Sums()
-        val sunset = if (sun) fix?.let { sunset(it.latitude, it.longitude) } else null
+        val sunset = if (sun) fix?.let { sunAt(it.latitude, it.longitude, rise = false) } else null
+        val sunrise = if (sun) fix?.let { sunAt(it.latitude, it.longitude, rise = true) } else null
         return Data(
             speedKmh = fix?.takeIf { it.hasSpeed() }?.let { cleanSpeed(Math.round(it.speed * 3.6).toDouble()) },
             altitudeM = fix?.takeIf { it.hasAltitude() }?.altitude,
@@ -319,7 +320,7 @@ object Dashboard {
             phoneTempC = phoneTempC,
             gpsM = fix?.takeIf { it.hasAccuracy() }?.accuracy?.let { Math.round(it) },
             sunsetMin = sunset,
-            daylightMin = sunset?.let { daylight(it, java.time.LocalTime.now().let { t -> t.hour * 60 + t.minute }) },
+            daylightMin = if (sunset == null || sunrise == null) null else daylight(sunrise, sunset, java.time.LocalTime.now().let { t -> t.hour * 60 + t.minute }),
             rpm = steadyRpm(shownRpm, cluster?.rpm).also { shownRpm = it },
             coolant = cluster?.coolantC,
             engineOn = cluster?.engineOn,
@@ -347,8 +348,8 @@ object Dashboard {
         else -> Math.round(rpm / RPM_STEP) * RPM_STEP
     }
 
-    /** Minutes until sunset; 0 once it is dark. */
-    internal fun daylight(sunsetMin: Int, nowMin: Int): Int = (sunsetMin - nowMin).coerceAtLeast(0)
+    /** Minutes until sunset; null while the sun is down. */
+    internal fun daylight(sunriseMin: Int, sunsetMin: Int, nowMin: Int): Int? = if (nowMin in sunriseMin..sunsetMin) sunsetMin - nowMin else null
 
     internal class Sums(val meters: Double = 0.0, val movingMs: Long = 0, val maxMs: Float = 0f) {
         operator fun plus(o: Sums) = Sums(meters + o.meters, movingMs + o.movingMs, maxOf(maxMs, o.maxMs))
@@ -402,23 +403,24 @@ object Dashboard {
         return batteryPct
     }
 
-    /** Today's sunset at this place, in minutes of the phone's own time; null where the sun doesn't set today. */
-    private fun sunset(lat: Double, lon: Double): Int? {
+    /** Today's sunset at this place, or sunrise, in minutes of the phone's own time; null where there is none today. */
+    private fun sunAt(lat: Double, lon: Double, rise: Boolean): Int? {
         val now = System.currentTimeMillis()
         val zone = java.util.TimeZone.getDefault()
         val day = java.util.Calendar.getInstance(zone).get(java.util.Calendar.DAY_OF_YEAR)
-        return sunsetMinutes(lat, lon, day, zone.getOffset(now) / 60_000)
+        return sunMinutes(lat, lon, day, zone.getOffset(now) / 60_000, rise)
     }
 
     /** NOAA's short formula, good to a minute or two. [offsetMin] is the time zone, east positive. */
-    internal fun sunsetMinutes(lat: Double, lon: Double, dayOfYear: Int, offsetMin: Int): Int? {
+    internal fun sunMinutes(lat: Double, lon: Double, dayOfYear: Int, offsetMin: Int, rise: Boolean = false): Int? {
         val g = 2 * Math.PI / 365 * (dayOfYear - 1 + 0.25)
         val equation = 229.18 * (0.000075 + 0.001868 * cos(g) - 0.032077 * sin(g) - 0.014615 * cos(2 * g) - 0.040849 * sin(2 * g))
         val tilt = 0.006918 - 0.399912 * cos(g) + 0.070257 * sin(g) - 0.006758 * cos(2 * g) + 0.000907 * sin(2 * g) - 0.002697 * cos(3 * g) + 0.00148 * sin(3 * g)
         val la = Math.toRadians(lat)
         val c = cos(Math.toRadians(90.833)) / (cos(la) * cos(tilt)) - tan(la) * tan(tilt)
         if (c < -1 || c > 1) return null
-        val utc = 720 - 4 * (lon - Math.toDegrees(acos(c))) - equation
+        val half = Math.toDegrees(acos(c))
+        val utc = 720 - 4 * (lon + if (rise) half else -half) - equation
         return Math.floorMod(Math.round(utc + offsetMin).toInt(), 24 * 60)
     }
 

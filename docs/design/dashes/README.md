@@ -7,14 +7,14 @@ Six designs, each made to answer one question. Drawn in `design.js`; `node docs/
 | **Terminal** | How is everything? | A monospaced terminal with speed, four meters (revs, coolant temperature, fuel, battery), the tyres, then economy (right now while riding, the average standing still), trip and odometer: what a rider needs first is highest |
 | **Speed** | How fast am I going? | The figure takes all the height. The bar at the edge can be read without looking straight at it. A turn takes the corner over only in its last kilometre. Revs along the bottom and fuel, if the bike gives them |
 | **Route** | Where do I turn? | The arrow is a road sign, with the distance and the road's name. The bar empties over the last 500 m, so the moment to turn is seen, not worked out. Without a route it is a speedometer, with the fuel if the bike gives it |
-| **Tour** | How is the day going? | Time since the last break, phone battery left, and all of today's km. Tyres, engine temperature, fuel and economy if the bike gives them, the last two instead of top speed and average |
+| **Tour** | How is the day going? | Time since the last break, phone battery left, today's km and average speed, and how long until sunset. Tyres and economy if the bike gives them, economy instead of the top speed |
 | **Classic** | Can I just ride? | A round speedometer and a rev counter with needles, both as far as the bike goes. The needle says about how fast, the figure exactly. Between them today's km and the ride, or the next turn, and the time. A bike that doesn't give its revs has a clock with hands instead of the rev counter |
 | **Photo** | Is this my bike? | The rider's own picture over the whole dash, and only what every ride needs at its edges: speed, time, today's km and how long the ride has been. Not fuel or engine temperature: the bike's own strip under the picture shows those. A turn in its last kilometre and a battery warning bring their own ground |
 
 ## Rules
 
 - **Readable on the move.** No reading under 18 minutes of arc on a 7" dash seen from 70 cm (size 25 in the design). 20 is comfortable, 12 the least a glance can read.
-- **Yellow means do something:** a turn in the last 500 m, 90 minutes without a break, a battery running out, a tyre the bike itself warns about. Red is a battery that already has. Nothing is yellow or red when all is well, except Classic's needles.
+- **Yellow means do something:** a turn in the last 500 m, 90 minutes without a break, an hour of light left, a battery running out, a tyre the bike itself warns about. Red is a battery that already has. Nothing is yellow or red when all is well, except Classic's needles.
 - **No GPS says so,** instead of leaving a dash where the speed goes. At night the big figures aren't pure white.
 - **Digits have a fixed width,** so a number doesn't shift as it changes (`scripts/tabular_digits.py`).
 
