@@ -62,14 +62,12 @@ It has no ads, no account and no tracking. See [privacy](PRIVACY.md).
 
 How fast the phone uses power while a dashboard is on the bike. Lower is better:
 
-| Behind the dashboard, Android Auto is | Power used | Battery used in an hour* |
+| Behind the dashboard, Android Auto is | Power used | Of a 5,000 mAh battery, in an hour |
 |---|---|---|
 | still drawing the map | about 1,390 mW | about 7% |
 | **paused, as DAASH does it** | **about 680 mW** | **about 3.5%** |
 
-\* Worked out for a 5,000 mAh battery.
-
-The power is an average from the app's own log on 26 December 2026, on one phone with its screen off and a Zontes 368G. It was measured over 33 minutes without the pause and 15 minutes with it, so take it as a first estimate. The rides weren't identical, and another phone will give other numbers. The pause is on by default. If Android Auto disconnects right after pausing, DAASH turns it off. You find it in **Settings → Advanced → Dash compatibility**.
+The percentages are worked out from the power: a bigger battery loses less, a smaller one more. The power is an average from the app's own log on 26 December 2026, on one phone with its screen off and a Zontes 368G. It was measured over 33 minutes without the pause and 15 minutes with it, so take it as a first estimate. The rides weren't identical, and another phone will give other numbers. The pause is on by default. If Android Auto disconnects right after pausing, DAASH turns it off. You find it in **Settings → Advanced → Dash compatibility**.
 
 ## Install
 
