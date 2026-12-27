@@ -14,8 +14,9 @@ This document explains what the app can access, why, and where data goes.
 ## Summary
 
 - **No account, no sign-in.** The app never asks who you are.
-- **No reports.** The app has no analytics and sends no usage or crash reports. Logs leave the phone only when
-  you share them.
+- **No reports from us.** DAASH's own code has no analytics and sends no usage or crash reports. Logs leave the phone only
+  when you share them. Google's QR scanner library (ML Kit), used to read the bike's QR code, can send Google
+  [its own technical usage data](https://developers.google.com/ml-kit/android-data-disclosure); the picture itself is read on the phone.
 - **Your ride data stays on the device** (bike profiles and trip GPS logs). The few features that do contact a server are listed in
   [Data that leaves the phone](#data-that-leaves-the-phone-other) and each one can be left unused.
 - **A photo for the dashboard** is one you pick yourself; the app can't see the others. It keeps a small copy, without the
