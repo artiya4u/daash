@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The name DAASH in Aun Sans Bold, as outlines, on its own blue so it can stand on any page: docs/logo.svg,
+"""The name DAASH in Aun Sans Bold, as outlines, on black so it can stand on any page: docs/logo.svg,
 and without it for the website: docs/wordmark.svg. Needs fonttools."""
 from pathlib import Path
 from fontTools.pens.boundsPen import BoundsPen
@@ -38,9 +38,9 @@ body, w, h = wordmark(0, 0)
 SIDE, OVER = 400, 200   # around it
 body, w, h = wordmark(SIDE, OVER)
 w, h = round(w + 2 * SIDE), round(h + 2 * OVER)
-(ROOT / 'docs/logo.svg').write_text(head.format(w, h) + f'<rect width="{w}" height="{h}" rx="180" fill="#06296a"/>{body}</svg>\n')
+(ROOT / 'docs/logo.svg').write_text(head.format(w, h) + f'<rect width="{w}" height="{h}" rx="180" fill="#000"/>{body}</svg>\n')
 
-# The app's icon as phones show it, from the app's own files: docs/icon.svg, for the README and the website.
+# The app's icon as phones show it, from the app's own files: docs/icon.svg, for the browser tab of the website.
 import xml.etree.ElementTree as ET
 A = '{http://schemas.android.com/apk/res/android}'
 def colour(c): return '#' + c[-6:]
