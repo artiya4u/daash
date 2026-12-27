@@ -98,10 +98,17 @@ object BikeCluster {
         private set
     @Volatile var statusListener: ((Status) -> Unit)? = null
 
+    /**
+     * Update [status] under the same lock as [startPolling]/[stopPolling] so a stopping reader thread
+     * can never overwrite [Status.IDLE] after [stopPolling] returns.
+     */
     private fun setStatus(next: Status) {
-        if (status == next) return
-        status = next
-        statusListener?.invoke(next)
+        val listener = synchronized(this) {
+            if (!running() || status == next) return
+            status = next
+            statusListener
+        }
+        listener?.invoke(next)
     }
 
     @Volatile private var now: Snapshot? = null
@@ -171,29 +178,40 @@ object BikeCluster {
     // ── polling (while the dashboard is up on a 368 dash)
 
     /** Read from the head unit until [stopPolling]. Stops an active reader if this bike has no readings. */
-    @Synchronized
     fun startPolling(ctx: Context, fast: Boolean) {
         this.fast = fast                 // a running one takes it up within seconds
         if (!hasReadings(ctx)) {
-            if (thread != null) stopPolling()
+            stopPolling()
             return
         }
-        if (thread != null) return
-        val app = ctx.applicationContext
-        setStatus(Status.LINKING)
-        val t = Thread({ run(app) }, "bike-cluster").apply { isDaemon = true }
-        thread = t
-        t.start()
+        val listener = synchronized(this) {
+            if (thread != null) return
+            val app = ctx.applicationContext
+            val notify = if (status == Status.LINKING) null else {
+                status = Status.LINKING
+                statusListener
+            }
+            val t = Thread({ run(app) }, "bike-cluster").apply { isDaemon = true }
+            thread = t
+            t.start()
+            notify
+        }
+        listener?.invoke(Status.LINKING)
     }
 
-    @Synchronized
     fun stopPolling() {
-        thread?.interrupt()
-        thread = null
-        hangUp()
-        now = null
-        resting = false
-        setStatus(Status.IDLE)
+        val listener = synchronized(this) {
+            thread?.interrupt()
+            thread = null
+            hangUp()
+            now = null
+            resting = false
+            if (status == Status.IDLE) null else {
+                status = Status.IDLE
+                statusListener
+            }
+        }
+        listener?.invoke(Status.IDLE)
     }
 
     @Volatile private var active: Session? = null
@@ -229,11 +247,16 @@ object BikeCluster {
         }
         var spot = Spot(initialVa)
         var search = false
-        var searchedAt = 0L
         while (running()) {
             val session = connect(app)
             if (session == null) {
-                if (!linked && BikeWifi.currentNetwork != null && ++fails >= 3) setStatus(Status.UNAVAILABLE)
+                if (BikeWifi.currentNetwork == null) {
+                    linked = false
+                    setStatus(Status.LINKING)
+                } else if (++fails >= 3) {
+                    linked = false
+                    setStatus(Status.UNAVAILABLE)
+                }
                 // The bike's Wi-Fi coming back is worth noticing sooner than a dash that doesn't answer.
                 if (running()) sleepQuiet(if (BikeWifi.currentNetwork == null) 3_000L else BACKOFF_MS)
                 continue
@@ -244,14 +267,26 @@ object BikeCluster {
                     search = false
                     setStatus(Status.SEARCHING)
                     log("looking for the readings elsewhere in Launcher")
-                    val found = session.findWithSource(skipVa = spot.va)
-                    if (!running()) break
-                    log(if (found == null) "not found: the dash's own controller may be silent" else "found at 0x${found.first.toString(16)} (${found.second})")
-                    if (found != null) {
-                        spot = Spot(found.first)
-                        prefs.edit().putLong(vaPrefKey, found.first).apply()
-                    } else if (!linked) {
-                        setStatus(Status.UNAVAILABLE)
+                    when (val outcome = session.locate(currentVa = spot.va)) {
+                        is LocateResult.Found -> {
+                            if (!running()) break
+                            log("found at 0x${outcome.va.toString(16)} (${outcome.source})")
+                            spot = Spot(outcome.va)
+                            prefs.edit().putLong(vaPrefKey, outcome.va).apply()
+                            setStatus(Status.LINKING)
+                        }
+                        is LocateResult.Unchanged -> {
+                            if (!running()) break
+                            log("still at 0x${outcome.va.toString(16)} (${outcome.source}): the dash's own controller may be silent")
+                            linked = false
+                            setStatus(Status.UNAVAILABLE)
+                        }
+                        LocateResult.NotFound -> {
+                            if (!running()) break
+                            log("not found: the dash's own controller may be silent")
+                            linked = false
+                            setStatus(Status.UNAVAILABLE)
+                        }
                     }
                 }
                 session.spot = spot
@@ -273,9 +308,12 @@ object BikeCluster {
                         bad = 0
                     } else if (++bad >= badFrameLimit(linked)) {
                         log("no readings where this dash should have them — other firmware?")
-                        val t = android.os.SystemClock.elapsedRealtime()
-                        if (searchedAt == 0L || t - searchedAt > SEARCH_EVERY_MS) { searchedAt = t; search = true }
-                        else if (!linked) setStatus(Status.UNAVAILABLE)
+                        if (canSearchNow(vaPrefKey, android.os.SystemClock.elapsedRealtime())) {
+                            search = true
+                        } else {
+                            linked = false
+                            setStatus(Status.UNAVAILABLE)
+                        }
                         break
                     }
                 }
@@ -286,7 +324,10 @@ object BikeCluster {
             }
             if (!search) {
                 fails = if (good) 0 else fails + 1
-                if (!linked && fails >= 3) setStatus(Status.UNAVAILABLE)
+                if (!good && (fails >= 3 || status == Status.SEARCHING)) {
+                    linked = false
+                    setStatus(Status.UNAVAILABLE)
+                }
                 if (running()) sleepQuiet(if (fails >= 3) BACKOFF_MS else RETRY_MS)
             }
         }
@@ -298,12 +339,33 @@ object BikeCluster {
     internal fun vaKey(raw: String?): String =
         if (raw.isNullOrEmpty()) KEY_VA else "${KEY_VA}_${raw.hashCode().toString(16)}"
 
-    /** Clear a removed bike's cached frame address. */
+    /** Clear a removed bike's cached frame address and search cooldown. */
     fun forget(ctx: Context, raw: String) {
-        ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(vaKey(raw)).apply()
+        val key = vaKey(raw)
+        ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(key).apply()
+        synchronized(searchedAtByBike) { searchedAtByBike.remove(key) }
     }
+
     /** Looking costs the dash little, but not finding it (its controller asleep) shouldn't mean looking all the time. */
-    private const val SEARCH_EVERY_MS = 600_000L
+    internal const val SEARCH_EVERY_MS = 600_000L
+    /** Persists per bike across dashboard toggles so switching AA ↔ Dashboard doesn't reset the 10-minute cooldown. */
+    private val searchedAtByBike = HashMap<String, Long>()
+
+    internal fun canSearchNow(bikeKey: String, nowMs: Long): Boolean = synchronized(searchedAtByBike) {
+        val last = searchedAtByBike[bikeKey]
+        if (last == null || nowMs - last > SEARCH_EVERY_MS) {
+            searchedAtByBike[bikeKey] = nowMs
+            true
+        } else false
+    }
+
+    internal fun resetSearchCooldownForTest() = synchronized(searchedAtByBike) { searchedAtByBike.clear() }
+
+    internal sealed class LocateResult {
+        data class Found(val va: Long, val source: String) : LocateResult()
+        data class Unchanged(val va: Long, val source: String) : LocateResult()
+        object NotFound : LocateResult()
+    }
 
     /**
      * Finds the frame in another firmware, where its address differs. It is a variable of Launcher's own, so only those
@@ -377,12 +439,17 @@ object BikeCluster {
      * has checked their readings yet. The model the rider picked decides, or the bike's name; one that names no model goes
      * by its QR code.
      */
-    internal fun hasReadings(picked: BikePicker.Model?, name: String?, modelId: String?): Boolean = when {
-        picked?.dashKey == "368" || WITH_READINGS.containsMatchIn(name.orEmpty()) -> true
-        picked != null && picked.dashKey != null || Regex("[0-9]{3}").containsMatchIn(name.orEmpty()) -> false
-        else -> modelId?.trim() == PxcHandshake.ZONTES_368_CHANNEL
+    internal fun hasReadings(picked: BikePicker.Model?, name: String?, modelId: String?): Boolean {
+        // Strip raw Wi-Fi SSID hex IDs (e.g. "ZT_a0b12345c6d7") so digits inside a MAC don't look like a model number.
+        val cleanName = name.orEmpty().replace(RAW_SSID_HEX, "")
+        return when {
+            picked?.dashKey == "368" || WITH_READINGS.containsMatchIn(cleanName) -> true
+            picked != null && picked.dashKey != null || Regex("[0-9]{3}").containsMatchIn(cleanName) -> false
+            else -> modelId?.trim() == PxcHandshake.ZONTES_368_CHANNEL
+        }
     }
     private val WITH_READINGS = Regex("368|703")
+    private val RAW_SSID_HEX = Regex("\\b(?:ZT_)?[0-9a-fA-F]{6,}(?:_\\d+)?\\b", RegexOption.IGNORE_CASE)
 
     // ── the telnet session
 
@@ -521,28 +588,37 @@ object BikeCluster {
         }
 
         /** The frame's address, looked for; null if there is none. Not while the readings are coming. */
-        fun find(skipVa: Long? = null): Long? = findWithSource(skipVa)?.first
+        fun find(currentVa: Long? = null): Long? = when (val r = locate(currentVa)) {
+            is LocateResult.Found -> r.va
+            is LocateResult.Unchanged -> r.va
+            LocateResult.NotFound -> null
+        }
 
         /**
-         * Find the frame's address: first from Launcher's own ELF symbol table ([LauncherElf], fast and works even
-         * when the controller is silent), then by scanning Launcher's writable memory ([Search]) as a fallback.
+         * Locate the frame's address: first from Launcher's own ELF symbol table ([LauncherElf], fast and works even
+         * when the controller is silent). If ELF confirms the symbol is still at [currentVa], skip the heavy memory
+         * scan (the controller is almost certainly just quiet). Only fall back to scanning writable memory ([Search])
+         * when ELF cannot resolve [FRAME_SYMBOL] (e.g., stripped or renamed binary).
          */
-        internal fun findWithSource(skipVa: Long? = null): Pair<Long, String>? {
+        internal fun locate(currentVa: Long? = null): LocateResult {
             val maps = run("head -n 12 /proc/$pid/maps")
             LauncherElf.findSymbol(listOf(FRAME_SYMBOL), maps = maps) { off, len -> readExe(off, len) }
-                ?.takeIf { it.va > 0L && it.va != skipVa }
-                ?.let { return it.va to "${it.name} via ${it.source}" }
+                ?.takeIf { it.va > 0L }
+                ?.let {
+                    val src = "${it.name} via ${it.source}"
+                    return if (it.va == currentVa) LocateResult.Unchanged(it.va, src) else LocateResult.Found(it.va, src)
+                }
 
-            val regions = Search.regions(maps ?: return null)
+            val regions = Search.regions(maps ?: return LocateResult.NotFound)
             val before = HashMap<LongRange, ByteArray>()
             repeat(5) { n ->
-                if (n > 0) try { Thread.sleep(500) } catch (_: InterruptedException) { Thread.currentThread().interrupt(); return null }
+                if (n > 0) try { Thread.sleep(500) } catch (_: InterruptedException) { Thread.currentThread().interrupt(); return LocateResult.NotFound }
                 for (r in regions) {
                     val now = dump(r) ?: continue
-                    before.put(r, now)?.let { old -> Search.live(old, now)?.let { return (r.first + it) to "memory scan" } }
+                    before.put(r, now)?.let { old -> Search.live(old, now)?.let { return LocateResult.Found(r.first + it, "memory scan") } }
                 }
             }
-            return null
+            return LocateResult.NotFound
         }
 
         private fun readExe(offset: Long, length: Int): ByteArray? {

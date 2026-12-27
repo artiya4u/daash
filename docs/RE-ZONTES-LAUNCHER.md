@@ -54,9 +54,10 @@ while staying 100% read-only and without needing `nm`/`readelf` on the dash:
      stripped
    - Supports little-endian ELF32/ELF64, both non-PIE (`ET_EXEC`) and PIE (`ET_DYN`, deriving the
      runtime load bias from `/proc/<pid>/maps`)
-3. **Writable-memory scan fallback (`BikeCluster.Search`):** If the symbol is absent or points to
-   the same non-working address, DAASH scans `Launcher`'s own writable `.data`/`.bss` mappings from
-   `/proc/<pid>/maps` for a checksum-valid frame whose bytes change between polls.
+3. **Writable-memory scan fallback (`BikeCluster.Search`):** If the symbol is absent (e.g., a
+   stripped or renamed binary), DAASH scans `Launcher`'s own writable `.data`/`.bss` mappings from
+   `/proc/<pid>/maps` for a checksum-valid frame whose bytes change between polls. (If ELF confirms
+   the symbol is still at the known address, the scan is skipped — the MCU is simply silent.)
 
 Once found, the resolved virtual address is cached in `SharedPreferences` for future rides.
 

@@ -86,6 +86,8 @@ class BikeClusterTest {
         for (k in listOf("Z368G", "Z368K", "Z368E")) assertTrue(k, BikeCluster.hasReadings(m(k), "My scooter", null))
         assertTrue("by name", BikeCluster.hasReadings(m("OTHER"), "Zontes 368D", null))
         assertTrue("renamed, no model picked", BikeCluster.hasReadings(m("OTHER"), "My scooter", "21334"))
+        assertTrue("raw SSID hex MAC with 3 digits", BikeCluster.hasReadings(m("OTHER"), "ZT_a0b12345c6d7", "21334"))
+        assertFalse("raw SSID hex MAC containing 368 on another bike", BikeCluster.hasReadings(m("OTHER"), "ZT_a1b368cdef01", "21340"))
         assertTrue(BikeCluster.hasReadings(null, null, " 21334 "))
         for (n in listOf("Zontes 703F", "Zontes 703T", "Zontes 703RR", "my 703 f", "703rr")) assertTrue(n, BikeCluster.hasReadings(m("OTHER"), n, "21334"))
         for (k in listOf("Z703F", "Z703T", "Z703RR")) assertTrue(k, BikeCluster.hasReadings(m(k), m(k).label, null))
@@ -304,13 +306,31 @@ class BikeClusterTest {
         withDash(mem = null, exe = exe) { s ->
             assertTrue(s.login())
             s.pid = s.pid()!!
-            val found = s.findWithSource(skipVa = BikeCluster.FRAME_VA)
-            assertEquals(movedVa to "${BikeCluster.FRAME_SYMBOL} via dynsym", found)
+            val found = s.locate(currentVa = BikeCluster.FRAME_VA)
+            assertEquals(BikeCluster.LocateResult.Found(movedVa, "${BikeCluster.FRAME_SYMBOL} via dynsym"), found)
         }
     }
 
-    @Test fun fallsBackToMemoryScanWhenElfPointsToSameBrokenAddress() {
+    @Test fun skipsMemoryScanWhenElfConfirmsKnownAddress() {
         val exe = minimalElf64(BikeCluster.FRAME_SYMBOL, BikeCluster.FRAME_VA)
+        val maps = "07e8f000-07e93000 rw-p 00000000 00:00 0 /usr/bin/Launcher"
+        var memScanned = false
+        withDash(
+            mem = null,
+            exe = exe,
+            mapsText = maps,
+            memPages = { _, _, _ -> memScanned = true; ByteArray(0) },
+        ) { s ->
+            assertTrue(s.login())
+            s.pid = s.pid()!!
+            val result = s.locate(currentVa = BikeCluster.FRAME_VA)
+            assertEquals(BikeCluster.LocateResult.Unchanged(BikeCluster.FRAME_VA, "${BikeCluster.FRAME_SYMBOL} via dynsym"), result)
+            assertFalse("must not scan memory when ELF already confirmed the known VA", memScanned)
+        }
+    }
+
+    @Test fun fallsBackToMemoryScanWhenSymbolMissingFromElf() {
+        val exe = minimalElf64("Other_unrelated_symbol", 0x07ea0000L)
         val maps = "07e8f000-07e93000 rw-p 00000000 00:00 0 /usr/bin/Launcher"
         val realOffset = 500
         withDash(
@@ -326,12 +346,12 @@ class BikeClusterTest {
         ) { s ->
             assertTrue(s.login())
             s.pid = s.pid()!!
-            val found = s.findWithSource(skipVa = BikeCluster.FRAME_VA)
-            assertEquals((0x07e8f000L + realOffset) to "memory scan", found)
+            val found = s.locate(currentVa = BikeCluster.FRAME_VA)
+            assertEquals(BikeCluster.LocateResult.Found(0x07e8f000L + realOffset, "memory scan"), found)
         }
     }
 
-    @Test fun searchesQuicklyBeforeFirstLinkAndCachesVaPerBike() {
+    @Test fun searchesQuicklyBeforeFirstLinkCachesVaPerBikeAndThrottlesPerBike() {
         assertEquals(BikeCluster.INITIAL_BAD_FRAMES, BikeCluster.badFrameLimit(linked = false))
         assertEquals(BikeCluster.MAX_BAD_FRAMES, BikeCluster.badFrameLimit(linked = true))
         assertTrue(BikeCluster.badFrameLimit(linked = false) < BikeCluster.badFrameLimit(linked = true))
@@ -343,6 +363,12 @@ class BikeClusterTest {
         assertFalse(k368 == k703)
         assertEquals("frame_va", BikeCluster.vaKey(null))
         assertEquals("frame_va", BikeCluster.vaKey(""))
+
+        BikeCluster.resetSearchCooldownForTest()
+        assertTrue(BikeCluster.canSearchNow(k368, 1_000L))
+        assertFalse("throttled within 10 min for same bike", BikeCluster.canSearchNow(k368, 1_000L + 60_000L))
+        assertTrue("independent cooldown for another bike", BikeCluster.canSearchNow(k703, 1_000L + 60_000L))
+        assertTrue("allowed again after 10 min", BikeCluster.canSearchNow(k368, 1_000L + BikeCluster.SEARCH_EVERY_MS + 1L))
     }
 
     /**
