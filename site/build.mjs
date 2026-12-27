@@ -61,14 +61,14 @@ const css = `
 *{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.6 Aun,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,p,ol,ul,figure{margin:0;padding:0}h1,h2,h3{font-weight:700;line-height:1.15;text-wrap:balance}
-h1{font-size:clamp(34px,5.6vw,60px)}h2{font-size:clamp(28px,3.8vw,42px)}h3{font-size:20px}
+h1{font-size:clamp(28px,4vw,44px)}h2{font-size:clamp(28px,3.8vw,42px)}h3{font-size:20px}
 a{color:var(--link)}a:focus-visible,button:focus-visible{outline:3px solid #ffc93c;outline-offset:3px}
 .band{padding:clamp(48px,7vw,96px) max(5vw,20px)}.in{max-width:1120px;margin:auto}
 .blue{background:var(--blue);color:#fff}.blue a{color:#fff}
 .skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;background:#fff;color:#000;padding:8px 16px;z-index:9}
-nav{display:flex;align-items:center;gap:24px;padding:20px 0}nav b{font-size:24px;margin-right:auto}nav b i{font-style:normal;color:#a8c7fa}nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}nav a:hover{text-decoration:underline}
+nav{display:flex;align-items:center;justify-content:flex-end;gap:24px;padding:16px 0 0}nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}nav a:hover{text-decoration:underline}
 .hero{padding:0;overflow-x:clip}.top{background:var(--blue);color:#fff;padding:0 max(5vw,20px)}.top a{color:#fff}.show{padding:0 max(5vw,20px) clamp(40px,5vw,64px)}.stage{position:relative}.stage::before{content:'';position:absolute;inset:-1px -50vw 45%;background:var(--blue)}.stage>*{position:relative}
-.say{padding:clamp(20px,4vw,56px) 0 clamp(32px,4vw,56px);display:grid;gap:20px;max-width:820px}.say p{font-size:clamp(18px,2vw,21px);color:#e3ecfb;max-width:62ch}
+.say{padding:clamp(8px,1.4vw,20px) 0 clamp(32px,4vw,56px);display:grid;gap:20px}.say h1{max-width:820px}.say .logo{font-weight:700;font-size:clamp(84px,27vw,232px);line-height:.86;letter-spacing:-.01em;margin-left:-.04em;color:#fff;max-width:none}.logo i{font-style:normal;color:#a8c7fa}.say p{font-size:clamp(18px,2vw,21px);color:#e3ecfb;max-width:62ch}
 .go{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-top:8px}
 .btn{display:inline-flex;align-items:center;min-height:56px;padding:0 30px;border-radius:28px;background:#fff;color:#07347f!important;font-weight:700;font-size:18px;text-decoration:none}.btn:hover{background:var(--sky)}
 .dash{background:#08090b;border-radius:clamp(18px,3vw,36px);padding:clamp(12px,2.4vw,30px);box-shadow:inset 0 2px 0 #3a3f48,inset 0 0 0 2px #1d2026,0 30px 60px -24px rgba(4,20,54,.6)}
@@ -104,8 +104,8 @@ function page(lang) {
 <body>
 <a class="skip" href="#main">${t.skip}</a>
 <header class="hero"><div class="top"><div class="in">
-<nav><b>D<i>AA</i>SH</b><a href="${repo}">GitHub</a><a href="${t.otherHref}" lang="${lang === 'en' ? 'th' : 'en'}">${t.other}</a></nav>
-<div class="say"><h1>${t.h1}</h1><p>${t.lead}</p><div class="go">${get}<a href="${repo}">${t.source}</a></div></div></div></div>
+<nav><a href="${repo}">GitHub</a><a href="${t.otherHref}" lang="${lang === 'en' ? 'th' : 'en'}">${t.other}</a></nav>
+<div class="say"><p class="logo" aria-label="DAASH">D<i>AA</i>SH</p><h1>${t.h1}</h1><p>${t.lead}</p><div class="go">${get}<a href="${repo}">${t.source}</a></div></div></div></div>
 <div class="show"><div class="in"><div class="stage"><div class="dash"><img id="dash" src="${base}img/terminal.png" width="960" height="401" alt="${t.dashes.terminal[0]}: ${t.dashes.terminal[1]}"></div></div>
 <div class="tabs" role="group" aria-label="${t.pick}">${DASHES.map((d, i) => `<button type="button" data-dash="${d}" data-about="${t.dashes[d][1]}" aria-pressed="${i === 0}">${t.dashes[d][0]}</button>`).join('')}</div>
 <p class="about" id="about" aria-live="polite">${t.dashes.terminal[1]}</p>
