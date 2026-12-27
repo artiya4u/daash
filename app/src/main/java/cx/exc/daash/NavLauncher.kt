@@ -20,6 +20,9 @@ import android.provider.Settings
  * Prefer the maps/dir HTTPS link first: [google.navigation] often parks the full route UI on AA only
  * ("showing on car display"). maps/dir keeps the phone Maps screen populated and still hands
  * guidance to Android Auto when Maps is the AA nav app.
+ *
+ * And it goes to the exact spot. [google.navigation] searches for "lat,lon" and may settle for the area's name: on 27 December
+ * 2026 it went to the middle of the subdistrict, half a kilometre from the spot sent. It wasn't quicker either.
  */
 object NavLauncher {
 
@@ -149,11 +152,7 @@ object NavLauncher {
     }
 
     private fun start(context: Context, intents: List<Intent>, log: (String) -> Unit): Boolean {
-        // This one guides at once, without the page about the route first. It leaves the phone's own screen nearly empty ("showing
-        // on car display"), which doesn't matter when the app comes back over it.
-        val direct = intents.filter { it.data?.scheme == "google.navigation" && it.`package` != null }
-        val order = if (PhoneBack.willReturn(context) && PhoneBack.allowed(context)) direct + (intents - direct.toSet()) else intents
-        for (intent in order) {
+        for (intent in intents) {
             try {
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 context.startActivity(intent)
