@@ -265,7 +265,7 @@ object Dashboard {
             val base = still?.takeIf { stillKey == key } ?: Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { b ->
                 val c = Canvas(b)
                 c.drawColor(Color.BLACK)
-                if (design.photo != null) DashPhoto.paint(b, design.photo, day) else DashPackRenderer.bleed(c, design, w, h, day, fit)
+                if (design.photo != null) DashPhoto.paint(b, design.photo, fit, day) else DashPackRenderer.bleed(c, design, w, h, day, fit)
                 c.inDesign { DashPackRenderer.draw(app, c, design, d, day, still = true, speedMax, rpmMax) }
                 still = b
                 stillKey = key

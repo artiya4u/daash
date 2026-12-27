@@ -265,11 +265,7 @@ globalThis.Dashes = (() => {
   async function photo(p, s, files, back) {
     const ROW = [490, 612, 708], night = s === 'n', near = { x: 24, y: 20, w: 236, h: 92 };
     const white = '#ffffff';
-    // White over any picture: a dark edge that follows the letters, and nothing over the rest of it.
-    const over = (size, o) => { const t = text({ size, color: white, ...o }), wide = size > 60; return [
-      { ...t, color: '#000000', stroke: { color: '#8c000000', width: wide ? 5 : 4 }, glow: { color: '#e6000000', radius: wide ? 16 : 10 } },
-      { ...t, glow: { color: '#c0000000', radius: wide ? 9 : 6 } },
-    ]; };
+    const over = (size, o) => [text({ size, color: white, glow: { color: '#C0000000', radius: 7 }, ...o })];
     back((g) => {
       const ground = (col, pts) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, DP.H); for (const [x, y] of pts) g.lineTo(x, y); g.lineTo(DP.W, DP.H); g.closePath(); g.fill(); };
       const sky = g.createLinearGradient(0, 0, 0, 230);
@@ -281,6 +277,15 @@ globalThis.Dashes = (() => {
       ground(night ? '#0d1020' : '#2d4a56', [[0, 236], [200, 218], [420, 226], [640, 216], [800, 230]]);
       g.fillStyle = night ? '#15161c' : '#3a3f45'; g.beginPath(); g.moveTo(452, 224); g.lineTo(476, 224); g.lineTo(700, DP.H); g.lineTo(160, DP.H); g.closePath(); g.fill();
       g.fillStyle = night ? '#d9a441' : '#f3e3b0'; for (const [y, h] of [[232, 8], [250, 14], [278, 22], [318, 34]]) { const w = (y - 218) * 0.07; g.fillRect(464 - w / 2 - (y - 224) * 0.18, y, w, h); }
+      // As DashPhoto.shadeAt does it for the rider's own.
+      const soft = (v) => { const d = Math.min(1, Math.max(0, v)); return 1 - d * d * (3 - 2 * d); };
+      const [top, low] = night ? [0.2, 0.2] : [0.45, 0.45], m = document.createElement('canvas'); m.width = 200; m.height = 104;
+      const mg = m.getContext('2d'), px = mg.createImageData(200, 104);
+      for (let i = 0; i < 200 * 104; i++) {
+        const x = (i % 200 + 0.5) * 4, y = (Math.floor(i / 200) + 0.5) * 4, round = (cx, cy, rx, ry) => soft((Math.hypot((x - cx) / rx, (y - cy) / ry) - 0.35) / 0.65);
+        px.data[i * 4 + 3] = 255 * Math.max(top * round(720, 30, 200, 100), low * Math.max(round(110, 250, 350, 175), soft((240 - y) / 64)));
+      }
+      mg.putImageData(px, 0, 0); g.drawImage(m, 0, 0, DP.W, DP.H);
     });
     const name = (bind, t, x) => whileKnown(files, s, bind, `p_${bind}`, { x: x - 12, y: 216, w: 104, h: 42 }, (g) => PR.draw(g, over(22, { text: t, x, y: 246, spacing: 0.03 }), {}, () => null));
     const row = (i, o) => over(42, { x: ROW[i], y: 284, unitSize: 25, missing: '', maxWidth: [112, 86, 82][i], ...o });
