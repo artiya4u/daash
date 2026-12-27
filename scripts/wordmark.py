@@ -13,8 +13,8 @@ x, paths = SIDE, []
 for i, letter in enumerate('DAASH'):
     glyph, pen = glyphs[names[ord(letter)]], SVGPathPen(glyphs, ntos=lambda v: str(round(v)))
     glyph.draw(TransformPen(pen, (1, 0, 0, -1, x, height + OVER)))
-    paths.append(f'<path fill="{"#a8c7fa" if i in (1, 2) else "#fff"}" d="{pen.getCommands()}"/>')
+    paths.append(f'<path fill="{"#bcd4ff" if i in (1, 2) else "#fff"}" d="{pen.getCommands()}"/>')
     x += glyph.width
 w, h = round(x + SIDE), height + 2 * OVER
 (ROOT / 'docs/logo.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" role="img" aria-label="DAASH">'
-                                    f'<rect width="{w}" height="{h}" rx="180" fill="#0a48ae"/>{"".join(paths)}</svg>\n')
+                                    f'<rect width="{w}" height="{h}" rx="180" fill="#06296a"/>{"".join(paths)}</svg>\n')

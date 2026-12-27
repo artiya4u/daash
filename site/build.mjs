@@ -57,7 +57,7 @@ const MAKES = ['CFMoto', 'Zontes', 'Voge', 'Benelli', 'QJ Motor', 'Moto Morini',
 const css = `
 @font-face{font-family:Aun;src:url(BASEfonts/aun_sans_medium.ttf);font-weight:500;font-display:swap}
 @font-face{font-family:Aun;src:url(BASEfonts/aun_sans_bold.ttf);font-weight:700;font-display:swap}
-:root{color-scheme:light dark;--blue:#0a48ae;--deep:#07347f;--sky:#d3e3fd;--bg:light-dark(#fff,#0f1013);--ink:light-dark(#0e0f12,#eceef2);--soft:light-dark(#3a3d44,#b9bdc6);--tile:light-dark(#eef2fa,#1c1e23);--link:light-dark(#0a48ae,#a8c7fa)}
+:root{color-scheme:light dark;--blue:#06296a;--sky:#d3e3fd;--bg:light-dark(#fff,#0f1013);--ink:light-dark(#0e0f12,#eceef2);--soft:light-dark(#3a3d44,#b9bdc6);--tile:light-dark(#eef2fa,#1c1e23);--link:light-dark(#0a48ae,#a8c7fa)}
 *{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.6 Aun,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,p,ol,ul,figure{margin:0;padding:0}h1,h2,h3{font-weight:700;line-height:1.15;text-wrap:balance}
@@ -68,9 +68,9 @@ a{color:var(--link)}a:focus-visible,button:focus-visible{outline:3px solid #ffc9
 .skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;background:#fff;color:#000;padding:8px 16px;z-index:9}
 nav{display:flex;align-items:center;justify-content:flex-end;gap:24px;padding:16px 0 0}nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}nav a:hover{text-decoration:underline}
 .hero{padding:0;overflow-x:clip}.top{background:var(--blue);color:#fff;padding:0 max(5vw,20px)}.top a{color:#fff}.show{padding:0 max(5vw,20px) clamp(40px,5vw,64px)}.stage{position:relative}.stage::before{content:'';position:absolute;inset:-1px -50vw 45%;background:var(--blue)}.stage>*{position:relative}
-.say{padding:clamp(8px,1.4vw,20px) 0 clamp(32px,4vw,56px);display:grid;gap:20px}.say h1{max-width:820px}.say .logo{font-weight:700;font-size:clamp(84px,27vw,232px);line-height:.86;letter-spacing:-.01em;margin-left:-.04em;color:#fff;max-width:none}.logo i{font-style:normal;color:#a8c7fa}.say p{font-size:clamp(18px,2vw,21px);color:#e3ecfb;max-width:62ch}
+.say{padding:clamp(8px,1.4vw,20px) 0 clamp(32px,4vw,56px);display:grid;gap:20px}.say h1{max-width:820px}.say .logo{font-weight:700;font-size:clamp(84px,27vw,232px);line-height:.86;letter-spacing:-.01em;margin-left:-.04em;color:#fff;max-width:none}.logo i{font-style:normal;color:#bcd4ff}.say p{font-size:clamp(18px,2vw,21px);color:#e3ecfb;max-width:62ch}
 .go{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-top:8px}
-.btn{display:inline-flex;align-items:center;min-height:56px;padding:0 30px;border-radius:28px;background:#fff;color:#07347f!important;font-weight:700;font-size:18px;text-decoration:none}.btn:hover{background:var(--sky)}
+.btn{display:inline-flex;align-items:center;min-height:56px;padding:0 30px;border-radius:28px;background:#fff;color:#06296a!important;font-weight:700;font-size:18px;text-decoration:none}.btn:hover{background:var(--sky)}
 .dash{background:#08090b;border-radius:clamp(18px,3vw,36px);padding:clamp(12px,2.4vw,30px);box-shadow:inset 0 2px 0 #3a3f48,inset 0 0 0 2px #1d2026,0 30px 60px -24px rgba(4,20,54,.6)}
 .dash img{display:block;width:100%;height:auto;aspect-ratio:960/401;border-radius:clamp(6px,1vw,12px)}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.tabs button{min-height:48px;padding:0 20px;border:1px solid light-dark(#5f636b,#8e9199);border-radius:24px;background:none;color:var(--link);font:700 16px Aun,system-ui,sans-serif;cursor:pointer}.tabs button[aria-pressed=true]{background:light-dark(#d3e3fd,#284777);border-color:var(--link);color:var(--ink)}
