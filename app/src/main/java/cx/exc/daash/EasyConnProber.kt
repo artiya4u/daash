@@ -845,7 +845,8 @@ class EasyConnProber(
                     sendFrameRaw(out, frame)
                     framesSent++
                     lastFrameAt = System.currentTimeMillis()
-                    if (framesSent == 1) ConnectionState.set(Phase.STREAMING)
+                    // With the bike's name: after a reconnect the detail still said "Reconnecting".
+                    if (framesSent == 1) ConnectionState.set(Phase.STREAMING, BikeMemory.lastBikeName(context).orEmpty())
                     if (framesSent <= 5 || framesSent % 60 == 0)
                         log("[$tag] sent frame #$framesSent (${frame.size}b)")
                 }
