@@ -51,8 +51,11 @@ object BikeCluster {
     private const val RETRY_MS = 1_000L
     /** After repeated failures, slow right down instead of hammering the head unit. */
     private const val BACKOFF_MS = 15_000L
-    /** This many bad frames in a row isn't bad timing: the frame isn't there. */
-    private const val MAX_BAD_FRAMES = 50
+    /** Before the first good frame on a connection, switch to ELF lookup quickly (~1–2.5 s) instead of leaving gauges blank. */
+    internal const val INITIAL_BAD_FRAMES = 5
+    /** Once linked, require many bad frames in a row before searching again so brief glitches don't interrupt. */
+    internal const val MAX_BAD_FRAMES = 50
+    internal fun badFrameLimit(linked: Boolean): Int = if (linked) MAX_BAD_FRAMES else INITIAL_BAD_FRAMES
 
     /** Launcher's `Update_pro_receive_buf`, in the firmware of December 2026. */
     internal const val FRAME_VA = 0x07eac1a8L
@@ -87,6 +90,19 @@ object BikeCluster {
         val engineOn: Boolean?,
         val atMs: Long = System.currentTimeMillis(),
     )
+
+    /** Coarse link state for the phone UI (quietly shown on the connected status line). */
+    enum class Status { IDLE, LINKING, SEARCHING, LIVE, UNAVAILABLE }
+
+    @Volatile var status: Status = Status.IDLE
+        private set
+    @Volatile var statusListener: ((Status) -> Unit)? = null
+
+    private fun setStatus(next: Status) {
+        if (status == next) return
+        status = next
+        statusListener?.invoke(next)
+    }
 
     @Volatile private var now: Snapshot? = null
     @Volatile private var thread: Thread? = null
@@ -154,12 +170,17 @@ object BikeCluster {
 
     // ── polling (while the dashboard is up on a 368 dash)
 
-    /** Read from the head unit until [stopPolling]. Does nothing unless this is a bike that has them. */
+    /** Read from the head unit until [stopPolling]. Stops an active reader if this bike has no readings. */
     @Synchronized
     fun startPolling(ctx: Context, fast: Boolean) {
         this.fast = fast                 // a running one takes it up within seconds
-        if (thread != null || !hasReadings(ctx)) return
+        if (!hasReadings(ctx)) {
+            if (thread != null) stopPolling()
+            return
+        }
+        if (thread != null) return
         val app = ctx.applicationContext
+        setStatus(Status.LINKING)
         val t = Thread({ run(app) }, "bike-cluster").apply { isDaemon = true }
         thread = t
         t.start()
@@ -172,6 +193,7 @@ object BikeCluster {
         hangUp()
         now = null
         resting = false
+        setStatus(Status.IDLE)
     }
 
     @Volatile private var active: Session? = null
@@ -199,11 +221,19 @@ object BikeCluster {
         val rest = Rest()
         resting = false
         val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        var spot = Spot(prefs.getLong(KEY_VA, FRAME_VA))
+        val vaPrefKey = vaKey(BikeMemory.lastRaw(app))
+        val initialVa = when {
+            prefs.contains(vaPrefKey) -> prefs.getLong(vaPrefKey, FRAME_VA)
+            prefs.contains(KEY_VA) -> prefs.getLong(KEY_VA, FRAME_VA)
+            else -> FRAME_VA
+        }
+        var spot = Spot(initialVa)
         var search = false
+        var searchedAt = 0L
         while (running()) {
             val session = connect(app)
             if (session == null) {
+                if (!linked && BikeWifi.currentNetwork != null && ++fails >= 3) setStatus(Status.UNAVAILABLE)
                 // The bike's Wi-Fi coming back is worth noticing sooner than a dash that doesn't answer.
                 if (running()) sleepQuiet(if (BikeWifi.currentNetwork == null) 3_000L else BACKOFF_MS)
                 continue
@@ -212,13 +242,16 @@ object BikeCluster {
             try {
                 if (search) {
                     search = false
+                    setStatus(Status.SEARCHING)
                     log("looking for the readings elsewhere in Launcher")
                     val found = session.findWithSource(skipVa = spot.va)
                     if (!running()) break
                     log(if (found == null) "not found: the dash's own controller may be silent" else "found at 0x${found.first.toString(16)} (${found.second})")
                     if (found != null) {
                         spot = Spot(found.first)
-                        prefs.edit().putLong(KEY_VA, found.first).apply()
+                        prefs.edit().putLong(vaPrefKey, found.first).apply()
+                    } else if (!linked) {
+                        setStatus(Status.UNAVAILABLE)
                     }
                 }
                 session.spot = spot
@@ -233,14 +266,16 @@ object BikeCluster {
                         if (!running()) break
                         if (!linked) log("linked to the dash — reading its readings")
                         linked = true
+                        setStatus(Status.LIVE)
                         now = s
                         resting = rest.of(s)
                         good = true
                         bad = 0
-                    } else if (++bad >= MAX_BAD_FRAMES) {
+                    } else if (++bad >= badFrameLimit(linked)) {
                         log("no readings where this dash should have them — other firmware?")
                         val t = android.os.SystemClock.elapsedRealtime()
                         if (searchedAt == 0L || t - searchedAt > SEARCH_EVERY_MS) { searchedAt = t; search = true }
+                        else if (!linked) setStatus(Status.UNAVAILABLE)
                         break
                     }
                 }
@@ -249,16 +284,26 @@ object BikeCluster {
             } finally {
                 drop(session)
             }
-            fails = if (good) 0 else fails + 1
-            if (running()) sleepQuiet(if (fails >= 3) BACKOFF_MS else RETRY_MS)
+            if (!search) {
+                fails = if (good) 0 else fails + 1
+                if (!linked && fails >= 3) setStatus(Status.UNAVAILABLE)
+                if (running()) sleepQuiet(if (fails >= 3) BACKOFF_MS else RETRY_MS)
+            }
         }
     }
 
     private const val PREFS = "bike_cluster"
     private const val KEY_VA = "frame_va"
+    /** Per-bike cached VA key (matching [BikePicker] / [BikeScale]) so switching bikes doesn't force a re-search. */
+    internal fun vaKey(raw: String?): String =
+        if (raw.isNullOrEmpty()) KEY_VA else "${KEY_VA}_${raw.hashCode().toString(16)}"
+
+    /** Clear a removed bike's cached frame address. */
+    fun forget(ctx: Context, raw: String) {
+        ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(vaKey(raw)).apply()
+    }
     /** Looking costs the dash little, but not finding it (its controller asleep) shouldn't mean looking all the time. */
     private const val SEARCH_EVERY_MS = 600_000L
-    @Volatile private var searchedAt = 0L
 
     /**
      * Finds the frame in another firmware, where its address differs. It is a variable of Launcher's own, so only those

@@ -114,7 +114,12 @@ class GarageActivity : AppCompatActivity() {
     private fun showActions(dots: View, bike: SavedBike) {
         val actions = listOf<Pair<Int, () -> Unit>>(
             R.string.bike_rename to { promptRename(bike) },
-            R.string.bike_picker_menu to { BikePicker.show(this, bike.raw) { refresh() } },
+            R.string.bike_picker_menu to {
+                BikePicker.show(this, bike.raw) {
+                    refresh()
+                    if (Dashboard.shown && bike.raw == BikeMemory.lastRaw(this)) Dashboard.show(this, true)
+                }
+            },
             R.string.gauges_menu to { askGauges(bike) },
             R.string.pke_menu to { askKeylessCode(bike) },
             R.string.bike_remove to { confirmRemove(bike) },
@@ -265,6 +270,7 @@ class GarageActivity : AppCompatActivity() {
                 if (BikeMemory.lastRaw(this) == bike.raw) RideStop.forget(this)
                 PkeBattery.setCode(this, "", bike.raw)
                 BikeScale.setOwn(this, bike.raw, null, null)
+                BikeCluster.forget(this, bike.raw)
                 BikeMemory.remove(this, bike.raw)
                 refresh()
             }

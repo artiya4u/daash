@@ -671,6 +671,9 @@ class MainActivity : AppCompatActivity() {
         ConnectionState.listener = { phase, detail ->
             runOnUiThread { renderStatus(phase, detail) }
         }
+        BikeCluster.statusListener = {
+            runOnUiThread { renderStatus(ConnectionState.phase, ConnectionState.detail) }
+        }
         renderStatus(ConnectionState.phase, ConnectionState.detail)
         refreshBikeLabel()
 
@@ -973,6 +976,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         ConnectionState.listener = null
+        BikeCluster.statusListener = null
         // When the Android Auto receiver service is running, the whole AA→bike chain (receiver +
         // encoder in the FGS, plus the Wi-Fi + prober in process globals) must OUTLIVE this activity:
         // launching Google Android Auto can destroy/recreate MainActivity mid-hand-off, and tearing
@@ -1088,8 +1092,10 @@ class MainActivity : AppCompatActivity() {
     private fun statusDetail(phase: Phase, detail: String): String {
         val bike = BikeMemory.lastBikeName(this).orEmpty()
         return when {
-            phase == Phase.STREAMING || phase == Phase.MIRRORING ->
-                if (ClockLab.resyncInProgress()) getString(R.string.clock_resyncing) else bike
+            phase == Phase.STREAMING || phase == Phase.MIRRORING -> when {
+                ClockLab.resyncInProgress() -> getString(R.string.clock_resyncing)
+                else -> clusterSuffix()?.let { s -> if (bike.isBlank()) s else "$bike · $s" } ?: bike
+            }
             phase == Phase.ERROR || phase == Phase.WAITING_FOR_BIKE -> detail.ifBlank { bike }
             // While connecting the steps say how far it is; only what the rider can do something about goes here.
             phase.busy -> detail.takeIf { d ->
@@ -1100,6 +1106,14 @@ class MainActivity : AppCompatActivity() {
             } ?: bike
             else -> bikeLabelText()
         }
+    }
+
+    /** Quiet live cue for Zontes 368/703 cluster readings while the dashboard is on screen. */
+    private fun clusterSuffix(): String? = if (!Dashboard.shown) null else when (BikeCluster.status) {
+        BikeCluster.Status.SEARCHING -> getString(R.string.cluster_searching)
+        BikeCluster.Status.LIVE -> getString(R.string.cluster_live)
+        BikeCluster.Status.UNAVAILABLE -> getString(R.string.cluster_unavailable)
+        BikeCluster.Status.IDLE, BikeCluster.Status.LINKING -> null
     }
 
     /** Android Auto and the bike's Wi‑Fi start together; the dash comes once both are there. */

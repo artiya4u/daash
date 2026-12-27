@@ -331,6 +331,20 @@ class BikeClusterTest {
         }
     }
 
+    @Test fun searchesQuicklyBeforeFirstLinkAndCachesVaPerBike() {
+        assertEquals(BikeCluster.INITIAL_BAD_FRAMES, BikeCluster.badFrameLimit(linked = false))
+        assertEquals(BikeCluster.MAX_BAD_FRAMES, BikeCluster.badFrameLimit(linked = true))
+        assertTrue(BikeCluster.badFrameLimit(linked = false) < BikeCluster.badFrameLimit(linked = true))
+
+        val k368 = BikeCluster.vaKey("qr-zontes-368g")
+        val k703 = BikeCluster.vaKey("qr-zontes-703f")
+        assertTrue(k368.startsWith("frame_va_"))
+        assertTrue(k703.startsWith("frame_va_"))
+        assertFalse(k368 == k703)
+        assertEquals("frame_va", BikeCluster.vaKey(null))
+        assertEquals("frame_va", BikeCluster.vaKey(""))
+    }
+
     /**
      * Against a real Linux with a telnet login and something called Launcher: `DAASH_DASH=host:port ./gradlew …`, with
      * `DAASH_MOVED=yes` if its frame isn't where the bike has it. Skipped without.

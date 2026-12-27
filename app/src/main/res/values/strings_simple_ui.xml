@@ -112,4 +112,7 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_later">Changes when it has finished connecting or mirroring</string>
+    <string name="cluster_searching">Looking for bike readings…</string>
+    <string name="cluster_live">Bike readings live</string>
+    <string name="cluster_unavailable">No bike readings</string>
 </resources>
