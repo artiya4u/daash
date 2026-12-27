@@ -95,7 +95,7 @@ object NextTurn {
     fun onManeuver(k: Kind, exitNumber: Int, roadName: String) {
         heard++
         if (k == kind && exitNumber == exit && roadName == road) return
-        LogBus.log("[NAV] next turn: ${k.name}${if (exitNumber > 0) " exit $exitNumber" else ""}")
+        LogBus.log("[NAV] next turn: ${k.name}${if (exitNumber > 0) " exit $exitNumber" else ""}${if (roadName != road) ", another road" else ""}")
         kind = k
         exit = exitNumber
         road = roadName
