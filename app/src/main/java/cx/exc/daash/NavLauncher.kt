@@ -120,6 +120,7 @@ object NavLauncher {
                 context.startActivity(intent)
                 // The route is drawn by Android Auto: bring it back if our dashboard is covering it.
                 Dashboard.stepAside(context)
+                PhoneBack.sent(context)
                 log("[NAV] → destination sent to Google Maps")
                 return true
             } catch (_: Exception) { /* try next */ }

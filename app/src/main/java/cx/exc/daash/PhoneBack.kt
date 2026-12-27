@@ -1,0 +1,113 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Part of DAASH, a modified version of RideScreen AA and OpenCfMoto. Free software under the GNU AGPL v3 or later.
+package cx.exc.daash
+
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
+import android.provider.Settings
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+
+/**
+ * After a destination was chosen in the app, Google Maps is on the phone. Once it guides, on the bike, the app comes back to
+ * the front, and Google Maps goes on behind it. Android only allows that with "Display over other apps", and Xiaomi with one
+ * more permission: each is asked for once, when the rider has come back by hand.
+ */
+internal object PhoneBack {
+    private const val PREFS = "phone_back"
+    private const val KEY_ON = "on"
+    private const val KEY_ASKED = "asked"
+    private const val KEY_ASKED_XIAOMI = "asked_xiaomi"
+    private const val MAX_MS = 60_000L
+    /** A moment after the dashboard is back on the bike. */
+    private const val AFTER_GUIDANCE_MS = 3_000L
+    /** When nothing will tell: a route was on already, or "Next turn" is off. */
+    private const val BLIND_MS = 12_000L
+
+    private val main by lazy { Handler(Looper.getMainLooper()) }
+    @Volatile private var until = 0L
+    @Volatile private var app: Context? = null
+    private var inFront = false
+    /** Came back by hand, as it couldn't by itself. */
+    private var missed = false
+    private var blocked = false
+
+    private fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    fun on(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_ON, true)
+    fun setOn(ctx: Context, on: Boolean) = prefs(ctx).edit().putBoolean(KEY_ON, on).apply()
+    fun allowed(ctx: Context): Boolean = Settings.canDrawOverlays(ctx)
+
+    /** A destination went to Google Maps from [from]. Only from a screen of the app: with the handlebar the phone is in a pocket. */
+    fun sent(from: Context) {
+        if (from !is Activity || !on(from) || !Dashboard.canSwitch()) return
+        app = from.applicationContext
+        until = System.nanoTime() / 1_000_000 + MAX_MS
+        main.removeCallbacks(back)
+        if (NextTurn.guiding || !NextTurn.enabled) main.postDelayed(back, BLIND_MS)
+    }
+
+    fun onGuidance() {
+        if (!waiting()) return
+        main.removeCallbacks(back)
+        main.postDelayed(back, AFTER_GUIDANCE_MS)
+    }
+
+    /** The old route ended: the new one will say when it is on. */
+    fun onGuidanceStopped() { if (waiting() && NextTurn.enabled) main.removeCallbacks(back) }
+
+    private fun waiting() = until > System.nanoTime() / 1_000_000
+
+    private val back = Runnable {
+        val ctx = app ?: return@Runnable
+        if (!waiting() || inFront) { until = 0L; return@Runnable }
+        until = 0L
+        if (ctx.getSystemService(PowerManager::class.java)?.isInteractive != true) return@Runnable
+        if (!allowed(ctx)) { missed = true; return@Runnable }
+        try {
+            ctx.startActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+        } catch (e: Exception) { LogBus.log("[NAV] can't come back to the front: ${e.javaClass.simpleName}") }
+        main.postDelayed({
+            blocked = !inFront
+            LogBus.log(if (inFront) "[NAV] guidance is on: the app is in front again" else "[NAV] the phone didn't let the app come to the front")
+        }, 1_500L)
+    }
+
+    fun paused() { inFront = false }
+
+    /** Of the main screen. */
+    fun resumed(activity: Activity) {
+        inFront = true
+        val p = prefs(activity)
+        if (missed && !allowed(activity)) {
+            missed = false
+            if (!p.getBoolean(KEY_ASKED, false)) ask(activity, KEY_ASKED, R.string.back_ask, NavLauncher.overlayPermissionIntent(activity))
+        } else if (blocked) {
+            blocked = false
+            if (Build.MANUFACTURER.equals("Xiaomi", ignoreCase = true) && !p.getBoolean(KEY_ASKED_XIAOMI, false)) ask(activity, KEY_ASKED_XIAOMI, R.string.back_ask_xiaomi, xiaomi(activity))
+        }
+    }
+
+    private fun xiaomi(ctx: Context) = Intent("miui.intent.action.APP_PERM_EDITOR")
+        .setClassName("com.miui.securitycenter", "com.miui.permcenter.permissions.PermissionsEditorActivity")
+        .putExtra("extra_pkgname", ctx.packageName)
+
+    private fun ask(activity: Activity, key: String, text: Int, where: Intent) {
+        prefs(activity).edit().putBoolean(key, true).apply()
+        MaterialAlertDialogBuilder(activity)
+            .setTitle(R.string.back_title)
+            .setMessage(text)
+            .setPositiveButton(R.string.back_allow) { _, _ -> open(activity, where) }
+            .setNegativeButton(R.string.back_not_now, null)
+            .show()
+    }
+
+    fun open(activity: Activity, where: Intent) {
+        try { activity.startActivity(where) } catch (_: Exception) {
+            android.widget.Toast.makeText(activity, R.string.setup_overlay_permission_failed, android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
+}

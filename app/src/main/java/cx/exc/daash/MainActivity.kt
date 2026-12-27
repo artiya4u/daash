@@ -748,6 +748,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         BikeWifi.onAppPaused()
+        PhoneBack.paused()
         ui.removeCallbacks(husTicker)
         CrashGuard.persistSession(this)
         super.onPause()
@@ -771,6 +772,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         BikeWifi.onAppResumed()
+        PhoneBack.resumed(this)
         followColours()
         // First run: the guide goes first; finishing or skipping it comes back here.
         if (!SetupHelper.hasSeen(this)) {

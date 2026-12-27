@@ -47,7 +47,7 @@ This document explains what the app can access, why, and where data goes.
 | Access | When | Why |
 | --- | --- | --- |
 | **Screen-capture approval** | Every time you start mirroring | Android requires you to approve capturing the display or a chosen app; the app cannot approve this silently |
-| **Display over other apps** *(optional)* | Only if you enable seamless auto-resume | Lets the foreground service relaunch Android Auto after a long stop with the screen off. If not granted, you get a tap-to-resume notification instead |
+| **Display over other apps** *(optional)* | Only if you enable seamless auto-resume, or going back to DAASH after setting off | Lets the foreground service relaunch Android Auto after a long stop with the screen off, and bring DAASH back to the front once Google Maps guides. If not granted, you get a tap-to-resume notification instead |
 
 ### Technical permissions granted by Android
 

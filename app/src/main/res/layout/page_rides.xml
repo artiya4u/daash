@@ -45,5 +45,16 @@
                 style="@style/SetupHint.Switch"
                 android:text="@string/extras_turns_desc" />
         </LinearLayout>
+
+        <LinearLayout style="@style/Section">
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switch_back"
+                style="@style/SetupSwitch"
+                android:layout_marginTop="0dp"
+                android:text="@string/back_title" />
+            <TextView
+                style="@style/SetupHint.Switch"
+                android:text="@string/back_desc" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

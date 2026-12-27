@@ -117,4 +117,10 @@
     <string name="cluster_searching">Looking for bike readings…</string>
     <string name="cluster_live">Bike readings live</string>
     <string name="cluster_unavailable">No bike readings</string>
+    <string name="back_title">Back to DAASH after setting off</string>
+    <string name="back_desc">When you choose a place and Google Maps starts guiding on the bike, the phone goes back to DAASH. Needs “Display over other apps”.</string>
+    <string name="back_ask">Google Maps stays open on the phone after you choose a place. DAASH can come back by itself once it guides. For that, turn on “Display over other apps” for DAASH.</string>
+    <string name="back_ask_xiaomi">Your phone didn\'t let DAASH come back by itself. Under “Other permissions”, allow DAASH to open new windows while running in the background.</string>
+    <string name="back_allow">Open settings</string>
+    <string name="back_not_now">Not now</string>
 </resources>

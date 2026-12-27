@@ -116,4 +116,10 @@
     <string name="cluster_searching">กำลังหาค่าจากหน้าปัดรถ…</string>
     <string name="cluster_live">อ่านค่าจากรถอยู่</string>
     <string name="cluster_unavailable">ไม่ได้รับค่าจากรถ</string>
+    <string name="back_title">กลับมาที่ DAASH เมื่อเริ่มนำทาง</string>
+    <string name="back_desc">เมื่อเลือกสถานที่แล้ว Google Maps เริ่มนำทางบนรถ มือถือจะกลับมาที่ DAASH เอง ต้องเปิดสิทธิ์ “แสดงทับแอปอื่น”</string>
+    <string name="back_ask">หลังเลือกสถานที่ มือถือจะค้างอยู่ที่ Google Maps ถ้าอยากให้ DAASH กลับมาเองเมื่อเริ่มนำทาง ให้เปิดสิทธิ์ “แสดงทับแอปอื่น” ให้ DAASH</string>
+    <string name="back_ask_xiaomi">มือถือไม่ยอมให้ DAASH กลับมาเอง ไปที่ “สิทธิ์อื่นๆ” แล้วอนุญาตให้ DAASH เปิดหน้าต่างใหม่ขณะทำงานเบื้องหลัง</string>
+    <string name="back_allow">เปิดการตั้งค่า</string>
+    <string name="back_not_now">ไว้ทีหลัง</string>
 </resources>

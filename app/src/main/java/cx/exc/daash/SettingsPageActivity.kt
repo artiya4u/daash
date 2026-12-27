@@ -184,6 +184,10 @@ class SettingsPageActivity : AppCompatActivity() {
         switch(R.id.switch_log_trips, { AppSettings.logTrips(this) }) { AppSettings.setLogTrips(this, it) }
         switch(R.id.switch_parking, { RideExtras.parking(this) }) { RideExtras.setParking(this, it) }
         switch(R.id.switch_turns, { NextTurn.enabled }) { NextTurn.setEnabled(this, it); if (it) nextConnect() }
+        switch(R.id.switch_back, { PhoneBack.on(this) && PhoneBack.allowed(this) }) {
+            PhoneBack.setOn(this, it)
+            if (it && !PhoneBack.allowed(this)) PhoneBack.open(this, NavLauncher.overlayPermissionIntent(this))
+        }
     }
 
     private fun volume() {

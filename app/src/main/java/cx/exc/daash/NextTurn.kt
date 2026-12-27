@@ -67,9 +67,10 @@ object NextTurn {
     fun onNavActive(active: Boolean) {
         heard++
         LogBus.log("[NAV] guidance ${if (active) "active" else "stopped"}")
-        if (!active) { clear(); Dashboard.onGuidanceStopped() } else {
+        if (!active) { clear(); Dashboard.onGuidanceStopped(); PhoneBack.onGuidanceStopped() } else {
             guiding = true
             app?.let { Dashboard.onGuidance(it) }
+            PhoneBack.onGuidance()
         }
     }
 
