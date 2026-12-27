@@ -155,6 +155,8 @@ object BikeWifi {
         }
         // Allowed before: Android has no question to put on the screen that a new request would take away.
         allowed = BikeMemory.winningTransport(context, ssid) == "AP"
+        question = WifiAsk.Question()
+        requests = 0
         registerCallback()
         lookForBike()
     }
@@ -163,6 +165,32 @@ object BikeWifi {
     // request, even if the bike's Wi-Fi comes on just then. A new request starts it looking again.
 
     private var allowed = false
+    /** Android can forget that it was allowed, and doesn't tell: these are the signs that its question is on the screen. */
+    private var question = WifiAsk.Question()
+    private var requests = 0
+
+    /** The app went behind something. */
+    fun onAppPaused() {
+        if (looking && question.paused(requests, SystemClock.elapsedRealtime() - requestedAt))
+            logCb?.invoke("[wifi] Android seems to be asking about the bike — leaving its question up")
+    }
+
+    /** In front again: the question was answered, or it was something else. Not joining a little later: look on as before. */
+    fun onAppResumed() {
+        if (!looking || !question.up) return
+        val cb = callback ?: return
+        handler.postDelayed({
+            val wm = appContext?.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+            if (callback === cb && looking && wm != null && !joiningBike(wm) && !seenSince(wm, requestedAt)) {
+                question = WifiAsk.Question()
+                registerCallback()
+            }
+        }, 3_000L)
+    }
+
+    private fun seenSince(wm: WifiManager, ms: Long): Boolean = try {
+        wm.scanResults.any { it.SSID.equals(ssid, ignoreCase = true) && it.timestamp > ms * 1000L }
+    } catch (_: Exception) { false }
 
     /** While [cb]'s request is on: asks anew every [WifiAsk.EVERY_MS], unless the phone is joining already. */
     private fun keepAsking(cb: ConnectivityManager.NetworkCallback) {
@@ -170,8 +198,17 @@ object BikeWifi {
         val wm = ctx.getSystemService(Context.WIFI_SERVICE) as? WifiManager ?: return
         fun check() {
             if (callback !== cb || !looking) return
-            if (!WifiAsk.anew(allowed || firstDelivered, SystemClock.elapsedRealtime() - downSince)) return
-            if (joiningBike(wm)) handler.postDelayed(::check, 500L) else registerCallback()
+            val now = SystemClock.elapsedRealtime()
+            if (question.up || !WifiAsk.anew(allowed || firstDelivered, now - downSince)) return
+            val joining = joiningBike(wm)
+            val seen = seenSince(wm, requestedAt)
+            if (question.look(seen, joining, now)) {
+                logCb?.invoke("[wifi] the bike is there but isn't joined: Android may be asking — leaving its question up")
+                // This request may end too soon for an answer: one that lasts, and is not asked anew.
+                if (firstDelivered) registerCallback()
+                return
+            }
+            if (joining || seen) handler.postDelayed(::check, 500L) else registerCallback()
         }
         handler.postDelayed(::check, WifiAsk.EVERY_MS)
     }
@@ -190,9 +227,13 @@ object BikeWifi {
                     seen = true
                     logCb?.invoke("[wifi] the bike's Wi-Fi is on the air, seen after ${second}s (${it.frequency}MHz, ${it.level}dBm)")
                 }
-                val plain = ConnectionState.detail.isBlank() || ConnectionState.detail == BikeMemory.lastBikeName(ctx)
+                val accept = ctx.getString(R.string.conn_detail_wifi_picker)
+                val plain = ConnectionState.detail.isBlank() || ConnectionState.detail == BikeMemory.lastBikeName(ctx) || ConnectionState.detail == accept
                 val looks = ctx.getString(R.string.conn_wifi_looking)
-                if (allowed && ConnectionState.phase.busy) {
+                if (question.up) {
+                    // What to do about it, in place of "it joins by itself".
+                    if (ConnectionState.phase.busy && ConnectionState.detail != accept) ConnectionState.set(ConnectionState.phase, accept)
+                } else if (allowed && ConnectionState.phase.busy) {
                     if (second >= 30 && !seen && (plain || ConnectionState.detail == looks)) {
                         ConnectionState.set(ConnectionState.phase, ctx.getString(R.string.conn_detail_bike_wifi_not_found))
                     } else if (second in 3 until 30 && plain) ConnectionState.set(ConnectionState.phase, looks)
@@ -260,9 +301,10 @@ object BikeWifi {
                 AppHttp.ensureCellularUplink()
                 rejoinAttempts = 0
                 downSince = 0L
+                question = WifiAsk.Question()
                 logLinkOnce(network)
                 appContext?.let { c ->   // found: no longer looking
-                    if (ConnectionState.detail == c.getString(R.string.conn_wifi_looking) || ConnectionState.detail == c.getString(R.string.conn_detail_bike_wifi_not_found)) ConnectionState.set(ConnectionState.phase, BikeMemory.lastBikeName(c).orEmpty())
+                    if (intArrayOf(R.string.conn_wifi_looking, R.string.conn_detail_bike_wifi_not_found, R.string.conn_detail_wifi_picker).any { c.getString(it) == ConnectionState.detail }) ConnectionState.set(ConnectionState.phase, BikeMemory.lastBikeName(c).orEmpty())
                 }
                 if (!firstDelivered) {
                     firstDelivered = true
@@ -323,7 +365,7 @@ object BikeWifi {
         }
         callback = cb
         // Timeout is mandatory — see FIRST_JOIN_TIMEOUT_MS / REJOIN_TIMEOUT_MS.
-        val timeoutMs = if (firstDelivered) REJOIN_TIMEOUT_MS else FIRST_JOIN_TIMEOUT_MS
+        val timeoutMs = if (firstDelivered && !question.up) REJOIN_TIMEOUT_MS else FIRST_JOIN_TIMEOUT_MS
         if (!firstDelivered && !allowed) {
             logCb?.invoke(
                 "→ approve the phone's Wi‑Fi / device picker if it appears " +
@@ -331,6 +373,7 @@ object BikeWifi {
             )
         }
         requestedAt = android.os.SystemClock.elapsedRealtime()
+        requests++
         cm.requestNetwork(req, cb, timeoutMs)
         keepAsking(cb)
     }
@@ -367,7 +410,7 @@ object BikeWifi {
         // system device picker mid-tap ("app canceled the request to choose a device").
         // After firstDelivered, first attempt is near-instant to beat home-Wi‑Fi / dash timeout.
         val delay = when {
-            !firstDelivered -> FIRST_JOIN_RETRY_MS
+            !firstDelivered || question.up -> FIRST_JOIN_RETRY_MS
             rejoinAttempts <= 1 -> REJOIN_FAST_MS
             // Just switched off, at a light or for fuel: nearly always looking, so it is back soon after the bike is.
             down > 0L && SystemClock.elapsedRealtime() - down < WifiAsk.EAGER_FOR_MS -> REJOIN_EAGER_MS
@@ -614,4 +657,31 @@ internal object WifiAsk {
 
     /** Not for a bike never [allowed]: Android may be showing its question. */
     fun anew(allowed: Boolean, lookingForMs: Long): Boolean = allowed && lookingForMs in 0 until EAGER_FOR_MS
+
+    /** Whether Android's "connect to this device?" is on the screen. A new request would take it away before the rider answers. */
+    class Question {
+        var up = false
+            private set
+        private var unjoinedSince = 0L
+
+        /** The app was paused [afterMs] after request number [request]. The question opens at once; Android Auto takes 3 s. */
+        fun paused(request: Int, afterMs: Long): Boolean {
+            if (!up && request == 1 && afterMs in 0..OPENS_WITHIN_MS) { up = true; return true }
+            return false
+        }
+
+        /** An allowed bike is joined as soon as it is seen. True once, when it has been [seen] a while and isn't being joined. */
+        fun look(seen: Boolean, joining: Boolean, nowMs: Long): Boolean {
+            if (!seen || joining) { unjoinedSince = 0L; return false }
+            if (unjoinedSince == 0L) unjoinedSince = nowMs
+            if (up || nowMs - unjoinedSince < UNJOINED_MS) return false
+            up = true
+            return true
+        }
+
+        private companion object {
+            const val OPENS_WITHIN_MS = 1_500L
+            const val UNJOINED_MS = 2_000L
+        }
+    }
 }

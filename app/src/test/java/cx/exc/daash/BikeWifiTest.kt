@@ -13,6 +13,29 @@ class BikeWifiTest {
         assertFalse("Android's question may be on the screen", WifiAsk.anew(false, 5_300))
     }
 
+    /** Android forgot that the bike was allowed: a new request every 5 s would close its question before the rider can answer. */
+    @Test fun leavesAndroidsQuestionUp() {
+        WifiAsk.Question().run {
+            assertTrue("over the app at once", paused(1, 300)); assertTrue(up)
+            assertFalse("told once", paused(1, 400))
+        }
+        WifiAsk.Question().run {
+            assertFalse("Android Auto comes on after 3 s", paused(1, 3_300))
+            assertFalse("not the first request: the rider left the app", paused(2, 300))
+            assertFalse(up)
+        }
+        WifiAsk.Question().run {
+            assertFalse(look(seen = false, joining = false, nowMs = 5_000)); assertFalse("a moment", look(seen = true, joining = false, nowMs = 6_000))
+            assertFalse(look(seen = true, joining = false, nowMs = 7_900)); assertFalse(up)
+            assertTrue("seen and not joined", look(seen = true, joining = false, nowMs = 8_000)); assertTrue(up)
+            assertFalse("told once", look(seen = true, joining = false, nowMs = 9_000))
+        }
+        WifiAsk.Question().run {
+            look(seen = true, joining = false, nowMs = 1_000); look(seen = true, joining = true, nowMs = 2_000)
+            assertFalse("it was joining in between", look(seen = true, joining = false, nowMs = 3_500)); assertFalse(up)
+        }
+    }
+
     @Test fun the368GHasTheBiggerScreen() {
         val shared = KnownDashes.panelFor("21334")
         assertEquals(1024 to 425, shared)
