@@ -45,4 +45,15 @@ class BikeWifiTest {
         assertEquals(800 to 416, KnownDashes.panelOf(KnownDashes.panelFor("21340"), BikePicker.Model.Z368G))
         assertNull(KnownDashes.panelOf(null, BikePicker.Model.Z368G))
     }
+
+    /** Else the phone says "Incorrect Wi-Fi password" again and again after the bike was switched off. */
+    @Test
+    fun aBikeThatIsGoneIsNotAskedAgainUntilItIsSeen() {
+        org.junit.Assert.assertTrue(WifiAsk.refused(1_020))
+        org.junit.Assert.assertFalse(WifiAsk.refused(12_000))
+        org.junit.Assert.assertTrue(WifiAsk.hold(500, seenSince = false))
+        org.junit.Assert.assertTrue(WifiAsk.hold(29_000, seenSince = false))
+        org.junit.Assert.assertFalse("back on the air", WifiAsk.hold(500, seenSince = true))
+        org.junit.Assert.assertFalse("the old scans are forgotten", WifiAsk.hold(30_000, seenSince = false))
+    }
 }

@@ -329,6 +329,7 @@ object BikeWifi {
             override fun onLost(network: Network) {
                 logCb?.invoke("Wi-Fi lost: $network")
                 if (downSince == 0L) downSince = android.os.SystemClock.elapsedRealtime()
+                refusedAt = 0L
                 currentNetwork = null
                 AndroidAutoService.onBikeWifiChanged()   // it couldn't be found again with the locks held
                 linkLogged = false
@@ -342,6 +343,7 @@ object BikeWifi {
             override fun onUnavailable() {
                 val tookMs = android.os.SystemClock.elapsedRealtime() - requestedAt
                 logCb?.invoke("Wi-Fi join unavailable after ${tookMs / 1000}s (bike off, out of range, declined, or no answer) — will retry")
+                refusedAt = if (firstDelivered && !question.up && WifiAsk.refused(tookMs)) SystemClock.elapsedRealtime() else 0L
                 if (!firstDelivered) try {
                     val ctx = appContext
                     val inRange = if (ctx != null) isSsidInRange(ctx, ssid) else null
@@ -404,6 +406,9 @@ object BikeWifi {
         }
     }
 
+    /** When Android last tried a bike that wasn't there any more; 0 if it didn't. */
+    private var refusedAt = 0L
+
     private fun scheduleRejoin() {
         if (!active) return
         val down = downSince
@@ -422,17 +427,35 @@ object BikeWifi {
             down > 0L && SystemClock.elapsedRealtime() - down < WifiAsk.EAGER_FOR_MS -> REJOIN_EAGER_MS
             else -> minOf(REJOIN_BASE_MS * (rejoinAttempts - 1), REJOIN_MAX_MS)
         }
-        handler.postDelayed({
-            if (!active) return@postDelayed
-            logCb?.invoke("re-requesting bike Wi-Fi (attempt $rejoinAttempts) …")
-            // Don't stomp the WAITING_FOR_BIKE state the service sets once AA is parked.
-            if (ConnectionState.phase != Phase.WAITING_FOR_BIKE) {
-                // Before the first join nothing was lost: it is still connecting, and any advice stays up.
-                if (!firstDelivered) ConnectionState.set(Phase.JOINING_WIFI, ConnectionState.detail)
-                else ConnectionState.set(Phase.RECONNECTING, str(R.string.conn_waiting_wifi))
+        val refused = refusedAt
+        val wm = if (refused > 0L) appContext?.getSystemService(Context.WIFI_SERVICE) as? WifiManager else null
+        if (wm != null) {
+            logCb?.invoke("[wifi] the bike didn't answer — asking again once it is seen")
+            var scanned = 0L
+            fun wait() {
+                if (!active || refusedAt != refused) return
+                val now = SystemClock.elapsedRealtime()
+                if (!WifiAsk.hold(now - refused, seenSince(wm, refused))) return askAgain()
+                if (now - scanned >= WifiAsk.SCAN_EVERY_MS) {
+                    scanned = now
+                    @Suppress("DEPRECATION") try { wm.startScan() } catch (_: Exception) {}
+                }
+                handler.postDelayed(::wait, REJOIN_EAGER_MS)
             }
-            registerCallback()
-        }, delay)
+            handler.postDelayed(::wait, delay)
+        } else handler.postDelayed(::askAgain, delay)
+    }
+
+    private fun askAgain() {
+        if (!active) return
+        logCb?.invoke("re-requesting bike Wi-Fi (attempt $rejoinAttempts) …")
+        // Don't stomp the WAITING_FOR_BIKE state the service sets once AA is parked.
+        if (ConnectionState.phase != Phase.WAITING_FOR_BIKE) {
+            // Before the first join nothing was lost: it is still connecting, and any advice stays up.
+            if (!firstDelivered) ConnectionState.set(Phase.JOINING_WIFI, ConnectionState.detail)
+            else ConnectionState.set(Phase.RECONNECTING, str(R.string.conn_waiting_wifi))
+        }
+        registerCallback()
     }
 
     private fun giveUp() {
@@ -687,6 +710,18 @@ if (refresh) try { wm.startScan() } catch (_: Exception) {}
 internal object WifiAsk {
     /** Android's look at the bike's channel and then everywhere takes 5 s. */
     const val EVERY_MS = 5_300L
+
+    /**
+     * Android goes by scans of up to 30 s ago: a bike that was just switched off is still in them. It then tries it four times, fails
+     * at once, and the phone may show "Incorrect Wi-Fi password" for each (27 December 2026: 60 of them, long after Stop).
+     */
+    const val SCAN_KEPT_MS = 30_000L
+    /** Android allows an app four scans in two minutes. */
+    const val SCAN_EVERY_MS = 10_000L
+    /** A request that ended after [tookMs] was refused: with nobody there Android goes on looking until the time is up. */
+    fun refused(tookMs: Long) = tookMs < 3_000L
+    /** Not to ask again yet, [sinceMs] after it was refused. */
+    fun hold(sinceMs: Long, seenSince: Boolean) = !seenSince && sinceMs < SCAN_KEPT_MS
     /** After that the bike is parked, and it should cost less. */
     const val EAGER_FOR_MS = 5 * 60_000L
 
