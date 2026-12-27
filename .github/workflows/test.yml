@@ -1,7 +1,11 @@
 name: Tests
-# Every unit test, on each pull request, and before each APK that build.yml makes (so before any release too).
+# Every unit test, on each push to main and each pull request, and before a release. No APK: only release.yml makes one, for a tag.
 on:
   pull_request:
+  push:
+    branches: [main]
+    # Texts and the website have no tests.
+    paths-ignore: ['*.md', 'docs/**', 'tools/**', 'site/**', '.github/workflows/site.yml']
   workflow_dispatch:
   workflow_call:
 
