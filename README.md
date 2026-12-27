@@ -41,7 +41,7 @@ DAASH is built on [OpenCfMoto](https://github.com/zanderp/open-cfmoto), by way o
 ## What it does
 
 - **Dash:** connect to the bike and choose what its screen shows: a dashboard, Android Auto, or your phone's screen. Tap the design shown to change it.
-- **Ride:** search for a place, find the nearest petrol stations, set Home and Work on a map, find your parked bike, look back at saved rides and ride one again with Google Maps.
+- **Ride:** search for a place, set Home and Work on a map, find your parked bike, look back at saved rides and ride one again with Google Maps.
 - **Settings:** bikes, handlebar buttons, connection and picture.
 - **When Android Auto isn't running,** DAASH says so within seconds, shows the steps to start it, and goes on connecting once it runs.
 
@@ -90,7 +90,7 @@ You need the Android SDK and a recent JDK. With the phone connected by USB:
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The maps inside the app, the search suggestions and the petrol stations need a Google Maps key, with Maps SDK for Android and Places API (New): put `MAPS_API_KEY=…` in `local.properties`. **The APK published here has none,** as anyone could take it from there: it draws your rides without a map, you type the addresses of Home and Work, and searches open in Google Maps. A release build of your own takes `MAPS_API_KEY_RELEASE`, for the maps only. The rest works without one.
+The maps inside the app and the search suggestions need a Google Maps key, with Maps SDK for Android and Places API (New): put `MAPS_API_KEY=…` in `local.properties`. The rest works without one. **The APK published here has the maps only,** as anyone could take its key, and suggestions cost money for each use. A release build of your own takes `MAPS_API_KEY_RELEASE`.
 
 `./gradlew testDebugUnitTest` runs the tests, as GitHub does before each build.
 

@@ -16,12 +16,12 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 /**
- * The tiles under the search box: petrol, Home and Work (the first two [SavedPlaces] slots, shared with the
+ * The tiles under the search box: Home and Work (the first two [SavedPlaces] slots, shared with the
  * handlebar-button actions). Routes open in Google Maps.
  */
 object QuickDestinations {
-    fun render(activity: Activity, row: LinearLayout, petrol: () -> Unit, navigate: (destination: String, name: String) -> Unit) {
-        fun again() = render(activity, row, petrol, navigate)
+    fun render(activity: Activity, row: LinearLayout, navigate: (destination: String, name: String) -> Unit) {
+        fun again() = render(activity, row, navigate)
         val gap = (8 * activity.resources.displayMetrics.density).toInt()
         row.removeAllViews()
         fun tile(icon: Int, name: String, sub: String, edit: (() -> Unit)? = null, go: () -> Unit) {
@@ -39,7 +39,6 @@ object QuickDestinations {
             (v.layoutParams as LinearLayout.LayoutParams).marginStart = if (row.childCount == 0) 0 else gap
             row.addView(v)
         }
-        if (Places.available(activity)) tile(R.drawable.ic_droplet, activity.getString(R.string.petrol_chip), activity.getString(R.string.petrol_sub)) { petrol() }
         for ((slot, icon, nameRes) in listOf(
             Triple(0, R.drawable.ic_home, R.string.dest_home), Triple(1, R.drawable.ic_briefcase, R.string.dest_work),
         )) {

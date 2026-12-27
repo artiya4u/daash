@@ -77,16 +77,9 @@
     <string name="bikes_try">Try it</string>
     <string name="bikes_unlikely">Usually no QR code</string>
     <string name="bikes_no">Doesn\'t work yet</string>
-    <string name="petrol_chip">Petrol</string>
-    <string name="petrol_title">Petrol stations near you</string>
-    <string name="petrol_looking">Looking for petrol stations</string>
-    <string name="petrol_none">No petrol stations within 30 km.</string>
-    <string name="petrol_failed">Couldn\'t look for petrol stations. Check your mobile data and try again.</string>
-    <string name="petrol_no_position">The phone doesn\'t know where it is yet. Allow location, go outside and try again.</string>
     <string name="ride_mine">Rides</string>
     <string name="rides_map">Map</string>
     <string name="rides_import">Import</string>
-    <string name="petrol_sub">Near you</string>
     <string name="dest_add">Add</string>
     <string name="ride_record_sub">With the dash connected, rides are saved by themselves</string>
     <string name="ride_turn_on">Tap to turn it on</string>
@@ -106,7 +99,6 @@
     <string name="qr_photo_failed">Couldn\'t read that photo</string>
     <string name="time_min">%1$d min</string>
     <string name="time_h_min">%1$d h %2$02d min</string>
-    <string name="list_close">Close the list</string>
     <string name="speed_volume_level">How much louder</string>
     <string name="design_classic_for">Round speedometer and rev counter with needles. A clock with hands if the bike gives no revs</string>
     <string name="design_photo_for">Your own picture, with only your speed, the time and a few readings over it</string>

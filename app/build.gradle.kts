@@ -91,7 +91,7 @@ android {
     buildTypes {
         release {
             // Anyone can read the key of a published app, so it has one of its own: never the one for building at home.
-            // It is for maps only, which are free. Suggestions and petrol stations (Places) cost money, a thief's too.
+            // It is for maps only, which are free. Suggestions while typing (Places) cost money, a thief's too.
             manifestPlaceholders["MAPS_API_KEY"] = localKey("MAPS_API_KEY_RELEASE")
             buildConfigField("boolean", "PLACES", "false")
             isMinifyEnabled = slimApk

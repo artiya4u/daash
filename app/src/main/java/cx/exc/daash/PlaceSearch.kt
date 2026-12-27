@@ -11,7 +11,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import kotlin.concurrent.thread
 
-/** The list under the Ride tab's search box: Google's suggestions while typing, or the petrol stations around. */
+/** The list under the Ride tab's search box: Google's suggestions while typing. */
 internal class PlaceSearch(
     private val into: LinearLayout,
     /** The list has appeared or gone. */
@@ -25,12 +25,10 @@ internal class PlaceSearch(
     private var asked = 0
     /** Why the last one failed: today's limit. */
     private var usedUp = false
-    var showsPetrol = false; private set
 
     /** Asks once the typing stops for a moment, so a word is one request and not one per letter. */
     fun typed(text: String) {
         val q = text.trim()
-        if (q.isEmpty() && showsPetrol) return   // emptying the box is not a reason to take the stations away
         val id = next()
         if (q.length < Places.MIN_LETTERS || !Places.available(ctx)) return clear()
         // Any recent position will do to prefer what is around.
@@ -38,11 +36,11 @@ internal class PlaceSearch(
         Places.known(q, near)?.let { return suggestions(it) }   // asked a moment ago, such as after deleting a letter
         ui.postDelayed({
             // Said only if it takes a while, and not over the last suggestions.
-            ui.postDelayed({ if (id == asked && into.visibility != View.VISIBLE) say("", R.string.search_looking) }, SLOW_MS)
+            ui.postDelayed({ if (id == asked && into.visibility != View.VISIBLE) say(R.string.search_looking) }, SLOW_MS)
             ask(id, { Places.suggest(ctx, q, near) }) { found ->
                 ui.removeCallbacksAndMessages(null)
                 when {
-                    found == null -> say("", if (usedUp) R.string.search_used_up else R.string.search_failed)
+                    found == null -> say(if (usedUp) R.string.search_used_up else R.string.search_failed)
                     else -> suggestions(found)
                 }
             }
@@ -50,25 +48,7 @@ internal class PlaceSearch(
     }
 
     private fun suggestions(found: List<Places.Place>) =
-        if (found.isEmpty()) say("", R.string.search_none) else show("", found, R.drawable.ic_map_pin)
-
-    fun petrol() {
-        val id = next()
-        showsPetrol = true
-        val title = ctx.getString(R.string.petrol_title)
-        say(title, R.string.petrol_looking)
-        Places.locate(ctx) { here ->
-            if (id != asked) return@locate
-            if (here == null) return@locate say(title, R.string.petrol_no_position)
-            ask(id, { Places.petrol(ctx, here) }) { found ->
-                when {
-                    found == null -> say(title, if (usedUp) R.string.search_used_up else R.string.petrol_failed)
-                    found.isEmpty() -> say(title, R.string.petrol_none)
-                    else -> show(title, found, R.drawable.ic_droplet)
-                }
-            }
-        }
-    }
+        if (found.isEmpty()) say(R.string.search_none) else show(found, R.drawable.ic_map_pin)
 
     fun clear() {
         next()
@@ -79,12 +59,8 @@ internal class PlaceSearch(
 
     val shown get() = into.visibility == View.VISIBLE
 
-    /** The petrol stations have a cross of their own; suggestions go with the one in the search box. */
-    private fun closing(title: String): (() -> Unit)? = if (title.isEmpty()) null else ::clear
-
     private fun next(): Int {
         ui.removeCallbacksAndMessages(null)
-        showsPetrol = false
         return ++asked
     }
 
@@ -97,9 +73,9 @@ internal class PlaceSearch(
         }
     }
 
-    private fun show(title: String, found: List<Places.Place>, icon: Int) {
+    private fun show(found: List<Places.Place>, icon: Int) {
         list.clear()
-        list.group(title, close = closing(title)) {
+        list.group {
             for (p in found) row(icon, p.name, listOfNotNull(p.meters?.let { Parking.distanceText(it) }, p.detail.ifBlank { null }).joinToString(" · ")) { clear(); go(p) }
         }
         // Google's terms: its name with its results, in white, never translated.
@@ -115,9 +91,9 @@ internal class PlaceSearch(
         onShown(true)
     }
 
-    private fun say(title: String, message: Int) {
+    private fun say(message: Int) {
         list.clear()
-        list.group(title, close = closing(title)) { note(ctx.getString(message)) }
+        list.group { note(ctx.getString(message)) }
         into.visibility = View.VISIBLE
         onShown(true)
     }

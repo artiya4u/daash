@@ -14,15 +14,6 @@ class PlacesTest {
         assertEquals(emptyList<Places.Place>(), Places.parseSuggestions("{}"))
     }
 
-    @Test fun stationsNearestFirstAndOpenForBusiness() {
-        val got = Places.parseStations("""{"places":[
-            {"id":"far","displayName":{"text":"Shell"},"shortFormattedAddress":"Rama IV","location":{"latitude":2.0,"longitude":1.0},"businessStatus":"OPERATIONAL"},
-            {"id":"shut","displayName":{"text":"Esso"},"location":{"latitude":0.5,"longitude":1.0},"businessStatus":"CLOSED_PERMANENTLY"},
-            {"id":"near","displayName":{"text":"PTT"},"location":{"latitude":1.0}}]}""") { lat, lon -> (lat * 1000 + lon).toInt() }
-        assertEquals(listOf("near", "far"), got.map { it.id }); assertEquals(listOf(1000, 2001), got.map { it.meters })
-        assertEquals(emptyList<Places.Place>(), Places.parseStations("{}") { _, _ -> 0 })
-    }
-
     @Test fun asksAgainOnlyIfBusy() {
         var calls = 0
         assertEquals("ok", Places.again(0) { if (++calls < 3) throw AppHttp.HttpError(429, "", true) else "ok" }); assertEquals(3, calls)

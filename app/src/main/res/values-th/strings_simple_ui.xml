@@ -76,16 +76,9 @@
     <string name="bikes_try">น่าลอง</string>
     <string name="bikes_unlikely">มักไม่มี QR</string>
     <string name="bikes_no">ยังใช้ไม่ได้</string>
-    <string name="petrol_chip">ปั๊มน้ำมัน</string>
-    <string name="petrol_title">ปั๊มน้ำมันใกล้คุณ</string>
-    <string name="petrol_looking">กำลังหาปั๊มน้ำมัน</string>
-    <string name="petrol_none">ไม่มีปั๊มน้ำมันในระยะ 30 km</string>
-    <string name="petrol_failed">ค้นหาปั๊มน้ำมันไม่ได้ เช็กเน็ตมือถือแล้วลองอีกครั้ง</string>
-    <string name="petrol_no_position">มือถือยังไม่รู้ว่าอยู่ที่ไหน อนุญาตตำแหน่ง ออกไปที่โล่ง แล้วลองอีกครั้ง</string>
     <string name="ride_mine">ทริปของฉัน</string>
     <string name="rides_map">แผนที่</string>
     <string name="rides_import">นำเข้า</string>
-    <string name="petrol_sub">ใกล้คุณ</string>
     <string name="dest_add">เพิ่ม</string>
     <string name="ride_record_sub">ถ้าเชื่อมต่อหน้าจอรถอยู่ ทริปจะถูกบันทึกเอง</string>
     <string name="ride_turn_on">แตะเพื่อเปิด</string>
@@ -105,7 +98,6 @@
     <string name="qr_photo_failed">อ่านรูปนี้ไม่ได้</string>
     <string name="time_min">%1$d นาที</string>
     <string name="time_h_min">%1$d ชม. %2$02d นาที</string>
-    <string name="list_close">ปิดรายการ</string>
     <string name="speed_volume_level">เพิ่มเสียงแค่ไหน</string>
     <string name="design_classic_for">มาตรวัดความเร็วและรอบเครื่องแบบเข็มทรงกลม หรือนาฬิกาเข็มถ้ารถไม่ส่งค่ารอบเครื่อง</string>
     <string name="design_photo_for">รูปของคุณเอง มีแค่ความเร็ว เวลา และข้อมูลที่จำเป็นอยู่ด้านบน</string>

@@ -112,11 +112,10 @@ control it:
 
 ## v2.1 – v2.4 additions
 
-- **Search suggestions and petrol stations.** While you type a destination (from the third letter), the text and your
-  position, **rounded to about 100 m**, go to Google to get suggestions. Tapping **Petrol** sends the rounded position
-  to get the stations around you. DAASH keeps the results and the rounded position in memory
-  for up to an hour, so it doesn't ask twice. They are never saved and are gone when the app closes; [Google's privacy policy](https://policies.google.com/privacy)
-  applies.
+- **Search suggestions,** in an app you built with a key of your own: while you type a destination (from the third letter), the text and your
+  position, **rounded to about 100 m**, go to Google. DAASH keeps the answers in memory for up to an hour, so it doesn't ask twice.
+  They are never saved and are gone when the app closes; [Google's privacy policy](https://policies.google.com/privacy)
+  applies. The published app doesn't have them.
 - **Ride it again.** Tapping it on a saved ride opens Google Maps with its start, its end and up to nine points between them. Nothing is sent until you tap.
 - **Home and Work on the map.** The map comes from Google. The place you save stays on your phone, and goes to Google
   Maps when you ask for directions there. If you typed an address in an older version, opening it on the map looks it up

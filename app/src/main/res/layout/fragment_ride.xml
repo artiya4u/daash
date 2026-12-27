@@ -62,7 +62,7 @@
                 android:visibility="gone" />
         </LinearLayout>
 
-        <!-- Petrol, Home and Work (QuickDestinations.kt). -->
+        <!-- Home and Work (QuickDestinations.kt). -->
         <LinearLayout
             android:id="@+id/quick_dest"
             android:layout_width="match_parent"
@@ -71,7 +71,7 @@
             android:baselineAligned="false"
             android:orientation="horizontal" />
 
-        <!-- Suggestions or petrol stations (PlaceSearch.kt). -->
+        <!-- Suggestions (PlaceSearch.kt). -->
         <LinearLayout
             android:id="@+id/place_results"
             android:layout_width="match_parent"

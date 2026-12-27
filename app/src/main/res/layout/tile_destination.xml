@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Petrol, Home or Work: tap to go. The pencil changes a place that is set. -->
+<!-- Home or Work: tap to go. The pencil changes a place that is set. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="0dp"
     android:layout_height="match_parent"

@@ -20,10 +20,9 @@ import java.security.MessageDigest
 import java.util.Locale
 
 /**
- * Google's place suggestions and petrol stations, with the same key as the map of saved rides (Places API (New)).
+ * Google's place suggestions, with the same key as the map of saved rides (Places API (New)).
  *
- * It asks only for the cheapest fields: names, addresses and positions. Opening hours and prices cost several times
- * more, so Google Maps shows those once a station is chosen. Call it from a background thread.
+ * It asks only for the cheapest fields: names, addresses and distances. Call it from a background thread.
  */
 object Places {
     /** [meters] is as the crow flies from here, if known. */
@@ -34,8 +33,6 @@ object Places {
 
     const val MIN_LETTERS = 3
     private const val URL = "https://places.googleapis.com/v1/places"
-    private const val STATIONS = 10
-    private const val STATIONS_WITHIN_M = 30_000.0
     private const val BIAS_M = 50_000.0
     private const val FRESH_MS = 15_000L   // 400 m at 100 km/h
     private const val USABLE_MS = 2 * 60_000L
@@ -51,12 +48,6 @@ object Places {
 
     // Google's terms let an app store place ids, but not names and addresses: these stay in memory, for a short while.
     private val suggested = Recent<String, List<Place>>(100, 60 * 60_000L, SystemClock::elapsedRealtime)
-    /** [lat] and [lon] are where it was asked for, to about 100 m: that is all it takes to know if it is still good. */
-    private class Around(val lat: Double, val lon: Double, val stations: List<Place>)
-    private val stations = Recent<String, Around>(1, 30 * 60_000L, SystemClock::elapsedRealtime)
-    /** The list is the ten nearest: farther than this from where it was asked for, others may be nearer. */
-    private const val SAME_PLACE_M = 500
-
     /** The same words, however they are typed, from about the same place (1 km). */
     internal fun askedAs(text: String, lat: Double?, lon: Double?): String =
         text.trim().lowercase().replace(Regex("\\s+"), " ") + "|" + Locale.getDefault().language +
@@ -71,20 +62,6 @@ object Places {
         if (near != null) body.put("locationBias", circle(near, BIAS_M)).put("origin", point(near))
         val found = parseSuggestions(post(ctx, "autocomplete", "suggestions.placePrediction(placeId,structuredFormat,distanceMeters)", body))
         suggested[askedAs(text, near?.latitude, near?.longitude)] = found
-        return found
-    }
-
-    fun petrol(ctx: Context, near: Location): List<Place> {
-        fun metersTo(lat: Double, lon: Double) = FloatArray(1).also { Location.distanceBetween(near.latitude, near.longitude, lat, lon, it) }[0].toInt()
-        val language = Locale.getDefault().language
-        stations[language]?.takeIf { metersTo(it.lat, it.lon) < SAME_PLACE_M }?.let { kept ->
-            // The same stations, as far as they are from here now.
-            return kept.stations.map { it.copy(meters = metersTo(it.lat!!, it.lon!!)) }.sortedBy { it.meters }
-        }
-        val body = JSONObject().put("includedPrimaryTypes", JSONArray().put("gas_station")).put("maxResultCount", STATIONS)
-            .put("rankPreference", "DISTANCE").put("languageCode", language).put("locationRestriction", circle(near, STATIONS_WITHIN_M))
-        val found = parseStations(post(ctx, "searchNearby", "places(id,displayName,shortFormattedAddress,location,businessStatus)", body), ::metersTo)
-        stations[language] = Around(round(near.latitude), round(near.longitude), found)
         return found
     }
 
@@ -110,15 +87,6 @@ object Places {
         if (name.isEmpty()) return@mapNotNull null
         Place(p.optString("placeId"), name, f.optJSONObject("secondaryText")?.optString("text").orEmpty(), if (p.has("distanceMeters")) p.getInt("distanceMeters") else null)
     }
-
-    internal fun parseStations(json: String, distance: (Double, Double) -> Int): List<Place> = JSONObject(json).optJSONArray("places").objects().mapNotNull { p ->
-        val at = p.optJSONObject("location") ?: return@mapNotNull null
-        val name = p.optJSONObject("displayName")?.optString("text").orEmpty()
-        if (name.isEmpty() || p.optString("businessStatus").startsWith("CLOSED")) return@mapNotNull null
-        val lat = at.optDouble("latitude", 0.0)
-        val lon = at.optDouble("longitude", 0.0)   // left out by Google when it is exactly 0
-        Place(p.optString("id"), name, p.optString("shortFormattedAddress"), distance(lat, lon), lat, lon)
-    }.sortedBy { it.meters }
 
     /**
      * Where the phone is now: its last position if it is fresh, or else a new one. If that takes more than [WAIT_MS], one
