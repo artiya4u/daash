@@ -44,6 +44,7 @@ class PickPlaceActivity : AppCompatActivity() {
             visibility = if (SavedPlaces.isSet(this@PickPlaceActivity, slot)) View.VISIBLE else View.GONE
             setOnClickListener { save("") }
         }
+        setUpSearch()
         findViewById<View>(R.id.pick_save).setOnClickListener {
             val at = map.cameraPosition.target
             save(String.format(Locale.US, "%.6f,%.6f", at.latitude, at.longitude))
@@ -118,6 +119,46 @@ class PickPlaceActivity : AppCompatActivity() {
         findViewById<View>(R.id.pick_save).isEnabled = ready && !moving
     }
 
+    // ── search
+
+    private fun setUpSearch() {
+        val text = findViewById<android.widget.EditText>(R.id.pick_text)
+        val go = findViewById<View>(R.id.pick_go)
+        go.isEnabled = !text.text.isNullOrBlank()
+        text.addTextChangedListener(object : android.text.TextWatcher {
+            override fun afterTextChanged(s: android.text.Editable?) { go.isEnabled = !s.isNullOrBlank() }
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+        })
+        go.setOnClickListener { search(text) }
+        text.setOnEditorActionListener { _, _, _ -> search(text); true }
+    }
+
+    /** What Android's address service finds near the map first, and then anywhere. The rider sees the pin on it before saving. */
+    private fun search(field: android.widget.EditText) {
+        val text = field.text.toString().trim()
+        if (text.isEmpty() || !::map.isInitialized) return
+        getSystemService(android.view.inputmethod.InputMethodManager::class.java)?.hideSoftInputFromWindow(field.windowToken, 0)
+        field.clearFocus()
+        val near = map.cameraPosition.target
+        val asked = ++searches
+        thread(name = "pick-search") {
+            val coder = Geocoder(this, Locale.getDefault())
+            @Suppress("DEPRECATION")
+            val found = try {
+                coder.getFromLocationName(text, 1, near.latitude - NEAR_DEG, near.longitude - NEAR_DEG, near.latitude + NEAR_DEG, near.longitude + NEAR_DEG)?.firstOrNull()
+                    ?: coder.getFromLocationName(text, 1)?.firstOrNull()
+            } catch (e: Exception) { LogBus.log("[places] search: ${e.javaClass.simpleName}"); null }
+            LogBus.log("[places] search ${if (found == null) "found nothing" else "found a place"}")
+            runOnUiThread {
+                if (isDestroyed || asked != searches) return@runOnUiThread
+                if (found == null) android.widget.Toast.makeText(this, R.string.pick_not_found, android.widget.Toast.LENGTH_LONG).show()
+                else { touched = true; show(LatLng(found.latitude, found.longitude)) }
+            }
+        }
+    }
+    private var searches = 0
+
     /** An address typed before there was a map: it is shown where Android finds it. */
     private fun find(text: String) {
         thread(name = "pick-place") {
@@ -141,6 +182,8 @@ class PickPlaceActivity : AppCompatActivity() {
         private const val EXTRA_SLOT = "slot"
         private const val EXTRA_NAME = "name"
         private const val STREET_ZOOM = 17f
+        /** About 100 km around the map. */
+        private const val NEAR_DEG = 1.0
         /** Good enough to open the map near the rider; the real position follows. */
         private const val LAST_SEEN_MS = 30 * 24 * 60 * 60_000L
         /** Farther out than this, the pin covers half a town. */

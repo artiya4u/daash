@@ -123,4 +123,5 @@
     <string name="back_ask_xiaomi">Your phone didn\'t let DAASH come back by itself. Under “Other permissions”, allow DAASH to open new windows while running in the background.</string>
     <string name="back_allow">Open settings</string>
     <string name="back_not_now">Not now</string>
+    <string name="pick_not_found">Not found. Try the name with the town, or move the map there.</string>
 </resources>

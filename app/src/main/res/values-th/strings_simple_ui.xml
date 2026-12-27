@@ -122,4 +122,5 @@
     <string name="back_ask_xiaomi">มือถือไม่ยอมให้ DAASH กลับมาเอง ไปที่ “สิทธิ์อื่นๆ” แล้วอนุญาตให้ DAASH เปิดหน้าต่างใหม่ขณะทำงานเบื้องหลัง</string>
     <string name="back_allow">เปิดการตั้งค่า</string>
     <string name="back_not_now">ไว้ทีหลัง</string>
+    <string name="pick_not_found">ไม่พบสถานที่นี้ ลองใส่ชื่ออำเภอหรือจังหวัดด้วย หรือเลื่อนแผนที่ไปเอง</string>
 </resources>

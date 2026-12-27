@@ -113,7 +113,7 @@ control it:
 ## v2.1 – v2.4 additions
 
 - **Ride it again.** Tapping it on a saved ride opens Google Maps with its start, its end and up to nine points between them. Nothing is sent until you tap.
-- **Home and Work on the map.** The map comes from Google. The place you save stays on your phone, and goes to Google
+- **Home and Work on the map.** The map comes from Google. What you type in its search box is looked up with Android's address service (on most phones Google's), together with the area the map shows. The place you save stays on your phone, and goes to Google
   Maps when you ask for directions there. If you typed an address in an older version, opening it on the map looks it up
   with Android's address service.
 - **Place search.** What you type in the search box goes to Google Maps when you tap **Go**. If Home or Work is an address you typed, tapping it while
