@@ -33,11 +33,8 @@
     <string name="ride_max">สูงสุด</string>
     <string name="ride_waiting_gps">กำลังรอ GPS…</string>
     <string name="ride_hint_off">ยังไม่ได้เปิดบันทึกทริป</string>
-    <string name="ride_record">เริ่มบันทึกทริป</string>
     <string name="ride_stop">หยุดและบันทึก</string>
-    <string name="ride_need_location">อนุญาตตำแหน่งเพื่อบันทึกทริป</string>
-    <string name="ride_gps_off">เปิดตำแหน่งเพื่อบันทึกทริป</string>
-    <string name="rides_none">ยังไม่มีทริปที่บันทึกไว้</string>
+    <string name="rides_none">ยังไม่มีทริป ทริปจะบันทึกเองเมื่อเชื่อมต่อกับรถ</string>
     <string name="rides_all">ทริปทั้งหมด (%1$d)</string>
     <string name="ride_again">ขี่เส้นทางนี้อีกครั้งใน Google Maps</string>
     <string name="settings_bikes">รถของฉัน</string>
@@ -80,7 +77,6 @@
     <string name="rides_map">แผนที่</string>
     <string name="rides_import">นำเข้า</string>
     <string name="dest_add">เพิ่ม</string>
-    <string name="ride_record_sub">ถ้าเชื่อมต่อหน้าจอรถอยู่ ทริปจะถูกบันทึกเอง</string>
     <string name="ride_turn_on">แตะเพื่อเปิด</string>
     <string name="parked_walk_to">เดินไปที่รถ</string>
     <string name="ride_too_short">ไม่ได้บันทึก เพราะทริปสั้นกว่า 300 m หรือ 30 วินาที</string>

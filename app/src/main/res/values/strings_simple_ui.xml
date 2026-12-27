@@ -34,11 +34,8 @@
     <string name="ride_max">Top</string>
     <string name="ride_waiting_gps">Waiting for GPS…</string>
     <string name="ride_hint_off">Your rides aren\'t being saved</string>
-    <string name="ride_record">Record a ride</string>
     <string name="ride_stop">Stop and save</string>
-    <string name="ride_need_location">Allow location to record a ride</string>
-    <string name="ride_gps_off">Turn on location to record a ride</string>
-    <string name="rides_none">No saved rides yet.</string>
+    <string name="rides_none">No saved rides yet. They save by themselves while your bike is connected.</string>
     <string name="rides_all">All rides (%1$d)</string>
     <string name="ride_again">Ride it again in Google Maps</string>
     <string name="settings_bikes">Bikes</string>
@@ -81,7 +78,6 @@
     <string name="rides_map">Map</string>
     <string name="rides_import">Import</string>
     <string name="dest_add">Add</string>
-    <string name="ride_record_sub">With the dash connected, rides are saved by themselves</string>
     <string name="ride_turn_on">Tap to turn it on</string>
     <string name="parked_walk_to">Walk to your bike</string>
     <string name="ride_too_short">Not saved: rides under 300 m or 30 seconds are left out</string>

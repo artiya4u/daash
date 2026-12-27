@@ -66,7 +66,7 @@ Google account.
 | Data | Where | Notes |
 | --- | --- | --- |
 | **Bike profiles** — SSID, Wi-Fi password, QR metadata, display name | App-private storage (`SharedPreferences`) | Stored in the app's sandbox on the device. It is **not** transmitted anywhere by the app. It is currently stored in plaintext within app-private storage (encryption at rest is a planned improvement); anyone with a rooted device could read it. It is **excluded from Android backups and phone-to-phone transfers** (since v2.4). |
-| **Trip logs** — GPS route points, distance, duration, max/avg speed, timestamps | App-private storage | Created only when *Save my rides* is on, or when you start a manual recording. Listed in the **Ride** tab, where you can open one on a map, export it or delete it. Never uploaded by the app. They are **not** excluded from Android's own backup, so if you have Google's device backup on, Android may keep a copy in your Google account (see "Android backups"). |
+| **Trip logs** — GPS route points, distance, duration, max/avg speed, timestamps | App-private storage | Created only when *Save my rides* is on, while the bike is connected. Listed in the **Ride** tab, where you can open one on a map, export it or delete it. Never uploaded by the app. They are **not** excluded from Android's own backup, so if you have Google's device backup on, Android may keep a copy in your Google account (see "Android backups"). |
 | **Diagnostic log** | In-memory / app-private storage | A technical log for troubleshooting. Shared **only** when you tap **Share** on the log screen (**Settings → About and credits → View logs**) and pick a destination yourself. |
 
 - **What the log keeps.** The current session, the five before it and the last crash report, in app-private storage.
@@ -83,8 +83,7 @@ Unlike a pure connection app, DAASH includes a GPS **trip computer** that
 being logged. This is a deliberate feature, it is **on-device only**, and you
 control it:
 
-- It records when *Save my rides* is enabled (Settings → Ride extras) while the dash is connected, or when you tap
-  *Record a ride* in the Ride tab.
+- It records when *Save my rides* is enabled (Settings → Ride extras) while the dash is connected.
 - Trips are stored locally and can be deleted individually.
 - The route data is never sent to the project or any analytics service.
 

@@ -2,9 +2,7 @@
 // Part of RideScreen AA (fork of OpenCfMoto). Free software under the GNU AGPL v3 or later.
 package cx.exc.daash
 
-import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -17,7 +15,6 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import com.google.android.material.button.MaterialButton
@@ -43,9 +40,6 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
             context?.let { Toast.makeText(it, message, Toast.LENGTH_LONG).show() }
             if (saved && view != null) loadRides()
         }
-    }
-    private val locationLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) startRecording() else toast(R.string.ride_need_location)
     }
 
     private val tick = object : Runnable {
@@ -93,7 +87,7 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
         }
         view.findViewById<MaterialButton>(R.id.ride_stop).apply {
             icon(R.drawable.ic_stop)
-            setOnClickListener { onRecordTapped() }
+            setOnClickListener { if (TripLogger.current?.takeIf { it.recording }?.stopAndSave() == false) toast(R.string.ride_too_short); renderRide() }
         }
         view.findViewById<MaterialButton>(R.id.rides_map).apply {
             icon(R.drawable.ic_map)
@@ -110,7 +104,7 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
 
     override fun onResume() {
         super.onResume()
-        startRow = -1
+        savingOff = null
         closeList.isEnabled = search.shown
         renderDestinations()
         renderParked()
@@ -126,7 +120,7 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
     }
 
     override fun onDestroy() {
-        // A ride recorded by hand ends with the app; one on the dash goes on in its service.
+        // A ride still being recorded without the dash ends with the app; one on the dash goes on in its service.
         if (!requireActivity().isChangingConfigurations && !AndroidAutoService.isRunning) {
             TripLogger.current?.takeIf { it.recording }?.stopAndSave()
         }
@@ -156,8 +150,8 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
     // ── this ride
 
     private var wasRecording = false
-    /** What the row that starts a ride says now; 0 = it isn't there. */
-    private var startRow = -1
+    /** Whether the row that turns saving on is there; null = not drawn yet. */
+    private var savingOff: Boolean? = null
 
     private fun renderRide() {
         val v = view ?: return
@@ -178,41 +172,26 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
         val saving = AppSettings.logTrips(requireContext())
         // On the dash the ride is saved by itself: nothing to press.
         v.findViewById<View>(R.id.ride_stop).visibility = if (onDash && saving) View.GONE else View.VISIBLE
-        renderStart(if (s != null || (onDash && saving)) 0 else if (saving) R.string.ride_record else R.string.ride_hint_off)
+        renderSavingOff(!saving && s == null)
         if (wasRecording && s == null) ui.postDelayed({ if (view != null) loadRides() }, 1_500L)   // just saved
         if (wasRecording != (s != null)) renderParked()
         wasRecording = s != null
     }
 
     /** Only when it changes: this runs every second. */
-    private fun renderStart(title: Int) {
-        if (title == startRow) return
-        startRow = title
+    private fun renderSavingOff(off: Boolean) {
+        if (off == savingOff) return
+        savingOff = off
         SettingsList(requireView().findViewById(R.id.ride_start)).run {
             clear()
-            if (title == R.string.ride_record) group { row(R.drawable.ic_circle, title, getString(R.string.ride_record_sub)) { onRecordTapped() } }
-            if (title == R.string.ride_hint_off) group { row(R.drawable.ic_alert_triangle, title, getString(R.string.ride_turn_on), R.color.status_busy) { onRecordTapped() } }
-        }
-    }
-
-    private fun onRecordTapped() {
-        val recording = TripLogger.current?.takeIf { it.recording }
-        when {
-            recording != null -> if (!recording.stopAndSave()) toast(R.string.ride_too_short)
-            !AppSettings.logTrips(requireContext()) -> {
-                AppSettings.setLogTrips(requireContext(), true)
-                toast(R.string.trips_logging_enabled)
+            if (off) group {
+                row(R.drawable.ic_alert_triangle, R.string.ride_hint_off, getString(R.string.ride_turn_on), R.color.status_busy) {
+                    AppSettings.setLogTrips(requireContext(), true)
+                    toast(R.string.trips_logging_enabled)
+                    renderRide()
+                }
             }
-            ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) !=
-                PackageManager.PERMISSION_GRANTED -> locationLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
-            else -> startRecording()
         }
-        renderRide()
-    }
-
-    private fun startRecording() {
-        if (!TripLogger.get(requireContext()).start()) toast(R.string.ride_gps_off)
-        renderRide()
     }
 
     // ── saved rides

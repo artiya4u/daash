@@ -232,7 +232,7 @@
                 android:text="@string/rides_import" />
         </LinearLayout>
 
-        <!-- One row: record a ride, or turn saving on. -->
+        <!-- Only while rides are not being saved: turn it on. -->
         <LinearLayout
             android:id="@+id/ride_start"
             android:layout_width="match_parent"
