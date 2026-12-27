@@ -86,11 +86,6 @@ object NextTurn {
     }
     private var destination: String? = null
 
-    /** What was last sent to Google Maps, while it guides there. */
-    @Volatile private var sentTo: String? = null
-    /** [dest] is on its way to Google Maps. True if it is guiding there already: then nothing will change. */
-    fun sending(dest: String): Boolean = (guiding && dest == sentTo).also { sentTo = dest }
-
     @Synchronized
     fun onManeuver(k: Kind, exitNumber: Int, roadName: String) {
         heard++

@@ -27,10 +27,8 @@ internal object PhoneBack {
     private const val AFTER_GUIDANCE_MS = 1_500L
     /** When nothing will tell: "Next turn" is off. */
     private const val BLIND_MS = 12_000L
-    /** A route was on already. Google Maps takes 11 s to change to the new one, and does that behind the app too. */
+    /** The old route didn't end ([NavLauncher]): the new one won't say when it is on. */
     private const val REROUTED_MS = 5_000L
-    /** To the same place again: there is no new route to wait for. */
-    private const val SAME_MS = 3_000L
 
     private val main by lazy { Handler(Looper.getMainLooper()) }
     @Volatile private var until = 0L
@@ -46,12 +44,12 @@ internal object PhoneBack {
     fun allowed(ctx: Context): Boolean = Settings.canDrawOverlays(ctx)
 
     /** A destination went to Google Maps from [from]. Only from a screen of the app: with the handlebar the phone is in a pocket. */
-    fun sent(from: Context, same: Boolean) {
+    fun sent(from: Context) {
         if (!willReturn(from)) return
         app = from.applicationContext
         until = System.nanoTime() / 1_000_000 + MAX_MS
         main.removeCallbacks(back)
-        if (NextTurn.guiding || !NextTurn.enabled) main.postDelayed(back, if (same) SAME_MS else if (NextTurn.guiding) REROUTED_MS else BLIND_MS)
+        if (NextTurn.guiding || !NextTurn.enabled) main.postDelayed(back, if (NextTurn.guiding) REROUTED_MS else BLIND_MS)
     }
 
     /** The phone won't stay on Google Maps, if it goes there from [from]. */

@@ -70,6 +70,10 @@ class AapTransport(
     /** Is Android Auto still there? It answers, which is all that is wanted. */
     internal fun ping() = send(AapMessage(Channel.ID_CTR, Control.ControlMsgType.MESSAGE_PING_REQUEST_VALUE, Control.PingRequest.newBuilder().setTimestamp(System.nanoTime()).build()))
 
+    /** Navigation focus to the car: Android Auto ends its route. It asks for the focus again when it starts another. */
+    internal fun endRoute() = send(AapMessage(Channel.ID_CTR, Control.ControlMsgType.MESSAGE_NAV_FOCUS_NOTIFICATION_VALUE,
+        Control.NavFocusNotification.newBuilder().setFocusType(Control.NavFocusType.NAV_FOCUS_1).build()))
+
     private fun triggerFocusCycleRecovery() {
         if (picture.paused) {
             // Nothing to recover while nobody looks; otherwise the picture comes back with a keyframe by itself.

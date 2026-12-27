@@ -109,12 +109,34 @@ object NavLauncher {
     fun open(context: Context, link: String, log: (String) -> Unit): Boolean =
         startFirst(context, listOf(Intent(Intent.ACTION_VIEW, Uri.parse(link)).setPackage(MAPS_PKG), Intent(Intent.ACTION_VIEW, Uri.parse(link))), log)
 
-    private fun startFirst(
-        context: Context,
-        intents: List<Intent>,
-        log: (String) -> Unit,
-    ): Boolean {
-        val same = NextTurn.sending(intents.first().data.toString())
+    private const val END_MAX_MS = 2_500L
+    private const val END_LOOK_MS = 100L
+
+    /**
+     * The first of [intents] that opens. A route that is on is ended first: Google Maps would make the new place one more stop
+     * on it, after asking on its own screen for ten seconds.
+     */
+    private fun startFirst(context: Context, intents: List<Intent>, log: (String) -> Unit): Boolean {
+        val end = AaVideoBridge.endRoute
+        if (!NextTurn.guiding || end == null) return start(context, intents, log)
+        log("[NAV] a route is on: ending it first")
+        try { end() } catch (e: Exception) { log("[NAV] can't end it: ${e.javaClass.simpleName}"); return start(context, intents, log) }
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        var waited = 0L
+        fun look() {
+            if (NextTurn.guiding && waited < END_MAX_MS) {
+                waited += END_LOOK_MS
+                main.postDelayed(::look, END_LOOK_MS)
+                return
+            }
+            log(if (NextTurn.guiding) "[NAV] the route didn't end" else "[NAV] ended after $waited ms")
+            if (!start(context, intents, log)) android.widget.Toast.makeText(context, R.string.main_no_google_maps, android.widget.Toast.LENGTH_SHORT).show()
+        }
+        main.postDelayed(::look, END_LOOK_MS)
+        return true
+    }
+
+    private fun start(context: Context, intents: List<Intent>, log: (String) -> Unit): Boolean {
         // This one guides at once, without the page about the route first. It leaves the phone's own screen nearly empty ("showing
         // on car display"), which doesn't matter when the app comes back over it.
         val direct = intents.filter { it.data?.scheme == "google.navigation" && it.`package` != null }
@@ -125,7 +147,7 @@ object NavLauncher {
                 context.startActivity(intent)
                 // The route is drawn by Android Auto: bring it back if our dashboard is covering it.
                 Dashboard.stepAside(context)
-                PhoneBack.sent(context, same)
+                PhoneBack.sent(context)
                 log("[NAV] → destination sent to Google Maps")
                 return true
             } catch (_: Exception) { /* try next */ }

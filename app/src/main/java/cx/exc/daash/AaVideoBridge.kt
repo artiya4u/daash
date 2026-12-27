@@ -45,6 +45,9 @@ object AaVideoBridge {
     /** Lets Android Auto draw again though the dashboard stays up: the setting was turned off. */
     @Volatile var resumePicture: (() -> Unit)? = null
 
+    /** Ends the route Google Maps is on, as when a car's own navigation takes over. It says so when it has ([NextTurn.guiding]). */
+    @Volatile var endRoute: (() -> Unit)? = null
+
     /** Android Auto's picture is wanted again: the live session asks for a fresh keyframe. */
     @Volatile var onVideoShown: (() -> Unit)? = null
 

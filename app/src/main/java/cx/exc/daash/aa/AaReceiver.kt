@@ -183,6 +183,7 @@ class AaReceiver(
         AaVideoBridge.onVideoHidden = null
         AaVideoBridge.onVideoShown = null
         AaVideoBridge.resumePicture = null
+        AaVideoBridge.endRoute = null
         AaVideoBridge.picturePaused = false
     }
 
@@ -252,6 +253,7 @@ class AaReceiver(
         AaVideoBridge.onVideoShown = { videoDecoder.videoShown() }
         AaVideoBridge.onVideoHidden = { pausePicture() }
         AaVideoBridge.resumePicture = { t.picture.resume() }
+        AaVideoBridge.endRoute = { t.endRoute() }
         AaVideoBridge.picturePaused = false
 
         // Bike touchscreen → Android Auto: EasyConnProber decodes dash touches (PXC cmdType 32) and
