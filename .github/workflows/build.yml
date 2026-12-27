@@ -3,7 +3,6 @@ on:
   workflow_dispatch:
   push:
     branches: [main, 'test/**', 'feature/**', 'release/**', 'prerelease/**']
-    tags: ['v*']
     # Text-only pushes build nothing (root *.md = PRIVACY, README).
     paths-ignore: ['*.md', 'docs/**', 'tools/**', 'site/**', '.github/workflows/site.yml']
 
@@ -35,13 +34,12 @@ jobs:
       # instead of "app not installed" + uninstall. The key lives in the DEBUG_KEYSTORE_B64 repo
       # secret (base64 JKS, alias androiddebugkey, passwords "android" — what the debugRelease
       # signingConfig and the debug build both read from ~/.android/debug.keystore).
-      # DAASH versioning: branch release/v1 or tag v1, v1.1, … builds versionName "1". Everything else is "<n>-dev".
+      # DAASH versioning: branch release/v1 builds versionName "1". Everything else is "<n>-dev".
       - name: Version
         shell: bash
         run: |
           case "$GITHUB_REF" in
             refs/heads/release/v*) V="${GITHUB_REF_NAME#release/v}"; S="" ;;
-            refs/tags/v*)          V="${GITHUB_REF_NAME#v}";         S="" ;;
             *)                     V="1";                            S="-dev.${GITHUB_RUN_NUMBER}" ;;
           esac
           echo "APP_VERSION=$V" >> "$GITHUB_ENV"
@@ -95,8 +93,7 @@ jobs:
             PKG=$("$BT/aapt2" dump badging "$APK" | head -1 | cut -c1-160)
             echo "::notice::$(basename "$APK") cert=${CERT:0:23}… $PKG"
           done
-      # A release isn't made here: GitHub doesn't have the key it is signed with, and with another one Android won't update
-      # the app. It is built and published at home (docs/RELEASE.md). A tag only runs the tests and a build.
+      # Releases are made by release.yml.
       # Pushing a branch prerelease/<name> publishes a GitHub *pre-release* with a direct APK link for
       # testers without a GitHub account. The in-app updater only reads releases/latest, which skips
       # pre-releases, and a "-dev" build is never nagged to update — so nobody else is offered it.

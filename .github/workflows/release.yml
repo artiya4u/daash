@@ -1,0 +1,67 @@
+name: Release
+# Pushing a tag v1.0.1 tests, builds, signs and publishes that release. See docs/RELEASE.md.
+on:
+  push:
+    tags: ['v[0-9]*']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+    permissions:
+      contents: read
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    # Its secrets are only given to version tags.
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Check that all is there
+        env:
+          KEYSTORE: ${{ secrets.RELEASE_KEYSTORE_B64 }}
+          SIGNING: ${{ secrets.RELEASE_SIGNING_PROPERTIES }}
+          MAPS: ${{ secrets.MAPS_API_KEY }}
+        run: |
+          [ -n "$KEYSTORE" ] && [ -n "$SIGNING" ] && [ -n "$MAPS" ] || { echo "::error::A secret is missing: run scripts/release_secrets.sh"; exit 1; }
+          [ -f "docs/releases/$GITHUB_REF_NAME.md" ] || { echo "::error::No docs/releases/$GITHUB_REF_NAME.md"; exit 1; }
+      - name: Build
+        env:
+          KEYSTORE: ${{ secrets.RELEASE_KEYSTORE_B64 }}
+          SIGNING: ${{ secrets.RELEASE_SIGNING_PROPERTIES }}
+          MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
+          RELEASE_SIGNING: ${{ runner.temp }}/signing/gradle.properties
+        run: |
+          umask 077; mkdir -p "$RUNNER_TEMP/signing"
+          printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/signing/release.keystore"
+          printf '%s\n' "$SIGNING" > "$RELEASE_SIGNING"
+          unset KEYSTORE SIGNING
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:assembleRelease -PappVersion="${GITHUB_REF_NAME#v}" -PversionSuffix=
+      - name: Remove the key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/signing"
+      - name: Check the signature and the version
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          mkdir out; APK="out/DAASH-$GITHUB_REF_NAME.apk"; cp app/build/outputs/apk/release/app-release.apk "$APK"
+          # The certificate of every release since v1.0.0: with another one, Android won't update the app.
+          "$BT/apksigner" verify --print-certs "$APK" | grep -q "SHA-256 digest: 40e65b071470b25b20c2250a699d63906c3b034f10e6dc9cc7cf2c55615df4df" || { echo "::error::Signed with another key"; exit 1; }
+          "$BT/aapt2" dump badging "$APK" | head -1 | tee /dev/stderr | grep -q "versionName='${GITHUB_REF_NAME#v}'"
+          cp "docs/releases/$GITHUB_REF_NAME.md" out/notes.md
+          printf '\nSHA-256 of the APK: `%s`\n' "$(sha256sum "$APK" | cut -d' ' -f1)" >> out/notes.md
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "out/DAASH-$GITHUB_REF_NAME.apk" -R "$GITHUB_REPOSITORY" --verify-tag --latest --title "DAASH $GITHUB_REF_NAME" --notes-file out/notes.md
