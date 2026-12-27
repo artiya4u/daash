@@ -4,6 +4,7 @@
 package cx.exc.daash
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import androidx.core.view.doOnLayout
 import androidx.annotation.StringRes
 import androidx.annotation.DrawableRes
 import androidx.lifecycle.Lifecycle
@@ -1984,13 +1985,17 @@ class MainActivity : AppCompatActivity() {
     /** The design whose picture is on the Dash tab, with light or dark and the bike's gauges. */
     private var designShown = ""
 
-    private fun renderDesign() {
+    /** Once it is known how wide the picture is: another tab may be showing. */
+    private fun renderDesign() = findViewById<View>(R.id.design_picture).doOnLayout { renderDesign(it.width) }
+
+    private fun renderDesign(width: Int) {
+        if (isDestroyed || width == 0) return
         val id = DashDesign.chosen(this)
-        val key = "$id|${DashPhoto.version(this)}|${NightPrefs.isNightNow(this)}|${BikeScale.of(this)}"
+        val key = "$width|$id|${DashPhoto.version(this)}|${NightPrefs.isNightNow(this)}|${BikeScale.of(this)}"
         if (key == designShown) return
         designShown = key
         Thread({
-            val (name, picture) = try { DesignActivity.preview(this, id) } catch (e: Exception) { log("[DASHBOARD] no preview of $id: $e"); return@Thread }
+            val (name, picture) = try { DesignActivity.preview(this, id, width) } catch (e: Exception) { log("[DASHBOARD] no preview of $id: $e"); return@Thread }
             runOnUiThread {
                 if (isDestroyed || key != designShown) return@runOnUiThread
                 findViewById<TextView>(R.id.design_name).text = getString(R.string.design_short) + ": " + name

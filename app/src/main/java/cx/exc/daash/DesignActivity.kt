@@ -11,6 +11,7 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.view.doOnLayout
 import androidx.appcompat.app.AppCompatActivity
 import java.util.concurrent.Executors
 
@@ -47,10 +48,13 @@ class DesignActivity : AppCompatActivity() {
         showChosen()
     }
 
-    private fun draw(id: String) {
+    private fun draw(id: String) = cards.getValue(id).findViewById<View>(R.id.design_picture).doOnLayout { draw(id, it.width) }
+
+    private fun draw(id: String, width: Int) {
         val card = cards.getValue(id)
+        if (isDestroyed) return
         io.execute {
-            val (name, picture) = try { preview(this, id) } catch (e: Exception) { LogBus.log("[DASHBOARD] no preview of $id: $e"); return@execute }
+            val (name, picture) = try { preview(this, id, width) } catch (e: Exception) { LogBus.log("[DASHBOARD] no preview of $id: $e"); return@execute }
             runOnUiThread {
                 if (isDestroyed) return@runOnUiThread
                 card.findViewById<TextView>(R.id.design_name).text = name
@@ -97,11 +101,14 @@ class DesignActivity : AppCompatActivity() {
 
         fun start(ctx: Context) = ctx.startActivity(Intent(ctx, DesignActivity::class.java))
 
-        /** Name in the rider's language, and the design with invented readings. Slow: not on the main thread. */
-        internal fun preview(ctx: Context, id: String): Pair<String, Bitmap> {
+        /**
+         * Name in the rider's language, and the design with invented readings. [width]: of the view it is for, as a stretched
+         * picture isn't sharp. Slow: not on the main thread.
+         */
+        internal fun preview(ctx: Context, id: String, width: Int): Pair<String, Bitmap> {
             val design = DashDesign.load(ctx, id)
             val name = design.pack.displayName(ctx.resources.configuration.locales[0].language)
-            return name to Dashboard.Renderer(ctx.applicationContext, design).example(W, H)
+            return name to Dashboard.Renderer(ctx.applicationContext, design).example(width.coerceAtLeast(W / 4), (width.coerceAtLeast(W / 4) * H + W / 2) / W)
         }
     }
 }
