@@ -233,6 +233,7 @@ object BikeWifi {
         val cb = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
                 currentNetwork = network
+                AndroidAutoService.onBikeWifiChanged()
                 // Do not bindProcessToNetwork here. Binding the process to the bike AP removes
                 // the 127.0.0.1 route (AaReceiver.connectLoopback). That dropped AA ~500ms after
                 // a successful handshake on DIRECT-go-CFMOTO / 800NK before video went steady.
@@ -241,6 +242,9 @@ object BikeWifi {
                 rejoinAttempts = 0
                 downSince = 0L
                 logLinkOnce(network)
+                appContext?.let { c ->   // found: no longer looking
+                    if (ConnectionState.detail == c.getString(R.string.conn_wifi_looking)) ConnectionState.set(ConnectionState.phase, BikeMemory.lastBikeName(c).orEmpty())
+                }
                 if (!firstDelivered) {
                     firstDelivered = true
                     logCb?.invoke("Wi-Fi joined: $ssid (network=$network, bind deferred until AA video)")
@@ -259,6 +263,7 @@ object BikeWifi {
                 logCb?.invoke("Wi-Fi lost: $network")
                 if (downSince == 0L) downSince = android.os.SystemClock.elapsedRealtime()
                 currentNetwork = null
+                AndroidAutoService.onBikeWifiChanged()   // it couldn't be found again with the locks held
                 linkLogged = false
                 // Drop the process bind immediately. Leaving it pinned to a dead Network causes
                 // ENONET on loopback binds (AA :5288) and probes until the rider taps Stop.

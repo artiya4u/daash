@@ -106,6 +106,7 @@ class AndroidAutoService : Service() {
         watchdogHandler.postDelayed(object : Runnable {
             override fun run() {
                 if (!isRunning) return
+                try { syncWifiLocks() } catch (_: Exception) {}
                 try { tickReconnectSupervisor() } catch (_: Exception) {}
                 try { tickWatchdog() } catch (_: Exception) {}
                 try { adaptive.onTick(pipeline, linked = ConnectionState.phase !in UNLINKED) } catch (_: Exception) {}
@@ -293,7 +294,17 @@ class AndroidAutoService : Service() {
             }
             if (wakeLock?.isHeld != true) wakeLock?.acquire(4 * 60 * 60 * 1000L)
         } catch (_: Exception) {}
-        acquireWifiLocks()
+        syncWifiLocks()
+    }
+
+    /**
+     * The Wi-Fi locks only while we are on the bike's Wi-Fi. On any other, such as the one at home, low latency stops Android
+     * from scanning, so it could never find the bike (27 December 2026: 64 scans in a row failed, with the bike next to it).
+     */
+    private fun syncWifiLocks() {
+        val live = BikeLink.prober?.let { it.isRunning && it.msSinceLastFrame() < LIVE_LINK_MS } == true
+        if (!aaParked && bikeTransportConnected(BikeWifi.currentNetwork != null, BikeWifiP2p.isConnected, live)) acquireWifiLocks()
+        else releaseWifiLocks()
     }
 
     /**
@@ -302,7 +313,7 @@ class AndroidAutoService : Service() {
      * park the radio between beacons and add latency/jitter. HIGH_PERF keeps Wi-Fi awake regardless of
      * screen state (the screen-off case); LOW_LATENCY additionally cuts latency while foreground +
      * screen-on. Both are safe no-ops when Wi-Fi isn't the active transport. Released on park/stop so a
-     * parked bike lets the radio idle again.
+     * parked bike lets the radio idle again. Only from [syncWifiLocks].
      */
     private fun acquireWifiLocks() {
         try {
@@ -326,6 +337,7 @@ class AndroidAutoService : Service() {
     }
 
     private fun releaseWifiLocks() {
+        if (wifiLockLowLatency?.isHeld == true) LogBus.log("[AA] Wi-Fi locks released — Android can scan again")
         try { if (wifiLockLowLatency?.isHeld == true) wifiLockLowLatency?.release() } catch (_: Exception) {}
         try { if (wifiLockHighPerf?.isHeld == true) wifiLockHighPerf?.release() } catch (_: Exception) {}
     }
@@ -448,7 +460,7 @@ class AndroidAutoService : Service() {
             return false
         }
         reacquireLocks()
-        LogBus.log("[AA] foreground service up (wake + Wi-Fi locks held)")
+        LogBus.log("[AA] foreground service up (wake lock held)")
         return true
     }
 
@@ -640,6 +652,8 @@ class AndroidAutoService : Service() {
 
         /** True while AA is parked (torn down, waiting for the bike's Wi-Fi to return). */
         val isParked: Boolean get() = active?.aaParked == true
+        /** The bike's Wi-Fi came or went. */
+        fun onBikeWifiChanged() { active?.syncWifiLocks() }
 
         /**
          * Running, not parked, yet no connect flow behind it (phase IDLE / STOPPED): a left-over service.
