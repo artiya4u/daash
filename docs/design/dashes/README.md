@@ -9,7 +9,7 @@ Six designs, each made to answer one question. Drawn in `design.js`; `node docs/
 | **Route** | Where do I turn? | The arrow is a road sign, with the distance and the road's name. The bar empties over the last 500 m, so the moment to turn is seen, not worked out. Without a route it is a speedometer, with the fuel if the bike gives it |
 | **Tour** | How is the day going? | Time since the last break, phone battery left, and all of today's km. Tyres, engine temperature, fuel and economy if the bike gives them, the last two instead of top speed and average |
 | **Classic** | Can I just ride? | A round speedometer and a rev counter with needles, both as far as the bike goes. The needle says about how fast, the figure exactly. Between them today's km and the ride, or the next turn, and the time. A bike that doesn't give its revs has a clock with hands instead of the rev counter |
-| **Photo** | Is this my bike? | The rider's own picture over the whole dash, and only what every ride needs at its edges: speed, time, today's km, and fuel and engine temperature if the bike gives them. A turn in its last kilometre and a battery warning bring their own ground |
+| **Photo** | Is this my bike? | The rider's own picture over the whole dash, and only what every ride needs at its edges: speed, time, today's km and how long the ride has been. Not fuel or engine temperature: the bike's own strip under the picture shows those. A turn in its last kilometre and a battery warning bring their own ground |
 
 ## Rules
 

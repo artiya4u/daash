@@ -263,7 +263,7 @@ globalThis.Dashes = (() => {
   // speed, the time, and a row the bike fills in. A turn and a warning bring their own ground. Until there is a picture
   // it has this one, a road at dusk. The shade behind the figures is the one the app works out for a bright picture.
   async function photo(p, s, files, back) {
-    const ROW = [490, 612, 708], night = s === 'n', near = { x: 24, y: 20, w: 236, h: 92 };
+    const ROW = [578, 704], night = s === 'n', near = { x: 24, y: 20, w: 236, h: 92 };
     const white = '#ffffff';
     const over = (size, o) => [text({ size, color: white, glow: { color: '#C0000000', radius: 7 }, ...o })];
     back((g) => {
@@ -283,19 +283,19 @@ globalThis.Dashes = (() => {
       const mg = m.getContext('2d'), px = mg.createImageData(200, 104);
       for (let i = 0; i < 200 * 104; i++) {
         const x = (i % 200 + 0.5) * 4, y = (Math.floor(i / 200) + 0.5) * 4, round = (cx, cy, rx, ry) => soft((Math.hypot((x - cx) / rx, (y - cy) / ry) - 0.35) / 0.65);
-        px.data[i * 4 + 3] = 255 * Math.max(top * round(720, 30, 200, 100), low * Math.max(round(110, 250, 350, 175), soft((240 - y) / 64)));
+        px.data[i * 4 + 3] = 255 * Math.max(top * round(720, 30, 200, 100), low * Math.max(round(110, 250, 350, 175), round(670, 268, 190, 86)));
       }
       mg.putImageData(px, 0, 0); g.drawImage(m, 0, 0, DP.W, DP.H);
     });
     const name = (bind, t, x) => whileKnown(files, s, bind, `p_${bind}`, { x: x - 12, y: 216, w: 104, h: 42 }, (g) => PR.draw(g, over(22, { text: t, x, y: 246, spacing: 0.03 }), {}, () => null));
-    const row = (i, o) => over(42, { x: ROW[i], y: 284, unitSize: 25, missing: '', maxWidth: [112, 86, 82][i], ...o });
+    const row = (i, o) => over(42, { x: ROW[i], y: 284, unitSize: 25, missing: '', maxWidth: [114, 82][i], ...o });
     const plate = (g, b) => { g.fillStyle = p.near; g.beginPath(); g.roundRect(b.x, b.y, b.w, b.h, 14); g.fill(); };
     return [
       ...over(232, { bind: 'speed', unit: 'km/h', unitSize: 38, x: 24, y: 296, maxWidth: 372, missing: NO_GPS }),
       ...over(76, { bind: 'clock', x: 784, y: 74, align: 'right', missing: '--:--' }),
+      // Nothing the bike's own strip shows under the picture: revs, fuel, engine temperature.
       await name('day_km', 'TODAY', ROW[0]), ...row(0, { bind: 'day_km', unit: 'km' }),
-      await name('fuel', 'FUEL', ROW[1]), ...row(1, { bind: 'fuel', unit: '/8' }),
-      await name('coolant', 'ENGINE', ROW[2]), ...row(2, { bind: 'coolant', unit: '°' }),
+      await name('ride_min', 'RIDING', ROW[1]), ...row(1, { bind: 'ride_min' }),
       await pictures(files, s, 'turn_near', TURNS, near, (g, t) => { plate(g, near); sign(g, t, near.x + 10, near.y + 9, 74, p.nearInk); }),
       text({ bind: 'turn_near_exit', x: near.x + 47, y: near.y + 52, size: 25, align: 'center', color: p.nearInk, missing: '' }),
       text({ bind: 'turn_near_m', unit: 'm', unitSize: 34, x: near.x + 98, y: near.y + 70, size: 68, color: p.nearInk, missing: '', maxWidth: 130 }),

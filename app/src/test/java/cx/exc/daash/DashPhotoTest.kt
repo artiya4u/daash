@@ -46,11 +46,11 @@ class DashPhotoTest {
 
     @Test fun onlyDarkWhereTheFiguresAre() {
         fun at(x: Float, y: Float) = DashPhoto.shadeAt(x, y, 0.5f, 0.6f)
-        for (x in 0..800 step 8) for (y in 240..330 step 6) assertEquals("row $x,$y", 0.6f, at(x.toFloat(), y.toFloat()), 0.001f)
+        for ((x, y) in listOf(600f to 270f, 680f to 270f, 740f to 270f, 600f to 240f, 730f to 240f)) assertTrue("figures $x,$y", at(x, y) > 0.45f)
         for ((x, y) in listOf(130f to 200f, 60f to 200f, 220f to 200f)) assertTrue("speed $x,$y", at(x, y) > 0.55f)
         assertTrue("time", at(700f, 45f) > 0.49f && at(620f, 45f) > 0.3f)
         // The rest is the picture as it is.
-        for ((x, y) in listOf(160f to 60f, 420f to 60f, 500f to 100f, 470f to 150f, 700f to 150f)) assertEquals("$x,$y", 0f, at(x, y), 0.001f)
+        for ((x, y) in listOf(160f to 60f, 420f to 60f, 500f to 100f, 470f to 150f, 700f to 150f, 470f to 320f)) assertEquals("$x,$y", 0f, at(x, y), 0.001f)
         // No hard edges.
         for (x in 0..800 step 4) for (y in 0..330 step 4) assertTrue("$x,$y", kotlin.math.abs(at(x.toFloat(), y.toFloat()) - at(x + 1f, y + 1f)) < 0.02f)
     }

@@ -112,7 +112,7 @@ internal object DashPhoto {
         val small = Bitmap.createScaledBitmap(b, 80, 34, true)
         fun row(design: Float) = ((fit.dy + design * fit.ky) / h * small.height).toInt().coerceIn(0, small.height - 1)
         val top = shade(bright(small, 60, 80, row(0f), row(84f)))
-        val low = shade(maxOf(bright(small, 0, 80, row(226f), row(300f)), bright(small, 0, 36, row(130f), row(212f))))
+        val low = shade(maxOf(bright(small, 56, 80, row(220f), row(290f)), bright(small, 0, 38, row(130f), row(300f))))
         small.recycle()
         // Worked out coarsely and drawn large: the edges come out soft.
         val mw = 160; val mh = (mw * h / w).coerceAtLeast(2)
@@ -127,16 +127,15 @@ internal object DashPhoto {
     }
 
     /**
-     * How much black at ([x], [y]) of the design: [top] behind the time, [low] behind the speed and the row at the bottom.
-     * Soft and round, in the corners and low along the bottom only: the middle and the top are the rider's picture as it
-     * is. The same as in design.js, for the design's own background.
+     * How much black at ([x], [y]) of the design: [top] behind the time, [low] behind the speed and the figures at the bottom right.
+     * Soft and round, and only there: the rest is the rider's picture as it is. The same as in design.js, for the design's own background.
      */
     fun shadeAt(x: Float, y: Float, top: Float, low: Float): Float {
         fun soft(v: Float) = v.coerceIn(0f, 1f).let { 1f - it * it * (3 - 2 * it) }
         fun round(cx: Float, cy: Float, rx: Float, ry: Float) = soft((kotlin.math.hypot((x - cx) / rx, (y - cy) / ry) - 0.35f) / 0.65f)
         val time = round(720f, 30f, 200f, 100f)
         val speed = round(110f, 250f, 350f, 175f)
-        val row = soft((240f - y) / 64f)
+        val row = round(670f, 268f, 190f, 86f)
         return maxOf(top * time, low * maxOf(speed, row))
     }
 
