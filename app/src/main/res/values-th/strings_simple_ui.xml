@@ -97,7 +97,7 @@
     <string name="photo_title">รูปของคุณ</string>
     <string name="photo_pick">เลือกรูป</string>
     <string name="photo_change">เปลี่ยนรูป</string>
-    <string name="photo_hint">ลากเพื่อเลื่อน จีบนิ้วเพื่อซูม ด้านหลังตัวเลขจะมืดลงเองเพื่อให้อ่านออกเสมอ รูปจะอยู่ในมือถือเครื่องนี้เท่านั้น</string>
+    <string name="photo_hint">ลากเพื่อเลื่อน จีบนิ้วเพื่อซูม รูปจะอยู่ในมือถือเครื่องนี้เท่านั้น</string>
     <string name="photo_use">ใช้รูปนี้</string>
     <string name="photo_remove">ลบรูป</string>
     <string name="photo_unreadable">เปิดรูปนี้ไม่ได้ ลองรูปอื่น</string>

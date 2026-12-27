@@ -16,7 +16,7 @@ import java.io.File
 
 /**
  * The rider's own picture behind the "Photo" design. A small copy is kept in the app's own files, without where or when it
- * was taken; it never leaves the phone. It covers the whole dash, and is darkened behind the figures only as much as it needs.
+ * was taken; it never leaves the phone. It covers the whole dash.
  */
 internal object DashPhoto {
     const val ID = "photo"
@@ -71,7 +71,7 @@ internal object DashPhoto {
         DashDesign.forget()
     }
 
-    // ── geometry and light (pure, unit-tested)
+    // ── geometry (pure, unit-tested)
 
     /** The part of a [pw]×[ph] picture that covers a [w]×[h] dash: left, top, width, height. Never beyond its edges. */
     fun crop(pw: Int, ph: Int, w: Int, h: Int, f: Frame): FloatArray {
@@ -89,64 +89,18 @@ internal object DashPhoto {
         return Frame((c[0] + c[2] / 2) / pw, (c[1] + c[3] / 2) / ph, zoom)
     }
 
-    /**
-     * How much black (0..1) white figures need over a ground this bright (0..1, as stored). Enough for a contrast of 6 to
-     * 1, as it has to be read in the sun; a little in any case, so the figures stand out from the picture.
-     */
-    fun shade(bright: Float): Float = maxOf(0.2f, 1f - 0.385f / bright.coerceAtLeast(0.01f)).coerceAtMost(0.65f)
-
     // ── drawing
 
     /** Darker at night, for the eyes. */
     private const val NIGHT = 0.25f
 
-    /** The picture over all of [b], ready for the figures of a design placed by [fit]. */
-    fun paint(b: Bitmap, photo: Photo, fit: DashFit, day: Boolean) {
+    /** The picture over all of [b]. The figures bring their own dark edges (design.js), so it stays as it is. */
+    fun paint(b: Bitmap, photo: Photo, day: Boolean) {
         val c = Canvas(b)
         val w = b.width; val h = b.height
         val s = crop(photo.bitmap.width, photo.bitmap.height, w, h, photo.frame)
         val src = Rect(s[0].toInt(), s[1].toInt(), (s[0] + s[2]).toInt().coerceAtLeast(s[0].toInt() + 1), (s[1] + s[3]).toInt().coerceAtLeast(s[1].toInt() + 1))
         c.drawBitmap(photo.bitmap, src, RectF(0f, 0f, w.toFloat(), h.toFloat()), Paint(Paint.FILTER_BITMAP_FLAG))
         if (!day) c.drawColor(Color.argb((NIGHT * 255).toInt(), 0, 0, 0))
-        // Where the figures are: the time at the top right, the rest in the lower part.
-        val small = Bitmap.createScaledBitmap(b, 80, 34, true)
-        fun row(design: Float) = ((fit.dy + design * fit.ky) / h * small.height).toInt().coerceIn(0, small.height - 1)
-        val top = shade(bright(small, 60, 80, row(0f), row(84f)))
-        val low = shade(maxOf(bright(small, 0, 80, row(212f), row(300f)), bright(small, 0, 36, row(130f), row(212f))))
-        small.recycle()
-        // Worked out coarsely and drawn large: the edges come out soft.
-        val mw = 160; val mh = (mw * h / w).coerceAtLeast(2)
-        val mask = IntArray(mw * mh) { i ->
-            val x = ((i % mw + 0.5f) / mw * w - fit.dx) / fit.kx
-            val y = ((i / mw + 0.5f) / mh * h - fit.dy) / fit.ky
-            Color.argb((shadeAt(x, y, top, low) * 255).toInt(), 0, 0, 0)
-        }
-        val m = Bitmap.createBitmap(mask, mw, mh, Bitmap.Config.ARGB_8888)
-        c.drawBitmap(m, null, RectF(0f, 0f, w.toFloat(), h.toFloat()), Paint(Paint.FILTER_BITMAP_FLAG))
-        m.recycle()
-    }
-
-    /**
-     * How much black at ([x], [y]) of the design: [top] behind the time, [low] behind the speed and the row at the bottom.
-     * It fades out all round them, so that even on a clear sky it looks like dusk in the corner, not like a box. The same as
-     * in design.js, for the design's own background.
-     */
-    fun shadeAt(x: Float, y: Float, top: Float, low: Float): Float {
-        fun fade(dx: Float, dy: Float, over: Float): Float {
-            val d = kotlin.math.hypot(dx.coerceAtLeast(0f), dy.coerceAtLeast(0f)) / over
-            return if (d >= 1f) 0f else 1f - d * d * (3 - 2 * d)
-        }
-        val time = fade(600f - x, y - 82f, 190f)
-        val speed = fade(x - 322f, 134f - y, 170f)
-        val row = fade(0f, 212f - y, 90f)
-        return maxOf(top * time, low * maxOf(speed, row))
-    }
-
-    /** How bright the brightest tenth of a part is: that is where white would get lost. */
-    private fun bright(b: Bitmap, x0: Int, x1: Int, y0: Int, y1: Int): Float {
-        val all = ArrayList<Float>()
-        for (y in y0..y1) for (x in x0 until x1) b.getPixel(x, y).let { all += (Color.red(it) * 0.299f + Color.green(it) * 0.587f + Color.blue(it) * 0.114f) / 255f }
-        all.sort()
-        return all[(all.size * 0.9f).toInt().coerceAtMost(all.size - 1)]
     }
 }

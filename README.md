@@ -28,7 +28,7 @@ DAASH is built on [OpenCfMoto](https://github.com/zanderp/open-cfmoto), by way o
 | **The bike's own readings** (Zontes 368 and 703) | Revs, engine temperature, fuel, battery, fuel economy, tyre pressure and temperature, trip and odometer, live over the bike's Wi‑Fi. No adapter to buy, and it only reads: nothing on the bike is changed. |
 | **The bike's own tyre warnings** (Zontes 368 and 703) | A tyre turns yellow when the bike itself warns about it. On Terminal and Tour. |
 | **Six new dashboards** | Each answers one question at a glance, by day and night. Yellow means do something: a turn is near, a tyre needs checking, a battery is running out. |
-| **Your own photo on the dash** | Choose a picture, drag and pinch it into place, and it fills the whole screen. It gets darker behind the figures by itself, so they can always be read. The photo stays on your phone. |
+| **Your own photo on the dash** | Choose a picture, drag and pinch it into place, and it fills the whole screen. The figures have a dark edge, so they can be read over any picture. The photo stays on your phone. |
 | **Gauges that fit the bike** | Speed and revs go as far as each Zontes model does, or as far as you set for your bike. |
 | **Back to the dashboard by itself** | Choose a destination and Android Auto comes up with the route. Once directions start, your dashboard returns. |
 | **Calmer when the link drops** | Without the bike's Wi‑Fi, nothing more is drawn for it, and reconnecting waits until it is back. |

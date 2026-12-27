@@ -98,7 +98,7 @@
     <string name="photo_title">Your photo</string>
     <string name="photo_pick">Choose a photo</string>
     <string name="photo_change">Change the photo</string>
-    <string name="photo_hint">Drag to move it, pinch to zoom. It gets darker behind the figures by itself, so you can always read them. The photo stays on this phone.</string>
+    <string name="photo_hint">Drag to move it, pinch to zoom. The photo stays on this phone.</string>
     <string name="photo_use">Use this photo</string>
     <string name="photo_remove">Remove the photo</string>
     <string name="photo_unreadable">Couldn\'t open that picture. Try another one</string>
