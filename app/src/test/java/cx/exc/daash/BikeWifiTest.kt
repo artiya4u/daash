@@ -16,14 +16,15 @@ class BikeWifiTest {
     /** Android forgot that the bike was allowed: a new request every 5 s would close its question before the rider can answer. */
     @Test fun leavesAndroidsQuestionUp() {
         WifiAsk.Question().run {
-            assertTrue("over the app at once", paused(1, 300)); assertTrue(up)
-            assertFalse("told once", paused(1, 400))
+            assertTrue("over the app at once", paused(1, 300, allowed = false)); assertTrue(up)
+            assertFalse("told once", paused(1, 400, allowed = false))
         }
         WifiAsk.Question().run {
-            assertFalse("Android Auto comes on after 3 s", paused(1, 3_300))
-            assertFalse("not the first request: the rider left the app", paused(2, 300))
+            assertFalse("Android Auto comes on after 3 s", paused(1, 3_300, allowed = false))
+            assertFalse("not the first request: the rider left the app", paused(2, 300, allowed = true))
             assertFalse(up)
         }
+        assertTrue("never allowed: any request can bring it", WifiAsk.Question().paused(2, 300, allowed = false))
         WifiAsk.Question().run {
             assertFalse(look(seen = false, joining = false, nowMs = 5_000)); assertFalse("a moment", look(seen = true, joining = false, nowMs = 6_000))
             assertFalse(look(seen = true, joining = false, nowMs = 7_900)); assertFalse(up)

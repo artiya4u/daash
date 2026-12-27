@@ -157,6 +157,7 @@ object BikeWifi {
         allowed = BikeMemory.winningTransport(context, ssid) == "AP"
         question = WifiAsk.Question()
         requests = 0
+        wouldShow = inFront
         registerCallback()
         lookForBike()
     }
@@ -168,15 +169,20 @@ object BikeWifi {
     /** Android can forget that it was allowed, and doesn't tell: these are the signs that its question is on the screen. */
     private var question = WifiAsk.Question()
     private var requests = 0
+    @Volatile private var inFront = false
+    /** The first request was made with the app in front: had Android a question, it would have covered it (see [onAppPaused]). */
+    private var wouldShow = false
 
     /** The app went behind something. */
     fun onAppPaused() {
-        if (looking && question.paused(requests, SystemClock.elapsedRealtime() - requestedAt))
+        inFront = false
+        if (looking && question.paused(requests, SystemClock.elapsedRealtime() - requestedAt, allowed || firstDelivered))
             logCb?.invoke("[wifi] Android seems to be asking about the bike — leaving its question up")
     }
 
     /** In front again: the question was answered, or it was something else. Not joining a little later: look on as before. */
     fun onAppResumed() {
+        inFront = true
         if (!looking || !question.up) return
         val cb = callback ?: return
         handler.postDelayed({
@@ -199,7 +205,7 @@ object BikeWifi {
         fun check() {
             if (callback !== cb || !looking) return
             val now = SystemClock.elapsedRealtime()
-            if (question.up || !WifiAsk.anew(allowed || firstDelivered, now - downSince)) return
+            if (question.up || !WifiAsk.anew(allowed || firstDelivered || wouldShow, now - downSince)) return
             val joining = joiningBike(wm)
             val seen = seenSince(wm, requestedAt)
             if (question.look(seen, joining, now)) {
@@ -684,7 +690,7 @@ internal object WifiAsk {
     /** After that the bike is parked, and it should cost less. */
     const val EAGER_FOR_MS = 5 * 60_000L
 
-    /** Not for a bike never [allowed]: Android may be showing its question. */
+    /** Not for a bike that may not be [allowed]: Android may be showing its question. */
     fun anew(allowed: Boolean, lookingForMs: Long): Boolean = allowed && lookingForMs in 0 until EAGER_FOR_MS
 
     /** Whether Android's "connect to this device?" is on the screen. A new request would take it away before the rider answers. */
@@ -693,9 +699,12 @@ internal object WifiAsk {
             private set
         private var unjoinedSince = 0L
 
-        /** The app was paused [afterMs] after request number [request]. The question opens at once; Android Auto takes 3 s. */
-        fun paused(request: Int, afterMs: Long): Boolean {
-            if (!up && request == 1 && afterMs in 0..OPENS_WITHIN_MS) { up = true; return true }
+        /**
+         * The app was paused [afterMs] after request number [request]. The question opens at once; Android Auto takes 3 s. For a
+         * bike that [allowed] before, only after the first: later it is far more likely the rider leaving the app.
+         */
+        fun paused(request: Int, afterMs: Long, allowed: Boolean): Boolean {
+            if (!up && (request == 1 || !allowed) && afterMs in 0..OPENS_WITHIN_MS) { up = true; return true }
             return false
         }
 
