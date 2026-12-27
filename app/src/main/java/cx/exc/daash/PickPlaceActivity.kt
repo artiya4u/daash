@@ -112,8 +112,8 @@ class PickPlaceActivity : AppCompatActivity() {
         /** Farther out than this, the pin covers half a town. */
         private const val MIN_ZOOM = 14f
 
-        /** It takes a Google Maps key and Google Play services. */
-        fun available(ctx: Context) = Places.hasKey(ctx) &&
+        /** It takes Google Play services. */
+        fun available(ctx: Context) =
             GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(ctx) == ConnectionResult.SUCCESS
 
         fun intent(ctx: Context, slot: Int, name: String): Intent =

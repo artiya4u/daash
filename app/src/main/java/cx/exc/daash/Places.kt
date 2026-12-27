@@ -14,16 +14,13 @@ import android.os.Looper
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
 
-/** The maps inside the app, which are free, and where the phone is. */
+/** Where the phone is. */
 object Places {
     private const val FRESH_MS = 15_000L   // 400 m at 100 km/h
     private const val USABLE_MS = 2 * 60_000L
     private const val WAIT_MS = 4_000L
     private const val GIVE_UP_MS = 20_000L
     private const val GOOD_M = 500f
-
-    /** Whether this build has a key for Google's maps. */
-    fun hasKey(ctx: Context): Boolean = key(ctx).isNotEmpty()
 
     /**
      * Where the phone is now: its last position if it is fresh, or else a new one. If that takes more than [WAIT_MS], one
@@ -53,8 +50,4 @@ object Places {
         timer.postDelayed({ RideExtras.lastLocation(ctx, USABLE_MS)?.let { answer(it) } }, WAIT_MS)
         timer.postDelayed({ answer(null) }, GIVE_UP_MS)
     }
-
-    private fun key(ctx: Context): String = try {
-        ctx.packageManager.getApplicationInfo(ctx.packageName, PackageManager.GET_META_DATA).metaData?.getString("com.google.android.geo.API_KEY").orEmpty()
-    } catch (_: Exception) { "" }
 }

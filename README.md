@@ -90,7 +90,7 @@ You need the Android SDK and a recent JDK. With the phone connected by USB:
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The maps inside the app need a Google Maps key, for Maps SDK for Android: put `MAPS_API_KEY=…` in `local.properties`, or `MAPS_API_KEY_RELEASE=…` for a release build. The rest works without one.
+The maps inside the app need a Google Maps key, for Maps SDK for Android: put `MAPS_API_KEY=…` in `local.properties`. The rest works without one.
 
 `./gradlew testDebugUnitTest` runs the tests, as GitHub does before each build.
 

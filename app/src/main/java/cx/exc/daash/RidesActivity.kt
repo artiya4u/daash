@@ -43,7 +43,6 @@ class RidesActivity : AppCompatActivity() {
             it.adapter = adapter
         }
         findViewById<MaterialButton>(R.id.rides_map).run {
-            visibility = if (Places.hasKey(context)) View.VISIBLE else View.GONE
             iconOnly(R.drawable.ic_map, getString(R.string.all_rides_title))
             setOnClickListener { TripMapActivity.startAll(context) }
         }

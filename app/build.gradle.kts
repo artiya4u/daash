@@ -49,8 +49,8 @@ android {
             val t = text.trim()
             if (t.matches(Regex("[0-9a-f]{4,40}"))) t else "unknown"
         }.orElse("unknown")
-        // Google Maps key for the saved-rides map: MAPS_API_KEY in local.properties (not in git) or the environment.
-        // It only works for this package and signing certificate. Without one the map is blank, but the route shows.
+        // The key for Google's maps in the app: MAPS_API_KEY in local.properties (not in git) or the environment. The same in every
+        // build. Anyone can read it in a published app, so it must be for Maps SDK for Android only, which is free.
         manifestPlaceholders["MAPS_API_KEY"] = localKey("MAPS_API_KEY")
         buildConfigField("String", "GIT_HASH", "\"${gitHash.get()}\"")
 
@@ -89,9 +89,6 @@ android {
 
     buildTypes {
         release {
-            // Anyone can read the key of a published app, so it has one of its own: never the one for building at home.
-            // It is for maps only, which are free.
-            manifestPlaceholders["MAPS_API_KEY"] = localKey("MAPS_API_KEY_RELEASE")
             isMinifyEnabled = slimApk
             isShrinkResources = slimApk
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

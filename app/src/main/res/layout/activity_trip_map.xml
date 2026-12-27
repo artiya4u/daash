@@ -113,15 +113,6 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
 
-    <!-- Instead of the map, in a build without a key for it. -->
-    <cx.exc.daash.RouteView
-        android:id="@+id/map_drawing"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:importantForAccessibility="no"
-        android:visibility="gone" />
-
     <!-- Only for a single ride. -->
     <FrameLayout
         android:id="@+id/map_again_bar"

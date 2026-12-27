@@ -203,7 +203,7 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
     private fun renderRides() {
         val v = requireView()
         v.findViewById<View>(R.id.rides_empty).visibility = if (rides.isEmpty()) View.VISIBLE else View.GONE
-        v.findViewById<View>(R.id.rides_map).visibility = if (rides.isEmpty() || !Places.hasKey(requireContext())) View.GONE else View.VISIBLE
+        v.findViewById<View>(R.id.rides_map).visibility = if (rides.isEmpty()) View.GONE else View.VISIBLE
         v.findViewById<MaterialButton>(R.id.rides_more).run {
             visibility = if (rides.size > LAST) View.VISIBLE else View.GONE
             text = getString(R.string.rides_all, rides.size)

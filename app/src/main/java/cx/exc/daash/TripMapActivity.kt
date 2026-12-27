@@ -70,11 +70,7 @@ class TripMapActivity : AppCompatActivity() {
             "${getString(R.string.ride_avg)} ${trip.avgKmh} · ${getString(R.string.ride_max)} ${trip.maxKmh} km/h"
         showScale(trip)
 
-        if (Places.hasKey(this)) withMap { renderRoute(trip) }
-        else {
-            findViewById<View>(R.id.map).visibility = View.GONE
-            findViewById<RouteView>(R.id.map_drawing).run { visibility = View.VISIBLE; showLarge(trip.points) }
-        }
+        withMap { renderRoute(trip) }
         if (trip.points.size > 1) {
             findViewById<View>(R.id.map_again_bar).visibility = View.VISIBLE
             findViewById<MaterialButton>(R.id.map_again).apply {
