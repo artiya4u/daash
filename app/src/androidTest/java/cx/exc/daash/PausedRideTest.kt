@@ -83,7 +83,7 @@ class PausedRideTest {
             if (order == "app") {
                 Dashboard.show(ctx, true); Thread.sleep(6_000)
                 val e = track.last(); val t0 = SystemClock.elapsedRealtime()
-                ins.runOnMainSync { NavLauncher.navigateLatLon(screen, e.lat, e.lon, log = LogBus::log) }
+                ins.runOnMainSync { NavLauncher.navigate(screen, String.format(java.util.Locale.US, "%.6f,%.6f", e.lat, e.lon), LogBus::log) }
                 Thread.sleep(500); say("destination sent: dashboard ${Dashboard.shown}, picture ${if (AaVideoBridge.picturePaused) "paused" else "drawing"}")
                 while (!Dashboard.shown && SystemClock.elapsedRealtime() - t0 < 70_000) Thread.sleep(100)
                 Thread.sleep(500); say("BACK by itself: ${Dashboard.shown} after ${(SystemClock.elapsedRealtime() - t0) / 1000.0} s, picture ${if (AaVideoBridge.picturePaused) "paused" else "drawing"}")

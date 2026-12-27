@@ -64,7 +64,4 @@ class LogRedactorTest {
         assertEquals(6, out.lines().size)
         assertTrue(out.contains("6  kept") && out.contains("TURN_LEFT exit 2"))
     }
-
-    @Test
-    fun searchPositionIsRounded() = assertEquals(13.746, NominatimSearch.rounded(13.74649), 1e-9)
 }

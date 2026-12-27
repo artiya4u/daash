@@ -1715,62 +1715,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /**
-     * Look up [dest] (location-biased when possible), then fire Google Maps navigation with
-     * lat/lng so Android Auto gets a clean destination instead of an ambiguous free-text query.
-     */
-    private fun sendDestinationToAndroidAuto(dest: String) {
-        Toast.makeText(this, getString(R.string.main_sent_aa, dest), Toast.LENGTH_SHORT).show()
-        log("[search] looking the place up…")
-        val near = lastKnownLatLon()
-        NominatimSearch.searchAsync(
-            query = dest,
-            nearLat = near?.first,
-            nearLon = near?.second,
-            onResult = { places ->
-                runOnUiThread {
-                    val best = places.firstOrNull()
-                    if (best != null) {
-                        // Prefer the place name (city) so Maps starts guidance to that place;
-                        // bare lat/lon with a "(label)" suffix was opening Maps with an empty search.
-                        val place = best.name.ifBlank { dest }
-                        log("[search] found it")
-                        if (!NavLauncher.navigate(this, place, ::log)) {
-                            NavLauncher.navigateLatLon(this, best.lat, best.lon, place, ::log)
-                        }
-                    } else {
-                        log("[search] not found — Google Maps gets the text")
-                        NavLauncher.navigate(this, dest, ::log)
-                    }
-                }
-            },
-            onError = { err ->
-                runOnUiThread {
-                    log("[search] failed ($err) — Google Maps gets the text")
-                    NavLauncher.navigate(this, dest, ::log)
-                }
-            },
-        )
-    }
-
-    private fun lastKnownLatLon(): Pair<Double, Double>? {
-        return try {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
-                != PackageManager.PERMISSION_GRANTED &&
-                ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
-                != PackageManager.PERMISSION_GRANTED
-            ) {
-                return null
-            }
-            val lm = getSystemService(LOCATION_SERVICE) as android.location.LocationManager
-            val loc = lm.getLastKnownLocation(android.location.LocationManager.GPS_PROVIDER)
-                ?: lm.getLastKnownLocation(android.location.LocationManager.NETWORK_PROVIDER)
-            if (loc != null) loc.latitude to loc.longitude else null
-        } catch (_: Exception) {
-            null
-        }
-    }
-
     private fun stopEverything() {
         log("→ stopping everything (Android Auto + bike)")
         Dashboard.reset()
@@ -2071,8 +2015,6 @@ class MainActivity : AppCompatActivity() {
     /** Go to [dest] (an address or a place name) in Google Maps: on the dash with Android Auto, or else on the phone. */
     fun navigateTo(dest: String, name: String = dest) {
         if (AaVideoBridge.pipeline != null) {
-            // A spot picked on the map needs no looking up.
-            if (!SPOT.matches(dest)) return sendDestinationToAndroidAuto(dest)
             Toast.makeText(this, getString(R.string.main_sent_aa, name), Toast.LENGTH_SHORT).show()
         }
         if (!NavLauncher.navigate(this, dest, ::log)) Toast.makeText(this, R.string.main_no_google_maps, Toast.LENGTH_SHORT).show()
@@ -2083,7 +2025,6 @@ class MainActivity : AppCompatActivity() {
         @Volatile private var husOpened = false
 
         private const val EXTRA_TAB = "tab"
-        private val SPOT = Regex("-?\\d+\\.\\d+,-?\\d+\\.\\d+")
         private const val STATE_TAB = "tab"
         private const val MARK = "mark"
 

@@ -46,59 +46,25 @@ object NavLauncher {
         if (!canLaunchFromBackground(context)) {
             log("[NAV] warning: \"Display over other apps\" is off — Android may block this launch")
         }
-        // A spot goes as "lat,lon" with a plain comma, as Google describes it.
-        val spot = SPOT.matches(dest)
-        val enc = if (spot) dest.replace(" ", "") else Uri.encode(dest)
-        if (spot) log("[NAV] to a spot ${away(context, enc)} from here")
-        val intents = listOf(
-            // Phone + AA: directions UI on the phone, navigate action also feeds Android Auto.
-            Intent(
-                Intent.ACTION_VIEW,
-                Uri.parse(
-                    "https://www.google.com/maps/dir/?api=1&destination=$enc" +
-                        "&travelmode=driving&dir_action=navigate",
-                ),
-            ).setPackage(MAPS_PKG),
-            Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=$enc&mode=d"))
-                .setPackage(MAPS_PKG),
-            Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=$enc")).setPackage(MAPS_PKG),
-            Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=$enc")),
-        )
-        return startFirst(context, intents, log)
+        if (isSpot(dest)) log("[NAV] to a spot ${away(context, dest)} from here")
+        return startFirst(context, links(dest).map { Intent(Intent.ACTION_VIEW, Uri.parse(it)).setPackage(MAPS_PKG) }, log)
     }
 
     /**
-     * Navigate to lat/lng. Query is bare "lat,lon" (Maps ignores "lat,lon (Label)" and opens empty).
-     * Label is only used in the geo: fallback as the pin title.
+     * The links to try for [dest], in order. A wrong place can leave a rider lost, so: a spot stays exactly that spot, and text is
+     * what the rider wrote, never the name of something else that was found for it. The second link only shows the place.
      */
-    fun navigateLatLon(
-        context: Context,
-        lat: Double,
-        lon: Double,
-        label: String? = null,
-        log: (String) -> Unit,
-    ): Boolean {
-        val coord = String.format(java.util.Locale.US, "%.6f,%.6f", lat, lon)
-        val pin = if (!label.isNullOrBlank()) {
-            Uri.encode("$coord (${label.trim()})")
-        } else {
-            Uri.encode(coord)
-        }
-        val intents = listOf(
-            Intent(
-                Intent.ACTION_VIEW,
-                Uri.parse(
-                    "https://www.google.com/maps/dir/?api=1&destination=$coord" +
-                        "&travelmode=driving&dir_action=navigate",
-                ),
-            ).setPackage(MAPS_PKG),
-            Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=$coord&mode=d"))
-                .setPackage(MAPS_PKG),
-            Intent(Intent.ACTION_VIEW, Uri.parse("geo:$coord?q=$pin")).setPackage(MAPS_PKG),
-            Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=$coord")),
+    internal fun links(dest: String): List<String> {
+        val to = if (isSpot(dest)) dest else java.net.URLEncoder.encode(dest, "UTF-8").replace("+", "%20")
+        return listOf(
+            // Phone + AA: directions UI on the phone, navigate action also feeds Android Auto.
+            "https://www.google.com/maps/dir/?api=1&destination=$to&travelmode=driving&dir_action=navigate",
+            if (isSpot(dest)) "geo:$to?q=$to" else "geo:0,0?q=$to",
         )
-        return startFirst(context, intents, log)
     }
+
+    /** "13.756331,100.501762", as [PickPlaceActivity] saves it. */
+    internal fun isSpot(dest: String): Boolean = SPOT.matches(dest)
 
     /** What Google Maps finds for [text], to choose from there. No directions yet, so the dash stays as it is. */
     fun search(context: Context, text: String, log: (String) -> Unit): Boolean {
@@ -115,7 +81,7 @@ object NavLauncher {
     fun open(context: Context, link: String, log: (String) -> Unit): Boolean =
         startFirst(context, listOf(Intent(Intent.ACTION_VIEW, Uri.parse(link)).setPackage(MAPS_PKG), Intent(Intent.ACTION_VIEW, Uri.parse(link))), log)
 
-    private val SPOT = Regex("-?\\d{1,2}(\\.\\d+)?\\s*,\\s*-?\\d{1,3}(\\.\\d+)?")
+    private val SPOT = Regex("-?\\d{1,2}\\.\\d+,-?\\d{1,3}\\.\\d+")
 
     /** How far, as the crow flies: tells in the log whether Google Maps goes to the same place, without saying where. */
     private fun away(context: Context, spot: String): String {
