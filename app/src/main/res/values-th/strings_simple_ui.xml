@@ -46,7 +46,7 @@
     <string name="dash_ready_hint">เปิดหน้าเชื่อมต่อบนจอรถก่อน</string>
     <string name="design_short">ดีไซน์</string>
     <string name="design_change">เปลี่ยน</string>
-    <string name="design_terminal_for">ความเร็ว รอบเครื่อง แบตรถ น้ำมัน อุณหภูมิเครื่องยนต์ ลมยาง แบตมือถือ ระยะทริปและเลขไมล์ ครบในหน้าเดียว และบอกจุดเลี้ยวถัดไปเมื่อนำทาง</string>
+    <string name="design_terminal_for">ดูครบในหน้าเดียว ทั้งความเร็ว รอบเครื่อง น้ำมัน ลมยาง และจุดเลี้ยวถัดไป</string>
     <string name="design_speed_for">แสดงแค่ความเร็ว ตัวใหญ่ที่สุดเท่าที่จอจะพอ จุดเลี้ยวจะขึ้นเมื่อใกล้ถึง</string>
     <string name="design_route_for">จุดเลี้ยวถัดไป ระยะทางที่เหลือ และชื่อถนน จาก Google Maps</string>
     <string name="design_tour_for">สำหรับขี่ทางไกล: ขี่มานานแค่ไหน อีกนานไหมกว่าพระอาทิตย์ตก และแบตมือถือเหลือเท่าไร</string>
