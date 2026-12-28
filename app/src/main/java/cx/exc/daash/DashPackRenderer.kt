@@ -30,6 +30,17 @@ internal object DashPackRenderer {
     /** The bike's full scale for gauges that follow it ([DashPack.Scale]); set by [draw]. */
     private var speedMax = 240
     private var rpmMax = 14_000
+    private fun read(d: Dashboard.Data, bind: String) = value(d, bind, speedMax, rpmMax)
+
+    /**
+     * Close to the bike's limit, as part of its gauge: from 5/6 (at the revs of its peak power, [BikeScale]) and from 11/12.
+     * On a 368G 7,500 and 8,250 rpm, 150 and 165 km/h; the rider's own gauges move them.
+     */
+    private const val HIGH = 5 / 6.0
+    private const val TOP = 11 / 12.0
+    private fun high(v: Double?, max: Int) = v?.takeIf { it >= max * HIGH && it < max * TOP }
+    private fun top(v: Double?, max: Int) = v?.takeIf { it >= max * TOP }
+
     private fun top(l: DashPack.Layer, own: Double) = DashPack.maxOf(own, l.scale, speedMax, rpmMax)
 
     fun draw(
@@ -49,7 +60,7 @@ internal object DashPackRenderer {
                     is DashPack.Layer.Bar -> bar(c, inst, layer, d, still)
                     is DashPack.Layer.Needle -> if (!still) needle(c, inst, layer, d)
                     is DashPack.Layer.Lamps -> lamps(c, inst, layer, d, still)
-                    is DashPack.Layer.Ticks -> if (still != layer.live && (layer.bind == null || value(d, layer.bind) != null)) ticks(ctx, c, layer)
+                    is DashPack.Layer.Ticks -> if (still != layer.live && (layer.bind == null || read(d, layer.bind) != null)) ticks(ctx, c, layer)
                     is DashPack.Layer.GroupList -> if (!still) groupList(c, inst, layer)
                     // The picture itself is put there by the compositor (AaWindowLayout.packScreen); here only its ground.
                     is DashPack.Layer.Screen -> if (still) { reset(); paint.color = layer.color; c.drawRect(layer.x, layer.y, layer.x + layer.w, layer.y + layer.h, paint) }
@@ -107,7 +118,7 @@ internal object DashPackRenderer {
     fun signature(layers: List<DashPack.Layer>, d: Dashboard.Data, speedMax: Int, rpmMax: Int): String = buildString {
         for (l in layers) {
             val bind = DashPack.bindOf(l) ?: continue
-            val v = value(d, bind)
+            val v = value(d, bind, speedMax, rpmMax)
             fun f(min: Double, max: Double) = DashPack.fraction(v, min, DashPack.maxOf(max, l.scale, speedMax, rpmMax))
             when (l) {
                 is DashPack.Layer.Text -> append(if (bind == "road") d.road else if (v == null) null else DashPack.format(bind, v, l.decimals, l.div, ""))
@@ -125,7 +136,7 @@ internal object DashPackRenderer {
     private fun kmPerL(l100: Double?): Double? = l100?.takeIf { it > 0 }?.let { (100 / it).coerceAtMost(99.9) }
 
     /** The reading a layer is bound to; null when there is none right now. */
-    fun value(d: Dashboard.Data, bind: String): Double? = when (bind) {
+    fun value(d: Dashboard.Data, bind: String, speedMax: Int = 240, rpmMax: Int = 14_000): Double? = when (bind) {
         "speed" -> d.speedKmh
         "rpm" -> d.rpm
         "coolant" -> d.coolant
@@ -188,6 +199,10 @@ internal object DashPackRenderer {
         "volt_red" -> d.volt?.takeIf { it < VOLT_LOW || it > VOLT_HIGH }
         "volt_yellow" -> d.volt?.takeIf { it >= VOLT_LOW && it < VOLT_WEAK }
         "volt_green" -> d.volt?.takeIf { it in VOLT_WEAK..VOLT_HIGH }
+        "speed_high" -> high(d.speedKmh, speedMax)
+        "speed_top" -> top(d.speedKmh, speedMax)
+        "rpm_high" -> high(d.rpm, rpmMax)
+        "rpm_top" -> top(d.rpm, rpmMax)
         // What needs doing something about.
         "tpms_front_low" -> d.tpmsFrontPsi?.takeIf { d.tpmsFrontWarn }   // the bike knows what each tyre needs
         "tpms_rear_low" -> d.tpmsRearPsi?.takeIf { d.tpmsRearWarn }
@@ -242,7 +257,7 @@ internal object DashPackRenderer {
     }
 
     private fun text(ctx: Context, c: Canvas, l: DashPack.Layer.Text, d: Dashboard.Data) {
-        val v = l.bind?.let { value(d, it) }
+        val v = l.bind?.let { read(d, it) }
         val main = l.literal ?: if (l.bind == "road") d.road ?: l.missing else DashPack.format(l.bind!!, v, l.decimals, l.div, l.missing)
         val unit = if (l.literal == null && v != null) l.unit else ""
         if (main.isEmpty()) return
@@ -311,7 +326,7 @@ internal object DashPackRenderer {
             }
             return
         }
-        val f = DashPack.fraction(value(d, l.bind), l.min, top(l, l.max)) ?: return
+        val f = DashPack.fraction(read(d, l.bind), l.min, top(l, l.max)) ?: return
         if (f <= 0f) return
         val sw = l.sweep * f
         l.glow?.let { g ->
@@ -352,7 +367,7 @@ internal object DashPackRenderer {
             }
             return
         }
-        val f0 = DashPack.fraction(value(d, l.bind), l.min, top(l, l.max)) ?: return
+        val f0 = DashPack.fraction(read(d, l.bind), l.min, top(l, l.max)) ?: return
         val f = DashPack.stepped(f0, l.steps)
         if (f <= 0f) return
         if (l.dir == DashPack.Dir.RIGHT) rect.set(l.x, l.y, l.x + l.w * f, l.y + l.h)
@@ -376,7 +391,7 @@ internal object DashPackRenderer {
     }
 
     private fun needle(c: Canvas, inst: DashDesign.Loaded, l: DashPack.Layer.Needle, d: Dashboard.Data) {
-        val f = DashPack.fraction(value(d, l.bind), l.min, top(l, l.max)) ?: return
+        val f = DashPack.fraction(read(d, l.bind), l.min, top(l, l.max)) ?: return
         val deg = l.start + l.sweep * f
         if (l.src != null) {
             val bmp = bitmap(inst, l.src) ?: return
@@ -411,7 +426,7 @@ internal object DashPackRenderer {
             for (lamp in l.items) lamp.off?.let { drawLamp(c, inst, lamp, it) }
             return
         }
-        val n = DashPack.litCount(DashPack.fraction(value(d, l.bind), l.min, top(l, l.max)), l.items.size)
+        val n = DashPack.litCount(DashPack.fraction(read(d, l.bind), l.min, top(l, l.max)), l.items.size)
         for (i in 0 until n) drawLamp(c, inst, l.items[i], l.items[i].on)
     }
 

@@ -53,6 +53,16 @@ class DashboardTest {
         assertNotEquals(sig("terminal", Dashboard.Data(tpmsFrontPsi = 30.0)), sig("terminal", Dashboard.Data(tpmsFrontPsi = 30.0, tpmsFrontWarn = true)))
     }
 
+    @Test fun revsAndSpeedChangeColourCloseToTheBikesLimit() {
+        fun v(d: Dashboard.Data, bind: String) = DashPackRenderer.value(d, bind, 180, 9_000)   // a 368G's gauges
+        fun rpm(n: Double) = Dashboard.Data(rpm = n).let { listOf(v(it, "rpm_high"), v(it, "rpm_top")) }
+        fun speed(n: Double) = Dashboard.Data(speedKmh = n).let { listOf(v(it, "speed_high"), v(it, "speed_top")) }
+        assertEquals(listOf(null, null), rpm(7_490.0)); assertEquals(listOf(7_500.0, null), rpm(7_500.0))
+        assertEquals(listOf(8_240.0, null), rpm(8_240.0)); assertEquals(listOf(null, 8_250.0), rpm(8_250.0))
+        assertEquals(listOf(null, null), speed(149.0)); assertEquals(listOf(150.0, null), speed(150.0)); assertEquals(listOf(null, 165.0), speed(165.0))
+        assertEquals(listOf(null, null, null, null), listOf("rpm_high", "rpm_top", "speed_high", "speed_top").map { v(Dashboard.Data(), it) })
+    }
+
     @Test fun comesBackOnceWhenGuidanceStarts() {
         var now = 1_000L
         val aside = Dashboard.Aside { now }
