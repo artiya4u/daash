@@ -69,7 +69,8 @@ globalThis.Dashes = (() => {
   // ── Terminal: "Everything, for whoever likes it all in one place" ───────────────────────────────
   // A monospaced terminal, but with only what can still be read on the move: nothing is under 18 minutes of arc on a
   // 7" dash. A meter has the colour of its state, so colour always means something. From the top, in the order a rider
-  // needs it: revs, engine temperature, fuel, battery; then the tyres; economy, trip and odometer last.
+  // needs it: the next turn, if there is a route; revs, engine temperature, fuel, battery; then the tyres and the phone's
+  // battery; economy, trip and odometer last.
   async function terminal(th, s, files, back) {
     const p = th.term, PITCH = 7, PIPE = 4.4;
     const word = (t, x, y, size, color, more = {}) => text({ text: t, x, y, size, font: MONO, color, stroke: { color, width: size * 0.03 }, ...more });
@@ -82,16 +83,25 @@ globalThis.Dashes = (() => {
     const TPMS = { y: 236, h: 42, base: 268 };                                                                             // the tyres
     const CELL = [[8, 220], [228, 456], [464, 676]], CY = 288, CH1 = 36, BASE = CY + 28;                                  // key cells
     const keyW = (k) => k.length * 28 * CH + 14;
+    const PHONE = 570, NAV = { x: 0, y: 0, w: 700, h: 37 }, TURN = { x: 0, y: 0, w: 198, h: 37 };                             // on the tyres' line; the top line with a route
     const cells = [['ECON', { bind: 'econ_kml', decimals: 1, unit: 'km/L' }], ['TRIP', { bind: 'trip_bike', decimals: 1, unit: 'km' }], ['ODO', { bind: 'odo', unit: 'km' }]];
     back((g) => {
       fill(g, p.bg, 0, 0, DP.W, DP.H); fill(g, p.bar, 0, 0, DP.W, 37);
       bracket(g, SPD.open, SPD.y - 4, SPD.h + 8, 1); bracket(g, SPD.r, SPD.y - 4, SPD.h + 8, -1); pipes(g, SPD.x, SPD.y, SPD.h, SPD.n, p.faint);
       for (const y of M.y) { bracket(g, M.open, y, M.h + 8, 1); bracket(g, M.r, y, M.h + 8, -1); pipes(g, M.bar, y + 5, M.h - 2, M.n, p.faint); }
       cells.forEach(([k], i) => { fill(g, p.bar, CELL[i][0], CY, CELL[i][1] - CELL[i][0], CH1); fill(g, p.key, CELL[i][0], CY, keyW(k), CH1); });
-      fill(g, p.bar, 8, TPMS.y, 784, TPMS.h); fill(g, p.cyan, 8, TPMS.y, keyW('TPMS'), TPMS.h);
+      fill(g, p.bar, 8, TPMS.y, 784, TPMS.h); fill(g, p.cyan, 8, TPMS.y, keyW('TPMS'), TPMS.h); fill(g, p.key, PHONE, TPMS.y, keyW('PHONE'), TPMS.h);
     });
+    // A turn on the top line: all the readings stay. Yellow in its last kilometre, as on the other designs.
+    const arrow = (bind, ground, ink) => pictures(files, s, bind, TURNS, TURN, (g, t) => { fill(g, ground, TURN.x, TURN.y, TURN.w, TURN.h); sign(g, t, 7, 1, 35, ink); });
+    const nav = (o, color) => [word(null, 72, 29, 34, color, { text: undefined, unitSize: 24, missing: '', ...o })];
+    const exit = (bind, color) => word(null, 45, 28, 30, color, { text: undefined, bind, missing: '' });
     const L = [word(prompt.trim(), 8, HEAD, 25, p.label), word('glances', 8 + prompt.length * 25 * CH, HEAD, 25, p.green),
       text({ bind: 'clock', x: 792, y: 28, size: 32, font: MONO, align: 'right', color: p.ink, stroke: { color: p.ink, width: 1.1 }, missing: '--:--' }),
+      await whileKnown(files, s, 'turn', 'nav', NAV, (g) => fill(g, p.bar, NAV.x, NAV.y, NAV.w, NAV.h)),
+      await arrow('turn', p.cyan, p.keyInk), exit('turn_exit', p.keyInk), ...nav({ bind: 'turn_km', decimals: 1, unit: 'km' }, p.keyInk),
+      await arrow('turn_near', th.near, th.nearInk), exit('turn_near_exit', th.nearInk), ...nav({ bind: 'turn_near_m', unit: 'm' }, th.nearInk),
+      word(null, 210, 27, 27, p.ink, { text: undefined, bind: 'road', missing: '', maxWidth: 482 }),
       // Under the speed, and covered while there is one: shrunk to fit, its heavy outline would close the letters.
       word('no gps', 166, 146, 66, p.label, { align: 'center' }),
       await whileKnown(files, s, 'speed', 'gps', { x: 8, y: 80, w: 320, h: 100 }, (g) => fill(g, p.bg, 8, 80, 320, 100)),
@@ -117,10 +127,13 @@ globalThis.Dashes = (() => {
     cells.forEach(([k, o], i) => L.push(word(k, CELL[i][0] + 7, BASE, 28, p.keyInk), value(o, CELL[i][1] - 6, BASE + 1, 34, p.ink, { maxWidth: CELL[i][1] - CELL[i][0] - keyW(k) - 12, missing: '--' })));
     // The tyres: front and rear pressure and temperature. The cyan key box is drawn in back().
     // A soft tyre's pressure is written again in yellow over the white, a little heavier so no white shows round it.
+    const batt = (bind, color, width, missing) => text({ bind, x: 786, y: TPMS.base + 1, size: 38, font: MONO, align: 'right', color, unit: '%', unitSize: 25, stroke: { color, width }, missing });
     const psi = (bind, x, color, width, missing) => text({ bind, x, y: TPMS.base + 1, size: 38, font: MONO, align: 'left', color, decimals: 1, unit: 'psi', unitSize: 25, stroke: { color, width }, missing });
-    const tyre = (lab, b, x) => [word(lab, x, TPMS.base, 28, p.label), psi(b, x + 30, p.ink, 1.3, '--'), psi(b + '_low', x + 30, p.yellow, 2.3, ''),
-      text({ bind: b + '_t', x: x + 200, y: TPMS.base + 1, size: 34, font: MONO, align: 'left', color: p.label, unit: '°', unitSize: 25, stroke: { color: p.label, width: 0.9 }, missing: '--' })];
-    L.push(word('TPMS', 15, TPMS.base, 28, p.keyInk), ...tyre('F', 'tpms_front', 110), ...tyre('R', 'tpms_rear', 460));
+    const tyre = (lab, b, x) => [word(lab, x, TPMS.base, 28, p.label), psi(b, x + 26, p.ink, 1.3, '--'), psi(b + '_low', x + 26, p.yellow, 2.3, ''),
+      text({ bind: b + '_t', x: x + 157, y: TPMS.base + 1, size: 34, font: MONO, align: 'left', color: p.label, unit: '°', unitSize: 25, stroke: { color: p.label, width: 0.9 }, missing: '--' })];
+    L.push(word('TPMS', 15, TPMS.base, 28, p.keyInk), ...tyre('F', 'tpms_front', 102), ...tyre('R', 'tpms_rear', 338));
+    // The phone's battery: yellow, a little heavier over the white, when it is low.
+    L.push(word('PHONE', PHONE + 7, TPMS.base, 28, p.keyInk), batt('phone_battery', p.ink, 1.3, '--'), batt('phone_low', p.yellow, 2.3, ''));
     return L;
   }
 

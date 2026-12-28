@@ -47,7 +47,7 @@
     <string name="dash_ready_hint">Open mirroring on the dash first</string>
     <string name="design_short">Design</string>
     <string name="design_change">Change</string>
-    <string name="design_terminal_for">Speed, revs, battery, fuel, engine temperature, tyre pressures, trip and odometer, all at once</string>
+    <string name="design_terminal_for">Speed, revs, battery, fuel, engine temperature, tyre pressures, phone battery, trip and odometer, all at once. With a route, the next turn too</string>
     <string name="design_speed_for">Only your speed, as big as it fits. A turn shows up when it\'s close</string>
     <string name="design_route_for">The next turn, how far it is and the road\'s name, from Google Maps</string>
     <string name="design_tour_for">For long rides: how long you\'ve been riding, time until sunset and phone battery left</string>

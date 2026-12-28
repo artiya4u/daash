@@ -44,6 +44,11 @@ class DashboardTest {
         assertNotEquals(sig("terminal", Dashboard.Data(rpm = 5200.0)), sig("terminal", Dashboard.Data(rpm = 5300.0)))
         assertEquals("Tour has no revs", sig("tour", Dashboard.Data(rpm = 5200.0)), sig("tour", Dashboard.Data(rpm = 6000.0)))
         assertNotEquals(sig("route", Dashboard.Data(nextTurn = 1, nextTurnM = 300, road = "A")), sig("route", Dashboard.Data(nextTurn = 1, nextTurnM = 300, road = "B")))
+        // Terminal has the next turn on its top line, and the phone's battery beside the tyres.
+        assertNotEquals(sig("terminal", Dashboard.Data()), sig("terminal", Dashboard.Data(nextTurn = 1, nextTurnM = 300)))
+        assertNotEquals(sig("terminal", Dashboard.Data(nextTurn = 1, nextTurnM = 300, road = "A")), sig("terminal", Dashboard.Data(nextTurn = 1, nextTurnM = 300, road = "B")))
+        assertNotEquals(sig("terminal", Dashboard.Data(phoneBatteryPct = 76)), sig("terminal", Dashboard.Data(phoneBatteryPct = 75)))
+        assertNotEquals(sig("terminal", Dashboard.Data(phoneBatteryPct = 12)), sig("terminal", Dashboard.Data(phoneBatteryPct = 12, phoneLow = true)))
         // The bike's warning alone changes a tyre's colour.
         assertNotEquals(sig("terminal", Dashboard.Data(tpmsFrontPsi = 30.0)), sig("terminal", Dashboard.Data(tpmsFrontPsi = 30.0, tpmsFrontWarn = true)))
     }
