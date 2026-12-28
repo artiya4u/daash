@@ -10,11 +10,11 @@ globalThis.Dashes = (() => {
     night: { bg: '#07090c', ink: '#ffffff', big: '#d6dbe2', label: '#a3adba', line: '#29313b', dim: '#161b21',
       speed: '#4da3ff', sign: '#0f56b3', signInk: '#ffffff', near: '#ffc93c', nearInk: '#1a1300', quiet: '#5b6675',
       dial: { face: '#121416', ring: '#8b9198', ink: '#f3ead6', mark: '#a59f91', needle: '#ff4a38' },
-      term: { bg: '#090d0b', ink: '#e6eee8', label: '#a9bdb0', faint: '#1d2a23', bar: '#142019', key: '#35c76a', keyInk: '#04140a', cyan: '#3fd2e6', green: '#3fdc74', yellow: '#ffcc33', red: '#ff5548' } },
+      term: { bg: '#090d0b', ink: '#e6eee8', label: '#a9bdb0', faint: '#1d2a23', bar: '#142019', key: '#35c76a', keyInk: '#04140a', cyan: '#3fd2e6', green: '#3fdc74', yellow: '#ffcc33', orange: '#ff9416', red: '#ff4a3d' } },
     day: { bg: '#fbfbf9', ink: '#05070a', big: '#05070a', label: '#46505c', line: '#c3cad2', dim: '#e6eaee',
       speed: '#0b61c9', sign: '#0b4fa8', signInk: '#ffffff', near: '#b35c00', nearInk: '#ffffff', quiet: '#8a94a1',
       dial: { face: '#f6efdd', ring: '#6d7379', ink: '#17150f', mark: '#6b6455', needle: '#d4281a' },
-      term: { bg: '#f6f8f4', ink: '#08100b', label: '#34433a', faint: '#dbe2da', bar: '#e2e9e1', key: '#0b6b30', keyInk: '#ffffff', cyan: '#007a95', green: '#0c8a3c', yellow: '#b36b00', red: '#cf1f1f' } },
+      term: { bg: '#f6f8f4', ink: '#08100b', label: '#34433a', faint: '#dbe2da', bar: '#e2e9e1', key: '#0b6b30', keyInk: '#ffffff', cyan: '#007a95', green: '#0c8a3c', yellow: '#b36b00', orange: '#cf5c00', red: '#c4161c' } },
   };
 
   // ── drawing ─────────────────────────────────────────────────────────────────────────────────────
@@ -69,7 +69,7 @@ globalThis.Dashes = (() => {
   // ── Terminal: "Everything, for whoever likes it all in one place" ───────────────────────────────
   // A monospaced terminal, but with only what can still be read on the move: nothing is under 18 minutes of arc on a
   // 7" dash. A meter has the colour of its state, so colour always means something; revs and
-  // speed turn yellow and then red close to what the bike does. From the top, in the order a rider
+  // speed turn orange and then red close to what the bike does. From the top, in the order a rider
   // needs it: the next turn, if there is a route; revs, engine temperature, fuel, battery; then the tyres and the phone's
   // battery; economy, trip and odometer last.
   async function terminal(th, s, files, back) {
@@ -108,12 +108,12 @@ globalThis.Dashes = (() => {
       await whileKnown(files, s, 'speed', 'gps', { x: 8, y: 80, w: 320, h: 100 }, (g) => fill(g, p.bg, 8, 80, 320, 100)),
       text({ bind: 'speed', x: 166, y: 190, size: 196, spacing: -0.03, font: MONO, align: 'center', color: p.ink, stroke: { color: p.ink, width: 9 }, maxWidth: 326, missing: '' }),
       // Close to what the bike does: over the white, a little heavier.
-      ...[['speed_high', p.yellow], ['speed_top', p.red]].map(([bind, color]) => text({ bind, x: 166, y: 190, size: 196, spacing: -0.03, font: MONO, align: 'center', color, stroke: { color, width: 11 }, maxWidth: 326, missing: '' })),
+      ...[['speed_high', p.orange], ['speed_top', p.red]].map(([bind, color]) => text({ bind, x: 166, y: 190, size: 196, spacing: -0.03, font: MONO, align: 'center', color, stroke: { color, width: 11 }, maxWidth: 326, missing: '' })),
       word('km/h', 266, 224, 25, p.label)];
     const pic = async (name, x, y, h, n, col) => { const f = `${name}_${s}.png`; if (!files.has(f)) files.set(f, await png(x, y, n * PITCH, h, (g) => pipes(g, x, y, h, n, col))); return f; };
-    for (const [bind, name, col] of [['speed', 'spd', p.cyan], ['speed_high', 'spd_high', p.yellow], ['speed_top', 'spd_top', p.red]]) L.push({ type: 'bar', bind, x: SPD.x, y: SPD.y, w: SPD.n * PITCH, h: SPD.h, src: await pic(name, SPD.x, SPD.y, SPD.h, SPD.n, col), min: 0, max: 240, scale: 'speed', steps: SPD.n });
+    for (const [bind, name, col] of [['speed', 'spd', p.cyan], ['speed_high', 'spd_high', p.orange], ['speed_top', 'spd_top', p.red]]) L.push({ type: 'bar', bind, x: SPD.x, y: SPD.y, w: SPD.n * PITCH, h: SPD.h, src: await pic(name, SPD.x, SPD.y, SPD.h, SPD.n, col), min: 0, max: 240, scale: 'speed', steps: SPD.n });
     const meters = [
-      { k: 'RPM', v: { bind: 'rpm' }, min: 0, max: 14000, scale: 'rpm', bars: [['rpm', p.cyan], ['rpm_high', p.yellow], ['rpm_top', p.red]], over: [['rpm_high', p.yellow], ['rpm_top', p.red]] },
+      { k: 'RPM', v: { bind: 'rpm' }, min: 0, max: 14000, scale: 'rpm', bars: [['rpm', p.cyan], ['rpm_high', p.orange], ['rpm_top', p.red]], over: [['rpm_high', p.orange], ['rpm_top', p.red]] },
       // The engine's coolant, up to where the 368G's own scale ends.
       { k: 'TEMP', v: { bind: 'coolant', unit: '°' }, min: 40, max: 120, bars: [['coolant', p.cyan]] },
       { k: 'FUEL', v: { bind: 'fuel', unit: '/8' }, min: 0, max: 8, bars: [['fuel', p.green]] },

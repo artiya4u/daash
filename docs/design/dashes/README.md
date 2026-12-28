@@ -14,7 +14,7 @@ Six designs, each made to answer one question. Drawn in `design.js`; `node docs/
 ## Rules
 
 - **Readable on the move.** No reading under 18 minutes of arc on a 7" dash seen from 70 cm (size 25 in the design). 20 is comfortable, 12 the least a glance can read.
-- **Yellow means do something:** a turn in the last 500 m, 90 minutes without a break, an hour of light left, a battery running out, a tyre the bike itself warns about, and on Terminal revs or speed close to what the bike does (5/6 of its gauge). Red is a battery that already has, or the last 1/12 of the gauge. Nothing is yellow or red when all is well, except Classic's needles.
+- **Yellow means do something:** a turn in the last 500 m, 90 minutes without a break, an hour of light left, a battery running out, a tyre the bike itself warns about. Red is a battery that already has. On Terminal, revs and speed turn orange close to what the bike does (5/6 of its gauge) and red in the last 1/12. Nothing is yellow or red when all is well, except Classic's needles.
 - **No GPS says so,** instead of leaving a dash where the speed goes. At night the big figures aren't pure white.
 - **Digits have a fixed width,** so a number doesn't shift as it changes (`scripts/tabular_digits.py`).
 
