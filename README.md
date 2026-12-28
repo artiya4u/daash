@@ -6,7 +6,7 @@ DAASH shows Android Auto, or a dashboard of its own, on your motorbike's screen 
 
 On the **Zontes 368** and **703** ranges it can also show the bike's own readings: revs, engine temperature, fuel, tyres and more. It is made and tested on a 368G.
 
-![Terminal: speed, revs, engine temperature, fuel, battery, tyres, economy, trip and odometer](docs/screenshots/terminal.png)
+![Terminal: the next turn, speed, revs, engine temperature, fuel, battery, tyres, phone battery, economy, trip and odometer](docs/screenshots/terminal.png)
 
 | Route | Classic |
 |---|---|

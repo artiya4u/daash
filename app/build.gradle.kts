@@ -32,7 +32,7 @@ android {
         applicationId = "cx.exc.daash"
         minSdk = 29
         targetSdk = 36
-        versionCode = 8
+        versionCode = 9
         // CI passes -PappVersion (from the release tag, e.g. "1", "1.1") and -PversionSuffix ("" for a release,
         // "-dev" otherwise). Shown as "v<versionName>".
         versionName = ((project.findProperty("appVersion") as String?) ?: "1") +
