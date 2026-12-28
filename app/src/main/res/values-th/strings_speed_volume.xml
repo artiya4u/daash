@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="speed_volume_title">เพิ่มเสียงตามความเร็ว</string>
-    <string name="speed_volume_desc">เพิ่มเสียงของมือถือเมื่อคุณขี่เร็วขึ้น จะได้ไม่โดนเสียงลมกลบ ปรับเสียงเองได้ตลอด แอปจะปรับตาม หยุดทำงานชั่วคราวเมื่อใช้ปุ่มที่แฮนด์ควบคุม Android Auto</string>
+    <string name="speed_volume_desc">ยิ่งขี่เร็ว เสียงยิ่งดัง สู้เสียงลม หยุดชั่วคราวเมื่อใช้ปุ่มที่แฮนด์คุม Android Auto</string>
     <string name="speed_volume_off">ปิด</string>
     <string name="speed_volume_low">น้อย</string>
     <string name="speed_volume_medium">กลาง</string>

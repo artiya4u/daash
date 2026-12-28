@@ -8,7 +8,7 @@
     <string name="ob_optional">ไม่บังคับ %1$s</string>
     <string name="ob_progress">ขั้นที่ %1$d จาก %2$d</string>
     <string name="ob_row_done">เสร็จแล้ว</string>
-    <string name="ob_welcome_body">Android Auto บนหน้าจอมอเตอร์ไซค์ของคุณผ่าน Wi‑Fi ใช้เวลาตั้งค่าไม่กี่นาที และทำแค่ครั้งเดียว</string>
+    <string name="ob_welcome_body">Android Auto บนหน้าจอมอเตอร์ไซค์ผ่าน Wi‑Fi ตั้งค่าครั้งเดียว ไม่กี่นาที</string>
     <string name="ob_need_phone">มือถือของคุณ</string>
     <string name="ob_need_phone_sub">ที่มี Android Auto</string>
     <string name="ob_need_dash">หน้าจอรถที่แสดงคิวอาร์โค้ดสำหรับจับคู่ได้</string>
@@ -16,8 +16,8 @@
     <string name="ob_need_bike">รถอยู่ใกล้ๆ</string>
     <string name="ob_need_bike_sub">ใช้แค่ตอนสแกนโค้ด ทำขั้นนี้ทีหลังก็ได้</string>
     <string name="ob_access_title">ให้สิทธิ์แอป</string>
-    <string name="ob_access_body">Android จะถามคุณทีละข้อ DAASH ไม่ต้องมีบัญชี ไม่มีโฆษณา และไม่ติดตามคุณ</string>
-    <string name="ob_access_denied">ยังมีสิทธิ์บางข้อที่ปิดอยู่ และ Android จะไม่ถามอีก เปิดเองได้ในการตั้งค่าแอป ตรงหัวข้อ “สิทธิ์”</string>
+    <string name="ob_access_body">Android จะถามคุณทีละข้อ ไม่ต้องมีบัญชี ไม่มีโฆษณา ไม่ติดตามคุณ</string>
+    <string name="ob_access_denied">ยังมีสิทธิ์บางข้อปิดอยู่ เปิดได้ในการตั้งค่าแอป ตรงหัวข้อ “สิทธิ์”</string>
     <string name="ob_allow">ให้สิทธิ์</string>
     <string name="ob_app_settings">เปิดการตั้งค่าแอป</string>
     <string name="ob_camera">กล้อง</string>
@@ -31,8 +31,8 @@
     <string name="ob_mic">ไมโครโฟน</string>
     <string name="ob_mic_why">เพื่อสั่งงานด้วยเสียง</string>
     <string name="ob_aa_title">เตรียม Android Auto</string>
-    <string name="ob_aa_body">DAASH รับภาพจากเซิร์ฟเวอร์ของ Android Auto ซึ่งต้องเปิดไว้บนมือถือเครื่องนี้</string>
-    <string name="ob_aa_missing">มือถือเครื่องนี้ยังไม่มี Android Auto ติดตั้งจาก Play Store แล้วกลับมาที่นี่</string>
+    <string name="ob_aa_body">DAASH รับภาพจากเซิร์ฟเวอร์ของ Android Auto ซึ่งต้องเปิดไว้บนมือถือ</string>
+    <string name="ob_aa_missing">มือถือเครื่องนี้ยังไม่มี Android Auto ติดตั้งจาก Play Store แล้วกลับมา</string>
     <string name="ob_aa_open">เปิดการตั้งค่าของ Android Auto</string>
     <string name="ob_aa_open_sub">ด้วยปุ่มด้านล่าง</string>
     <string name="ob_aa_version">แตะ “%1$s” 10 ครั้ง</string>
@@ -55,7 +55,7 @@
     <string name="ob_pair_button">สแกนคิวอาร์โค้ด</string>
     <string name="ob_pair_later">ทำทีหลัง</string>
     <string name="ob_ready_title">พร้อมใช้งานแล้ว</string>
-    <string name="ob_ready_bike">เปิดสวิตช์ %1$s แล้วแตะ “เชื่อมต่อ” หน้าจอรถจะเริ่มด้วยความเร็วและข้อมูลทริป ถ้าอยากใช้ Android Auto ให้เลือกในแท็บ “หน้าจอรถ”</string>
+    <string name="ob_ready_bike">เปิดสวิตช์ %1$s แล้วแตะ “เชื่อมต่อ” ถ้าอยากใช้ Android Auto ให้เลือกในแท็บ “หน้าจอรถ”</string>
     <string name="ob_ready_no_bike">เมื่ออยู่ข้างรถ ให้แตะ “จับคู่รถ” ในแท็บ “หน้าจอรถ”</string>
     <string name="ob_tip_connect">แตะ “เชื่อมต่อ” เพื่อเริ่ม</string>
     <string name="ob_tip_connect_sub">มือถือจะต่อ Wi‑Fi ของรถเอง</string>
@@ -67,7 +67,7 @@
     <string name="ob_look_around">ดูแอปก่อน</string>
     <string name="ob_open_app">เปิด DAASH</string>
     <string name="ob_almost_title">ใกล้เสร็จแล้ว</string>
-    <string name="ob_almost_body">ยังเหลือบางขั้นตอน แอปเลยยังเชื่อมต่อไม่ได้ กลับมาทำต่อได้ทุกเมื่อที่ “คู่มือเริ่มใช้งาน” ในตั้งค่า</string>
+    <string name="ob_almost_body">ยังเหลือบางขั้นตอน แอปเลยยังเชื่อมต่อไม่ได้ ทำต่อได้ที่ “คู่มือเริ่มใช้งาน” ในตั้งค่า</string>
     <string name="ob_aa_ready_title">Android Auto พร้อมแล้ว</string>
     <string name="ob_aa_ready">ตอนนี้ไม่ต้องตั้งค่าอะไรบนมือถือเครื่องนี้</string>
 </resources>

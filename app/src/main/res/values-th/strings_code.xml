@@ -23,9 +23,9 @@
     <string name="preset_five_way">จอยสติ๊ก 5 ทิศ (Fn / ★ / เสียง)</string>
     <string name="preset_five_way_about">◀/▶: เลื่อนในรายการ\n◀◀/▶▶: ข้ามไปซ้ายหรือขวา\n★: ตกลง\n★★: กลับ\nกด ★ ค้าง: หน้าหลัก</string>
     <string name="preset_mode_ent">ปุ่ม MODE / ENT</string>
-    <string name="preset_mode_ent_about">ใช้เหมือนจอยสติ๊ก 5 ทิศ: กดครั้งเดียวเพื่อเลื่อน กดสองครั้งเพื่อข้ามไปซ้ายหรือขวา และ ★★ เพื่อกลับ</string>
+    <string name="preset_mode_ent_about">เหมือนจอยสติ๊ก 5 ทิศ: กดครั้งเดียวเลื่อน สองครั้งข้ามซ้ายหรือขวา ★★ กลับ</string>
     <string name="preset_back_set">ปุ่มสี่ทิศ BACK / SET (สั่งได้น้อยกว่า)</string>
-    <string name="preset_back_set_about">ใช้ได้แค่กดครั้งเดียว เพราะปุ่มแบบนี้มักไม่ส่งสัญญาณกดค้างหรือกดสองครั้ง แต่กด ▲▲ หรือ ▼▼ เร็วๆ มักใช้เป็น “กลับ” หรือ “หน้าหลัก” ได้ ถ้าจะสั่งอย่างอื่น ให้ใช้ปุ่มบนจอมือถือ</string>
+    <string name="preset_back_set_about">ใช้ได้แค่กดครั้งเดียว แต่กด ▲▲ หรือ ▼▼ เร็วๆ มักใช้เป็น “กลับ” หรือ “หน้าหลัก” ได้</string>
     <string name="act_none">ไม่ทำอะไร</string>
     <string name="act_next">รายการถัดไป</string>
     <string name="act_previous">รายการก่อนหน้า</string>
@@ -76,7 +76,7 @@
     <string name="clear">เลิกใช้</string>
     <string name="buttons_cleared">เลิกใช้ชุดสำเร็จรูปแล้ว</string>
     <string name="buttons_reset_ask">คืนค่าปุ่มไหม</string>
-    <string name="buttons_reset_about">ปุ่มจะกลับเป็นค่าเริ่มต้น: ◀/▶ = ก่อนหน้า / ถัดไป, ★ = ตกลง, กด ★ ค้าง = หน้าหลัก, ◀◀/▶▶ = ซ้าย / ขวา, ★★ = กลับ\n\nชุดสำเร็จรูปที่เลือกไว้จะยังอยู่ ถ้าจะเอาออก ให้แตะ “เลิกใช้ชุดสำเร็จรูป”</string>
+    <string name="buttons_reset_about">◀/▶ = ก่อนหน้า / ถัดไป, ★ = ตกลง, กด ★ ค้าง = หน้าหลัก, ◀◀/▶▶ = ซ้าย / ขวา, ★★ = กลับ\n\nชุดสำเร็จรูปที่เลือกไว้จะยังอยู่</string>
     <string name="reset">คืนค่า</string>
     <string name="buttons_were_reset">คืนค่าปุ่มแล้ว</string>
     <string name="place_name_hint">ชื่อ (เช่น บ้าน)</string>
@@ -148,15 +148,15 @@
     <string name="crash_about">บันทึกการทำงานถูกเก็บไว้แล้ว แชร์มาให้เราเพื่อหาสาเหตุและแก้ไข</string>
     <string name="crash_share">แชร์บันทึกการทำงาน</string>
     <string name="crash_delete">ลบรายงาน</string>
-    <string name="mirror_about">ทั้งหน้าจอ: เหมาะกับการขี่ที่สุด หน้าจอรถจะแสดงทุกอย่างที่อยู่บนจอมือถือ\n\nแอปเดียว: ต้องเปิดแอปนั้นค้างไว้บนมือถือ ไม่อย่างนั้นภาพบนหน้าจอรถจะหยุดนิ่ง\n\nการแตะหน้าจอรถจะไม่ควบคุมมือถือ เมื่อแตะ “ต่อไป” DAASH จะเชื่อมต่อและทำงานอยู่เบื้องหลัง</string>
+    <string name="mirror_about">ทั้งหน้าจอ: เหมาะกับการขี่ที่สุด\n\nแอปเดียว: ต้องเปิดแอปนั้นค้างไว้ ไม่อย่างนั้นภาพจะหยุดนิ่ง\n\nการแตะหน้าจอรถไม่ได้ควบคุมมือถือ</string>
     <string name="continue_">ต่อไป</string>
-    <string name="rival_about">แอปทางการของ CFMOTO / EasyConnect กำลังใช้การเชื่อมต่ออยู่ หน้าจอรถเลยไม่มีภาพ\n\n“ปิดแล้วลองใหม่” จะลองปิดแอปนั้นให้ ถ้าหน้าจอรถยังไม่มีภาพ ให้เปิด “การตั้งค่าแอป” แล้วแตะ “บังคับหยุด”</string>
+    <string name="rival_about">แอป CFMOTO / EasyConnect กำลังใช้การเชื่อมต่ออยู่ หน้าจอรถเลยไม่มีภาพ\n\nถ้า “ปิดแล้วลองใหม่” ไม่ได้ผล ให้เปิด “การตั้งค่าแอป” แล้วแตะ “บังคับหยุด”</string>
     <string name="rival_close">ปิดแล้วลองใหม่</string>
     <string name="app_settings">การตั้งค่าแอป</string>
     <string name="not_now">ไว้ก่อน</string>
-    <string name="rival_unknown">มีแอปอื่นกำลังใช้การเชื่อมต่อกับรถอยู่ ปิดแอปอื่นของ CFMOTO หรือ EasyConnect แล้วเชื่อมต่ออีกครั้ง</string>
+    <string name="rival_unknown">มีแอปอื่นใช้การเชื่อมต่อกับรถอยู่ ปิดแอป CFMOTO หรือ EasyConnect แล้วเชื่อมต่ออีกครั้ง</string>
     <string name="vpn_title">VPN บล็อกการเชื่อมต่อกับรถ</string>
-    <string name="vpn_about">VPN บล็อก Wi‑Fi ของรถอยู่ ทำข้อใดข้อหนึ่ง แล้วแตะ “เชื่อมต่อ” อีกครั้ง:\n\n• ปิด VPN สำหรับทริปนี้\n• ในการตั้งค่า VPN ปิด “บล็อกการเชื่อมต่อโดยไม่ใช้ VPN”\n• ในแอป VPN อนุญาตให้เข้าถึงเครือข่ายในพื้นที่ (local network)</string>
+    <string name="vpn_about">VPN บล็อก Wi‑Fi ของรถอยู่ ทำข้อใดข้อหนึ่ง แล้วแตะ “เชื่อมต่อ”:\n\n• ปิด VPN\n• ปิด “บล็อกการเชื่อมต่อโดยไม่ใช้ VPN”\n• อนุญาตเครือข่ายในพื้นที่ (local network) ในแอป VPN</string>
     <string name="vpn_settings">การตั้งค่า VPN</string>
     <string name="vpn_look">หา VPN ในการตั้งค่าเครือข่ายของ Android</string>
     <string name="hotspot_failed">เชื่อมต่อผ่านฮอตสปอตไม่ได้ ลองอีกครั้ง</string>

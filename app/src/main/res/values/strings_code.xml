@@ -24,9 +24,9 @@
     <string name="preset_five_way">5-way joystick (Fn / ★ / voice)</string>
     <string name="preset_five_way_about">◀/▶: move through the list\n◀◀/▶▶: jump left or right\n★: OK\n★★: Back\nHold ★: Home</string>
     <string name="preset_mode_ent">MODE / ENT buttons</string>
-    <string name="preset_mode_ent_about">Works like the 5-way joystick: press once to move, twice to jump left or right, and ★★ to go back.</string>
+    <string name="preset_mode_ent_about">Like the 5-way joystick: once to move, twice to jump left or right, ★★ to go back.</string>
     <string name="preset_back_set">BACK / SET diamond (fewer actions)</string>
-    <string name="preset_back_set_about">Single presses only: these buttons don\'t usually send long or double presses. A quick ▲▲ or ▼▼ often works as Back or Home. For anything else, use the on-screen buttons.</string>
+    <string name="preset_back_set_about">Single presses only. A quick ▲▲ or ▼▼ often works as Back or Home.</string>
     <string name="act_none">Do nothing</string>
     <string name="act_next">Next item</string>
     <string name="act_previous">Previous item</string>
@@ -77,7 +77,7 @@
     <string name="clear">Clear</string>
     <string name="buttons_cleared">Preset cleared</string>
     <string name="buttons_reset_ask">Reset the buttons?</string>
-    <string name="buttons_reset_about">The buttons go back to the defaults: ◀/▶ = previous / next, ★ = OK, hold ★ = Home, ◀◀/▶▶ = left / right, ★★ = Back.\n\nYour preset stays selected. To remove it, use Clear preset.</string>
+    <string name="buttons_reset_about">◀/▶ = previous / next, ★ = OK, hold ★ = Home, ◀◀/▶▶ = left / right, ★★ = Back.\n\nYour preset stays selected.</string>
     <string name="reset">Reset</string>
     <string name="buttons_were_reset">Buttons reset</string>
     <string name="place_name_hint">Name (e.g. Home)</string>
@@ -149,15 +149,15 @@
     <string name="crash_about">The log was saved. Share it so the problem can be found and fixed.</string>
     <string name="crash_share">Share logs</string>
     <string name="crash_delete">Delete report</string>
-    <string name="mirror_about">Entire screen: best for riding. The dash shows whatever the phone shows.\n\nSingle app: keep that app open on the phone, or the dash stops updating.\n\nTouching the dash doesn\'t control the phone. When you continue, DAASH connects and moves to the background.</string>
+    <string name="mirror_about">Entire screen: best for riding.\n\nSingle app: keep it open on the phone, or the dash stops updating.\n\nTouching the dash doesn\'t control the phone.</string>
     <string name="continue_">Continue</string>
-    <string name="rival_about">The official CFMOTO / EasyConnect app is using the connection, so the dash stays blank.\n\n\"Close and retry\" tries to close it for you. If the dash is still blank, open \"App settings\" and tap Force stop.</string>
+    <string name="rival_about">The CFMOTO / EasyConnect app is using the connection, so the dash stays blank.\n\nIf \"Close and retry\" doesn\'t help, open \"App settings\" and tap Force stop.</string>
     <string name="rival_close">Close and retry</string>
     <string name="app_settings">App settings</string>
     <string name="not_now">Not now</string>
-    <string name="rival_unknown">Another app is using the connection to the bike. Close any other CFMOTO or EasyConnect app and connect again.</string>
+    <string name="rival_unknown">Another app is using the bike. Close other CFMOTO or EasyConnect apps and connect again.</string>
     <string name="vpn_title">VPN is blocking the bike</string>
-    <string name="vpn_about">Your VPN is blocking the bike\'s Wi‑Fi. Do one of these and tap Connect again:\n\n• Turn the VPN off for this ride\n• In the VPN settings, turn off \"Block connections without VPN\"\n• In the VPN app, allow access to the local network</string>
+    <string name="vpn_about">Your VPN blocks the bike\'s Wi‑Fi. Do one of these, then tap Connect:\n\n• Turn the VPN off\n• Turn off \"Block connections without VPN\"\n• Allow local network access in the VPN app</string>
     <string name="vpn_settings">VPN settings</string>
     <string name="vpn_look">Look for VPN in Android\'s network settings</string>
     <string name="hotspot_failed">Couldn\'t connect through the hotspot. Try again</string>

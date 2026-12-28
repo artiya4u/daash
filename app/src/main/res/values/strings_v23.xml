@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sound_setting">Sound when it connects</string>
-    <string name="sound_setting_desc">One sound when Android Auto appears on the dash and another if the connection is lost. You\'ll hear it in your helmet if your intercom is connected.</string>
+    <string name="sound_setting_desc">When the picture appears on the dash, and when the connection is lost. Also in your helmet intercom.</string>
     <string name="conn_detail_hus_wedged">Android Auto is stuck</string>
     <string name="bike_picker_title">Which bike is it?</string>
     <string name="bike_picker_other">Other bike (automatic setup)</string>
@@ -10,24 +10,24 @@
     <string name="remote_dedicated_pick">Choose remote…</string>
     <string name="remote_dedicated_none">No remote chosen.</string>
     <string name="remote_dedicated_ready">%1$s controls Android Auto.</string>
-    <string name="remote_dedicated_no_devices">No remote found. Pair it in Android\'s Bluetooth settings, press any of its buttons and try again. (Intercoms and headsets don\'t appear here: they keep controlling the music.)</string>
+    <string name="remote_dedicated_no_devices">No remote found. Pair it over Bluetooth, press one of its buttons and try again. Intercoms and headsets aren\'t listed.</string>
     <string name="remote_dedicated_remove">Remove</string>
     <string name="nearby_upfront_title">Connecting to the bike</string>
-    <string name="nearby_upfront_body">To reach the dash over Wi‑Fi and Bluetooth, the app needs Android\'s “Nearby devices” permission. It isn\'t used for anything else.</string>
+    <string name="nearby_upfront_body">DAASH needs Android\'s “Nearby devices” permission to reach the dash. It isn\'t used for anything else.</string>
     <string name="nearby_upfront_ok">Continue</string>
     <string name="nearby_upfront_later">Later</string>
-    <string name="conn_detail_dash_no_media">The dash isn\'t showing the picture. Put it on its screen mirroring screen and tap Connect. If that doesn\'t help, switch the ignition off and on</string>
+    <string name="conn_detail_dash_no_media">No picture on the dash. Open its screen mirroring and tap Connect, or switch the ignition off and on</string>
     <string name="conn_detail_dash_no_media_retry">Waiting for the dash: put it on its screen mirroring screen</string>
     <string name="ext_control_title">Control from other apps</string>
-    <string name="ext_control_desc">For a remote that only controls Android Auto while the intercom keeps the music. In Key Mapper, turn on Expert mode with Shizuku (so it works with the screen off) and set each button to Intent → Broadcast receiver with one of these action names. Tasker and MacroDroid work too. Only works while Android Auto is on the dash.</string>
+    <string name="ext_control_desc">For a remote that only controls Android Auto. In Key Mapper (Expert mode, with Shizuku), set each button to Intent → Broadcast receiver with one of these action names. Tasker and MacroDroid work too.</string>
     <string name="ext_control_switch">Allow other apps to control Android Auto</string>
     <string name="ext_control_copy">Copy action names</string>
     <string name="ext_control_copied">Copied</string>
     <string name="xiaomi_autostart_title">Connecting automatically on Xiaomi</string>
-    <string name="xiaomi_autostart_body">Xiaomi, Redmi and POCO phones only let DAASH start by itself if “Autostart” is on.\n\nTurn it on in the next screen. While you\'re there, set the battery saver to “No restrictions”.</string>
+    <string name="xiaomi_autostart_body">Turn on “Autostart” in the next screen, and set the battery saver to “No restrictions”. Otherwise the phone may stop or pause DAASH.</string>
     <string name="xiaomi_autostart_open">Open settings</string>
     <string name="clock_fix_title">Set the dash clock</string>
-    <string name="clock_fix_body">If the dash shows 00:00 or the wrong time, the app can send it the phone\'s time again. The connection drops for a few seconds and comes back by itself.</string>
+    <string name="clock_fix_body">Send the phone\'s time to the dash again? The connection drops for a few seconds.</string>
     <string name="clock_fix_ok">Set the time</string>
     <string name="clock_fix_not_connected">Connect to the bike first</string>
     <string name="conn_p2p_permission">Allow “Nearby devices” so the app can connect to this dash</string>
@@ -38,11 +38,11 @@
     <string name="trips_import_empty">That file has no track with times</string>
     <string name="trips_import_failed">Couldn\'t import the ride: %1$s</string>
     <string name="gauges_menu">Speed and rev gauges</string>
-    <string name="gauges_body">How far the gauges go on the dash. Leave one empty to use your model\'s.\n\nOn the Terminal dashboard, speed and revs turn orange at 83% of this and red at 92%.</string>
+    <string name="gauges_body">Where the gauges end. Leave empty for your model\'s.\n\nOn Terminal, speed and revs turn orange at 83% and red at 92%.</string>
     <string name="gauges_speed">Top speed (km/h)</string>
     <string name="gauges_revs">Top revs (rpm)</string>
     <string name="gauges_auto">Automatic: %1$d</string>
     <string name="gauges_range">From %1$d to %2$d</string>
     <string name="pause_picture">Pause Android Auto behind the dashboard</string>
-    <string name="pause_picture_desc">While the dashboard is on the bike, Android Auto stops drawing its map, which uses much less battery. Spoken directions go on; if they don\'t on your phone, turn this off.</string>
+    <string name="pause_picture_desc">Uses much less battery: no map is drawn behind the dashboard. Turn off if spoken directions stop.</string>
 </resources>

@@ -5,8 +5,8 @@
     <string name="watch_text">จะเชื่อมต่อเมื่อเปิดสวิตช์รถ ใช้แบตน้อยมาก</string>
     <string name="watch_stop">หยุดรอ</string>
     <string name="watch_setting">คอยหารถต่อไป</string>
-    <string name="watch_setting_desc">ถ้าไม่เจอรถเกิน 20 นาที แอปจะยังคอยเช็กเป็นระยะโดยใช้แบตน้อยมาก และเชื่อมต่อเมื่อคุณเปิดสวิตช์รถ</string>
-    <string name="qr_camera_failed">เปิดกล้องบนมือถือเครื่องนี้ไม่ได้ ถ่ายรูปคิวอาร์โค้ดบนหน้าจอรถ แล้วใช้ “สแกนคิวอาร์โค้ดจากรูป”</string>
+    <string name="watch_setting_desc">ถ้าไม่เจอรถเกิน 20 นาที แอปจะยังเช็กเป็นระยะ ใช้แบตน้อยมาก</string>
+    <string name="qr_camera_failed">เปิดกล้องไม่ได้ ถ่ายรูปคิวอาร์โค้ด แล้วใช้ “สแกนคิวอาร์โค้ดจากรูป”</string>
     <string name="home_settings_short">ตั้งค่า</string>
     <string name="home_parked_sub">จอดไว้ %1$s</string>
     <string name="help_view_logs">ดูบันทึกการทำงาน</string>

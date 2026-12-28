@@ -2,7 +2,7 @@
 <resources>
     <string name="extras_section">Ride extras</string>
     <string name="extras_parking">Remember where I park</string>
-    <string name="extras_parking_desc">Saves where you left the bike when it disconnects. You\'ll see it in the Ride tab, with walking directions.</string>
+    <string name="extras_parking_desc">Saves the spot when the bike disconnects. See it in the Ride tab, with walking directions.</string>
     <string name="extras_turns">Next turn on the dashboard</string>
     <string name="extras_turns_desc">Shows how far the next turn is while Android Auto guides you. Experimental.</string>
     <string name="parked_cleared">Parking spot cleared</string>

@@ -39,7 +39,7 @@
     <string name="settings_bikes">รถของฉัน</string>
     <string name="step_wifi">Wi‑Fi รถ</string>
     <string name="step_dash">หน้าจอรถ</string>
-    <string name="conn_wifi_stuck">มือถือต่อ Wi‑Fi ของรถไม่ได้ กำลังลองอยู่ ถ้ายังไม่ได้ ให้รีสตาร์ทมือถือ</string>
+    <string name="conn_wifi_stuck">ต่อ Wi‑Fi ของรถไม่ได้ กำลังลองอยู่ ถ้ายังไม่ได้ ให้รีสตาร์ทมือถือ</string>
     <string name="design_title">ดีไซน์แดชบอร์ด</string>
     <string name="design_in_use">ใช้อยู่</string>
     <string name="step_phone">มือถือ</string>
@@ -49,7 +49,7 @@
     <string name="design_terminal_for">ดูครบในหน้าเดียว ทั้งความเร็ว รอบเครื่อง น้ำมัน ลมยาง และจุดเลี้ยวถัดไป</string>
     <string name="design_speed_for">แสดงแค่ความเร็ว ตัวใหญ่ที่สุดเท่าที่จอจะพอ จุดเลี้ยวจะขึ้นเมื่อใกล้ถึง</string>
     <string name="design_route_for">จุดเลี้ยวถัดไป ระยะทางที่เหลือ และชื่อถนน จาก Google Maps</string>
-    <string name="design_tour_for">สำหรับขี่ทางไกล: ขี่มานานแค่ไหน อีกนานไหมกว่าพระอาทิตย์ตก และแบตมือถือเหลือเท่าไร</string>
+    <string name="design_tour_for">สำหรับขี่ทางไกล: เวลาที่ขี่ เวลาก่อนพระอาทิตย์ตก และแบตมือถือ</string>
     <string name="design_route_reconnect">จุดเลี้ยวจะแสดงเมื่อเชื่อมต่อครั้งหน้า</string>
     <string name="power_smooth">ลื่นไหล</string>
     <string name="power_balanced">สมดุล</string>
@@ -64,7 +64,7 @@
     <string name="controls_exit_full">ออก</string>
     <string name="bikes_search">ค้นหายี่ห้อหรือรุ่น</string>
     <string name="bikes_clear">ล้างคำค้นหา</string>
-    <string name="bikes_note">“ใช้ได้”: มีคนใช้จริงแล้วกับ DAASH หรือแอปต้นทาง “น่าลอง”: หน้าจอรถแสดงคิวอาร์โค้ดแบบเดียวกัน แต่ยังไม่มีใครบอกเราว่าใช้ได้ไหม</string>
+    <string name="bikes_note">“ใช้ได้”: มีคนใช้จริงแล้ว “น่าลอง”: คิวอาร์โค้ดแบบเดียวกัน แต่ยังไม่มีใครบอกเรา</string>
     <string name="bikes_none">ไม่มี “%1$s” ในรายการ ถ้าหน้าจอรถแสดงคิวอาร์โค้ดสำหรับจับคู่ ก็น่าจะใช้ได้</string>
     <string name="bikes_tell">บอกเราเรื่องรถของคุณ</string>
     <string name="bikes_works">ใช้ได้</string>
@@ -91,7 +91,7 @@
     <string name="time_min">%1$d นาที</string>
     <string name="time_h_min">%1$d ชม. %2$02d นาที</string>
     <string name="speed_volume_level">เพิ่มเสียงแค่ไหน</string>
-    <string name="design_classic_for">มาตรวัดความเร็วและรอบเครื่องแบบเข็มทรงกลม หรือนาฬิกาเข็มถ้ารถไม่ส่งค่ารอบเครื่อง</string>
+    <string name="design_classic_for">มาตรวัดความเร็วและรอบเครื่องแบบเข็ม หรือนาฬิกาเข็มถ้ารถไม่ส่งค่ารอบเครื่อง</string>
     <string name="design_photo_for">รูปของคุณเอง มีแค่ความเร็ว เวลา และข้อมูลที่จำเป็นอยู่ด้านบน</string>
     <string name="photo_title">รูปของคุณ</string>
     <string name="photo_pick">เลือกรูป</string>
@@ -115,12 +115,12 @@
     <string name="cluster_live">อ่านค่าจากรถอยู่</string>
     <string name="cluster_unavailable">ไม่ได้รับค่าจากรถ</string>
     <string name="back_title">กลับมาที่ DAASH เมื่อเริ่มนำทาง</string>
-    <string name="back_desc">เมื่อเลือกสถานที่แล้ว Google Maps เริ่มนำทางบนรถ มือถือจะกลับมาที่ DAASH เอง ต้องเปิดสิทธิ์ “แสดงทับแอปอื่น”</string>
-    <string name="back_ask">หลังเลือกสถานที่ มือถือจะค้างอยู่ที่ Google Maps ถ้าอยากให้ DAASH กลับมาเองเมื่อเริ่มนำทาง ให้เปิดสิทธิ์ “แสดงทับแอปอื่น” ให้ DAASH</string>
-    <string name="back_ask_xiaomi">มือถือไม่ยอมให้ DAASH กลับมาเอง ไปที่ “สิทธิ์อื่นๆ” แล้วอนุญาตให้ DAASH เปิดหน้าต่างใหม่ขณะทำงานเบื้องหลัง</string>
+    <string name="back_desc">มือถือกลับมาที่ DAASH เองเมื่อเริ่มนำทาง ต้องเปิดสิทธิ์ “แสดงทับแอปอื่น”</string>
+    <string name="back_ask">ให้มือถือกลับมาที่ DAASH เองเมื่อเริ่มนำทางไหม? เปิดสิทธิ์ “แสดงทับแอปอื่น” ให้ DAASH</string>
+    <string name="back_ask_xiaomi">มือถือไม่ยอมให้ DAASH กลับมาเอง ไปที่ “สิทธิ์อื่นๆ” แล้วอนุญาตให้เปิดหน้าต่างใหม่ขณะทำงานเบื้องหลัง</string>
     <string name="back_allow">เปิดการตั้งค่า</string>
     <string name="back_not_now">ไว้ทีหลัง</string>
     <string name="pick_not_found">ไม่พบสถานที่นี้ ลองใส่ชื่ออำเภอหรือจังหวัดด้วย หรือเลื่อนแผนที่ไปเอง</string>
     <string name="notif_unlock_title">ปลดล็อกมือถือ</string>
-    <string name="notif_unlock">ถ้าหน้าจอรถยังไม่ขึ้น ให้ปลดล็อกมือถือแล้วเปิด DAASH มือถือบางรุ่นจะพักแอปไว้เมื่อล็อกหน้าจอ</string>
+    <string name="notif_unlock">หน้าจอรถยังไม่ขึ้น? ปลดล็อกมือถือแล้วเปิด DAASH</string>
 </resources>

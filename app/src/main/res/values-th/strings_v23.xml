@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sound_setting">เสียงเมื่อเชื่อมต่อ</string>
-    <string name="sound_setting_desc">มีเสียงหนึ่งเมื่อ Android Auto ขึ้นบนหน้าจอรถ และอีกเสียงเมื่อการเชื่อมต่อหลุด ถ้าต่ออินเตอร์คอมไว้จะได้ยินในหมวก</string>
+    <string name="sound_setting_desc">ดังเมื่อภาพขึ้นบนหน้าจอรถ และเมื่อการเชื่อมต่อหลุด ได้ยินในอินเตอร์คอมด้วย</string>
     <string name="conn_detail_hus_wedged">Android Auto ค้าง</string>
     <string name="bike_picker_title">รถรุ่นไหน</string>
     <string name="bike_picker_other">รถรุ่นอื่น (ตั้งค่าอัตโนมัติ)</string>
@@ -10,24 +10,24 @@
     <string name="remote_dedicated_pick">เลือกรีโมต…</string>
     <string name="remote_dedicated_none">ยังไม่ได้เลือกรีโมต</string>
     <string name="remote_dedicated_ready">%1$s ใช้ควบคุม Android Auto</string>
-    <string name="remote_dedicated_no_devices">ไม่พบรีโมต จับคู่ในการตั้งค่า Bluetooth ของ Android กดปุ่มใดก็ได้บนรีโมต แล้วลองอีกครั้ง (อินเตอร์คอมและหูฟังจะไม่ขึ้นที่นี่ เพราะยังใช้คุมเพลงเหมือนเดิม)</string>
+    <string name="remote_dedicated_no_devices">ไม่พบรีโมต จับคู่ผ่าน Bluetooth กดปุ่มใดก็ได้บนรีโมต แล้วลองอีกครั้ง อินเตอร์คอมและหูฟังจะไม่ขึ้นที่นี่</string>
     <string name="remote_dedicated_remove">ลบ</string>
     <string name="nearby_upfront_title">การเชื่อมต่อกับรถ</string>
-    <string name="nearby_upfront_body">แอปต้องใช้สิทธิ์ “อุปกรณ์ใกล้เคียง” ของ Android เพื่อเชื่อมต่อหน้าจอรถผ่าน Wi‑Fi และ Bluetooth ไม่ได้ใช้ทำอย่างอื่น</string>
+    <string name="nearby_upfront_body">DAASH ต้องใช้สิทธิ์ “อุปกรณ์ใกล้เคียง” ของ Android เพื่อเชื่อมต่อหน้าจอรถ ไม่ได้ใช้ทำอย่างอื่น</string>
     <string name="nearby_upfront_ok">ต่อไป</string>
     <string name="nearby_upfront_later">ไว้ทีหลัง</string>
-    <string name="conn_detail_dash_no_media">ภาพยังไม่ขึ้นบนหน้าจอรถ เปิดหน้าเชื่อมต่อมือถือบนหน้าจอรถ แล้วแตะ “เชื่อมต่อ” ถ้ายังไม่ขึ้น ให้ปิดแล้วเปิดสวิตช์รถใหม่</string>
+    <string name="conn_detail_dash_no_media">ภาพยังไม่ขึ้น เปิดหน้าเชื่อมต่อมือถือบนหน้าจอรถแล้วแตะ “เชื่อมต่อ” หรือปิดแล้วเปิดสวิตช์รถใหม่</string>
     <string name="conn_detail_dash_no_media_retry">กำลังรอหน้าจอรถ เปิดหน้าเชื่อมต่อมือถือบนหน้าจอรถ</string>
     <string name="ext_control_title">ควบคุมจากแอปอื่น</string>
-    <string name="ext_control_desc">สำหรับรีโมตที่ใช้ควบคุม Android Auto อย่างเดียว ส่วนอินเตอร์คอมยังคุมเพลงเหมือนเดิม ใน Key Mapper ให้เปิด Expert mode ด้วย Shizuku (เพื่อให้ใช้ได้ตอนจอมือถือดับ) แล้วตั้งแต่ละปุ่มเป็น Intent → Broadcast receiver พร้อมชื่อคำสั่งที่คัดลอกได้จากปุ่มด้านล่าง ใช้ Tasker หรือ MacroDroid ก็ได้ ใช้ได้เฉพาะตอน Android Auto ขึ้นบนหน้าจอรถ</string>
+    <string name="ext_control_desc">สำหรับรีโมตที่ใช้คุม Android Auto อย่างเดียว ใน Key Mapper (Expert mode ด้วย Shizuku) ตั้งแต่ละปุ่มเป็น Intent → Broadcast receiver พร้อมชื่อคำสั่งเหล่านี้ ใช้ Tasker หรือ MacroDroid ก็ได้</string>
     <string name="ext_control_switch">ให้แอปอื่นควบคุม Android Auto ได้</string>
     <string name="ext_control_copy">คัดลอกชื่อคำสั่ง</string>
     <string name="ext_control_copied">คัดลอกแล้ว</string>
     <string name="xiaomi_autostart_title">การเชื่อมต่ออัตโนมัติบน Xiaomi</string>
-    <string name="xiaomi_autostart_body">มือถือ Xiaomi, Redmi และ POCO จะให้ DAASH เริ่มทำงานเองได้ก็ต่อเมื่อเปิด “เริ่มอัตโนมัติ” (Autostart) ไว้\n\nเปิดในหน้าถัดไป และตั้งการประหยัดแบตเตอรี่เป็น “ไม่มีข้อจำกัด” ด้วยเลย</string>
+    <string name="xiaomi_autostart_body">เปิด “เริ่มอัตโนมัติ” (Autostart) ในหน้าถัดไป และตั้งการประหยัดแบตเตอรี่เป็น “ไม่มีข้อจำกัด” ไม่อย่างนั้นมือถืออาจปิดหรือพัก DAASH</string>
     <string name="xiaomi_autostart_open">เปิดการตั้งค่า</string>
     <string name="clock_fix_title">ตั้งนาฬิกาหน้าจอรถ</string>
-    <string name="clock_fix_body">ถ้าหน้าจอรถขึ้น 00:00 หรือเวลาผิด แอปส่งเวลาของมือถือไปให้ใหม่ได้ การเชื่อมต่อจะหลุดไม่กี่วินาทีแล้วกลับมาเอง</string>
+    <string name="clock_fix_body">ส่งเวลาของมือถือไปที่หน้าจอรถอีกครั้งไหม? การเชื่อมต่อจะหลุดไม่กี่วินาที</string>
     <string name="clock_fix_ok">ตั้งเวลา</string>
     <string name="clock_fix_not_connected">เชื่อมต่อกับรถก่อน</string>
     <string name="conn_p2p_permission">อนุญาต “อุปกรณ์ใกล้เคียง” เพื่อให้แอปเชื่อมต่อกับหน้าจอรถนี้ได้</string>
@@ -38,11 +38,11 @@
     <string name="trips_import_empty">ไฟล์นี้ไม่มีเส้นทางที่ระบุเวลา</string>
     <string name="trips_import_failed">นำเข้าทริปไม่ได้: %1$s</string>
     <string name="gauges_menu">สเกลความเร็วและรอบเครื่อง</string>
-    <string name="gauges_body">ค่าสูงสุดของเกจบนจอรถ เว้นว่างไว้เพื่อใช้ค่าของรุ่นรถ\n\nในแดชบอร์ดเทอร์มินัล ความเร็วและรอบเครื่องจะเป็นสีส้มที่ 83% ของค่านี้ และเป็นสีแดงที่ 92%</string>
+    <string name="gauges_body">ค่าสูงสุดของเกจ เว้นว่างไว้เพื่อใช้ค่าของรุ่นรถ\n\nในเทอร์มินัล ความเร็วและรอบเครื่องเป็นสีส้มที่ 83% และสีแดงที่ 92%</string>
     <string name="gauges_speed">ความเร็วสูงสุด (กม./ชม.)</string>
     <string name="gauges_revs">รอบเครื่องสูงสุด (rpm)</string>
     <string name="gauges_auto">อัตโนมัติ: %1$d</string>
     <string name="gauges_range">ตั้งแต่ %1$d ถึง %2$d</string>
     <string name="pause_picture">พัก Android Auto ขณะแสดงแดชบอร์ด</string>
-    <string name="pause_picture_desc">ขณะแสดงแดชบอร์ดบนจอรถ Android Auto จะหยุดวาดแผนที่ ช่วยประหยัดแบตได้มาก เสียงนำทางยังทำงานตามปกติ ถ้าโทรศัพท์ของคุณไม่มีเสียงนำทาง ให้ปิดตัวเลือกนี้</string>
+    <string name="pause_picture_desc">ประหยัดแบตได้มาก เพราะไม่วาดแผนที่หลังแดชบอร์ด ปิดถ้าเสียงนำทางหายไป</string>
 </resources>

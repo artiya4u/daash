@@ -2,7 +2,7 @@
 <resources>
     <string name="extras_section">ตัวช่วยเวลาขี่</string>
     <string name="extras_parking">จำที่จอดรถ</string>
-    <string name="extras_parking_desc">บันทึกจุดที่จอดเมื่อรถตัดการเชื่อมต่อ ดูได้ในแท็บ “ทริป” พร้อมเส้นทางเดินไปที่รถ</string>
+    <string name="extras_parking_desc">บันทึกจุดที่จอดเมื่อรถตัดการเชื่อมต่อ ดูได้ในแท็บ “ทริป” พร้อมเส้นทางเดิน</string>
     <string name="extras_turns">จุดเลี้ยวถัดไปบนแดชบอร์ด</string>
     <string name="extras_turns_desc">แสดงระยะถึงจุดเลี้ยวถัดไประหว่างที่ Android Auto นำทาง (ทดลอง)</string>
     <string name="parked_cleared">ลบที่จอดรถแล้ว</string>

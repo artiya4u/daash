@@ -11,7 +11,7 @@
     <string name="hus_restart_sub">แตะ ⋮ (มุมขวาบน) แล้วแตะ “%3$s” จากนั้นแตะ ⋮ อีกครั้ง แล้วแตะ “%2$s”</string>
     <string name="hus_back">กลับมาที่นี่</string>
     <string name="hus_back_sub">DAASH จะเชื่อมต่อต่อให้เอง</string>
-    <string name="hus_no_menu">ไม่เห็น ⋮ ใช่ไหม? เลื่อนลงล่างสุดแล้วแตะ “%1$s” 10 ครั้ง ทำแค่ครั้งเดียว เซิร์ฟเวอร์จะหยุดทุกครั้งที่รีสตาร์ทมือถือ</string>
+    <string name="hus_no_menu">ไม่เห็น ⋮ ใช่ไหม? เลื่อนลงแล้วแตะ “%1$s” 10 ครั้ง ทำแค่ครั้งเดียว รีสตาร์ทมือถือแล้วเซิร์ฟเวอร์จะหยุด</string>
     <string name="hus_fallback_toast">หา Android Auto ในการตั้งค่าของ Android</string>
     <string name="trip_name_loop">วนผ่าน %1$s</string>
     <string name="trip_name_within">แถว %1$s</string>

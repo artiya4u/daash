@@ -40,7 +40,7 @@
     <string name="settings_bikes">Bikes</string>
     <string name="step_wifi">Bike Wi‑Fi</string>
     <string name="step_dash">Dash</string>
-    <string name="conn_wifi_stuck">Your phone can\'t join the bike\'s Wi‑Fi. Still trying. If this goes on, restart the phone.</string>
+    <string name="conn_wifi_stuck">Can\'t join the bike\'s Wi‑Fi, still trying. If this goes on, restart the phone.</string>
     <string name="design_title">Dashboard design</string>
     <string name="design_in_use">In use</string>
     <string name="step_phone">Phone</string>
@@ -50,7 +50,7 @@
     <string name="design_terminal_for">Everything at once: speed, revs, fuel, tyres, trip and the next turn</string>
     <string name="design_speed_for">Only your speed, as big as it fits. A turn shows up when it\'s close</string>
     <string name="design_route_for">The next turn, how far it is and the road\'s name, from Google Maps</string>
-    <string name="design_tour_for">For long rides: how long you\'ve been riding, time until sunset and phone battery left</string>
+    <string name="design_tour_for">For long rides: riding time, time until sunset and phone battery left</string>
     <string name="design_route_reconnect">Turns will show the next time you connect</string>
     <string name="power_smooth">Smooth</string>
     <string name="power_balanced">Balanced</string>
@@ -65,7 +65,7 @@
     <string name="controls_exit_full">Exit</string>
     <string name="bikes_search">Search brand or model</string>
     <string name="bikes_clear">Clear the search</string>
-    <string name="bikes_note">“Works”: riders have used it, with DAASH or the apps it comes from. “Try it”: its dash shows the same kind of QR code, but nobody has told us yet.</string>
+    <string name="bikes_note">“Works”: riders have used it. “Try it”: the same kind of QR code, but nobody has told us yet.</string>
     <string name="bikes_none">“%1$s” isn\'t in the list. If its dash shows a pairing QR code, it will probably work.</string>
     <string name="bikes_tell">Tell us about your bike</string>
     <string name="bikes_works">Works</string>
@@ -92,7 +92,7 @@
     <string name="time_min">%1$d min</string>
     <string name="time_h_min">%1$d h %2$02d min</string>
     <string name="speed_volume_level">How much louder</string>
-    <string name="design_classic_for">Round speedometer and rev counter with needles. A clock with hands if the bike gives no revs</string>
+    <string name="design_classic_for">Round speedometer and rev counter with needles, or a clock if the bike gives no revs</string>
     <string name="design_photo_for">Your own picture, with only your speed, the time and a few readings over it</string>
     <string name="photo_title">Your photo</string>
     <string name="photo_pick">Choose a photo</string>
@@ -116,12 +116,12 @@
     <string name="cluster_live">Bike readings live</string>
     <string name="cluster_unavailable">No bike readings</string>
     <string name="back_title">Back to DAASH after setting off</string>
-    <string name="back_desc">When you choose a place and Google Maps starts guiding on the bike, the phone goes back to DAASH. Needs “Display over other apps”.</string>
-    <string name="back_ask">Google Maps stays open on the phone after you choose a place. DAASH can come back by itself once it guides. For that, turn on “Display over other apps” for DAASH.</string>
-    <string name="back_ask_xiaomi">Your phone didn\'t let DAASH come back by itself. Under “Other permissions”, allow DAASH to open new windows while running in the background.</string>
+    <string name="back_desc">The phone goes back to DAASH once Google Maps guides you. Needs “Display over other apps”.</string>
+    <string name="back_ask">Go back to DAASH by itself once Google Maps guides you? Turn on “Display over other apps” for DAASH.</string>
+    <string name="back_ask_xiaomi">Your phone kept DAASH in the background. Under “Other permissions”, allow it to open new windows from there.</string>
     <string name="back_allow">Open settings</string>
     <string name="back_not_now">Not now</string>
     <string name="pick_not_found">Not found. Try the name with the town, or move the map there.</string>
     <string name="notif_unlock_title">Unlock your phone</string>
-    <string name="notif_unlock">If the dash stays empty, unlock your phone and open DAASH. Some phones pause apps while they are locked.</string>
+    <string name="notif_unlock">Dash still empty? Unlock your phone and open DAASH.</string>
 </resources>

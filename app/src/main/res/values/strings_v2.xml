@@ -11,7 +11,7 @@
     <string name="hus_restart_sub">Tap ⋮ (top right), then “%3$s”. Tap ⋮ again, then “%2$s”</string>
     <string name="hus_back">Come back here</string>
     <string name="hus_back_sub">DAASH goes on connecting by itself</string>
-    <string name="hus_no_menu">No ⋮ there? Scroll to the bottom and tap “%1$s” 10 times. You only do that once. The server stops whenever the phone restarts.</string>
+    <string name="hus_no_menu">No ⋮? Scroll down and tap “%1$s” 10 times, just once. Restarting the phone stops the server.</string>
     <string name="hus_fallback_toast">In Android\'s settings, look for Android Auto</string>
     <string name="trip_name_loop">Loop via %1$s</string>
     <string name="trip_name_within">Around %1$s</string>
