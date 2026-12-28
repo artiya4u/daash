@@ -63,6 +63,14 @@ class DashboardTest {
         assertEquals(listOf(null, null, null, null), listOf("rpm_high", "rpm_top", "speed_high", "speed_top").map { v(Dashboard.Data(), it) })
     }
 
+    @Test fun aHotEngineIsOrangeAndThenRed() {
+        fun of(c: Double?, warn: Boolean = false) = Dashboard.Data(coolant = c, coolantWarn = warn).let { listOf(DashPackRenderer.value(it, "coolant_high"), DashPackRenderer.value(it, "coolant_top")) }
+        assertEquals(listOf(null, null), of(98.0)); assertEquals(listOf(105.0, null), of(105.0)); assertEquals(listOf(null, 110.0), of(110.0))
+        assertEquals("the bike says so", listOf(null, 102.0), of(102.0, warn = true))
+        assertEquals("over a cold engine it can't be that", listOf(null, null), of(38.0, warn = true))
+        assertEquals(listOf(null, null), of(null, warn = true))
+    }
+
     @Test fun comesBackOnceWhenGuidanceStarts() {
         var now = 1_000L
         val aside = Dashboard.Aside { now }

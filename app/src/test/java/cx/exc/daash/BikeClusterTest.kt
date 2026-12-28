@@ -81,6 +81,14 @@ class BikeClusterTest {
         assertEquals("the general lamp names no tyre", false to false, of(1 shl 2))
     }
 
+    @Test fun theBikesOwnLights() {
+        assertEquals("before the engine runs", setOf("ABS", "check engine"), BikeCluster.parse(engineOff)!!.lights)
+        assertEquals("until it rides off", setOf("ABS"), BikeCluster.parse(idling)!!.lights)
+        assertEquals(emptySet<String>(), BikeCluster.parse(frame(0x1F to 0))!!.lights)
+        assertEquals(setOf(BikeCluster.COOLANT_HOT), BikeCluster.parse(frame(0x1F to 0, 0x59 to 0x28))!!.lights)
+        assertEquals("indicators and high beam are no warnings", emptySet<String>(), BikeCluster.parse(frame(0x1F to 0x38))!!.lights)
+    }
+
     @Test fun whichBikesHaveReadings() {
         val m = BikePicker.Model::valueOf
         for (k in listOf("Z368G", "Z368K", "Z368E")) assertTrue(k, BikeCluster.hasReadings(m(k), "My scooter", null))

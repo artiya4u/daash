@@ -32,6 +32,13 @@ internal object DashPackRenderer {
     private var rpmMax = 14_000
     private fun read(d: Dashboard.Data, bind: String) = value(d, bind, speedMax, rpmMax)
 
+    /** Hot, and too hot: a 368G's own light comes on at 110 °C, and its thermostat is fully open at 95. */
+    private const val COOLANT_HIGH = 105.0
+    private const val COOLANT_TOP = 110.0
+    /** The bike's own light counts only over an engine that is hot: it hasn't been seen on yet. */
+    private const val COOLANT_WARN_FROM = 100.0
+    private fun tooHot(d: Dashboard.Data) = d.coolant.let { it != null && (it >= COOLANT_TOP || d.coolantWarn && it >= COOLANT_WARN_FROM) }
+
     /**
      * Close to the bike's limit, as part of its gauge: from 5/6 (at the revs of its peak power, [BikeScale]) and from 11/12.
      * On a 368G 7,500 and 8,250 rpm, 150 and 165 km/h; the rider's own gauges move them.
@@ -203,6 +210,8 @@ internal object DashPackRenderer {
         "speed_top" -> top(d.speedKmh, speedMax)
         "rpm_high" -> high(d.rpm, rpmMax)
         "rpm_top" -> top(d.rpm, rpmMax)
+        "coolant_high" -> d.coolant?.takeIf { it >= COOLANT_HIGH && !tooHot(d) }
+        "coolant_top" -> d.coolant?.takeIf { tooHot(d) }
         // What needs doing something about.
         "tpms_front_low" -> d.tpmsFrontPsi?.takeIf { d.tpmsFrontWarn }   // the bike knows what each tyre needs
         "tpms_rear_low" -> d.tpmsRearPsi?.takeIf { d.tpmsRearWarn }

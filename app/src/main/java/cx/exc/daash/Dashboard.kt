@@ -40,6 +40,8 @@ object Dashboard {
         val clockMs: Long? = null, val phoneBatteryPct: Int? = null, val nextTurnM: Int? = null, val nextTurn: Int? = null, val turnExit: Int? = null, val road: String? = null,
         /** The phone is running out, and isn't charging. */
         val phoneLow: Boolean = false,
+        /** The bike's own light for too hot an engine. */
+        val coolantWarn: Boolean = false,
         val dayKm: Double? = null, val daylightMin: Int? = null,
         val rpm: Double? = null, val coolant: Double? = null, val throttle: Double? = null, val volt: Double? = null,
         val load: Double? = null, val intake: Double? = null, val baro: Double? = null,
@@ -333,6 +335,7 @@ object Dashboard {
             daylightMin = if (sunset == null || sunrise == null) null else daylight(sunrise, sunset, java.time.LocalTime.now().let { t -> t.hour * 60 + t.minute }),
             rpm = steadyRpm(shownRpm, cluster?.rpm).also { shownRpm = it },
             coolant = cluster?.coolantC,
+            coolantWarn = cluster?.lights?.contains(BikeCluster.COOLANT_HOT) == true,
             engineOn = cluster?.engineOn,
             odoKm = cluster?.odoKm,
             tripBikeKm = cluster?.tripKm,

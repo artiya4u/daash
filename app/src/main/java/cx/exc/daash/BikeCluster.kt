@@ -75,6 +75,17 @@ object BikeCluster {
 
     private const val KPA_TO_PSI = 0.1450377
 
+    const val COOLANT_HOT = "coolant hot"
+    /**
+     * The bike's own warning lights: where each is (docs/RE-ZONTES-LAUNCHER.md, 3.3). Check engine and ABS were seen to come on with
+     * the ignition, and check engine to go out with the engine running, as they should. The others are only known from the dash's
+     * program: the log tells when they change, before a design shows them.
+     */
+    private val LIGHTS = listOf(
+        Triple("service due", 0x1F, 0x01), Triple("battery low", 0x1F, 0x02), Triple("ABS", 0x1F, 0x04), Triple("check engine", 0x1F, 0x80),
+        Triple("TCS off", 0x3A, 0x08), Triple("TCS", 0x59, 0x80), Triple(COOLANT_HOT, 0x59, 0x08), Triple("key battery low", 0x56, 0x80),
+    )
+
     private fun log(s: String) = LogBus.log("[CLUSTER] $s")
 
     data class Snapshot(
@@ -88,6 +99,8 @@ object BikeCluster {
         /** The bike's own tyre warnings: when its dash paints that wheel red. */
         val tpmsFrontWarn: Boolean, val tpmsRearWarn: Boolean,
         val engineOn: Boolean?,
+        /** The bike's own warning lights that are on ([LIGHTS]). */
+        val lights: Set<String> = emptySet(),
         val atMs: Long = System.currentTimeMillis(),
     )
 
@@ -170,6 +183,7 @@ object BikeCluster {
             // Three reasons for each tyre, which the dash doesn't tell apart (Launcher's UISport::Tire).
             tpmsFrontWarn = u8(0x4E) and 0x29 != 0, tpmsRearWarn = u8(0x4E) and 0x52 != 0,
             engineOn = rpm?.let { it > 0 },
+            lights = LIGHTS.filter { (_, at, bit) -> u8(at) and bit != 0 }.mapTo(LinkedHashSet()) { it.first },
         )
     }
 
@@ -291,6 +305,7 @@ object BikeCluster {
                 }
                 session.spot = spot
                 var bad = 0
+                var lights: Set<String>? = null
                 while (running()) {
                     session.pace = pace()
                     val frame = session.nextFrame()
@@ -303,6 +318,10 @@ object BikeCluster {
                         linked = true
                         setStatus(Status.LIVE)
                         now = s
+                        if (s.lights != lights) {
+                            lights = s.lights
+                            log("the bike's lights: ${s.lights.joinToString().ifEmpty { "none" }} (coolant ${s.coolantC ?: "?"} °C, ${s.volts ?: "?"} V, engine ${if (s.engineOn == true) "on" else "off"})")
+                        }
                         resting = rest.of(s)
                         good = true
                         bad = 0

@@ -69,7 +69,7 @@ globalThis.Dashes = (() => {
   // ── Terminal: "Everything, for whoever likes it all in one place" ───────────────────────────────
   // A monospaced terminal, but with only what can still be read on the move: nothing is under 18 minutes of arc on a
   // 7" dash. A meter has the colour of its state, so colour always means something; revs and
-  // speed turn orange and then red close to what the bike does. From the top, in the order a rider
+  // speed turn orange and then red close to what the bike does, the engine's temperature when it gets too hot. From the top, in the order a rider
   // needs it: the next turn, if there is a route; revs, engine temperature, fuel, battery; then the tyres and the phone's
   // battery; economy, trip and odometer last.
   async function terminal(th, s, files, back) {
@@ -115,16 +115,16 @@ globalThis.Dashes = (() => {
     const meters = [
       { k: 'RPM', v: { bind: 'rpm' }, min: 0, max: 14000, scale: 'rpm', bars: [['rpm', p.cyan], ['rpm_high', p.orange], ['rpm_top', p.red]], over: [['rpm_high', p.orange], ['rpm_top', p.red]] },
       // The engine's coolant, up to where the 368G's own scale ends.
-      { k: 'TEMP', v: { bind: 'coolant', unit: '°' }, min: 40, max: 120, bars: [['coolant', p.cyan]] },
+      { k: 'TEMP', v: { bind: 'coolant', unit: '°' }, min: 40, max: 120, bars: [['coolant', p.cyan], ['coolant_high', p.orange], ['coolant_top', p.red]], over: [['coolant_high', p.orange], ['coolant_top', p.red]] },
       { k: 'FUEL', v: { bind: 'fuel', unit: '/8' }, min: 0, max: 8, bars: [['fuel', p.green]] },
-      { k: 'VOLT', v: { bind: 'volt', decimals: 1, unit: 'V' }, min: 11, max: 15.2, bars: [['volt_red', p.red], ['volt_yellow', p.yellow], ['volt_green', p.green]] },
+      { k: 'VOLT', v: { bind: 'volt', decimals: 1, unit: 'V' }, min: 11, max: 15.2, bars: [['volt_red', p.red], ['volt_yellow', p.yellow], ['volt_green', p.green]], over: [['volt_yellow', p.yellow], ['volt_red', p.red]] },
     ];
     for (const [i, m] of meters.entries()) {
       const y = M.y[i], b = { x: M.bar, y: y + 5, w: M.n * PITCH, h: M.h - 2 };
       L.push(word(m.k, M.x, y + 29, 28, p.label));
       for (const [bind, col] of m.bars) L.push({ type: 'bar', bind, ...b, src: await pic(bind, b.x, b.y, b.h, M.n, col), min: m.min, max: m.max, ...(m.scale ? { scale: m.scale } : {}), steps: M.n });
       L.push(value(m.v, M.val, y + 33, 40, p.ink, { maxWidth: 124, missing: '--' }));
-      for (const [bind, color] of m.over || []) L.push(value({ bind }, M.val, y + 33, 40, color, { maxWidth: 124, missing: '', stroke: { color, width: 2.4 } }));
+      for (const [bind, color] of m.over || []) L.push(value({ ...m.v, bind }, M.val, y + 33, 40, color, { maxWidth: 124, missing: '', stroke: { color, width: 2.4 } }));
     }
     // A green block by RPM while the engine is running; gone when it is off.
     L.push(await whileKnown(files, s, 'engine_on', 'eng', { x: M.x + 58, y: M.y[0] + 12, w: 15, h: 15 }, (g) => fill(g, p.green, M.x + 58, M.y[0] + 12, 15, 15)));
@@ -356,6 +356,7 @@ globalThis.Dashes = (() => {
     return { ...d, turn: kind, turn_m: near ? m : null, turn_km: m != null && !near ? m / 1000 : null, turn_near: near ? kind : null, turn_near_m: near ? m : null, turn_near_exit: near ? d.turn_exit : null,
       turn_soon: m != null && m <= 500 ? m : null, speed_nav: kind == null ? null : d.speed, clock_nav: kind == null ? null : d.clock, clock_revs: d.rpm == null ? null : d.clock,
       volt_red: v != null && (v < 11.8 || v > 14.9) ? v : null, volt_yellow: v >= 11.8 && v < 12.4 ? v : null, volt_green: v >= 12.4 && v <= 14.9 ? v : null,
+      coolant_high: d.coolant >= 105 && d.coolant < 110 ? d.coolant : null, coolant_top: d.coolant >= 110 ? d.coolant : null,
       ...Object.fromEntries([['speed', 240], ['rpm', 14000]].flatMap(([k, max]) => { const x = d[k], top = x >= max * 11 / 12; return [[`${k}_high`, x >= max * 5 / 6 && !top ? x : null], [`${k}_top`, x != null && top ? x : null]]; })),
       econ_kml: ((e) => (e > 0 ? Math.min(100 / e, 99.9) : null))(d.speed > 4 ? d.econ_now : d.econ),
       tpms_front_low: d.tpms_front_warn ? d.tpms_front : null, tpms_rear_low: d.tpms_rear_warn ? d.tpms_rear : null,
@@ -371,6 +372,7 @@ globalThis.Dashes = (() => {
     low: { phone_battery: 9, volt: 12.9 }, bike_low: { volt: 11.4, next_turn_m: 800 }, weak: { volt: 12.1 }, no_revs: { rpm: null, engine_on: null }, stopped: { speed: 0, rpm: 1670, econ_now: null }, soft_tyre: { tpms_front: 28.7, tpms_front_warn: true }, soft_tyres: { tpms_front: 28.7, tpms_rear: 29.4, tpms_front_warn: true, tpms_rear_warn: true }, late: { ride_min: 104, daylight: 38, phone_battery: 12 },
     start: { ...none(...Object.keys(RIDE)), clock: 480, phone_battery: 88 }, nothing: none(...Object.keys(RIDE)),
     fast: { speed: 204, rpm: 12100 }, flat_out: { speed: 233, rpm: 13300 },
+    hot: { coolant: 106 }, too_hot: { coolant: 113, volt: 12.1 },
     evening: { daylight: null, clock: 1210, speed: 64 },
     max: { speed: 288, clock: 1439, day_km: 1288, avg_kmh: 188, max_kmh: 299, altitude: 4810, ride_min: 599, daylight: 1000, phone_battery: 100, volt: 16, rpm: 10950, coolant: 118, econ: 1.1, econ_now: 0.1, odo: 199999, trip_bike: 9999.9, turn: 5, next_turn_m: 188800, road: 'Autopista de la Mediterr\u00e0nia' },
   }).map(([k, v]) => [k, derived({ ...RIDE, ...v })]));
