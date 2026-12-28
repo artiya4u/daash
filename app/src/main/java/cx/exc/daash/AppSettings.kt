@@ -29,10 +29,6 @@ object AppSettings {
     private const val KEY_INCLUDE_SECRETS = "include_secrets_in_logs"
     private const val KEY_TRANSPORT = "wifi_transport"
     private const val KEY_EXTERNAL_CONTROL = "external_control"
-    private const val KEY_BT_CLOCK = "bluetooth_clock_sync"
-    private const val KEY_KEEP_WIFI = "keep_wifi_after_disconnect"
-    private const val KEY_CLOCK_RESYNC = "clock_resync_once"          // legacy boolean (zontes-1)
-    private const val KEY_CLOCK_RESYNC_MODE = "clock_resync_mode"
     private const val KEY_BT_TRIGGER_MAC = "bt_trigger_mac"
     private const val KEY_BT_TRIGGER_NAME = "bt_trigger_name"
 
@@ -80,6 +76,14 @@ object AppSettings {
         if (on) BikeProfileHolder.forceNonTouch = false
     }
 
+    /**
+     * Off: a handlebar press is never a long press, however long it takes. For handlebars whose every press is slow.
+     * Kept where older versions had it.
+     */
+    fun longPresses(ctx: Context): Boolean = timing(ctx).getBoolean("holds_enabled", true)
+    fun setLongPresses(ctx: Context, on: Boolean) = timing(ctx).edit().putBoolean("holds_enabled", on).apply()
+    private fun timing(ctx: Context) = ctx.applicationContext.getSharedPreferences("opencfmoto_btn_timing", Context.MODE_PRIVATE)
+
     /** When true, Share Logs / LogBus keep Wi‑Fi passwords and serials. Default off. */
     fun includeSecretsInLogs(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_INCLUDE_SECRETS, false)
     fun setIncludeSecretsInLogs(ctx: Context, on: Boolean) {
@@ -91,42 +95,6 @@ object AppSettings {
         WifiTransport.byId(prefs(ctx).getString(KEY_TRANSPORT, null))
     fun setTransport(ctx: Context, t: WifiTransport) =
         prefs(ctx).edit().putString(KEY_TRANSPORT, t.id).apply()
-
-    /** Answer dash clock over BLE (EC-BTP). Off by default — bike must already be paired. */
-    fun bluetoothClockSync(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_BT_CLOCK, false)
-    fun setBluetoothClockSync(ctx: Context, on: Boolean) {
-        prefs(ctx).edit().putBoolean(KEY_BT_CLOCK, on).apply()
-        ClockLab.bluetooth = on
-    }
-
-    /**
-     * Stay associated to the bike SoftAP / Wi-Fi Direct after Stop so some dashes keep the clock.
-     * Process is unbound so cellular/maps still work. Off by default.
-     */
-    fun keepWifiAfterDisconnect(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_KEEP_WIFI, false)
-    fun setKeepWifiAfterDisconnect(ctx: Context, on: Boolean) {
-        prefs(ctx).edit().putBoolean(KEY_KEEP_WIFI, on).apply()
-        ClockLab.keepWifi = on
-    }
-
-    /**
-     * Zontes clock resync policy ([ClockResyncMode]); only acts on channel 21340. Default SMART:
-     * resync only after a late QUERY_TIME, up to 3 times per dash boot.
-     */
-    fun clockResyncMode(ctx: Context): ClockResyncMode {
-        val p = prefs(ctx)
-        p.getString(KEY_CLOCK_RESYNC_MODE, null)?.let { return ClockResyncMode.byId(it) }
-        // Migrate the zontes-1 on/off toggle: off stays off, on becomes the new default (smart).
-        return if (p.contains(KEY_CLOCK_RESYNC) && !p.getBoolean(KEY_CLOCK_RESYNC, true)) {
-            ClockResyncMode.OFF
-        } else {
-            ClockResyncMode.SMART
-        }
-    }
-    fun setClockResyncMode(ctx: Context, mode: ClockResyncMode) {
-        prefs(ctx).edit().putString(KEY_CLOCK_RESYNC_MODE, mode.id).apply()
-        ClockLab.resyncMode = mode
-    }
 
     /** v2.3 · Obey cx.exc.daash.action.* broadcasts (Key Mapper / Tasker) while projecting. */
     fun externalControl(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_EXTERNAL_CONTROL, false)
@@ -157,14 +125,10 @@ object AppSettings {
     fun applyToHolder(ctx: Context) {
         BikeProfileHolder.forceNonTouch = forceNonTouch(ctx)
         BikeProfileHolder.forceTouch = forceTouch(ctx)
-        BikeProfileHolder.aaDpiOverride = VideoPrefs.dpiOverride(ctx)
         LogBus.includeSecrets = includeSecretsInLogs(ctx)
         ProfilePrefs.applyToHolder(ctx)
         ButtonMap.ensureDefaultsMigrated(ctx)
         ScreenMargins.load(ctx)
-        ClockLab.bluetooth = bluetoothClockSync(ctx)
-        ClockLab.keepWifi = keepWifiAfterDisconnect(ctx)
-        ClockLab.resyncMode = clockResyncMode(ctx)
     }
 }
 

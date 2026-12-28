@@ -210,52 +210,35 @@ class PxcHandshake(
     }
 
     /**
-     * Zontes clock fix, part 3/3 ([ClockLab.resyncMode], SMART by default). With APPSTATUS +
-     * CHECK_SN_RESULT on P2C the dash takes our time on most sessions, but some still end at 00:00 /
-     * 13:49 with a wire-identical session. Field data (24 sessions, ZT125T-X): every failure was a
-     * session where the dash sent QUERY_TIME late (≥ ~2.0 s after picking CAR_CTRL); every session
-     * that asked before ~1.95 s set the clock. A same-boot reconnect (the dash skips CHECK_SN and
-     * asks again) gets a fresh chance. So SMART drops the link only after a late ask, up to
-     * [MAX_RESYNCS_PER_BOOT] times per dash boot; ONCE keeps the zontes-1 behaviour (always once,
-     * first session of a boot). We answer QUERY_TIME within ~2 ms either way — the lateness is the
-     * dash's; why it then ignores our time is not known.
+     * Zontes clock fix, part 3/3 (smart resync). With APPSTATUS + CHECK_SN_RESULT on P2C the dash
+     * takes our time on most sessions, but some still end at 00:00 / 13:49 with a wire-identical
+     * session. Field data (24 sessions, ZT125T-X): every failure was a session where the dash sent
+     * QUERY_TIME late (≥ ~2.0 s after picking CAR_CTRL); every session that asked before ~1.95 s
+     * set the clock. A same-boot reconnect (the dash skips CHECK_SN and asks again) gets a fresh
+     * chance, so we drop the link only after a late ask, up to [MAX_RESYNCS_PER_BOOT] times per
+     * dash boot.
      */
     private fun maybeScheduleResync(channel: String) {
-        val mode = ClockLab.resyncMode
-        if (mode == ClockResyncMode.OFF || channel != ZONTES_CHANNEL) return
+        if (channel != ZONTES_CHANNEL) return
         // A fresh QUERY_TIME answer ends any "adjusting the dash clock" hint from the last session.
         ClockLab.resyncBusyUntil = 0L
         ClockLab.resyncGaveUp = false
         ConnectionState.refresh()
         val askedAfterMs = if (ctrlSelectedAt > 0) System.currentTimeMillis() - ctrlSelectedAt else -1L
-        val slow = askedAfterMs >= SLOW_QUERY_TIME_MS
-        val reason: String = when (mode) {
-            ClockResyncMode.ONCE -> {
-                if (!checkSnThisSession) {
-                    log("[RESYNC] once: not needed — dash skipped CHECK_SN (same-boot reconnect), " +
-                        "QUERY_TIME after ${askedAfterMs}ms")
-                    return
-                }
-                "once: first session of this dash boot (QUERY_TIME after ${askedAfterMs}ms)"
-            }
-            else -> {
-                if (!slow) {
-                    log("[RESYNC] smart: QUERY_TIME after ${askedAfterMs}ms (< ${SLOW_QUERY_TIME_MS}ms) — " +
-                        "looks good, no resync")
-                    return
-                }
-                if (resyncsThisBoot >= MAX_RESYNCS_PER_BOOT) {
-                    log("[RESYNC] smart: QUERY_TIME after ${askedAfterMs}ms but already resynced " +
-                        "$resyncsThisBoot× this dash boot — giving up (the rider can tap the dash clock to retry)")
-                    ClockLab.resyncGaveUp = true
-                    ConnectionState.refresh()
-                    return
-                }
-                "smart: QUERY_TIME after ${askedAfterMs}ms (≥ ${SLOW_QUERY_TIME_MS}ms) — " +
-                    "resync ${resyncsThisBoot + 1}/$MAX_RESYNCS_PER_BOOT"
-            }
+        if (askedAfterMs < SLOW_QUERY_TIME_MS) {
+            log("[RESYNC] smart: QUERY_TIME after ${askedAfterMs}ms (< ${SLOW_QUERY_TIME_MS}ms) — " +
+                "looks good, no resync")
+            return
         }
-        if (mode == ClockResyncMode.ONCE && resyncsThisBoot >= 1) return
+        if (resyncsThisBoot >= MAX_RESYNCS_PER_BOOT) {
+            log("[RESYNC] smart: QUERY_TIME after ${askedAfterMs}ms but already resynced " +
+                "$resyncsThisBoot× this dash boot — giving up (the rider can tap the dash clock to retry)")
+            ClockLab.resyncGaveUp = true
+            ConnectionState.refresh()
+            return
+        }
+        val reason = "smart: QUERY_TIME after ${askedAfterMs}ms (≥ ${SLOW_QUERY_TIME_MS}ms) — " +
+            "resync ${resyncsThisBoot + 1}/$MAX_RESYNCS_PER_BOOT"
         resyncsThisBoot++
         // Show "adjusting dash clock…" (phone + watch) until the reconnect answers QUERY_TIME again,
         // so the rider doesn't Stop/Connect by hand while it happens.

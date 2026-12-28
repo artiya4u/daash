@@ -1724,7 +1724,6 @@ class MainActivity : AppCompatActivity() {
         ProjectionHolder.projection?.let { try { it.stop() } catch (_: Exception) {} }
         ProjectionHolder.projection = null
         try { ProjectionService.stop(this) } catch (e: Exception) { log("projection stop: $e") }
-        try { DashClockBle.stop() } catch (_: Exception) {}
         try { BikeWifi.releaseSession(this, ::log) } catch (e: Exception) { log("wifi leave: $e") }
         ConnectionState.set(Phase.STOPPED, "")
     }

@@ -175,10 +175,6 @@ class AndroidAutoService : Service() {
         // transport — without this the 125M was parked 3 min into every ride (20 Oct 2026 log).
         val liveLink = BikeLink.prober?.let { it.isRunning && it.msSinceLastFrame() < LIVE_LINK_MS } == true
         if (!bikeTransportConnected(apConnected, p2pConnected, liveLink)) {
-            if (AppSettings.keepWifiAfterDisconnect(this)) {
-                wifiDownSince = 0L
-                return
-            }
             val now = System.currentTimeMillis()
             if (wifiDownSince == 0L) {
                 wifiDownSince = now
@@ -577,7 +573,6 @@ class AndroidAutoService : Service() {
         try { ProjectionHolder.projection?.stop() } catch (_: Exception) {}
         ProjectionHolder.projection = null
         try { ProjectionService.stop(applicationContext) } catch (_: Exception) {}
-        try { DashClockBle.stop() } catch (_: Exception) {}
         try { BikeWifi.releaseSession(applicationContext, LogBus::log) } catch (_: Exception) {}
         ConnectionState.set(Phase.STOPPED, "")
         // Bank the trip; onDestroy syncs again.

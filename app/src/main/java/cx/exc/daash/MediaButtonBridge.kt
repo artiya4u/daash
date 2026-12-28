@@ -660,22 +660,15 @@ class MediaButtonBridge(private val context: Context, private val log: (String) 
     private val taps = HashMap<ButtonGesture, Tap>()
 
     /**
-     * Decide between a single press and a double-tap. A double-tap doesn't always arrive as one big
-     * event: volume dashes that coalesce it are handled by [forceDouble] (fired instantly, no wait);
-     * dashes that send two separate presses — and the discrete Select play/pause — are caught by
-     * waiting [ButtonTimingPrefs.doubleTapMs] for a second same-channel tap. A single press therefore
-     * fires only after that window, which is the cost of telling the two apart.
-     *
-     * Exception: [ButtonTimingPrefs.snappySingles] (default on) or
-     * [ButtonClusterPreset.prefersInstantSingles] skips the wait — fire the single now; a second
-     * tap in-window still runs ×2. Coalesced volume jumps use [forceDouble] immediately.
+     * Decide between a single press and a double-tap. Coalesced volume jumps use [forceDouble]
+     * immediately; separate taps fire single eagerly so presses never feel laggy, while a second
+     * tap within [DOUBLE_TAP_MS] runs [double].
      */
     private fun detectDoubleTap(single: ButtonGesture, double: ButtonGesture, forceDouble: Boolean) {
         val ch = taps.getOrPut(single) { Tap() }
         val now = SystemClock.elapsedRealtime()
         val gap = now - ch.lastAt
         ch.lastAt = now
-        val window = ButtonTimingPrefs.doubleTapMs(context)
 
         if (forceDouble) {
             ch.pending?.let { handler.removeCallbacks(it); ch.pending = null }
@@ -683,33 +676,16 @@ class MediaButtonBridge(private val context: Context, private val log: (String) 
             return
         }
 
-        // Eager singles: fire the tap now. A second tap inside the window still runs ×2 — no lag
-        // waiting to disambiguate (BT echoes used to turn every press into D-pad when we waited).
-        val snappy = ButtonTimingPrefs.snappySingles(context) ||
-            ButtonClusterPreset.prefersInstantSingles(context)
-        if (snappy) {
-            if (ch.pending != null && gap in 1 until window) {
-                ch.pending?.let { handler.removeCallbacks(it) }
-                ch.pending = null
-                run(double)
-                return
-            }
-            run(single)
-            val clear = Runnable { ch.pending = null }
-            ch.pending = clear
-            handler.postDelayed(clear, window)
+        if (ch.pending != null && gap in 1 until DOUBLE_TAP_MS) {
+            ch.pending?.let { handler.removeCallbacks(it) }
+            ch.pending = null
+            run(double)
             return
         }
-
-        val wasPending = ch.pending != null
-        ch.pending?.let { handler.removeCallbacks(it); ch.pending = null }
-        if (wasPending) {
-            run(double)
-        } else {
-            val r = Runnable { ch.pending = null; run(single) }
-            ch.pending = r
-            handler.postDelayed(r, window)
-        }
+        run(single)
+        val clear = Runnable { ch.pending = null }
+        ch.pending = clear
+        handler.postDelayed(clear, DOUBLE_TAP_MS)
     }
 
     private fun cancelPendingTaps() {
@@ -844,8 +820,7 @@ class MediaButtonBridge(private val context: Context, private val log: (String) 
         ButtonPresencePrefs.markTrackSeen(context)
         lastKeyAt = SystemClock.elapsedRealtime()
         if (repeatCount > 0) {
-            // Setup → Hold detection off: ignore key-repeat so a long physical press stays a tap.
-            if (!ButtonTimingPrefs.holdsEnabled(context)) return
+            if (!AppSettings.longPresses(context)) return   // a slow press stays a tap
             if (!held.longFromRepeat &&
                 ButtonMap.get(context, held.longG) != ButtonAction.NONE
             ) {
@@ -874,16 +849,8 @@ class MediaButtonBridge(private val context: Context, private val log: (String) 
         held.downAt = 0L
         if (downAt == 0L) return // UP without a matching DOWN we own
         val heldMs = SystemClock.elapsedRealtime() - downAt
-        val holdsOn = ButtonTimingPrefs.holdsEnabled(context)
-        val long = holdsOn && heldMs >= ButtonTimingPrefs.longPressMs(context)
-        log(
-            "[BTN] ${held.name} held ${heldMs}ms → " +
-                when {
-                    long -> "long press"
-                    !holdsOn -> "tap (hold detection off)"
-                    else -> "tap"
-                },
-        )
+        val long = heldMs >= LONG_PRESS_MS && AppSettings.longPresses(context)
+        log("[BTN] ${held.name} held ${heldMs}ms → ${if (long) "long press" else "tap"}")
         if (long) {
             taps[held.single]?.pending?.let(handler::removeCallbacks)
             taps[held.single]?.pending = null
@@ -916,6 +883,10 @@ class MediaButtonBridge(private val context: Context, private val log: (String) 
         private const val REASSERT_GAP_MS = 500L
         private const val RECLAIM_DELAY_MS = 500L
         private const val RECLAIM_MIN_GAP_MS = 2_000L
+        /** A second tap within this is a double tap. */
+        private const val DOUBLE_TAP_MS = 300L
+        /** Held this long, a press is a long one. */
+        private const val LONG_PRESS_MS = 600L
         /** Session refresh cadence; soft focus every 3rd tick when idle. */
         private const val KEEP_ALIVE_MS = 4_000L
         /** No ▲/▼ while streaming → mark rocker absent and stop pinning volume. */

@@ -2,13 +2,6 @@
 <resources>
     <string name="sound_setting">Sound when it connects</string>
     <string name="sound_setting_desc">One sound when Android Auto appears on the dash and another if the connection is lost. You\'ll hear it in your helmet if your intercom is connected.</string>
-    <string name="sound_style">Sound</string>
-    <string name="sound_chime">Chime (two notes)</string>
-    <string name="sound_arpeggio">Arpeggio (three notes)</string>
-    <string name="sound_fob">Key fob (beep beep)</string>
-    <string name="sound_swell">Swell (smooth glide)</string>
-    <string name="sound_retro">Retro (8-bit)</string>
-    <string name="sound_system">The phone\'s notification sound</string>
     <string name="conn_detail_hus_wedged">Android Auto is stuck</string>
     <string name="bike_picker_title">Which bike is it?</string>
     <string name="bike_picker_other">Other bike (automatic setup)</string>

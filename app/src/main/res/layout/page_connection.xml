@@ -68,7 +68,6 @@
             <TextView
                 style="@style/SetupHint.Switch"
                 android:text="@string/sound_setting_desc" />
-            <LinearLayout android:id="@+id/pick_connect_sound" style="@style/PickRow" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>
