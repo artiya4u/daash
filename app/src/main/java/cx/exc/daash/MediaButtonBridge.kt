@@ -820,6 +820,7 @@ class MediaButtonBridge(private val context: Context, private val log: (String) 
         ButtonPresencePrefs.markTrackSeen(context)
         lastKeyAt = SystemClock.elapsedRealtime()
         if (repeatCount > 0) {
+            if (!AppSettings.longPresses(context)) return   // a slow press stays a tap
             if (!held.longFromRepeat &&
                 ButtonMap.get(context, held.longG) != ButtonAction.NONE
             ) {
@@ -848,7 +849,7 @@ class MediaButtonBridge(private val context: Context, private val log: (String) 
         held.downAt = 0L
         if (downAt == 0L) return // UP without a matching DOWN we own
         val heldMs = SystemClock.elapsedRealtime() - downAt
-        val long = heldMs >= LONG_PRESS_MS
+        val long = heldMs >= LONG_PRESS_MS && AppSettings.longPresses(context)
         log("[BTN] ${held.name} held ${heldMs}ms → ${if (long) "long press" else "tap"}")
         if (long) {
             taps[held.single]?.pending?.let(handler::removeCallbacks)
@@ -882,9 +883,11 @@ class MediaButtonBridge(private val context: Context, private val log: (String) 
         private const val REASSERT_GAP_MS = 500L
         private const val RECLAIM_DELAY_MS = 500L
         private const val RECLAIM_MIN_GAP_MS = 2_000L
-        /** Session refresh cadence; soft focus every 3rd tick when idle. */
+        /** A second tap within this is a double tap. */
         private const val DOUBLE_TAP_MS = 300L
+        /** Held this long, a press is a long one. */
         private const val LONG_PRESS_MS = 600L
+        /** Session refresh cadence; soft focus every 3rd tick when idle. */
         private const val KEEP_ALIVE_MS = 4_000L
         /** No ▲/▼ while streaming → mark rocker absent and stop pinning volume. */
         private const val ABSENT_VOLUME_PROBE_MS = 90_000L

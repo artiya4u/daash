@@ -255,6 +255,10 @@ class SettingsPageActivity : AppCompatActivity() {
             { ProfilePrefs.get(this) }) { ProfilePrefs.set(this, it); nextConnect() }
         choice(R.id.pick_resolution, R.string.setup_resolution_orientation, ResolutionMode.entries.map { getString(it.labelRes) to it },
             { VideoPrefs.resolution(this) }) { VideoPrefs.setResolution(this, it); nextConnect() }
+        // Each turns the other off.
+        switch(R.id.switch_nontouch, { AppSettings.forceNonTouch(this) }) { AppSettings.setForceNonTouch(this, it); nextConnect() }
+        switch(R.id.switch_forcetouch, { AppSettings.forceTouch(this) }) { AppSettings.setForceTouch(this, it); nextConnect() }
+        switch(R.id.switch_holds, { AppSettings.longPresses(this) }) { AppSettings.setLongPresses(this, it) }
         // At once, if the dashboard is up.
         switch(R.id.switch_pause_picture, { AppSettings.pausePicture(this) }) {
             AppSettings.setPausePicture(this, it)

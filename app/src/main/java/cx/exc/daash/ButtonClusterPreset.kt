@@ -22,30 +22,21 @@ enum class ButtonClusterPreset(
     val id: String,
     @StringRes private val titleRes: Int,
     @StringRes private val summaryRes: Int,
-    /**
-     * When true, [MediaButtonBridge] fires singles immediately (no double-tap wait). Use for
-     * clusters that cannot express discrete ×2 — waiting only adds lag.
-     */
-    val instantSingles: Boolean,
 ) {
     FIVE_WAY(
         id = "five_way",
         titleRes = R.string.preset_five_way,
         summaryRes = R.string.preset_five_way_about,
-        // Eager singles: waiting for ×2 made every BT echo look like D-pad and felt "dead".
-        instantSingles = true,
     ),
     MODE_ENT(
         id = "mode_ent",
         titleRes = R.string.preset_mode_ent,
         summaryRes = R.string.preset_mode_ent_about,
-        instantSingles = true,
     ),
     BACK_SET(
         id = "back_set",
         titleRes = R.string.preset_back_set,
         summaryRes = R.string.preset_back_set_about,
-        instantSingles = true,
     );
 
     val title get() = str(titleRes)
@@ -98,13 +89,6 @@ enum class ButtonClusterPreset(
 
         fun active(context: Context): ButtonClusterPreset? =
             byId(BikeScope.getString(prefs(context), context, KEY_ACTIVE, null))
-
-        /** True when singles should fire immediately (×2 still fires on a second tap in-window). */
-        fun prefersInstantSingles(context: Context): Boolean {
-            active(context)?.let { return it.instantSingles }
-            // No preset → snappy defaults (same as 5-way). Waiting only helps rare custom maps.
-            return true
-        }
 
         fun saveActive(context: Context, preset: ButtonClusterPreset?) {
             val p = prefs(context)

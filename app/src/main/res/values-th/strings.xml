@@ -227,4 +227,10 @@
     <string name="widget_connect_no_bike">ยังไม่มีรถที่บันทึกไว้ เชื่อมต่อจากในแอปก่อนหนึ่งครั้ง</string>
     <string name="widget_connect_already">เชื่อมต่ออยู่แล้ว</string>
     <string name="main_no_google_maps">เปิด Google Maps ไม่ได้</string>
+    <string name="setup_disable_touchscreen">หน้าจอรถแตะไม่ได้</string>
+    <string name="setup_turn_on_if_handlebar_buttons_do_nothing_android_">เปิดถ้ากดปุ่มที่แฮนด์แล้ว Android Auto ไม่ตอบสนอง จากนั้นจะใช้ ▲, ▼ และ Enter เลื่อนเมนูได้</string>
+    <string name="setup_force_touchscreen">หน้าจอรถเป็นจอสัมผัส</string>
+    <string name="setup_turn_on_for_a_touch_panel_on_a_focus_knob_profil">เปิดถ้าหน้าจอรถเป็นจอสัมผัส แต่แตะแล้ว Android Auto ไม่ตอบสนอง (เช่น 1000 MT‑X) และเช็กว่าไม่ได้เปิดล็อกการสัมผัสไว้ที่ตัวรถ</string>
+    <string name="setup_hold_detection">กดค้าง</string>
+    <string name="setup_holds_desc">กดปุ่มที่แฮนด์ค้างไว้จะสั่งงานอีกอย่างได้ ปิดถ้ากดธรรมดาแล้วถูกนับเป็นกดค้าง</string>
 </resources>

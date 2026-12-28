@@ -247,6 +247,20 @@ object BikeProfileHolder {
     @Volatile var aaContentMargins: AaMargins = AaMargins.NONE
 
     /**
+     * Setup ▸ "Disable touchscreen" — when true, never advertise a touchscreen to Android Auto
+     * (focus/knob UI) even if the active profile claims touch. Synced from [AppSettings.forceNonTouch].
+     * Mutually exclusive with [forceTouch].
+     */
+    @Volatile var forceNonTouch: Boolean = false
+
+    /**
+     * Setup ▸ "Force touchscreen" — when true, always advertise a touchscreen to Android Auto
+     * (touch UI) even if the active profile is non-touch (e.g. 1000 MT‑X). Synced from
+     * [AppSettings.forceTouch]. Mutually exclusive with [forceNonTouch].
+     */
+    @Volatile var forceTouch: Boolean = false
+
+    /**
      * Setup ▸ bike profile override. Synced from [ProfilePrefs]; [ProfileOverride.AUTO] means
      * score from QR / CLIENT_INFO as usual.
      */
@@ -260,8 +274,14 @@ object BikeProfileHolder {
     val aaUsableWidth: Int get() = (aaVideo.width - aaContentMargins.marginW).coerceIn(1, aaVideo.width)
     val aaUsableHeight: Int get() = (aaVideo.height - aaContentMargins.marginH).coerceIn(1, aaVideo.height)
 
-    /** Whether AA / CLIENT_INFO should advertise a touchscreen. */
-    val advertisesScreenTouch: Boolean get() = active.supportsScreenTouch
+    /** Whether AA / CLIENT_INFO should advertise a touchscreen.
+     *  [forceNonTouch] wins over [forceTouch]; otherwise profile default. */
+    val advertisesScreenTouch: Boolean
+        get() = when {
+            forceNonTouch -> false
+            forceTouch -> true
+            else -> active.supportsScreenTouch
+        }
 }
 
 /** Shared base CLIENT_INFO reply. Keys/order match the original PxcHandshake.buildClientInfoReply so

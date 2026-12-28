@@ -62,8 +62,6 @@ class BikeProfileSelectTest {
         assertEquals(ButtonAction.NONE, m[ButtonGesture.SELECT_DOUBLE])
         assertEquals(ButtonAction.BACK, m[ButtonGesture.NAV_BACK_DOUBLE])
         assertEquals(ButtonAction.HOME, m[ButtonGesture.NAV_FWD_DOUBLE])
-        assertTrue(ButtonClusterPreset.BACK_SET.instantSingles)
-        assertTrue(ButtonClusterPreset.FIVE_WAY.instantSingles)
     }
 
     @Test
