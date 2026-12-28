@@ -121,4 +121,6 @@
     <string name="back_allow">เปิดการตั้งค่า</string>
     <string name="back_not_now">ไว้ทีหลัง</string>
     <string name="pick_not_found">ไม่พบสถานที่นี้ ลองใส่ชื่ออำเภอหรือจังหวัดด้วย หรือเลื่อนแผนที่ไปเอง</string>
+    <string name="notif_unlock_title">ปลดล็อกมือถือ</string>
+    <string name="notif_unlock">ถ้าหน้าจอรถยังไม่ขึ้น ให้ปลดล็อกมือถือแล้วเปิด DAASH มือถือบางรุ่นจะพักแอปไว้เมื่อล็อกหน้าจอ</string>
 </resources>

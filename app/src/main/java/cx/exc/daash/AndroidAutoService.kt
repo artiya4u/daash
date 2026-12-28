@@ -56,6 +56,14 @@ class AndroidAutoService : Service() {
     @Volatile private var resumeSteadyReached = false
     private var wifiDownSince = 0L
     private var watchdogStarted = false
+    private var lastTickAt = 0L
+
+    /** The notification asks to unlock the phone ([syncUnlockHint]). */
+    private var unlockHint = false
+    private val screenWatch = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) = syncUnlockHint()
+    }
+    private var screenWatched = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -90,6 +98,7 @@ class AndroidAutoService : Service() {
         startReceiver()
         startWatchdog()
         isRunning = true
+        watchScreen()
         return START_STICKY
     }
 
@@ -106,6 +115,11 @@ class AndroidAutoService : Service() {
         watchdogHandler.postDelayed(object : Runnable {
             override fun run() {
                 if (!isRunning) return
+                val now = android.os.SystemClock.elapsedRealtime()
+                val gap = now - lastTickAt
+                if (lastTickAt > 0L && !aaParked && gap > WATCHDOG_TICK_MS * 3) LogBus.log("[AA] the phone suspended the app for about ${gap / 1000}s")
+                lastTickAt = now
+                syncUnlockHint()
                 try { syncWifiLocks() } catch (_: Exception) {}
                 try { tickReconnectSupervisor() } catch (_: Exception) {}
                 try { tickWatchdog() } catch (_: Exception) {}
@@ -118,6 +132,36 @@ class AndroidAutoService : Service() {
             }
         }, WATCHDOG_TICK_MS)
     }
+
+    private fun watchScreen() {
+        if (!screenWatched) try {
+            registerReceiver(screenWatch, android.content.IntentFilter(Intent.ACTION_SCREEN_OFF).apply {
+                addAction(Intent.ACTION_SCREEN_ON)
+                addAction(Intent.ACTION_USER_PRESENT)
+            })
+            screenWatched = true
+        } catch (e: Exception) { LogBus.log("[AA] can't follow the screen: ${e.javaClass.simpleName}") }
+        syncUnlockHint()
+    }
+
+    /**
+     * Locked while Android Auto is still starting: some phones suspend the app just then (28 December 2026, a Xiaomi: 87 s, until it was
+     * unlocked with the app on the screen). It can't say so any more by then, so it does as soon as the phone is locked. Silently:
+     * mostly it goes on by itself.
+     */
+    private fun syncUnlockHint() {
+        val want = receiver != null && !aaParked && !AaVideoBridge.aaDecoding && ConnectionState.phase.busy && locked()
+        if (want == unlockHint) return
+        updateNotification(getString(if (want) R.string.notif_unlock_title else R.string.notif_aa_title),
+            getString(if (want) R.string.notif_unlock else R.string.notif_aa_receiving))
+        unlockHint = want
+        if (want) LogBus.log("[AA] the phone is locked while Android Auto starts — the notification asks to unlock it")
+    }
+
+    private fun locked(): Boolean = try {
+        getSystemService(PowerManager::class.java)?.isInteractive == false ||
+            getSystemService(android.app.KeyguardManager::class.java)?.isKeyguardLocked == true
+    } catch (_: Exception) { false }
 
     /**
      * Auto-log the ride while AA is streaming (see [TripAutoLog]).
@@ -360,6 +404,8 @@ class AndroidAutoService : Service() {
         return Notification.Builder(this, CHANNEL_ID)
             .setContentTitle(title)
             .setContentText(text)
+            .setStyle(Notification.BigTextStyle().bigText(text))
+            .setVisibility(Notification.VISIBILITY_PUBLIC)   // it says nothing private, and is read on a locked phone
             .setSmallIcon(android.R.drawable.ic_menu_compass)
             .setContentIntent(pi)
             .setOnlyAlertOnce(true)
@@ -372,6 +418,7 @@ class AndroidAutoService : Service() {
     }
 
     private fun updateNotification(title: String, text: String, resume: Boolean = false) {
+        unlockHint = false
         try {
             val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             nm.notify(NOTIF_ID, buildNotification(title, text, resume))
@@ -397,6 +444,7 @@ class AndroidAutoService : Service() {
      * @return false if every typed attempt failed — caller should [stopSelf] + START_NOT_STICKY
      */
     fun updateForegroundType(allowMicrophone: Boolean = true): Boolean {
+        unlockHint = false
         val notification = buildNotification(
             getString(R.string.notif_aa_title),
             getString(R.string.notif_aa_receiving),
@@ -596,6 +644,8 @@ class AndroidAutoService : Service() {
         isRunning = false
         aaParked = false
         if (active === this) active = null
+        if (screenWatched) try { unregisterReceiver(screenWatch) } catch (_: Exception) {}
+        screenWatched = false
         watchdogHandler.removeCallbacksAndMessages(null)
         try { PowerLog.flush() } catch (_: Exception) {}
         AaPace.stop()
