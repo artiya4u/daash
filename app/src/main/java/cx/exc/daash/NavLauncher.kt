@@ -37,7 +37,7 @@ object NavLauncher {
     fun canLaunchFromBackground(context: Context): Boolean = Settings.canDrawOverlays(context)
 
     /** @return true if we handed the destination to a nav app. */
-    fun navigate(context: Context, destination: String, log: (String) -> Unit): Boolean {
+    fun navigate(context: Context, destination: String, name: String, log: (String) -> Unit): Boolean {
         val dest = destination.trim()
         if (dest.isEmpty()) {
             log("[NAV] no destination saved for that button — set one in Button mapping")
@@ -47,7 +47,7 @@ object NavLauncher {
             log("[NAV] warning: \"Display over other apps\" is off — Android may block this launch")
         }
         if (isSpot(dest)) log("[NAV] to a spot ${away(context, dest)} from here")
-        return startFirst(context, links(dest).map { Intent(Intent.ACTION_VIEW, Uri.parse(it)).setPackage(MAPS_PKG) }, log)
+        return startFirst(context, links(dest).map { Intent(Intent.ACTION_VIEW, Uri.parse(it)).setPackage(MAPS_PKG) }, name, log)
     }
 
     /**
@@ -71,6 +71,7 @@ object NavLauncher {
         val link = Uri.parse("https://www.google.com/maps/search/?api=1&query=${Uri.encode(text.trim())}")
         for (intent in listOf(Intent(Intent.ACTION_VIEW, link).setPackage(MAPS_PKG), Intent(Intent.ACTION_VIEW, link))) try {
             context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            NextTurn.name.forgetSent()
             log("[NAV] → search opened in Google Maps")
             return true
         } catch (_: Exception) { /* try next */ }
@@ -79,7 +80,7 @@ object NavLauncher {
 
     /** Directions as Google Maps shows them before setting off ([RideAgain]). */
     fun open(context: Context, link: String, log: (String) -> Unit): Boolean =
-        startFirst(context, listOf(Intent(Intent.ACTION_VIEW, Uri.parse(link)).setPackage(MAPS_PKG), Intent(Intent.ACTION_VIEW, Uri.parse(link))), log)
+        startFirst(context, listOf(Intent(Intent.ACTION_VIEW, Uri.parse(link)).setPackage(MAPS_PKG), Intent(Intent.ACTION_VIEW, Uri.parse(link))), "", log)
 
     private val SPOT = Regex("-?\\d{1,2}\\.\\d+,-?\\d{1,3}\\.\\d+")
 
@@ -99,13 +100,13 @@ object NavLauncher {
      * The first of [intents] that opens. A route that is on is ended first: Google Maps would make the new place one more stop
      * on it, after asking on its own screen for ten seconds.
      */
-    private fun startFirst(context: Context, intents: List<Intent>, log: (String) -> Unit): Boolean {
+    private fun startFirst(context: Context, intents: List<Intent>, name: String, log: (String) -> Unit): Boolean {
         val mine = asked.incrementAndGet()
-        if (!canCancel()) return start(context, intents, log)
+        if (!canCancel()) return start(context, intents, name, log)
         log("[NAV] a route is on: ending it first")
         return end(mine, log) {
-            if (!start(context, intents, log)) android.widget.Toast.makeText(context, R.string.main_no_google_maps, android.widget.Toast.LENGTH_SHORT).show()
-        } || start(context, intents, log)
+            if (!start(context, intents, name, log)) android.widget.Toast.makeText(context, R.string.main_no_google_maps, android.widget.Toast.LENGTH_SHORT).show()
+        } || start(context, intents, name, log)
     }
 
     /** A route is on, and Android Auto is there to end it. Google Maps takes up an old route again by itself on connecting. */
@@ -115,6 +116,7 @@ object NavLauncher {
     fun cancel(log: (String) -> Unit, done: (Boolean) -> Unit) {
         val mine = asked.incrementAndGet()      // also a place that still waits to be sent
         log("[NAV] the rider cancels the route")
+        NextTurn.forgetName()
         if (!canCancel()) return done(!NextTurn.guiding)
         if (!end(mine, log, done)) done(false)
     }
@@ -139,7 +141,7 @@ object NavLauncher {
         return true
     }
 
-    private fun start(context: Context, intents: List<Intent>, log: (String) -> Unit): Boolean {
+    private fun start(context: Context, intents: List<Intent>, name: String, log: (String) -> Unit): Boolean {
         for (intent in intents) {
             try {
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -147,6 +149,7 @@ object NavLauncher {
                 // The route is drawn by Android Auto: bring it back if our dashboard is covering it.
                 Dashboard.stepAside(context)
                 PhoneBack.sent(context)
+                NextTurn.name.sent(name, NextTurn.guiding)
                 log("[NAV] → destination sent to Google Maps")
                 return true
             } catch (_: Exception) { /* try next */ }

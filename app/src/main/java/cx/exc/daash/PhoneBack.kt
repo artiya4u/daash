@@ -15,7 +15,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 /**
  * After a destination was chosen in the app, Google Maps is on the phone. Once it guides, on the bike, the app comes back to
  * the front, and Google Maps goes on behind it. Android only allows that with "Display over other apps", and Xiaomi with one
- * more permission: each is asked for once, when the rider has come back by hand.
+ * more permission: the first is asked for before the first place, the other when the rider has come back by hand. Each once.
  */
 internal object PhoneBack {
     private const val PREFS = "phone_back"
@@ -52,8 +52,8 @@ internal object PhoneBack {
         if (NextTurn.guiding || !NextTurn.enabled) main.postDelayed(back, if (NextTurn.guiding) REROUTED_MS else BLIND_MS)
     }
 
-    /** The phone won't stay on Google Maps, if it goes there from [from]. */
-    fun willReturn(from: Context): Boolean = from is Activity && on(from) && Dashboard.canSwitch()
+    /** The phone won't stay on Google Maps, if it goes there from [from]: Android Auto guides, also while the bike is still on its way. */
+    fun willReturn(from: Context): Boolean = from is Activity && on(from) && AaVideoBridge.pipeline != null
 
     fun onGuidance() {
         if (!waiting()) return
@@ -89,9 +89,31 @@ internal object PhoneBack {
 
     fun paused() { inFront = false }
 
+    /** The place that was tapped, until the rider is back from the settings. */
+    private var goOn: (() -> Unit)? = null
+    private var goOnUntil = 0L
+    private const val GO_ON_MS = 3 * 60_000L
+
+    /**
+     * Before the first place goes to Google Maps: asks for the permission to come back. True if it asks; [then] sends the
+     * place, once the rider has answered.
+     */
+    fun askFirst(activity: Activity, then: () -> Unit): Boolean {
+        if (!willReturn(activity) || allowed(activity) || prefs(activity).getBoolean(KEY_ASKED, false)) return false
+        ask(activity, KEY_ASKED, R.string.back_ask, NavLauncher.overlayPermissionIntent(activity), notNow = then) {
+            goOn = then
+            goOnUntil = System.nanoTime() / 1_000_000 + GO_ON_MS
+        }
+        return true
+    }
+
     /** Of the main screen. */
     fun resumed(activity: Activity) {
         inFront = true
+        goOn?.let {
+            goOn = null
+            if (System.nanoTime() / 1_000_000 < goOnUntil) main.post { if (!activity.isDestroyed) it() }
+        }
         val p = prefs(activity)
         if (missed && !allowed(activity)) {
             missed = false
@@ -106,13 +128,13 @@ internal object PhoneBack {
         .setClassName("com.miui.securitycenter", "com.miui.permcenter.permissions.PermissionsEditorActivity")
         .putExtra("extra_pkgname", ctx.packageName)
 
-    private fun ask(activity: Activity, key: String, text: Int, where: Intent) {
+    private fun ask(activity: Activity, key: String, text: Int, where: Intent, notNow: () -> Unit = {}, allow: () -> Unit = {}) {
         prefs(activity).edit().putBoolean(key, true).apply()
         MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.back_title)
             .setMessage(text)
-            .setPositiveButton(R.string.back_allow) { _, _ -> open(activity, where) }
-            .setNegativeButton(R.string.back_not_now, null)
+            .setPositiveButton(R.string.back_allow) { _, _ -> allow(); open(activity, where) }
+            .setNegativeButton(R.string.back_not_now) { _, _ -> notNow() }
             .show()
     }
 

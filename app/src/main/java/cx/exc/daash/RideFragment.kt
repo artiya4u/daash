@@ -156,7 +156,7 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
         val route = NavLauncher.canCancel()
         v.findViewById<View>(R.id.route_cancel).visibility = if (route) View.VISIBLE else View.GONE
         v.findViewById<TextView>(R.id.route_to).run {
-            val to = if (route) routeText(NextTurn.goingTo, NextTurn.toGo) else ""
+            val to = if (route) routeText() else ""
             if (text.toString() != to) text = to
             visibility = if (to.isEmpty()) View.GONE else View.VISIBLE
         }
@@ -180,10 +180,11 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
         wasRecording = s != null
     }
 
-    /** "To Main St 5 · 12 km", or whichever of the two Google Maps has told. */
-    private fun routeText(to: String, meters: Int): String = listOfNotNull(
-        to.takeIf { it.isNotEmpty() }?.let { getString(R.string.route_to, it) },
-        meters.takeIf { it >= 0 }?.let { getString(R.string.route_left, Parking.distanceText(it)) },
+    /** Where to and how far, as Google Maps tells it, or else the place chosen here. */
+    private fun routeText(): String = listOfNotNull(
+        NextTurn.goingTo.takeIf { it.isNotEmpty() }?.let { getString(R.string.route_to, it) }
+            ?: NextTurn.name.shown().takeIf { it.isNotEmpty() }?.let { getString(if (NextTurn.name.old) R.string.route_last else R.string.route_to, it) },
+        NextTurn.toGo.takeIf { it >= 0 }?.let { getString(R.string.route_left, Parking.distanceText(it)) },
     ).joinToString(" · ")
 
     /** Only when it changes: this runs every second. */

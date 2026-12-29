@@ -321,6 +321,7 @@ internal class AapControlGateway(
         }
         if (channel == Channel.ID_NAV) {
             cx.exc.daash.NextTurn.clear()
+            cx.exc.daash.NextTurn.name.away()
             cx.exc.daash.LogBus.log("[NAV] Android Auto opened the navigation-status channel")
         }
         return 0

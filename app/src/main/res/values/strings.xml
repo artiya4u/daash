@@ -247,4 +247,5 @@
     <string name="route_not_cancelled">Couldn\'t cancel. End the route in Google Maps.</string>
     <string name="route_to">To %1$s</string>
     <string name="route_left">%1$s left</string>
+    <string name="route_last">Last place chosen: %1$s</string>
 </resources>

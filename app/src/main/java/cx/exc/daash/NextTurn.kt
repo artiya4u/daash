@@ -15,6 +15,8 @@ object NextTurn {
     // Name kept from when this drove the watch's vibrations, so the rider's choice survives the update.
     private const val PREFS = "turn_haptics"
     private const val KEY_ON = "on"
+    private const val KEY_PLACE = "place"
+    private const val KEY_SINCE = "place_since"
 
     /** Read by ServiceDiscoveryResponse: the nav channel is only advertised when this is on. */
     @Volatile var enabled = false
@@ -35,7 +37,16 @@ object NextTurn {
     @Volatile internal var guiding = false
         private set
 
+    /** The place as the rider calls it, for when Google Maps doesn't tell ([goingTo]). */
+    internal val name = RouteName { System.currentTimeMillis() }
+    private fun saveName() {
+        val (place, since) = name.saved()
+        app?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)?.edit()?.putString(KEY_PLACE, place)?.putLong(KEY_SINCE, since)?.apply()
+    }
+    internal fun forgetName() { name.forget(); saveName() }
+
     fun load(ctx: Context) {
+        if (app == null) ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).let { name.restore(it.getString(KEY_PLACE, "").orEmpty(), it.getLong(KEY_SINCE, 0L)) }
         app = ctx.applicationContext
         // On unless the rider turned it off: the designs show the turn, and it tells the dashboard when to come back (Dashboard.stepAside).
         enabled = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ON, true)
@@ -67,8 +78,11 @@ object NextTurn {
     fun onNavActive(active: Boolean) {
         heard++
         LogBus.log("[NAV] guidance ${if (active) "active" else "stopped"}")
-        if (!active) { clear(); Dashboard.onGuidanceStopped(); PhoneBack.onGuidanceStopped() } else {
+        if (!active) { clear(); name.stopped(); Dashboard.onGuidanceStopped(); PhoneBack.onGuidanceStopped() } else {
             guiding = true
+            val was = name.saved()
+            name.active()
+            if (name.saved() != was) saveName()
             app?.let { Dashboard.onGuidance(it) }
             PhoneBack.onGuidance()
         }
