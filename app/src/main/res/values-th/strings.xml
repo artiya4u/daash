@@ -190,7 +190,6 @@
     <string name="main_phone_hotspot_waiting_named">กำลังรอรถเชื่อมต่อ “%1$s”…</string>
     <string name="main_settings_failed">เปิดการตั้งค่าแอปไม่ได้</string>
     <string name="main_download_failed">เปิดหน้าดาวน์โหลดไม่ได้</string>
-    <string name="main_type_place">พิมพ์ชื่อสถานที่เพื่อค้นหาบนแผนที่</string>
     <string name="main_sent_aa">ส่ง “%1$s” ไปที่ Android Auto แล้ว</string>
     <string name="main_checking_update">กำลังตรวจหาอัปเดต…</string>
     <string name="main_up_to_date">ไม่พบอัปเดต</string>
@@ -242,5 +241,5 @@
     <string name="route_starting">กำลังเริ่ม: %1$s…</string>
     <string name="results_keys">เลือก: ▲ ▼ OK</string>
     <string name="results_tap">แตะเลือกสถานที่</string>
-    <string name="route_searched">ค้นหา: %1$s</string>
+    <string name="ride_search_maps">ค้นหาใน Google Maps</string>
 </resources>

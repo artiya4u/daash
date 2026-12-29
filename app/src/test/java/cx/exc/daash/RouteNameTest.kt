@@ -25,8 +25,8 @@ class RouteNameTest {
         toWork(); name.away(); t += 30 * 60_000; name.active()
         assertEquals("Work", name.shown())
         assertTrue(name.old)
-        val (place, since, searched) = name.saved()
-        val later = RouteName { t }.apply { restore(place, since, searched); active() }
+        val (place, since) = name.saved()
+        val later = RouteName { t }.apply { restore(place, since); active() }
         assertEquals("Work", later.shown())
         assertTrue(later.old)
     }
@@ -60,26 +60,8 @@ class RouteNameTest {
         assertEquals("", name.shown())
     }
 
-    @Test fun `a search names the route by what was typed`() {
-        name.sent("Work", false); name.search("7-11", false)
-        assertEquals("", name.starting())
-        t += 60_000; name.active()
-        assertEquals("7-11", name.shown())
-        assertTrue(name.searched)
-        toWork()
-        assertFalse(name.searched)
-    }
-
-    @Test fun `a search keeps the old name until the old route ends`() {
-        toWork(); name.search("7-11", true); t += 5_000; name.active()
-        assertEquals("Work", name.shown())
-        assertFalse(name.searched)
-        t += 5_000; name.stopped(); t += 7_000; name.active()
-        assertEquals("7-11", name.shown())
-    }
-
-    @Test fun `a search without a choice names nothing`() {
-        name.search("7-11", false); name.forgetSearch(); t += 60_000; name.active()
+    @Test fun `searched for something else after sending`() {
+        name.sent("Work", false); name.forgetSent(); t += 11_000; name.active()
         assertEquals("", name.shown())
     }
 

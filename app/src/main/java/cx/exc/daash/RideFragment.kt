@@ -2,19 +2,15 @@
 // Part of RideScreen AA (fork of OpenCfMoto). Free software under the GNU AGPL v3 or later.
 package cx.exc.daash
 
-import android.content.Context
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.format.DateUtils
 import android.view.View
-import android.view.inputmethod.InputMethodManager
-import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import com.google.android.material.button.MaterialButton
 import java.util.Locale
@@ -41,27 +37,14 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        val field = view.findViewById<EditText>(R.id.et_destination)
-        field.isSaveEnabled = false
-        val clear = view.findViewById<MaterialButton>(R.id.btn_clear)
-        clear.iconOnly(R.drawable.ic_x, getString(R.string.bikes_clear))
-        clear.setOnClickListener { field.setText("") }
-        field.doAfterTextChanged {
-            clear.visibility = if (it.isNullOrEmpty()) View.GONE else View.VISIBLE
-            view.findViewById<View>(R.id.btn_go).isEnabled = !it.isNullOrBlank()
+        fun search() {
+            if (PhoneBack.askFirst(requireActivity()) { if (isAdded) search() }) return
+            if (!NavLauncher.search(requireContext(), LogBus::log)) toast(R.string.main_no_google_maps)
         }
-        fun go() {
-            val dest = field.text.toString().trim()
-            if (dest.isEmpty()) return toast(R.string.main_type_place)
-            hideKeyboard(field)
-            if (PhoneBack.askFirst(requireActivity()) { if (isAdded) go() }) return
-            field.setText("")
-            if (!NavLauncher.search(requireContext(), dest, LogBus::log)) toast(R.string.main_no_google_maps)
+        view.findViewById<View>(R.id.btn_search).run {
+            clipToOutline = true
+            setOnClickListener { search() }
         }
-        field.setOnEditorActionListener { _, _, _ -> go(); true }
-        val goButton = view.findViewById<View>(R.id.btn_go)
-        goButton.isEnabled = false
-        goButton.setOnClickListener { go() }
 
         view.findViewById<TextView>(R.id.route_to).run {
             icon(R.drawable.ic_map_pin)
@@ -189,7 +172,7 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
     /** Where to and how far, as Google Maps tells it, or else the place chosen here. */
     private fun routeText(): String = listOfNotNull(
         NextTurn.goingTo.takeIf { it.isNotEmpty() }?.let { getString(R.string.route_to, it) }
-            ?: NextTurn.name.shown().takeIf { it.isNotEmpty() }?.let { getString(if (NextTurn.name.searched) R.string.route_searched else if (NextTurn.name.old) R.string.route_last else R.string.route_to, it) },
+            ?: NextTurn.name.shown().takeIf { it.isNotEmpty() }?.let { getString(if (NextTurn.name.old) R.string.route_last else R.string.route_to, it) },
         NextTurn.toGo.takeIf { it >= 0 }?.let { getString(R.string.route_left, Parking.distanceText(it)) },
     ).joinToString(" · ")
 
@@ -246,8 +229,6 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
 
     // ── helpers
 
-    private fun inputMethod() = context?.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
-    private fun hideKeyboard(v: View) { inputMethod()?.hideSoftInputFromWindow(v.windowToken, 0) }
     private fun toast(res: Int) { context?.let { Toast.makeText(it, res, Toast.LENGTH_SHORT).show() } }
 
     private companion object {

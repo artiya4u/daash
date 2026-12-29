@@ -194,7 +194,6 @@
     <string name="main_phone_hotspot_waiting_named">Waiting for the bike to join \"%1$s\"…</string>
     <string name="main_settings_failed">Couldn\'t open app settings</string>
     <string name="main_download_failed">Couldn\'t open the download page</string>
-    <string name="main_type_place">Type a place to search on the map</string>
     <string name="main_sent_aa">Sent \"%1$s\" to Android Auto</string>
     <string name="main_checking_update">Checking for updates…</string>
     <string name="main_up_to_date">No updates found</string>
@@ -251,5 +250,5 @@
     <string name="route_starting">Starting: %1$s…</string>
     <string name="results_keys">Choose: ▲ ▼ OK</string>
     <string name="results_tap">Tap a place</string>
-    <string name="route_searched">Searched for: %1$s</string>
+    <string name="ride_search_maps">Search in Google Maps</string>
 </resources>

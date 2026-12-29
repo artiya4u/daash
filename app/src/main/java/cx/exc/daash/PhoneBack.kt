@@ -25,6 +25,8 @@ internal object PhoneBack {
     private const val MAX_MS = 60_000L
     /** Google Maps has the place by then. It counts down on Android Auto, not on the phone, and goes on in the background. */
     private const val SENT_MS = 4_000L
+    /** To search, choose and set off. */
+    private const val SEARCH_MS = 5 * 60_000L
     private const val RESULTS_AFTER_MS = 2_000L
     private const val RESULTS_MS = 2 * 60_000L
     /** A moment after the dashboard is back on the bike. */
@@ -53,16 +55,31 @@ internal object PhoneBack {
         app = from.applicationContext
         until = System.nanoTime() / 1_000_000 + MAX_MS
         resultsUntil = 0L
+        oldRoute = false
         main.removeCallbacks(back)
         if (AaVideoBridge.aaSessionLive) main.postDelayed(back, SENT_MS)
         else if (NextTurn.guiding || !NextTurn.enabled) main.postDelayed(back, if (NextTurn.guiding) REROUTED_MS else BLIND_MS)
     }
 
     /**
-     * With Android Auto on, Google Maps shows what it found there and leaves the phone empty. So the phone goes on to Android
-     * Auto's picture ([HudViewActivity]), to choose with its buttons. If it can't by itself: once the rider is back in the app.
+     * The rider searches in Google Maps, coming from [from]. Only a route that starts brings the phone back: Android Auto also
+     * says "guiding" now and then on the old one, and that would take the rider off the search.
      */
     fun searching(from: Context) {
+        if (!willReturn(from) || !NextTurn.enabled) return
+        app = from.applicationContext
+        until = System.nanoTime() / 1_000_000 + SEARCH_MS
+        oldRoute = NextTurn.guiding
+        resultsUntil = 0L
+        main.removeCallbacks(back)
+    }
+    @Volatile private var oldRoute = false
+
+    /**
+     * With Android Auto on, Google Maps shows directions there and leaves the phone empty. So the phone goes on to Android
+     * Auto's picture ([HudViewActivity]), to press Start with its buttons. If it can't by itself: once the rider is back in the app.
+     */
+    fun toDashView(from: Context) {
         if (from !is Activity || !AaVideoBridge.aaSessionLive) return
         app = from.applicationContext
         until = 0L
@@ -91,13 +108,13 @@ internal object PhoneBack {
     fun willReturn(from: Context): Boolean = from is Activity && on(from) && AaVideoBridge.pipeline != null
 
     fun onGuidance() {
-        if (!waiting()) return
+        if (!waiting() || oldRoute) return
         main.removeCallbacks(back)
         main.postDelayed(back, AFTER_GUIDANCE_MS)
     }
 
     /** The old route ended: the new one will say when it is on. */
-    fun onGuidanceStopped() { if (waiting() && NextTurn.enabled && !AaVideoBridge.aaSessionLive) main.removeCallbacks(back) }
+    fun onGuidanceStopped() { oldRoute = false; if (waiting() && NextTurn.enabled && !AaVideoBridge.aaSessionLive) main.removeCallbacks(back) }
 
     private fun waiting() = until > System.nanoTime() / 1_000_000
 

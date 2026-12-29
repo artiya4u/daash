@@ -66,17 +66,19 @@ object NavLauncher {
     /** "13.756331,100.501762", as [PickPlaceActivity] saves it. */
     internal fun isSpot(dest: String): Boolean = SPOT.matches(dest)
 
-    /** What Google Maps finds for [text], to choose from there. No directions yet, so the dash stays as it is. */
-    fun search(context: Context, text: String, log: (String) -> Unit): Boolean {
-        val link = Uri.parse("https://www.google.com/maps/search/?api=1&query=${Uri.encode(text.trim())}")
-        for (intent in listOf(Intent(Intent.ACTION_VIEW, link).setPackage(MAPS_PKG), Intent(Intent.ACTION_VIEW, link))) try {
-            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            NextTurn.name.search(text.trim(), NextTurn.guiding)
+    /**
+     * Google Maps on the phone, to search, choose and set off there. Without a word to search for: with Android Auto on,
+     * Google Maps shows what any link finds on the bike, where nothing can be tapped, and leaves the phone as it is.
+     */
+    fun search(context: Context, log: (String) -> Unit): Boolean {
+        val maps = context.packageManager.getLaunchIntentForPackage(MAPS_PKG) ?: return false
+        return try {
+            context.startActivity(maps)
+            NextTurn.name.forgetSent()
             PhoneBack.searching(context)
-            log("[NAV] → search opened in Google Maps")
-            return true
-        } catch (_: Exception) { /* try next */ }
-        return false
+            log("[NAV] → Google Maps opened, to search there")
+            true
+        } catch (_: Exception) { false }
     }
 
     /** Directions as Google Maps shows them before setting off ([RideAgain]). */
@@ -149,7 +151,7 @@ object NavLauncher {
                 context.startActivity(intent)
                 // The route is drawn by Android Auto: bring it back if our dashboard is covering it.
                 // Without a name it is only shown, not started ([open]): the rider presses Start on Android Auto.
-                if (name.isEmpty() && AaVideoBridge.aaSessionLive) PhoneBack.searching(context)
+                if (name.isEmpty() && AaVideoBridge.aaSessionLive) PhoneBack.toDashView(context)
                 else { Dashboard.stepAside(context); PhoneBack.sent(context) }
                 NextTurn.sent(name)
                 log("[NAV] → destination sent to Google Maps")
