@@ -71,14 +71,16 @@ object NavLauncher {
      * Google Maps shows what any link finds on the bike, where nothing can be tapped, and leaves the phone as it is.
      */
     fun search(context: Context, log: (String) -> Unit): Boolean {
-        val maps = context.packageManager.getLaunchIntentForPackage(MAPS_PKG) ?: return false
-        return try {
-            context.startActivity(maps)
+        // What the search bar of Google Maps' own widget opens: ready to type. Not documented, so it may be gone one day.
+        val ready = Intent().setClassName(MAPS_PKG, "$MAPS_PKG.OpenSearchActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        for (intent in listOfNotNull(ready, context.packageManager.getLaunchIntentForPackage(MAPS_PKG))) try {
+            context.startActivity(intent)
             NextTurn.name.forgetSent()
             PhoneBack.searching(context)
-            log("[NAV] → Google Maps opened, to search there")
-            true
-        } catch (_: Exception) { false }
+            log("[NAV] → Google Maps opened, to search there${if (intent === ready) "" else " (without its search open)"}")
+            return true
+        } catch (_: Exception) { /* try next */ }
+        return false
     }
 
     /** Directions as Google Maps shows them before setting off ([RideAgain]). */
