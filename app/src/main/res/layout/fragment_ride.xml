@@ -78,7 +78,18 @@
             android:baselineAligned="false"
             android:orientation="horizontal" />
 
-        <!-- Only while Google Maps guides on the dash. -->
+        <!-- Only while Google Maps guides on the dash: where to, and a way out. -->
+        <TextView
+            android:id="@+id/route_to"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/text_primary"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/route_cancel"
             style="@style/SetupButton"

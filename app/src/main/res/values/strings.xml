@@ -245,4 +245,6 @@
     <string name="route_cancel">Cancel route</string>
     <string name="route_cancelled">Route cancelled</string>
     <string name="route_not_cancelled">Couldn\'t cancel. End the route in Google Maps.</string>
+    <string name="route_to">To %1$s</string>
+    <string name="route_left">%1$s left</string>
 </resources>

@@ -38,7 +38,7 @@ internal class AapControlNav : AapControl {
                 }
                 NavigationStatus.MsgType.INSTRUMENT_CLUSTER_NAVIGATION_STATE_VALUE -> {
                     val st = message.parse(NavigationStatus.NavigationState.newBuilder()).build()
-                    NextTurn.onDestination(st.destinationsList.joinToString("|") { it.address })
+                    NextTurn.onDestination(st.destinationsList.joinToString("|") { it.address }, st.destinationsList.lastOrNull()?.address.orEmpty())
                     val step = st.stepsList.firstOrNull()
                     if (step == null) {
                         NextTurn.onManeuver(NextTurn.Kind.NONE, 0, "")

@@ -236,4 +236,6 @@
     <string name="route_cancel">ยกเลิกเส้นทาง</string>
     <string name="route_cancelled">ยกเลิกเส้นทางแล้ว</string>
     <string name="route_not_cancelled">ยกเลิกไม่ได้ ให้จบเส้นทางใน Google Maps</string>
+    <string name="route_to">ไปที่ %1$s</string>
+    <string name="route_left">เหลืออีก %1$s</string>
 </resources>

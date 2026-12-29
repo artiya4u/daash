@@ -76,9 +76,11 @@ object NextTurn {
 
     /** Where the route goes, in Google Maps' words: another one means that the new route is on. Never logged. */
     @Synchronized
-    fun onDestination(where: String) {
+    fun onDestination(where: String, last: String = where) {
+        goingTo = last.trim()
         val was = destination
         destination = where
+        if (was == null) LogBus.log("[NAV] Google Maps ${if (goingTo.isEmpty()) "doesn't say" else "says"} where the route goes")
         if (was == null || where.isEmpty() || where == was) return
         LogBus.log("[NAV] the route goes somewhere else now")
         app?.let { Dashboard.onGuidance(it) }
@@ -86,9 +88,17 @@ object NextTurn {
     }
     private var destination: String? = null
 
+    /** The last place of the route as Google Maps calls it, for the rider to see; "" if it doesn't say. */
+    @Volatile var goingTo = ""
+        private set
+    /** Metres left to there, -1 while not known. */
+    @Volatile var toGo = -1
+        private set
+
     /** The first word on how long the route is, for the log: against [NavLauncher]'s "from here". */
     @Synchronized
     fun onToGo(meters: Int, places: Int) {
+        toGo = meters
         if (toldLength) return
         toldLength = true
         LogBus.log("[NAV] the route is $meters m long, with $places place(s) on it")
@@ -116,6 +126,8 @@ object NextTurn {
     fun clear() {
         guiding = false
         destination = null
+        goingTo = ""
+        toGo = -1
         toldLength = false
         kind = Kind.NONE
         exit = 0
