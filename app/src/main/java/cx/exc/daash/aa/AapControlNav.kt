@@ -26,6 +26,8 @@ internal class AapControlNav : AapControl {
                 NavigationStatus.MsgType.INSTRUMENT_CLUSTER_STOP_VALUE -> NextTurn.onNavActive(false)
                 NavigationStatus.MsgType.INSTRUMENT_CLUSTER_NAVIGATION_STATUS_VALUE -> {
                     val s = message.parse(NavigationStatus.NavigationClusterStatus.newBuilder()).build()
+                    // Another way is being worked out: the route is still on.
+                    if (s.status == NavigationStatus.NavigationClusterStatus.NavigationStatusEnum.REROUTING) return 0
                     NextTurn.onNavActive(s.status == NavigationStatus.NavigationClusterStatus.NavigationStatusEnum.ACTIVE)
                 }
                 NavigationStatus.MsgType.NEXTTURNDETAILS_VALUE -> {

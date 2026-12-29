@@ -94,6 +94,7 @@ object NextTurn {
     /** Where the route goes, in Google Maps' words: another one means that the new route is on. Never logged. */
     @Synchronized
     fun onDestination(where: String, last: String = where) {
+        if (where.isBlank()) return     // while another way is worked out; the end of the route clears it
         goingTo = last.trim()
         val was = destination
         destination = where

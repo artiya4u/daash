@@ -93,6 +93,7 @@ class AaReceiver(
             // Every second until it is steady, then now and then: a line a second is work of its own.
             if (steadyVideoFired) cx.exc.daash.LogBus.logThrottled("aa-fps", "[AA] decode fps=$fps", 15_000L) else log("[AA] decode fps=$fps")
             AaVideoBridge.aaDecoding = true
+            if (!steadyVideoFired) AaVersion.current.works()
             slowVideoSeconds = if (fps >= 10) slowVideoSeconds + 1 else 0
             if (!steadyVideoFired && (fps >= 25 || slowVideoSeconds >= 2)) {
                 steadyVideoFired = true

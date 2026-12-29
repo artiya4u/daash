@@ -130,6 +130,7 @@ class AapTransport(
         val cb = onQuit ?: return
         onQuit = null
         AaLog.i("AapTransport quitting (clean=$clean)")
+        AaVersion.current.ended(asked)
         cb.invoke(clean)
         pollThread?.quit()
         sendThread?.quit()
@@ -148,6 +149,9 @@ class AapTransport(
         pollThread = null
         sendThread = null
     }
+
+    /** The minor version asked for in this connection. */
+    private var asked = AaVersion.OLD
 
     /** Phase 1: create send/poll threads and run the version + SSL handshake. */
     internal fun startHandshake(connection: AccessoryConnection): Boolean {
@@ -195,10 +199,12 @@ class AapTransport(
             }
 
             AaLog.d("Handshake: Starting version request. TS: ${SystemClock.elapsedRealtime()}")
-            val version = Messages.versionRequest
+            asked = AaVersion.current.begin()
+            var version = Messages.versionRequest(asked)
             var ret: Int
             var attempt = 0
             var received = false
+            var refused = false
             val versionDeadline = SystemClock.elapsedRealtime() + HANDSHAKE_TIMEOUT_MS
             while (attempt < 3 && connection.isConnected) {
                 if (SystemClock.elapsedRealtime() >= versionDeadline) {
@@ -220,7 +226,15 @@ class AapTransport(
                     ret = connection.recvBlocking(buffer, buffer.size, remaining, false)
                     if (ret <= 0) break
                     if (ret >= 6 && buffer[0] == 0.toByte() && buffer[4] == 0.toByte() && buffer[5] == 2.toByte()) {
-                        AaLog.i("Handshake: Version response received (ret=$ret, attempt=$attempt).")
+                        val status = AaVersion.status(buffer, ret)
+                        AaLog.i("Handshake: Version response received (ret=$ret, attempt=$attempt), asked 1.$asked, status $status.")
+                        if (!AaVersion.current.answered(asked, status)) {
+                            asked = AaVersion.current.minor
+                            version = Messages.versionRequest(asked)
+                            attempt = 0
+                            refused = true
+                            break
+                        }
                         received = true
                         break
                     }
@@ -229,6 +243,7 @@ class AapTransport(
                     AaLog.w("Handshake: Ignoring unexpected message (ch=$ch, type=0x${type.toString(16)}, len=$ret). Waiting for VERSION_RESPONSE.")
                 }
                 if (received) break
+                if (refused) { refused = false; continue }
                 AaLog.w("Handshake: No VERSION_RESPONSE within 2s (attempt $attempt)")
                 SystemClock.sleep(200)
             }
