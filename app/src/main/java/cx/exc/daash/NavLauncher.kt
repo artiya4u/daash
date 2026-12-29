@@ -72,6 +72,7 @@ object NavLauncher {
         for (intent in listOf(Intent(Intent.ACTION_VIEW, link).setPackage(MAPS_PKG), Intent(Intent.ACTION_VIEW, link))) try {
             context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             NextTurn.name.forgetSent()
+            PhoneBack.searching(context)
             log("[NAV] → search opened in Google Maps")
             return true
         } catch (_: Exception) { /* try next */ }

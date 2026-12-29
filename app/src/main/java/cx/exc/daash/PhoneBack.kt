@@ -23,6 +23,8 @@ internal object PhoneBack {
     private const val KEY_ASKED = "asked"
     private const val KEY_ASKED_XIAOMI = "asked_xiaomi"
     private const val MAX_MS = 60_000L
+    /** To look at what Google Maps found, choose and set off. */
+    private const val SEARCH_MS = 5 * 60_000L
     /** A moment after the dashboard is back on the bike. */
     private const val AFTER_GUIDANCE_MS = 1_500L
     /** When nothing will tell: "Next turn" is off. */
@@ -48,21 +50,38 @@ internal object PhoneBack {
         if (!willReturn(from)) return
         app = from.applicationContext
         until = System.nanoTime() / 1_000_000 + MAX_MS
+        oldRoute = false
         main.removeCallbacks(back)
         if (NextTurn.guiding || !NextTurn.enabled) main.postDelayed(back, if (NextTurn.guiding) REROUTED_MS else BLIND_MS)
     }
+
+    /**
+     * Google Maps shows what it found for a search from [from]; the rider chooses there. Only a route that starts brings the
+     * phone back: Android Auto also says "guiding" now and then on the old one, and that would take the rider off the search.
+     */
+    fun searching(from: Context) {
+        if (!willReturn(from) || !NextTurn.enabled) return
+        app = from.applicationContext
+        until = System.nanoTime() / 1_000_000 + SEARCH_MS
+        oldRoute = NextTurn.guiding
+        main.removeCallbacks(back)
+    }
+    @Volatile private var oldRoute = false
 
     /** The phone won't stay on Google Maps, if it goes there from [from]: Android Auto guides, also while the bike is still on its way. */
     fun willReturn(from: Context): Boolean = from is Activity && on(from) && AaVideoBridge.pipeline != null
 
     fun onGuidance() {
-        if (!waiting()) return
+        if (!waiting() || oldRoute) return
         main.removeCallbacks(back)
         main.postDelayed(back, AFTER_GUIDANCE_MS)
     }
 
     /** The old route ended: the new one will say when it is on. */
-    fun onGuidanceStopped() { if (waiting() && NextTurn.enabled) main.removeCallbacks(back) }
+    fun onGuidanceStopped() {
+        oldRoute = false
+        if (waiting() && NextTurn.enabled) main.removeCallbacks(back)
+    }
 
     private fun waiting() = until > System.nanoTime() / 1_000_000
 

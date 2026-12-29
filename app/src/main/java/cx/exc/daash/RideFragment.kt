@@ -54,6 +54,7 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
             val dest = field.text.toString().trim()
             if (dest.isEmpty()) return toast(R.string.main_type_place)
             hideKeyboard(field)
+            if (PhoneBack.askFirst(requireActivity()) { if (isAdded) go() }) return
             field.setText("")
             if (!NavLauncher.search(requireContext(), dest, LogBus::log)) toast(R.string.main_no_google_maps)
         }
