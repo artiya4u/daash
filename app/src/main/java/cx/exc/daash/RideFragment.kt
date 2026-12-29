@@ -63,6 +63,10 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
         goButton.isEnabled = false
         goButton.setOnClickListener { go() }
 
+        view.findViewById<TextView>(R.id.route_to).run {
+            icon(R.drawable.ic_map_pin)
+            androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(this, android.content.res.ColorStateList.valueOf(context.getColor(R.color.accent)))
+        }
         view.findViewById<MaterialButton>(R.id.route_cancel).apply {
             icon(R.drawable.ic_x)
             setOnClickListener {
