@@ -242,4 +242,7 @@
     <string name="setup_turn_on_for_a_touch_panel_on_a_focus_knob_profil">Turn on if tapping your touchscreen dash does nothing (e.g. 1000 MT‑X). Check the bike\'s touch lock too.</string>
     <string name="setup_hold_detection">Long presses</string>
     <string name="setup_holds_desc">Holding a button does its own action. Turn off if normal presses count as long ones.</string>
+    <string name="route_cancel">Cancel route</string>
+    <string name="route_cancelled">Route cancelled</string>
+    <string name="route_not_cancelled">Couldn\'t cancel. End the route in Google Maps.</string>
 </resources>

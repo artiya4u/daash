@@ -62,6 +62,16 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
         goButton.isEnabled = false
         goButton.setOnClickListener { go() }
 
+        view.findViewById<MaterialButton>(R.id.route_cancel).apply {
+            icon(R.drawable.ic_x)
+            setOnClickListener {
+                NavLauncher.cancel(LogBus::log) { ended ->
+                    toast(if (ended) R.string.route_cancelled else R.string.route_not_cancelled)
+                    renderRide()
+                }
+            }
+        }
+
         view.findViewById<MaterialButton>(R.id.parked_forget).iconOnly(R.drawable.ic_x, getString(R.string.parked_delete))
         view.findViewById<View>(R.id.parked_card).setOnClickListener {
             val spot = Parking.get(requireContext()) ?: return@setOnClickListener
@@ -143,6 +153,7 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
         val s = TripLogger.current?.snapshot()?.takeIf { it.recording }
         val onDash = main.sessionAlive()
         v.keepScreenOn = s != null && !onDash
+        v.findViewById<View>(R.id.route_cancel).visibility = if (NavLauncher.canCancel()) View.VISIBLE else View.GONE
         v.findViewById<View>(R.id.ride_now).visibility = if (s != null) View.VISIBLE else View.GONE
         if (s != null) {
             fun set(id: Int, text: String) { v.findViewById<TextView>(id).text = text }

@@ -101,10 +101,28 @@ object NavLauncher {
      */
     private fun startFirst(context: Context, intents: List<Intent>, log: (String) -> Unit): Boolean {
         val mine = asked.incrementAndGet()
-        val end = AaVideoBridge.endRoute
-        if (!NextTurn.guiding || end == null) return start(context, intents, log)
+        if (!canCancel()) return start(context, intents, log)
         log("[NAV] a route is on: ending it first")
-        try { end() } catch (e: Exception) { log("[NAV] can't end it: ${e.javaClass.simpleName}"); return start(context, intents, log) }
+        return end(mine, log) {
+            if (!start(context, intents, log)) android.widget.Toast.makeText(context, R.string.main_no_google_maps, android.widget.Toast.LENGTH_SHORT).show()
+        } || start(context, intents, log)
+    }
+
+    /** A route is on, and Android Auto is there to end it. Google Maps takes up an old route again by itself on connecting. */
+    fun canCancel(): Boolean = NextTurn.guiding && AaVideoBridge.endRoute != null
+
+    /** Ends the route without a new one. [done] hears whether it did; not called if another place is chosen meanwhile. */
+    fun cancel(log: (String) -> Unit, done: (Boolean) -> Unit) {
+        val mine = asked.incrementAndGet()      // also a place that still waits to be sent
+        log("[NAV] the rider cancels the route")
+        if (!canCancel()) return done(!NextTurn.guiding)
+        if (!end(mine, log, done)) done(false)
+    }
+
+    /** Asks for the end of the route and waits for it; [then] hears whether it came. False if it can't be asked. */
+    private fun end(mine: Int, log: (String) -> Unit, then: (Boolean) -> Unit): Boolean {
+        val end = AaVideoBridge.endRoute ?: return false
+        try { end() } catch (e: Exception) { log("[NAV] can't end it: ${e.javaClass.simpleName}"); return false }
         val main = android.os.Handler(android.os.Looper.getMainLooper())
         var waited = 0L
         fun look() {
@@ -115,7 +133,7 @@ object NavLauncher {
                 return
             }
             log(if (NextTurn.guiding) "[NAV] the route didn't end" else "[NAV] ended after $waited ms")
-            if (!start(context, intents, log)) android.widget.Toast.makeText(context, R.string.main_no_google_maps, android.widget.Toast.LENGTH_SHORT).show()
+            then(!NextTurn.guiding)
         }
         main.postDelayed(::look, END_LOOK_MS)
         return true
