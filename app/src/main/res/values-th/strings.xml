@@ -242,4 +242,5 @@
     <string name="route_starting">กำลังเริ่ม: %1$s…</string>
     <string name="results_keys">เลือก: ▲ ▼ OK</string>
     <string name="results_tap">แตะเลือกสถานที่</string>
+    <string name="route_searched">ค้นหา: %1$s</string>
 </resources>

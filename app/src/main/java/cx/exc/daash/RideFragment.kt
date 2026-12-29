@@ -185,7 +185,7 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
     /** Where to and how far, as Google Maps tells it, or else the place chosen here. */
     private fun routeText(): String = listOfNotNull(
         NextTurn.goingTo.takeIf { it.isNotEmpty() }?.let { getString(R.string.route_to, it) }
-            ?: NextTurn.name.shown().takeIf { it.isNotEmpty() }?.let { getString(if (NextTurn.name.old) R.string.route_last else R.string.route_to, it) },
+            ?: NextTurn.name.shown().takeIf { it.isNotEmpty() }?.let { getString(if (NextTurn.name.searched) R.string.route_searched else if (NextTurn.name.old) R.string.route_last else R.string.route_to, it) },
         NextTurn.toGo.takeIf { it >= 0 }?.let { getString(R.string.route_left, Parking.distanceText(it)) },
     ).joinToString(" · ")
 

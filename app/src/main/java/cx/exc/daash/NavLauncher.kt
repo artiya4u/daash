@@ -71,7 +71,7 @@ object NavLauncher {
         val link = Uri.parse("https://www.google.com/maps/search/?api=1&query=${Uri.encode(text.trim())}")
         for (intent in listOf(Intent(Intent.ACTION_VIEW, link).setPackage(MAPS_PKG), Intent(Intent.ACTION_VIEW, link))) try {
             context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            NextTurn.name.forgetSent()
+            NextTurn.name.search(text.trim(), NextTurn.guiding)
             PhoneBack.searching(context)
             log("[NAV] → search opened in Google Maps")
             return true

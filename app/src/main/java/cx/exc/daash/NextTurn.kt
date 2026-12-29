@@ -17,6 +17,7 @@ object NextTurn {
     private const val KEY_ON = "on"
     private const val KEY_PLACE = "place"
     private const val KEY_SINCE = "place_since"
+    private const val KEY_SEARCHED = "place_searched"
 
     /** Read by ServiceDiscoveryResponse: the nav channel is only advertised when this is on. */
     @Volatile var enabled = false
@@ -40,8 +41,8 @@ object NextTurn {
     /** The place as the rider calls it, for when Google Maps doesn't tell ([goingTo]). */
     internal val name = RouteName { System.currentTimeMillis() }
     private fun saveName() {
-        val (place, since) = name.saved()
-        app?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)?.edit()?.putString(KEY_PLACE, place)?.putLong(KEY_SINCE, since)?.apply()
+        val (place, since, searched) = name.saved()
+        app?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)?.edit()?.putString(KEY_PLACE, place)?.putLong(KEY_SINCE, since)?.putBoolean(KEY_SEARCHED, searched)?.apply()
     }
     internal fun sent(place: String) {
         if (AaVideoBridge.endRoute == null) { name.sentAlone(place); saveName() } else name.sent(place, guiding)
@@ -49,7 +50,7 @@ object NextTurn {
     internal fun forgetName() { name.forget(); saveName() }
 
     fun load(ctx: Context) {
-        if (app == null) ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).let { name.restore(it.getString(KEY_PLACE, "").orEmpty(), it.getLong(KEY_SINCE, 0L)) }
+        if (app == null) ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).let { name.restore(it.getString(KEY_PLACE, "").orEmpty(), it.getLong(KEY_SINCE, 0L), it.getBoolean(KEY_SEARCHED, false)) }
         app = ctx.applicationContext
         // On unless the rider turned it off: the designs show the turn, and it tells the dashboard when to come back (Dashboard.stepAside).
         enabled = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ON, true)

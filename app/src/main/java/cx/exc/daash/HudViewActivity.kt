@@ -183,7 +183,7 @@ class HudViewActivity : AppCompatActivity() {
 
     override fun onPause() {
         surface.removeCallbacks(lookout)
-        if (results && isFinishing) Dashboard.searchOver()
+        if (results && isFinishing) { Dashboard.searchOver(); if (!NextTurn.guiding) NextTurn.name.forgetSearch() }
         super.onPause()
     }
 

@@ -251,4 +251,5 @@
     <string name="route_starting">Starting: %1$s…</string>
     <string name="results_keys">Choose: ▲ ▼ OK</string>
     <string name="results_tap">Tap a place</string>
+    <string name="route_searched">Searched for: %1$s</string>
 </resources>
