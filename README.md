@@ -8,11 +8,11 @@ On the **Zontes 368** and **703** ranges it can also show the bike's own reading
 
 ![Terminal: the next turn, speed, revs, engine temperature, fuel, battery, tyres, phone battery, economy, trip and odometer](docs/screenshots/terminal.png)
 
-| Route | Classic |
+| Speed | Route |
 |---|---|
-| ![Route: the next turn, its distance and its road](docs/screenshots/route.png) | ![Classic: a round speedometer and rev counter](docs/screenshots/classic.png) |
-| **Tour** | **Speed** |
-| ![Tour: today's ride, tyres, economy and time until sunset](docs/screenshots/tour.png) | ![Speed: only the speed, as big as it fits](docs/screenshots/speed.png) |
+| ![Speed: only the speed, as big as it fits](docs/screenshots/speed.png) | ![Route: the next turn, its distance and its road](docs/screenshots/route.png) |
+| **Tour** | **Classic** |
+| ![Tour: today's ride, tyres, economy and time until sunset](docs/screenshots/tour.png) | ![Classic: a round speedometer and rev counter](docs/screenshots/classic.png) |
 | **Photo** | |
 | ![Photo: your own picture behind the speed, the time and a few readings](docs/screenshots/photo.png) | Put your own picture behind it |
 
@@ -48,10 +48,10 @@ DAASH is built on [OpenCfMoto](https://github.com/zanderp/open-cfmoto), by way o
 | Dashboard | The question it answers |
 |---|---|
 | **Terminal** | How is everything? |
-| **Route** | Where do I turn? |
-| **Classic** | Can I just ride? |
-| **Tour** | How is the day going? |
 | **Speed** | How fast am I going? |
+| **Route** | Where do I turn? |
+| **Tour** | How is the day going? |
+| **Classic** | Can I just ride? |
 | **Photo** | Is this my bike? Your own picture, with only what every ride needs |
 
 The bike's readings are for the Zontes 368G, 368K, 368E, 703F, 703T and 703RR. **Only the 368G is tested.** On the others, compare them with the bike's own dash first; if they are wrong or missing, please send the log in an [issue](https://github.com/artiya4u/daash/issues). Other bikes get the same dashboards without them. On Zontes bikes with a keyless system, the battery voltage can be shown too: enter the bike's PKE code in **Settings → Bikes → your bike**.

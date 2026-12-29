@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '..'), out = join(here, 'dist')
 const repo = 'https://github.com/artiya4u/daash', latest = repo + '/releases/latest', url = 'https://artiya4u.github.io/daash/'
 
-const DASHES = ['terminal', 'route', 'classic', 'tour', 'speed', 'photo']
+const DASHES = ['terminal', 'speed', 'route', 'tour', 'classic', 'photo']
 const T = {
   en: {
     title: 'DAASH: Android Auto on your motorbike’s dash', other: 'ไทย', otherHref: 'th/', skip: 'Skip to the page',
