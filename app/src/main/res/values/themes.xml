@@ -329,6 +329,11 @@
         <item name="android:textColor">@color/accent</item>
         <item name="android:textSize">14sp</item>
     </style>
+    <!-- Behind the chosen tab's icon: flatter than Material's, as the bar is (60 dp instead of 80). -->
+    <style name="TabMark" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:height">28dp</item>
+        <item name="android:width">56dp</item>
+    </style>
     <style name="StatusStep">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>

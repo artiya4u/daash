@@ -292,5 +292,9 @@
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/tabs"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:minHeight="60dp"
+        app:itemActiveIndicatorStyle="@style/TabMark"
+        app:itemPaddingBottom="6dp"
+        app:itemPaddingTop="6dp" />
 </LinearLayout>
