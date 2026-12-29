@@ -170,16 +170,18 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
     }
 
     /** Home or Work as the rider calls it; else what Google Maps calls the place; else the last one chosen here. */
-    private fun place(told: String, chosen: String, old: Boolean): String? = when {
+    private fun place(address: String, named: String, chosen: String, old: Boolean): String? = when {
         chosen.isNotEmpty() && !old -> getString(R.string.route_to, chosen)
-        told.isNotEmpty() -> getString(R.string.route_to, told)
+        named.isNotEmpty() -> getString(R.string.route_to, named)
+        address.isNotEmpty() && !PlaceText.hasCode(address) -> getString(R.string.route_to, address)
         chosen.isNotEmpty() -> getString(R.string.route_last, chosen)
+        PlaceText.withoutCode(address).isNotEmpty() -> getString(R.string.route_to_area, PlaceText.withoutCode(address))
         else -> null
     }
 
     /** Where to, and how far if Google Maps tells it. */
     private fun routeText(): String = listOfNotNull(
-        place(NextTurn.goingTo, NextTurn.name.shown(), NextTurn.name.old),
+        place(NextTurn.goingTo, NextTurn.goingToName, NextTurn.name.shown(), NextTurn.name.old),
         NextTurn.toGo.takeIf { it >= 0 }?.let { getString(R.string.route_left, Parking.distanceText(it)) },
     ).joinToString(" · ")
 

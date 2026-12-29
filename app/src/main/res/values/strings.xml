@@ -251,4 +251,5 @@
     <string name="results_keys">Choose: ▲ ▼ OK</string>
     <string name="results_tap">Tap a place</string>
     <string name="ride_search_maps">Search in Google Maps</string>
+    <string name="route_to_area">To a place in %1$s</string>
 </resources>

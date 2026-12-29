@@ -95,6 +95,7 @@ object NextTurn {
     @Synchronized
     fun onDestination(where: String, last: String = where) {
         if (where.isBlank()) return     // while another way is worked out; the end of the route clears it
+        if (last.trim() != goingTo) goingToName = ""
         goingTo = last.trim()
         val was = destination
         destination = where
@@ -109,6 +110,17 @@ object NextTurn {
     /** The last place of the route as Google Maps calls it, for the rider to see; "" if it doesn't say. */
     @Volatile var goingTo = ""
         private set
+    /** Its name, once the last step tells it: a place with only a location code for an address has none until then. */
+    @Volatile var goingToName = ""
+        private set
+
+    @Synchronized
+    fun onDestinationNamed(texts: List<String>) {
+        val found = PlaceText.name(texts, goingTo)
+        if (found == goingToName) return
+        if (goingToName.isEmpty()) LogBus.log("[NAV] Google Maps names the place${if (toGo >= 0) ", $toGo m before it" else ""}")
+        if (found.isNotEmpty()) goingToName = found
+    }
     /** Metres left to there, -1 while not known. */
     @Volatile var toGo = -1
         private set
@@ -145,6 +157,7 @@ object NextTurn {
         guiding = false
         destination = null
         goingTo = ""
+        goingToName = ""
         toGo = -1
         toldLength = false
         kind = Kind.NONE

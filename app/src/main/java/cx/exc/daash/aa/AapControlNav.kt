@@ -41,6 +41,9 @@ internal class AapControlNav : AapControl {
                 NavigationStatus.MsgType.INSTRUMENT_CLUSTER_NAVIGATION_STATE_VALUE -> {
                     val st = message.parse(NavigationStatus.NavigationState.newBuilder()).build()
                     NextTurn.onDestination(st.destinationsList.joinToString("|") { it.address }, st.destinationsList.lastOrNull()?.address.orEmpty())
+                    st.stepsList.lastOrNull()?.takeIf { fromNew(it.maneuver.type) == NextTurn.Kind.DESTINATION }?.let { last ->
+                        NextTurn.onDestinationNamed(listOf(last.road.name) + last.cue.alternateTextList)
+                    }
                     val step = st.stepsList.firstOrNull()
                     if (step == null) {
                         NextTurn.onManeuver(NextTurn.Kind.NONE, 0, "")

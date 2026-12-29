@@ -242,4 +242,5 @@
     <string name="results_keys">เลือก: ▲ ▼ OK</string>
     <string name="results_tap">แตะเลือกสถานที่</string>
     <string name="ride_search_maps">ค้นหาใน Google Maps</string>
+    <string name="route_to_area">ไปที่แห่งหนึ่งใน %1$s</string>
 </resources>
