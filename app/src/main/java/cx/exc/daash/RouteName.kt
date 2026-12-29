@@ -28,6 +28,15 @@ internal class RouteName(private val now: () -> Long) {
         if (guiding) name = ""
     }
 
+    /** Sent without Android Auto: Google Maps guides on the phone, and on the bike once that connects. */
+    @Synchronized fun sentAlone(place: String) {
+        name = place
+        since = now()
+        old = true
+        sent = null
+        stoppedAt = 0L
+    }
+
     @Synchronized fun active() {
         val place = sent
         when {

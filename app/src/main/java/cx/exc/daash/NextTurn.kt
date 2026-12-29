@@ -43,6 +43,9 @@ object NextTurn {
         val (place, since) = name.saved()
         app?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)?.edit()?.putString(KEY_PLACE, place)?.putLong(KEY_SINCE, since)?.apply()
     }
+    internal fun sent(place: String) {
+        if (AaVideoBridge.endRoute == null) { name.sentAlone(place); saveName() } else name.sent(place, guiding)
+    }
     internal fun forgetName() { name.forget(); saveName() }
 
     fun load(ctx: Context) {

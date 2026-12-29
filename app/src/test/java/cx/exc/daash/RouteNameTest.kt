@@ -29,6 +29,13 @@ class RouteNameTest {
         assertTrue(later.old)
     }
 
+    @Test fun `chosen before connecting`() {
+        toWork(); name.stopped(); t += 60_000
+        name.sentAlone("Home"); t += 4 * 60_000; name.away(); name.active()
+        assertEquals("Home", name.shown())
+        assertTrue(name.old)
+    }
+
     @Test fun `not on the next day`() {
         toWork(); name.away(); t += 24 * 3_600_000L; name.active()
         assertEquals("", name.shown())

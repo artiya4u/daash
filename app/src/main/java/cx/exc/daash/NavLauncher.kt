@@ -150,7 +150,7 @@ object NavLauncher {
                 // The route is drawn by Android Auto: bring it back if our dashboard is covering it.
                 Dashboard.stepAside(context)
                 PhoneBack.sent(context)
-                NextTurn.name.sent(name, NextTurn.guiding)
+                NextTurn.sent(name)
                 log("[NAV] → destination sent to Google Maps")
                 return true
             } catch (_: Exception) { /* try next */ }
