@@ -14,8 +14,10 @@ class RouteNameTest {
     @Test fun `a place sent from here names the route once it guides`() {
         name.sent("Work", false)
         assertEquals("", name.shown())
+        assertEquals("Work", name.starting())
         t += 11_000; name.active()
         assertEquals("Work", name.shown())
+        assertEquals("", name.starting())
         assertFalse(name.old)
     }
 

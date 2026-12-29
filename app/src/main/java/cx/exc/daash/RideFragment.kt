@@ -157,7 +157,8 @@ class RideFragment : Fragment(R.layout.fragment_ride) {
         val route = NavLauncher.canCancel()
         v.findViewById<View>(R.id.route_cancel).visibility = if (route) View.VISIBLE else View.GONE
         v.findViewById<TextView>(R.id.route_to).run {
-            val to = if (route) routeText() else ""
+            val starting = NextTurn.name.starting()
+            val to = if (starting.isNotEmpty()) getString(R.string.route_starting, starting) else if (route) routeText() else ""
             if (text.toString() != to) text = to
             visibility = if (to.isEmpty()) View.GONE else View.VISIBLE
         }

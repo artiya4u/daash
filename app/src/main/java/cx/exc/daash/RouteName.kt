@@ -57,6 +57,9 @@ internal class RouteName(private val now: () -> Long) {
 
     @Synchronized fun shown(): String = name.takeIf { stoppedAt == 0L && now() - since in 0..KEPT_MS }.orEmpty()
 
+    /** Sent, and Google Maps still counts down; "" if nothing is on its way. */
+    @Synchronized fun starting(): String = sent?.takeIf { now() - sentAt in 0..STARTS_WITHIN_MS }.orEmpty()
+
     companion object {
         /** Google Maps counts down ten seconds before it guides. */
         const val STARTS_WITHIN_MS = 25_000L

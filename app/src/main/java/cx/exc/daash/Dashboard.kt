@@ -98,7 +98,7 @@ object Dashboard {
      */
     internal class Aside(private val nowMs: () -> Long) {
         private var until = 0L
-        @Synchronized fun step() { until = nowMs() + ASIDE_MAX_MS }
+        @Synchronized fun step(ms: Long = ASIDE_MAX_MS) { until = nowMs() + ms }
         @Synchronized fun cancel() { until = 0L }
         /** True once, if it is time to come back. */
         @Synchronized fun back(): Boolean = (until > nowMs()).also { until = 0L }
@@ -117,6 +117,7 @@ object Dashboard {
         if (!NextTurn.enabled) { show(ctx, false); return }
         // Not the rider's choice: if the dash reconnects meanwhile, it gets the dashboard.
         main.removeCallbacks(comeBack)      // a route just before this one
+        oldRoute = false
         aside.step()
         AaVideoBridge.pipeline?.takeIf { it.canvasSize() != null }?.let { put(ctx.applicationContext, it, false) }
         // Another place while a route is on: Android Auto says "guiding" only once, so nothing will tell when the new one is up.
@@ -126,18 +127,37 @@ object Dashboard {
         }
     }
 
+    /** The results of a search are on Android Auto, to choose from: until a new route starts or the rider gives up ([searchOver]). */
+    fun stepAsideForSearch(ctx: Context) {
+        if (!shown) return
+        main.removeCallbacks(comeBack)
+        oldRoute = NextTurn.guiding
+        backTo = ctx.applicationContext
+        aside.step(SEARCH_MS)
+        AaVideoBridge.pipeline?.takeIf { it.canvasSize() != null }?.let { put(ctx.applicationContext, it, false) }
+    }
+
+    fun searchOver() {
+        if (!aside.waiting) return
+        main.removeCallbacks(comeBack)
+        comeBack.run()
+    }
+    /** Android Auto says "guiding" now and then on the old route too: that is not the one searched for. */
+    @Volatile private var oldRoute = false
+    private const val SEARCH_MS = 5 * 60_000L
+
     @Volatile private var backTo: Context? = null
     private val comeBack = Runnable {
         val app = backTo ?: return@Runnable
-        if (aside.back()) { LogBus.log("[DASHBOARD] guidance is on: back by itself"); show(app, true) }
+        if (aside.back()) { LogBus.log("[DASHBOARD] back by itself"); show(app, true) }
     }
 
     /** The old route ended first: the new one will say when it is on. */
-    fun onGuidanceStopped() { if (aside.waiting) main.removeCallbacks(comeBack) }
+    fun onGuidanceStopped() { oldRoute = false; if (aside.waiting) main.removeCallbacks(comeBack) }
 
     /** Google Maps started guiding ([NextTurn]). */
     fun onGuidance(ctx: Context) {
-        if (!aside.waiting) return
+        if (!aside.waiting || oldRoute) return
         backTo = ctx.applicationContext
         main.removeCallbacks(comeBack)
         main.postDelayed(comeBack, BACK_AFTER_MS)

@@ -248,4 +248,7 @@
     <string name="route_to">To %1$s</string>
     <string name="route_left">%1$s left</string>
     <string name="route_last">Last place chosen: %1$s</string>
+    <string name="route_starting">Starting: %1$s…</string>
+    <string name="results_keys">Choose: ▲ ▼ OK</string>
+    <string name="results_tap">Tap a place</string>
 </resources>

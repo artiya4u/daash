@@ -4,6 +4,7 @@
 package cx.exc.daash
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.KeyEvent
@@ -150,10 +151,45 @@ class HudViewActivity : AppCompatActivity() {
             ensureMicPermission()
             key(AaInput.KEY_ASSISTANT)
         }
+        if (intent.getBooleanExtra(EXTRA_RESULTS, false)) showResults()
+    }
+
+    // ── the results of a search, to choose from
+
+    private var results = false
+    /** No route is on, so the next one is the one chosen here. */
+    private var free = false
+    private val lookout = object : Runnable {
+        override fun run() {
+            if (!NextTurn.guiding) free = true
+            else if (free) { finish(); return }
+            surface.postDelayed(this, 250L)
+        }
+    }
+
+    private fun showResults() {
+        results = true
+        free = !NextTurn.guiding
+        PhoneBack.resultsShown()
+        titleView.textSize = 16f
+        titleView.setText(if (BikeProfileHolder.advertisesScreenTouch) R.string.results_tap else R.string.results_keys)
+        findViewById<View>(R.id.hud_controls).visibility = View.VISIBLE
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.getBooleanExtra(EXTRA_RESULTS, false)) showResults()
+    }
+
+    override fun onPause() {
+        surface.removeCallbacks(lookout)
+        if (results && isFinishing) Dashboard.searchOver()
+        super.onPause()
     }
 
     override fun onResume() {
         super.onResume()
+        if (results) { surface.removeCallbacks(lookout); surface.post(lookout) }
         findViewById<View>(R.id.hud_hint).visibility = if (AaVideoBridge.pipeline != null) View.GONE else View.VISIBLE
     }
 
@@ -270,5 +306,10 @@ class HudViewActivity : AppCompatActivity() {
 
     companion object {
         private const val REQ_MIC = 72
+        private const val EXTRA_RESULTS = "results"
+
+        /** What Google Maps found, on Android Auto's picture. */
+        fun results(ctx: android.content.Context) = Intent(ctx, HudViewActivity::class.java).putExtra(EXTRA_RESULTS, true)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     }
 }

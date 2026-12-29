@@ -148,8 +148,9 @@ object NavLauncher {
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 context.startActivity(intent)
                 // The route is drawn by Android Auto: bring it back if our dashboard is covering it.
-                Dashboard.stepAside(context)
-                PhoneBack.sent(context)
+                // Without a name it is only shown, not started ([open]): the rider presses Start on Android Auto.
+                if (name.isEmpty() && AaVideoBridge.aaSessionLive) PhoneBack.searching(context)
+                else { Dashboard.stepAside(context); PhoneBack.sent(context) }
                 NextTurn.sent(name)
                 log("[NAV] → destination sent to Google Maps")
                 return true

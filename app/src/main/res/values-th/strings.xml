@@ -239,4 +239,7 @@
     <string name="route_to">ไปที่ %1$s</string>
     <string name="route_left">เหลืออีก %1$s</string>
     <string name="route_last">ที่เลือกล่าสุด: %1$s</string>
+    <string name="route_starting">กำลังเริ่ม: %1$s…</string>
+    <string name="results_keys">เลือก: ▲ ▼ OK</string>
+    <string name="results_tap">แตะเลือกสถานที่</string>
 </resources>

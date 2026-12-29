@@ -13,8 +13,8 @@ import android.provider.Settings
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 /**
- * After a destination was chosen in the app, Google Maps is on the phone. Once it guides, on the bike, the app comes back to
- * the front, and Google Maps goes on behind it. Android only allows that with "Display over other apps", and Xiaomi with one
+ * After a destination was chosen in the app, Google Maps is on the phone. With Android Auto on, that is where it
+ * counts down and guides, so the app comes back to the front, and Google Maps goes on behind it. Android only allows that with "Display over other apps", and Xiaomi with one
  * more permission: the first is asked for before the first place, the other when the rider has come back by hand. Each once.
  */
 internal object PhoneBack {
@@ -23,8 +23,10 @@ internal object PhoneBack {
     private const val KEY_ASKED = "asked"
     private const val KEY_ASKED_XIAOMI = "asked_xiaomi"
     private const val MAX_MS = 60_000L
-    /** To look at what Google Maps found, choose and set off. */
-    private const val SEARCH_MS = 5 * 60_000L
+    /** Google Maps has the place by then. It counts down on Android Auto, not on the phone, and goes on in the background. */
+    private const val SENT_MS = 4_000L
+    private const val RESULTS_AFTER_MS = 2_000L
+    private const val RESULTS_MS = 2 * 60_000L
     /** A moment after the dashboard is back on the bike. */
     private const val AFTER_GUIDANCE_MS = 1_500L
     /** When nothing will tell: "Next turn" is off. */
@@ -50,38 +52,52 @@ internal object PhoneBack {
         if (!willReturn(from)) return
         app = from.applicationContext
         until = System.nanoTime() / 1_000_000 + MAX_MS
-        oldRoute = false
+        resultsUntil = 0L
         main.removeCallbacks(back)
-        if (NextTurn.guiding || !NextTurn.enabled) main.postDelayed(back, if (NextTurn.guiding) REROUTED_MS else BLIND_MS)
+        if (AaVideoBridge.aaSessionLive) main.postDelayed(back, SENT_MS)
+        else if (NextTurn.guiding || !NextTurn.enabled) main.postDelayed(back, if (NextTurn.guiding) REROUTED_MS else BLIND_MS)
     }
 
     /**
-     * Google Maps shows what it found for a search from [from]; the rider chooses there. Only a route that starts brings the
-     * phone back: Android Auto also says "guiding" now and then on the old one, and that would take the rider off the search.
+     * With Android Auto on, Google Maps shows what it found there and leaves the phone empty. So the phone goes on to Android
+     * Auto's picture ([HudViewActivity]), to choose with its buttons. If it can't by itself: once the rider is back in the app.
      */
     fun searching(from: Context) {
-        if (!willReturn(from) || !NextTurn.enabled) return
+        if (from !is Activity || !AaVideoBridge.aaSessionLive) return
         app = from.applicationContext
-        until = System.nanoTime() / 1_000_000 + SEARCH_MS
-        oldRoute = NextTurn.guiding
+        until = 0L
         main.removeCallbacks(back)
+        resultsUntil = System.nanoTime() / 1_000_000 + RESULTS_MS
+        Dashboard.stepAsideForSearch(from)
+        main.removeCallbacks(openResults)
+        main.postDelayed(openResults, RESULTS_AFTER_MS)
     }
-    @Volatile private var oldRoute = false
+    private var resultsUntil = 0L
+    private val resultsWait get() = resultsUntil > System.nanoTime() / 1_000_000
+    private val openResults = Runnable {
+        val ctx = app ?: return@Runnable
+        if (resultsWait && allowed(ctx) && !inFront) showResults(ctx)
+    }
+    private fun showResults(ctx: Context) {
+        try { ctx.startActivity(HudViewActivity.results(ctx)) } catch (e: Exception) { LogBus.log("[NAV] can't show the results: ${e.javaClass.simpleName}") }
+    }
+    /** The results are in front. */
+    fun resultsShown() {
+        resultsUntil = 0L
+        main.removeCallbacks(openResults)
+    }
 
     /** The phone won't stay on Google Maps, if it goes there from [from]: Android Auto guides, also while the bike is still on its way. */
     fun willReturn(from: Context): Boolean = from is Activity && on(from) && AaVideoBridge.pipeline != null
 
     fun onGuidance() {
-        if (!waiting() || oldRoute) return
+        if (!waiting()) return
         main.removeCallbacks(back)
         main.postDelayed(back, AFTER_GUIDANCE_MS)
     }
 
     /** The old route ended: the new one will say when it is on. */
-    fun onGuidanceStopped() {
-        oldRoute = false
-        if (waiting() && NextTurn.enabled) main.removeCallbacks(back)
-    }
+    fun onGuidanceStopped() { if (waiting() && NextTurn.enabled && !AaVideoBridge.aaSessionLive) main.removeCallbacks(back) }
 
     private fun waiting() = until > System.nanoTime() / 1_000_000
 
@@ -96,7 +112,7 @@ internal object PhoneBack {
         } catch (e: Exception) { LogBus.log("[NAV] can't come back to the front: ${e.javaClass.simpleName}") }
         main.postDelayed({
             blocked = !inFront
-            LogBus.log(if (inFront) "[NAV] guidance is on: the app is in front again" else "[NAV] the phone didn't let the app come to the front")
+            LogBus.log(if (inFront) "[NAV] the app is in front again" else "[NAV] the phone didn't let the app come to the front")
         }, 1_500L)
     }
 
@@ -129,6 +145,7 @@ internal object PhoneBack {
     /** Of the main screen. */
     fun resumed(activity: Activity) {
         inFront = true
+        if (resultsWait) { resultsShown(); showResults(activity); return }
         goOn?.let {
             goOn = null
             if (System.nanoTime() / 1_000_000 < goOnUntil) main.post { if (!activity.isDestroyed) it() }
