@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/pke_remote_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- Bike & command status -->
+        <LinearLayout
+            style="@style/Tile"
+            android:layout_marginBottom="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_key"
+                    app:tint="@color/accent" />
+
+                <TextView
+                    android:id="@+id/pke_remote_bike"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/aun_sans_semibold"
+                    android:textColor="@color/text_primary"
+                    android:textSize="16sp" />
+
+                <ProgressBar
+                    android:id="@+id/pke_remote_progress"
+                    style="?android:attr/progressBarStyleSmall"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:indeterminateTint="@color/accent"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/pke_remote_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <!-- Shown before a BYOK key is saved for this bike -->
+        <LinearLayout
+            android:id="@+id/pke_remote_setup_card"
+            style="@style/Tile"
+            android:visibility="gone">
+
+            <TextView
+                style="@style/CardTitle"
+                android:text="@string/pke_remote_setup_title" />
+
+            <TextView
+                style="@style/SetupHint"
+                android:layout_marginTop="8dp"
+                android:text="@string/pke_remote_setup_about" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/pke_remote_btn_scan"
+                style="@style/Widget.OpenCfMoto.Button.Primary"
+                android:layout_marginTop="16dp"
+                android:text="@string/pke_remote_scan_qr"
+                app:icon="@drawable/ic_qr" />
+        </LinearLayout>
+
+        <!-- Shown once a PKE code + BYOK key are saved -->
+        <LinearLayout
+            android:id="@+id/pke_remote_controls"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/pke_btn_unlock"
+                style="@style/Widget.OpenCfMoto.Button.Primary"
+                android:text="@string/pke_remote_unlock"
+                app:icon="@drawable/ic_unlock" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/pke_btn_lock"
+                style="@style/SetupButton"
+                android:layout_marginTop="12dp"
+                android:text="@string/pke_remote_lock"
+                app:icon="@drawable/ic_lock" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/pke_btn_seat"
+                    style="@style/Widget.OpenCfMoto.Button.Secondary"
+                    android:layout_width="0dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:text="@string/pke_remote_seat" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/pke_btn_fuel"
+                    style="@style/Widget.OpenCfMoto.Button.Secondary"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:text="@string/pke_remote_fuel" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/SetupHint"
+                android:layout_marginTop="16dp"
+                android:text="@string/pke_remote_offline_hint" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/pke_remote_btn_change"
+                style="@style/Widget.OpenCfMoto.Button.Text"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="20dp"
+                android:text="@string/pke_remote_change_key" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/pke_remote_btn_remove"
+                style="@style/Widget.OpenCfMoto.Button.Text.Remove"
+                android:layout_marginTop="4dp"
+                android:text="@string/pke_remote_remove_key" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

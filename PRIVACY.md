@@ -98,6 +98,10 @@ control it:
 - **Bike battery on the dashboard.** Only if you enter your bike's keyless (PKE) code. The app connects to the bike's
   keyless box over Bluetooth and reads the battery voltage, nothing else. The code and the box's Bluetooth address stay
   on the phone and are left out of Android's backups.
+- **Bluetooth keyless remote (optional, Zontes bikes).** Only if you scan your bike's pairing QR code and enter its
+  keyless password under **Bluetooth remote** (Dash tab or Garage). The app encrypts the derived per-bike key with
+  Android Keystore on the phone (`pke_box.xml`, excluded from Android backups and transfers), talks directly to the bike
+  over local Bluetooth LE with no internet, and never writes the key, password, challenge, or response token to logs.
 - **Next turn on the dashboard.** Uses the navigation instructions Android Auto sends to the dash
   (next manoeuvre and distance). They stay on your phone and the dash.
 

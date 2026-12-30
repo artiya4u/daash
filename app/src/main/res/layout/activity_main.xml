@@ -23,12 +23,17 @@
             android:layout_height="match_parent"
             android:orientation="vertical">
 
-            <TextView
+            <!-- The DAASH wordmark logo (scripts/wordmark.py), in place of the plain title. -->
+            <ImageView
                 android:id="@+id/brand_title"
-                style="@style/TabTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
                 android:layout_marginHorizontal="16dp"
                 android:layout_marginTop="16dp"
-                android:text="@string/app_name" />
+                android:accessibilityHeading="true"
+                android:adjustViewBounds="true"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/wordmark" />
 
             <!-- Outside the list, so it is always in view. -->
             <LinearLayout
@@ -109,12 +114,39 @@
                         android:text="@string/step_dash" />
                 </LinearLayout>
 
-                <!-- Connect becomes Disconnect while linking or projecting. In the card, so always in view like it. -->
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_connect"
-                    style="@style/Widget.OpenCfMoto.Button.Primary"
+                <!-- Connect becomes Disconnect while linking or projecting. In the card, so always in view like it.
+                     The keyless remote sits beside it as a small icon, shown only when a BYOK key is saved. -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:text="@string/main_connect" />
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_connect"
+                        style="@style/Widget.OpenCfMoto.Button.Primary"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="@string/main_connect" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_pke_remote"
+                        style="@style/Widget.OpenCfMoto.Button.Secondary"
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:layout_marginStart="8dp"
+                        android:contentDescription="@string/pke_remote_menu"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:paddingStart="0dp"
+                        android:paddingEnd="0dp"
+                        android:visibility="gone"
+                        app:icon="@drawable/ic_key"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp" />
+                </LinearLayout>
             </LinearLayout>
 
             <androidx.core.widget.NestedScrollView

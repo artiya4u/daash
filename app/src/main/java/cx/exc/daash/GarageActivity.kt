@@ -112,7 +112,7 @@ class GarageActivity : AppCompatActivity() {
     }
 
     private fun showActions(dots: View, bike: SavedBike) {
-        val actions = listOf<Pair<Int, () -> Unit>>(
+        val actions = mutableListOf<Pair<Int, () -> Unit>>(
             R.string.bike_rename to { promptRename(bike) },
             R.string.bike_picker_menu to {
                 BikePicker.show(this, bike.raw) {
@@ -122,8 +122,12 @@ class GarageActivity : AppCompatActivity() {
             },
             R.string.gauges_menu to { askGauges(bike) },
             R.string.pke_menu to { askKeylessCode(bike) },
-            R.string.bike_remove to { confirmRemove(bike) },
         )
+        // The Bluetooth keyless remote is Zontes-only (its PKE protocol); also keep it reachable if a key is saved.
+        if (BikePicker.isZontes(this, bike.raw) || PkeRemote.hasKey(this, bike.raw)) {
+            actions.add(R.string.pke_remote_menu to { PkeRemoteActivity.start(this, bike.raw, bike.name) })
+        }
+        actions.add(R.string.bike_remove to { confirmRemove(bike) })
         ChoiceMenu.show(dots, actions.map { getString(it.first) }, current = -1) { actions[it].second() }
     }
 
@@ -268,6 +272,7 @@ class GarageActivity : AppCompatActivity() {
             .setMessage(str(R.string.bike_remove_about))
             .setPositiveButton(R.string.dest_clear) { _, _ ->
                 if (BikeMemory.lastRaw(this) == bike.raw) RideStop.forget(this)
+                PkeRemote.clearKey(this, bike.raw)
                 PkeBattery.setCode(this, "", bike.raw)
                 BikeScale.setOwn(this, bike.raw, null, null)
                 BikeCluster.forget(this, bike.raw)
