@@ -59,18 +59,17 @@ class PkeRemoteActivity : AppCompatActivity() {
         val raw = res.data?.getStringExtra(QrScanActivity.RESULT_QR)
         if (res.resultCode != RESULT_OK || raw.isNullOrBlank()) return@registerForActivityResult
         val parsed = PkeRemote.parsePairingQr(raw)
+        LogBus.log("[PKE] pairing QR shape: ${PkeRemote.qrShape(raw)} → ${parsed?.source ?: "unrecognized"} (pke=${parsed?.pkeCode != null}, mcu=${parsed?.mcuId != null})")
         if (parsed == null) {
-            LogBus.log("[PKE] unrecognized pairing QR shape: ${PkeRemote.qrShape(raw)}")
             Toast.makeText(this, R.string.pke_remote_qr_unknown, Toast.LENGTH_LONG).show()
-            showSetupDialog()
             return@registerForActivityResult
         }
-        val msg = when {
-            parsed.pkeCode != null && parsed.mcuId != null -> R.string.pke_remote_qr_filled_both
-            parsed.pkeCode != null -> R.string.pke_remote_qr_filled_pke
-            else -> R.string.pke_remote_qr_filled_mcu
+        if (parsed.pkeCode == null || parsed.mcuId == null) {
+            val msg = if (parsed.pkeCode != null) R.string.pke_remote_qr_filled_pke else R.string.pke_remote_qr_filled_mcu
+            Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+            return@registerForActivityResult
         }
-        Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+        Toast.makeText(this, R.string.pke_remote_qr_filled_both, Toast.LENGTH_LONG).show()
         showSetupDialog(prefillPke = parsed.pkeCode, prefillMcu = parsed.mcuId)
     }
 
@@ -103,8 +102,7 @@ class PkeRemoteActivity : AppCompatActivity() {
         btnFuel.setOnClickListener { trigger(PkeRemote.Action.FUEL) }
 
         findViewById<View>(R.id.pke_remote_btn_scan).setOnClickListener { launchQrScan() }
-        findViewById<View>(R.id.pke_remote_btn_setup).setOnClickListener { showSetupDialog() }
-        findViewById<View>(R.id.pke_remote_btn_change).setOnClickListener { showSetupDialog() }
+        findViewById<View>(R.id.pke_remote_btn_change).setOnClickListener { launchQrScan() }
         findViewById<View>(R.id.pke_remote_btn_remove).setOnClickListener { confirmRemoveKey() }
 
         bikeLabel.text = bikeName
@@ -231,40 +229,69 @@ class PkeRemoteActivity : AppCompatActivity() {
             return input
         }
 
-        val pkeInput = field(
-            R.string.pke_remote_field_pke,
-            R.string.pke_remote_hint_pke,
-            InputType.TYPE_CLASS_NUMBER,
-            20,
-            prefillPke ?: PkeBattery.code(this, bikeRaw),
-        )
-        val mcuInput = field(
-            R.string.pke_remote_field_mcu,
-            R.string.pke_remote_hint_hex32,
-            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS,
-            40,
-            prefillMcu.orEmpty(),
-        )
-        val masterInput = field(
-            R.string.pke_remote_field_master,
-            R.string.pke_remote_hint_master,
-            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD,
-            24,
-        )
+        // PKE code and MCU ID come only from the pairing QR scan; the password is the one thing typed here.
+        val scannedPke = prefillPke?.let { PkeBattery.cleanCode(it) }?.takeIf { it.length == 15 }
+        val scannedMcu = prefillMcu?.takeIf { PkeRemote.parseHex16(it) != null }
         wrap.addView(TextView(this).apply {
-            setText(R.string.pke_remote_or_base)
-            textSize = 12f
+            text = if (scannedPke != null && scannedMcu != null) {
+                getString(R.string.pke_remote_scanned_ok, scannedPke.takeLast(4))
+            } else {
+                getString(R.string.pke_remote_scan_prompt)
+            }
+            textSize = 14f
             setTextColor(getColor(R.color.text_secondary))
-            setPadding(0, dp(14), 0, dp(2))
+            setPadding(0, dp(4), 0, dp(10))
         })
-        val baseInput = field(
-            R.string.pke_remote_field_base,
-            R.string.pke_remote_hint_hex32,
-            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD,
-            40,
+        val pswInput = field(
+            R.string.pke_remote_field_psw,
+            R.string.pke_remote_hint_psw,
+            InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD,
+            6,
         )
+        // Builds without PKE_MASTER_KEY in local.properties / CI still work cleanly as BYOK.
+        val needsMaster = BuildConfig.PKE_MASTER_KEY.length != 16
+        val masterInput = if (needsMaster) {
+            field(
+                R.string.pke_remote_field_master,
+                R.string.pke_remote_hint_master,
+                InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD,
+                24,
+            )
+        } else {
+            null
+        }
+        val showKeys = android.widget.CheckBox(this).apply {
+            setText(R.string.pke_remote_show_keys)
+            textSize = 14f
+            setTextColor(getColor(R.color.text_secondary))
+            setOnCheckedChangeListener { _, checked ->
+                val pswPos = pswInput.selectionEnd.coerceAtLeast(0)
+                pswInput.inputType = if (checked) {
+                    InputType.TYPE_CLASS_NUMBER
+                } else {
+                    InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+                }
+                pswInput.setSelection(pswPos.coerceAtMost(pswInput.text.length))
+                masterInput?.let { m ->
+                    val mPos = m.selectionEnd.coerceAtLeast(0)
+                    m.inputType = if (checked) {
+                        InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+                    } else {
+                        InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+                    }
+                    m.setSelection(mPos.coerceAtMost(m.text.length))
+                }
+            }
+        }
+        wrap.addView(showKeys)
 
-        val scroll = ScrollView(this).apply { addView(wrap) }
+        // Cap the viewport so the dialog's buttons stay on screen on short landscape dashes (e.g. 1024×464).
+        val scroll = object : ScrollView(this) {
+            override fun onMeasure(widthSpec: Int, heightSpec: Int) {
+                val cap = (resources.displayMetrics.heightPixels * 0.55f).toInt()
+                super.onMeasure(widthSpec, MeasureSpec.makeMeasureSpec(cap, MeasureSpec.AT_MOST))
+            }
+        }.apply { addView(wrap) }
         val dialog = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.pke_remote_setup_title)
             .setMessage(R.string.pke_remote_setup_dialog_body)
@@ -275,43 +302,31 @@ class PkeRemoteActivity : AppCompatActivity() {
             .show()
 
         dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
-            val pke = PkeBattery.cleanCode(pkeInput.text.toString())
-            if (pke.length != 15) {
-                pkeInput.error = getString(R.string.pke_remote_err_code)
+            val pke = scannedPke
+            val mcuText = scannedMcu
+            if (pke == null || mcuText == null) {
+                Toast.makeText(this, R.string.pke_remote_err_scan_first, Toast.LENGTH_LONG).show()
                 return@setOnClickListener
             }
-            val mcuText = mcuInput.text.toString().trim()
-            val masterText = masterInput.text.toString()
-            val baseText = baseInput.text.toString().trim()
-            val usedPair = mcuText.isNotEmpty() || masterText.isNotEmpty()
-            val usedBase = baseText.isNotEmpty()
-
-            if (usedPair && usedBase) {
-                baseInput.error = getString(R.string.pke_remote_err_choose_one)
+            val psw = pswInput.text.toString().trim()
+            if (psw.length != 6 || !psw.all { it.isDigit() }) {
+                pswInput.error = getString(R.string.pke_remote_err_psw)
                 return@setOnClickListener
             }
-            if (!usedPair && !usedBase) {
-                mcuInput.error = getString(R.string.pke_remote_err_key_missing)
-                return@setOnClickListener
-            }
-
-            val baseKey: ByteArray? = if (usedBase) {
-                PkeRemote.parseHex16(baseText).also {
-                    if (it == null) baseInput.error = getString(R.string.pke_remote_err_hex32)
-                }
-            } else {
-                val mcuOk = PkeRemote.parseHex16(mcuText) != null
-                if (!mcuOk) {
-                    mcuInput.error = getString(R.string.pke_remote_err_hex32)
-                    null
-                } else if (masterText.length != 16 || masterText.any { it.code !in 0x20..0x7E }) {
+            val master = if (needsMaster) masterInput!!.text.toString().trim() else BuildConfig.PKE_MASTER_KEY
+            if (master.length != 16 || master.any { it.code !in 0x20..0x7E }) {
+                if (masterInput != null) {
                     masterInput.error = getString(R.string.pke_remote_err_master)
-                    null
                 } else {
-                    PkeRemote.deriveBaseKey(mcuText, masterText)
+                    Toast.makeText(this, R.string.pke_remote_err_master, Toast.LENGTH_LONG).show()
                 }
+                return@setOnClickListener
             }
-            if (baseKey == null) return@setOnClickListener
+            val baseKey: ByteArray = PkeRemote.deriveBaseKey(mcuText, master)
+                ?: return@setOnClickListener
+
+            // Fold the keyless Bluetooth password into the base key (official control path mixes it into the token).
+            PkeRemote.foldKeylessPassword(baseKey, psw)
 
             val saved = try {
                 PkeRemote.saveBaseKey(this, baseKey, bikeRaw)
@@ -323,9 +338,8 @@ class PkeRemoteActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
             PkeBattery.setCode(this, pke, bikeRaw)
-            mcuInput.text?.clear()
-            masterInput.text?.clear()
-            baseInput.text?.clear()
+            pswInput.text?.clear()
+            masterInput?.text?.clear()
             dialog.dismiss()
             Toast.makeText(this, R.string.pke_remote_saved, Toast.LENGTH_SHORT).show()
             render(resetStatus = true)

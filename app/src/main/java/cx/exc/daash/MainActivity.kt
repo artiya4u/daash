@@ -1873,7 +1873,6 @@ class MainActivity : AppCompatActivity() {
     // ── Dash tab
 
     private fun setupDashTab() {
-        findViewById<TextView>(R.id.brand_title).showBrand()
         findViewById<TextView>(R.id.hus_title).icon(R.drawable.ic_alert_triangle)
         findViewById<View>(R.id.dash_design).setOnClickListener { DesignActivity.start(this) }
         choice(R.id.show_dashboard, R.drawable.ic_gauge, R.string.dash_dashboard, R.string.dash_dashboard_sub) { showOnDash(dashboard = true) }
@@ -1970,7 +1969,9 @@ class MainActivity : AppCompatActivity() {
     private fun renderDashTab() {
         val phase = ConnectionState.phase
         val live = sessionAlive(phase)
-        findViewById<View>(R.id.btn_pke_remote).visibility = if (PkeRemote.isConfigured(this)) View.VISIBLE else View.GONE
+        // Shown for any Zontes bike (its PKE protocol), even before a key is saved — the button opens setup.
+        findViewById<View>(R.id.btn_pke_remote).visibility =
+            if (BikePicker.isZontes(this) || PkeRemote.hasKey(this)) View.VISIBLE else View.GONE
         findViewById<View>(R.id.live_section).visibility = if (live) View.VISIBLE else View.GONE
         // Android Auto, with or without our dashboard on top, or else the phone's own screen.
         val other = when {

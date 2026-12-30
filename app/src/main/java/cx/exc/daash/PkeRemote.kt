@@ -59,7 +59,7 @@ object PkeRemote {
 
     data class Reply(val ok: Boolean, val state: Int? = null)
 
-    data class PairingQr(val pkeCode: String?, val mcuId: String?)
+    data class PairingQr(val pkeCode: String?, val mcuId: String?, val source: String = "")
 
     data class Result(
         val ok: Boolean,
@@ -95,6 +95,28 @@ object PkeRemote {
         }
     }
 
+    /**
+     * Fold the keyless Bluetooth password into the base key, in place.
+     *
+     * The official control path (`MotorCtrlFragment` → `vf9.a()`) XORs the first up-to-3 bytes of the hex-decoded
+     * password into bytes `[0..2]` of the session key (`j()`), while the challenge is XORed into bytes `[12..15]`
+     * (`K()`). Those ranges are disjoint, so pre-folding the password into the stored base key is identical to
+     * applying it fresh on every send, and leaves [computeToken] unchanged. Empty/blank password is a no-op.
+     * Non-hex characters stop the decode (mirrors `vf9.N`, which decodes `length/2` pairs).
+     */
+    internal fun foldKeylessPassword(baseKey: ByteArray, password: String) {
+        val p = password.trim().removePrefix("0x")
+        if (baseKey.size != 16) return
+        var i = 0
+        while (i + 1 < p.length && i / 2 < 3) {
+            val hi = Character.digit(p[i], 16)
+            val lo = Character.digit(p[i + 1], 16)
+            if (hi < 0 || lo < 0) break
+            baseKey[i / 2] = (baseKey[i / 2].toInt() xor ((hi shl 4) or lo)).toByte()
+            i += 2
+        }
+    }
+
     /** Extract the 4-byte hex challenge from a `008` reply (`*AT,…,…,008,<8-hex>[,<volts>]#`). */
     internal fun challengeFrom(reply: String): ByteArray? {
         val p = reply.trim().removeSuffix("#").split(",")
@@ -119,7 +141,7 @@ object PkeRemote {
             System.arraycopy(codeBytes, 0, plaintext, 0, 15)
             plaintext[15] = 0
             val enc = aesEcbEncrypt(plaintext, session)
-            bytesToUpperHex(enc)
+            bytesToLowerHex(enc)
         } finally {
             session.fill(0)
             plaintext.fill(0)
@@ -171,7 +193,7 @@ object PkeRemote {
                 }
                 val pke = firstPke(map["pkecode"], map["pke"], map["pke_code"], map["sn"], map["serial"])
                 val mcu = firstMcu(map["mcuid"], map["mcu_id"], map["mcu"])
-                if (pke != null || mcu != null) return PairingQr(pke, mcu)
+                if (pke != null || mcu != null) return PairingQr(pke, mcu, "json")
             }
         }
 
@@ -188,7 +210,7 @@ object PkeRemote {
             }
             val pke = firstPke(map["pkecode"], map["pke"], map["pke_code"], map["sn"], map["serial"])
             val mcu = firstMcu(map["mcuid"], map["mcu_id"], map["mcu"])
-            if (pke != null || mcu != null) return PairingQr(pke, mcu)
+            if (pke != null || mcu != null) return PairingQr(pke, mcu, "kv")
         }
 
         // 3. Delimited fields: comma / semicolon / pipe / whitespace
@@ -202,7 +224,7 @@ object PkeRemote {
                 hex32s.size == 1 -> hex32s[0]
                 else -> null
             }
-            if (pke != null || mcu != null) return PairingQr(pke, mcu)
+            if (pke != null || mcu != null) return PairingQr(pke, mcu, "delim(${hex32s.size}x32h)")
         }
 
         // 4. Fixed-width concatenated string without delimiters (0x44 order: 15-digit PKE + [32-hex keys] + 32-hex MCU)
@@ -211,41 +233,53 @@ object PkeRemote {
             val pke = compact.substring(0, 15)
             val rest = compact.substring(15)
             if (rest.length >= 64 && rest.substring(0, 64).all { it.digitToIntOrNull(16) != null }) {
-                return PairingQr(pke, rest.substring(32, 64).uppercase())
+                return PairingQr(pke, rest.substring(32, 64).uppercase(), "fixed64")
             }
             if (rest.length >= 32 && rest.substring(0, 32).all { it.digitToIntOrNull(16) != null }) {
-                return PairingQr(pke, rest.substring(0, 32).uppercase())
+                return PairingQr(pke, rest.substring(0, 32).uppercase(), "fixed32")
             }
         }
 
         return null
     }
 
-    /** Redacted structural summary of an unrecognized QR string (lengths & char classes only; zero secrets). */
+    /** Redacted structural summary of a QR string (key names, lengths & char classes only; zero secrets). */
     internal fun qrShape(raw: String): String {
         val s = raw.trim()
         if (s.isEmpty()) return "empty"
-        val delim = listOf(',', ';', '|', '&').firstOrNull { it in s }
-        if (delim != null) {
-            val parts = s.split(delim).take(12).map { p ->
-                val t = p.trim()
-                val cls = when {
-                    t.isEmpty() -> "empty"
-                    t.all { it.isDigit() } -> "d"
-                    t.all { it.digitToIntOrNull(16) != null } -> "h"
-                    else -> "s"
+        fun valClass(t: String): String = when {
+            t.isEmpty() -> "empty"
+            t.all { it.isDigit() } -> "${t.length}d"
+            t.all { it.digitToIntOrNull(16) != null } -> "${t.length}h"
+            else -> "${t.length}s"
+        }
+        if (s.startsWith("{") && s.endsWith("}")) {
+            runCatching {
+                val obj = org.json.JSONObject(s)
+                val desc = ArrayList<String>()
+                val it = obj.keys()
+                while (it.hasNext() && desc.size < 16) {
+                    val k = it.next()
+                    desc += "$k:${valClass(obj.optString(k, "").trim())}"
                 }
-                "${t.length}$cls"
+                return "${s.length}c json(${desc.joinToString(",")})"
             }
-            return "${s.length}c split('$delim'): ${parts.joinToString(",")}"
         }
-        val cls = when {
-            s.startsWith("{") -> "json"
-            s.all { it.isDigit() } -> "digits"
-            s.all { it.digitToIntOrNull(16) != null } -> "hex"
-            else -> "text"
+        if ('=' in s) {
+            val q = s.substringAfter('?', s)
+            val desc = q.split('&', ';', ',', '\n', '\r', ' ').take(16).mapNotNull { part ->
+                val eq = part.indexOf('=')
+                if (eq <= 0) null else "${part.substring(0, eq).trim()}:${valClass(part.substring(eq + 1).trim())}"
+            }
+            if (desc.isNotEmpty()) return "${s.length}c kv(${desc.joinToString(",")})"
         }
-        return "${s.length}c $cls"
+        val delim = listOf(',', ';', '|', '&', '\n', ' ').firstOrNull { it in s }
+        if (delim != null) {
+            val parts = s.split(delim).take(16).map { valClass(it.trim()) }
+            val label = if (delim == '\n') "\\n" else delim.toString()
+            return "${s.length}c split('$label'): ${parts.joinToString(",")}"
+        }
+        return "${s.length}c ${valClass(s)}"
     }
 
     private fun exactPke(v: String?): String? =
@@ -271,15 +305,15 @@ object PkeRemote {
         return out
     }
 
-    internal fun bytesToUpperHex(bytes: ByteArray): String = buildString(bytes.size * 2) {
+    internal fun bytesToLowerHex(bytes: ByteArray): String = buildString(bytes.size * 2) {
         for (b in bytes) {
             val v = b.toInt() and 0xFF
-            append(HEX[v ushr 4])
-            append(HEX[v and 0x0F])
+            append(HEX_LOWER[v ushr 4])
+            append(HEX_LOWER[v and 0x0F])
         }
     }
 
-    private const val HEX = "0123456789ABCDEF"
+    private const val HEX_LOWER = "0123456789abcdef"
 
     // ── Keystore-backed per-bike storage (excluded from backup via pke_box.xml)
 
@@ -362,6 +396,17 @@ object PkeRemote {
                 val volts = PkeBattery.voltsFrom(challengeReply)?.also { PkeBattery.recordVolts(ctx, raw, it) }
                 val challenge = challengeFrom(challengeReply)
                     ?: return@withLink Result(ok = false, volts = volts, failure = Failure.NO_CHALLENGE)
+                val chalField = challengeReply.trim().removeSuffix("#").split(",").let { f ->
+                    val i = f.indexOf("008")
+                    if (i >= 1) f.getOrNull(i + 1)?.trim().orEmpty() else ""
+                }
+                val chalCase = when {
+                    chalField.any { it in 'a'..'f' } && chalField.any { it in 'A'..'F' } -> "mixed"
+                    chalField.any { it in 'a'..'f' } -> "lower"
+                    chalField.any { it in 'A'..'F' } -> "upper"
+                    else -> "digits"
+                }
+                log("challenge ${chalField.length}c ($chalCase)")
                 val token = computeToken(pke, baseKey, challenge)
                     ?: return@withLink Result(ok = false, volts = volts, failure = Failure.BAD_CODE_LENGTH)
                 link.replies.clear()

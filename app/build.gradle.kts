@@ -53,6 +53,11 @@ android {
         // build. Anyone can read it in a published app, so it must be for Maps SDK for Android only, which is free.
         manifestPlaceholders["MAPS_API_KEY"] = localKey("MAPS_API_KEY")
         buildConfigField("String", "GIT_HASH", "\"${gitHash.get()}\"")
+        // The global Zontes PKE master key for the optional emergency keyless remote: PKE_MASTER_KEY in
+        // local.properties (not in git) or the environment; empty without one (the remote stays unavailable).
+        // It is the one key the official Zontes app already ships in the clear, so publishing a build carries no
+        // secret of the user's — per-bike values (MCU ID, PKE code, keyless password) are entered on the device.
+        buildConfigField("String", "PKE_MASTER_KEY", "\"${localKey("PKE_MASTER_KEY")}\"")
 
         if (slimApk || abiFilter.isNotEmpty()) {
             ndk {

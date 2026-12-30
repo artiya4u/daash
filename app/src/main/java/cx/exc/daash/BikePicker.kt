@@ -38,6 +38,14 @@ object BikePicker {
     /** The selected bike's model, if the rider picked one. */
     fun selected(ctx: Context): Model? = modelFor(ctx, BikeMemory.lastRaw(ctx))
 
+    /**
+     * True when this bike is a Zontes model (chosen in the picker, or recognized by its `ZT_` dash SSID).
+     * The Bluetooth keyless remote speaks Zontes' PKE protocol, so it is offered only here.
+     */
+    fun isZontes(ctx: Context, raw: String? = BikeMemory.lastRaw(ctx)): Boolean =
+        modelFor(ctx, raw)?.label?.startsWith("Zontes") == true ||
+            raw?.let { QrData.parse(it)?.ssid?.startsWith("ZT_", ignoreCase = true) } == true
+
     private fun set(ctx: Context, raw: String, model: Model) {
         ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(key(raw), model.name).apply()
         if (model.label.isNotEmpty()) BikeMemory.rename(ctx, raw, model.label)

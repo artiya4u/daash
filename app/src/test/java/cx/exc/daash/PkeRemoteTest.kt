@@ -53,13 +53,42 @@ class PkeRemoteTest {
             expectedSession[12 + i] = (base[12 + i].toInt() xor testChallenge[i].toInt()).toByte()
         }
         val expectedPlain = (testPke.toByteArray(Charsets.US_ASCII) + byteArrayOf(0))
-        val expectedToken = PkeRemote.bytesToUpperHex(jceAesEcb(expectedPlain, expectedSession))
+        val expectedToken = PkeRemote.bytesToLowerHex(jceAesEcb(expectedPlain, expectedSession))
         assertEquals(expectedToken, token)
 
         // Invalid inputs return null.
         assertNull(PkeRemote.computeToken("12345", base, testChallenge))
         assertNull(PkeRemote.computeToken(testPke, ByteArray(15), testChallenge))
         assertNull(PkeRemote.computeToken(testPke, base, ByteArray(3)))
+    }
+
+    @Test fun foldsKeylessPasswordIntoFirstThreeBytes() {
+        // Synthetic test vector only: XOR of hex-decoded password into bytes [0..2]; [3..15] untouched.
+        val key = PkeRemote.hexToBytes("a0b1c2d3e4f5061728394a5b6c7d8e9f")!!
+        PkeRemote.foldKeylessPassword(key, "123456")
+        assertEquals("b28594d3e4f5061728394a5b6c7d8e9f", PkeRemote.bytesToLowerHex(key))
+
+        // Blank password is a no-op; "0x" prefix tolerated; non-hex stops the decode.
+        val k2 = PkeRemote.hexToBytes("00112233445566778899aabbccddeeff")!!
+        val orig = k2.copyOf()
+        PkeRemote.foldKeylessPassword(k2, "   ")
+        assertArrayEquals(orig, k2)
+        PkeRemote.foldKeylessPassword(k2, "0x12")
+        assertEquals(0x12 xor 0x00, k2[0].toInt() and 0xFF)
+
+        // End-to-end synthetic check matching `MotorCtrlFragment -> vf9.a()`: password XOR [0..2] + challenge XOR [12..15].
+        val synthBase = PkeRemote.deriveBaseKey(testMcuHex, testMaster)!!
+        val expectedSession = synthBase.copyOf()
+        val pswBytes = byteArrayOf(0x12, 0x34, 0x56)
+        for (i in 0..2) expectedSession[i] = (expectedSession[i].toInt() xor pswBytes[i].toInt()).toByte()
+        for (i in 0..3) expectedSession[12 + i] = (expectedSession[12 + i].toInt() xor testChallenge[i].toInt()).toByte()
+        val expectedToken = PkeRemote.bytesToLowerHex(
+            jceAesEcb(testPke.toByteArray(Charsets.US_ASCII) + byteArrayOf(0), expectedSession),
+        )
+
+        PkeRemote.foldKeylessPassword(synthBase, "123456")
+        val actualToken = PkeRemote.computeToken(testPke, synthBase, testChallenge)
+        assertEquals(expectedToken, actualToken)
     }
 
     @Test fun extractsChallengeWithOrWithoutTrailingVoltage() {
@@ -106,30 +135,25 @@ class PkeRemoteTest {
     @Test fun parsesPairingQrFormats() {
         val fakeKeys = "11111111222222223333333344444444"
         // JSON
-        assertEquals(
-            PkeRemote.PairingQr(testPke, testMcuHex),
-            PkeRemote.parsePairingQr("""{"pkeCode":"$testPke","McuID":"${testMcuHex.lowercase()}"}"""),
-        )
+        val j = PkeRemote.parsePairingQr("""{"pkeCode":"$testPke","McuID":"${testMcuHex.lowercase()}"}""")
+        assertEquals(testPke, j?.pkeCode)
+        assertEquals(testMcuHex, j?.mcuId)
         // URL / key=value
-        assertEquals(
-            PkeRemote.PairingQr(testPke, testMcuHex),
-            PkeRemote.parsePairingQr("https://example.invalid/bind?pkeCode=$testPke&McuID=$testMcuHex"),
-        )
+        val u = PkeRemote.parsePairingQr("https://example.invalid/bind?pkeCode=$testPke&McuID=$testMcuHex")
+        assertEquals(testPke, u?.pkeCode)
+        assertEquals(testMcuHex, u?.mcuId)
         // Comma-delimited (0x44 order: pke, key1..4, mcuId, imsi)
-        assertEquals(
-            PkeRemote.PairingQr(testPke, testMcuHex),
-            PkeRemote.parsePairingQr("$testPke,$fakeKeys,$testMcuHex,460001234567890,ABCD"),
-        )
+        val c = PkeRemote.parsePairingQr("$testPke,$fakeKeys,$testMcuHex,460001234567890,ABCD")
+        assertEquals(testPke, c?.pkeCode)
+        assertEquals(testMcuHex, c?.mcuId)
         // Semicolon-delimited (pke + mcuId only)
-        assertEquals(
-            PkeRemote.PairingQr(testPke, testMcuHex),
-            PkeRemote.parsePairingQr("$testPke;$testMcuHex"),
-        )
+        val sc = PkeRemote.parsePairingQr("$testPke;$testMcuHex")
+        assertEquals(testPke, sc?.pkeCode)
+        assertEquals(testMcuHex, sc?.mcuId)
         // Concatenated fixed-width (0x44 order)
-        assertEquals(
-            PkeRemote.PairingQr(testPke, testMcuHex),
-            PkeRemote.parsePairingQr("$testPke$fakeKeys$testMcuHex" + "460001234567890"),
-        )
+        val f = PkeRemote.parsePairingQr("$testPke$fakeKeys$testMcuHex" + "460001234567890")
+        assertEquals(testPke, f?.pkeCode)
+        assertEquals(testMcuHex, f?.mcuId)
         assertNull(PkeRemote.parsePairingQr("not a pairing qr"))
     }
 

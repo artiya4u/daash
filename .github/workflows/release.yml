@@ -33,14 +33,16 @@ jobs:
           KEYSTORE: ${{ secrets.RELEASE_KEYSTORE_B64 }}
           SIGNING: ${{ secrets.RELEASE_SIGNING_PROPERTIES }}
           MAPS: ${{ secrets.MAPS_API_KEY }}
+          PKE: ${{ secrets.PKE_MASTER_KEY }}
         run: |
-          [ -n "$KEYSTORE" ] && [ -n "$SIGNING" ] && [ -n "$MAPS" ] || { echo "::error::A secret is missing: run scripts/release_secrets.sh"; exit 1; }
+          [ -n "$KEYSTORE" ] && [ -n "$SIGNING" ] && [ -n "$MAPS" ] && [ -n "$PKE" ] || { echo "::error::A secret is missing: run scripts/release_secrets.sh"; exit 1; }
           [ -f "docs/releases/$GITHUB_REF_NAME.md" ] || { echo "::error::No docs/releases/$GITHUB_REF_NAME.md"; exit 1; }
       - name: Build
         env:
           KEYSTORE: ${{ secrets.RELEASE_KEYSTORE_B64 }}
           SIGNING: ${{ secrets.RELEASE_SIGNING_PROPERTIES }}
           MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
+          PKE_MASTER_KEY: ${{ secrets.PKE_MASTER_KEY }}
           RELEASE_SIGNING: ${{ runner.temp }}/signing/gradle.properties
         run: |
           umask 077; mkdir -p "$RUNNER_TEMP/signing"
