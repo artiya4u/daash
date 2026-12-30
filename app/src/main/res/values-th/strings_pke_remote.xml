@@ -41,4 +41,11 @@
     <string name="pke_remote_err_no_challenge">รถไม่ส่งรหัสยืนยันกลับมา ขยับเข้าใกล้แล้วลองอีกครั้ง</string>
     <string name="pke_remote_err_no_reply">รถไม่ตอบรับคำสั่ง ขยับเข้าใกล้แล้วลองอีกครั้ง</string>
     <string name="pke_remote_err_rejected">รถปฏิเสธคำสั่ง ตรวจสอบรหัส PKE และกุญแจอีกครั้ง</string>
+    <string name="pke_remote_scan_qr">สแกน QR จับคู่รถ</string>
+    <string name="pke_remote_qr_hint">ส่องไปที่ QR กุญแจรีโมตบนหน้าจอรถ</string>
+    <string name="pke_remote_qr_detail">แสดงอยู่ที่เมนูข้อมูลรถ/กุญแจบนหน้าจอรถ หรือเลือกรูป QR จากเครื่อง</string>
+    <string name="pke_remote_qr_filled_both">อ่านรหัส PKE และ MCU ID จาก QR แล้ว กรอก Master key เพื่อบันทึก</string>
+    <string name="pke_remote_qr_filled_pke">อ่านรหัส PKE จาก QR แล้ว กรอก MCU ID และ Master key</string>
+    <string name="pke_remote_qr_filled_mcu">อ่าน MCU ID จาก QR แล้ว กรอกรหัส PKE และ Master key</string>
+    <string name="pke_remote_qr_unknown">อ่านข้อมูล PKE จาก QR นี้ไม่ได้ กรอกเองหรือดูรูปแบบในบันทึกการทำงาน</string>
 </resources>

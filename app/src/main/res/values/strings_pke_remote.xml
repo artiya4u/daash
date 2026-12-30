@@ -41,4 +41,11 @@
     <string name="pke_remote_err_no_challenge">The bike didn\'t send a challenge. Move closer and try again.</string>
     <string name="pke_remote_err_no_reply">No reply from the bike. Move closer and try again.</string>
     <string name="pke_remote_err_rejected">The bike rejected the command. Check your PKE code and key.</string>
+    <string name="pke_remote_scan_qr">Scan pairing QR</string>
+    <string name="pke_remote_qr_hint">Point at the bike\'s keyless QR code</string>
+    <string name="pke_remote_qr_detail">Shown on the dash under vehicle/keyless info, or pick a photo from your phone.</string>
+    <string name="pke_remote_qr_filled_both">PKE code and MCU ID read from QR. Enter your master key to save.</string>
+    <string name="pke_remote_qr_filled_pke">PKE code read from QR. Enter your MCU ID and master key.</string>
+    <string name="pke_remote_qr_filled_mcu">MCU ID read from QR. Enter your PKE code and master key.</string>
+    <string name="pke_remote_qr_unknown">Couldn\'t read PKE fields from this QR. Enter them manually or check logs for its shape.</string>
 </resources>

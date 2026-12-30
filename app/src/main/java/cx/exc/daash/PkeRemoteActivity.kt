@@ -53,6 +53,27 @@ class PkeRemoteActivity : AppCompatActivity() {
         }
     }
 
+    private val qrLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { res ->
+        val raw = res.data?.getStringExtra(QrScanActivity.RESULT_QR)
+        if (res.resultCode != RESULT_OK || raw.isNullOrBlank()) return@registerForActivityResult
+        val parsed = PkeRemote.parsePairingQr(raw)
+        if (parsed == null) {
+            LogBus.log("[PKE] unrecognized pairing QR shape: ${PkeRemote.qrShape(raw)}")
+            Toast.makeText(this, R.string.pke_remote_qr_unknown, Toast.LENGTH_LONG).show()
+            showSetupDialog()
+            return@registerForActivityResult
+        }
+        val msg = when {
+            parsed.pkeCode != null && parsed.mcuId != null -> R.string.pke_remote_qr_filled_both
+            parsed.pkeCode != null -> R.string.pke_remote_qr_filled_pke
+            else -> R.string.pke_remote_qr_filled_mcu
+        }
+        Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+        showSetupDialog(prefillPke = parsed.pkeCode, prefillMcu = parsed.mcuId)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setScreen(R.layout.activity_pke_remote, getString(R.string.pke_remote_title))
@@ -81,6 +102,7 @@ class PkeRemoteActivity : AppCompatActivity() {
         btnSeat.setOnClickListener { trigger(PkeRemote.Action.SEAT) }
         btnFuel.setOnClickListener { trigger(PkeRemote.Action.FUEL) }
 
+        findViewById<View>(R.id.pke_remote_btn_scan).setOnClickListener { launchQrScan() }
         findViewById<View>(R.id.pke_remote_btn_setup).setOnClickListener { showSetupDialog() }
         findViewById<View>(R.id.pke_remote_btn_change).setOnClickListener { showSetupDialog() }
         findViewById<View>(R.id.pke_remote_btn_remove).setOnClickListener { confirmRemoveKey() }
@@ -177,7 +199,11 @@ class PkeRemoteActivity : AppCompatActivity() {
         )
     }
 
-    private fun showSetupDialog() {
+    private fun launchQrScan() {
+        qrLauncher.launch(Intent(this, QrScanActivity::class.java).putExtra(QrScanActivity.EXTRA_PKE_MODE, true))
+    }
+
+    private fun showSetupDialog(prefillPke: String? = null, prefillMcu: String? = null) {
         val pad = dp(24)
         val wrap = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -210,13 +236,14 @@ class PkeRemoteActivity : AppCompatActivity() {
             R.string.pke_remote_hint_pke,
             InputType.TYPE_CLASS_NUMBER,
             20,
-            PkeBattery.code(this, bikeRaw),
+            prefillPke ?: PkeBattery.code(this, bikeRaw),
         )
         val mcuInput = field(
             R.string.pke_remote_field_mcu,
             R.string.pke_remote_hint_hex32,
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS,
             40,
+            prefillMcu.orEmpty(),
         )
         val masterInput = field(
             R.string.pke_remote_field_master,
@@ -243,6 +270,7 @@ class PkeRemoteActivity : AppCompatActivity() {
             .setMessage(R.string.pke_remote_setup_dialog_body)
             .setView(scroll)
             .setPositiveButton(R.string.dest_save, null)
+            .setNeutralButton(R.string.pke_remote_scan_qr) { _, _ -> launchQrScan() }
             .setNegativeButton(R.string.dash_cancel, null)
             .show()
 

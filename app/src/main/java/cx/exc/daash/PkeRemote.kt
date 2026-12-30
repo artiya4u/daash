@@ -59,6 +59,8 @@ object PkeRemote {
 
     data class Reply(val ok: Boolean, val state: Int? = null)
 
+    data class PairingQr(val pkeCode: String?, val mcuId: String?)
+
     data class Result(
         val ok: Boolean,
         val state: Int? = null,
@@ -147,6 +149,116 @@ object PkeRemote {
         cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(key16, "AES"))
         return cipher.doFinal(data16)
     }
+
+    /**
+     * Extract a 15-digit PKE code and/or 32-hex MCU ID from a Zontes keyless pairing QR string.
+     * Supports JSON objects, key=value / URL query strings, delimited field lists, and fixed-width
+     * concatenated strings matching the dash's `0x44` PKE packet layout (pke, key1..4, mcuId, imsi).
+     */
+    internal fun parsePairingQr(raw: String): PairingQr? {
+        val s = raw.trim()
+        if (s.isEmpty()) return null
+
+        // 1. JSON object: {"pkeCode":"...","McuID":"..."}
+        if (s.startsWith("{") && s.endsWith("}")) {
+            runCatching {
+                val obj = org.json.JSONObject(s)
+                val map = HashMap<String, String>()
+                val it = obj.keys()
+                while (it.hasNext()) {
+                    val k = it.next()
+                    map[k.lowercase()] = obj.optString(k, "")
+                }
+                val pke = firstPke(map["pkecode"], map["pke"], map["pke_code"], map["sn"], map["serial"])
+                val mcu = firstMcu(map["mcuid"], map["mcu_id"], map["mcu"])
+                if (pke != null || mcu != null) return PairingQr(pke, mcu)
+            }
+        }
+
+        // 2. key=value pairs (URL query, semicolon, comma, or whitespace separated)
+        if ('=' in s) {
+            val query = s.substringAfter('?', s)
+            val map = HashMap<String, String>()
+            for (part in query.split('&', ';', ',', '\n', '\r', ' ')) {
+                val eq = part.indexOf('=')
+                if (eq <= 0) continue
+                val k = part.substring(0, eq).trim().lowercase()
+                val v = part.substring(eq + 1).trim()
+                if (k.isNotEmpty() && v.isNotEmpty()) map[k] = v
+            }
+            val pke = firstPke(map["pkecode"], map["pke"], map["pke_code"], map["sn"], map["serial"])
+            val mcu = firstMcu(map["mcuid"], map["mcu_id"], map["mcu"])
+            if (pke != null || mcu != null) return PairingQr(pke, mcu)
+        }
+
+        // 3. Delimited fields: comma / semicolon / pipe / whitespace
+        val parts = s.split(',', ';', '|', '\n', '\r', '\t', ' ').map { it.trim() }.filter { it.isNotEmpty() }
+        if (parts.size >= 2) {
+            val pke = parts.firstNotNullOfOrNull { exactPke(it) }
+            val hex32s = parts.mapNotNull { exactHex32(it) }
+            // In 0x44 packet order, key1..4 (32 hex) precedes McuID (32 hex); pick the 2nd if two are present.
+            val mcu = when {
+                hex32s.size >= 2 -> hex32s[1]
+                hex32s.size == 1 -> hex32s[0]
+                else -> null
+            }
+            if (pke != null || mcu != null) return PairingQr(pke, mcu)
+        }
+
+        // 4. Fixed-width concatenated string without delimiters (0x44 order: 15-digit PKE + [32-hex keys] + 32-hex MCU)
+        val compact = s.filter { !it.isWhitespace() }
+        if (compact.length >= 47 && compact.substring(0, 15).all { it.isDigit() }) {
+            val pke = compact.substring(0, 15)
+            val rest = compact.substring(15)
+            if (rest.length >= 64 && rest.substring(0, 64).all { it.digitToIntOrNull(16) != null }) {
+                return PairingQr(pke, rest.substring(32, 64).uppercase())
+            }
+            if (rest.length >= 32 && rest.substring(0, 32).all { it.digitToIntOrNull(16) != null }) {
+                return PairingQr(pke, rest.substring(0, 32).uppercase())
+            }
+        }
+
+        return null
+    }
+
+    /** Redacted structural summary of an unrecognized QR string (lengths & char classes only; zero secrets). */
+    internal fun qrShape(raw: String): String {
+        val s = raw.trim()
+        if (s.isEmpty()) return "empty"
+        val delim = listOf(',', ';', '|', '&').firstOrNull { it in s }
+        if (delim != null) {
+            val parts = s.split(delim).take(12).map { p ->
+                val t = p.trim()
+                val cls = when {
+                    t.isEmpty() -> "empty"
+                    t.all { it.isDigit() } -> "d"
+                    t.all { it.digitToIntOrNull(16) != null } -> "h"
+                    else -> "s"
+                }
+                "${t.length}$cls"
+            }
+            return "${s.length}c split('$delim'): ${parts.joinToString(",")}"
+        }
+        val cls = when {
+            s.startsWith("{") -> "json"
+            s.all { it.isDigit() } -> "digits"
+            s.all { it.digitToIntOrNull(16) != null } -> "hex"
+            else -> "text"
+        }
+        return "${s.length}c $cls"
+    }
+
+    private fun exactPke(v: String?): String? =
+        v?.trim()?.takeIf { it.length == 15 && it.all { c -> c.isDigit() } }
+
+    private fun exactHex32(v: String?): String? =
+        cleanHex32(v).takeIf { it.length == 32 && it.all { c -> c.digitToIntOrNull(16) != null } }
+
+    private fun firstPke(vararg vals: String?): String? =
+        vals.firstNotNullOfOrNull { v -> PkeBattery.cleanCode(v).takeIf { it.length == 15 } }
+
+    private fun firstMcu(vararg vals: String?): String? =
+        vals.firstNotNullOfOrNull { exactHex32(it) }
 
     internal fun hexToBytes(hex: String): ByteArray? {
         if (hex.length % 2 != 0) return null

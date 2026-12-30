@@ -36,6 +36,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 class QrScanActivity : AppCompatActivity() {
     companion object {
         const val RESULT_QR = "qr_url"
+        const val EXTRA_PKE_MODE = "pke_mode"
     }
 
     private val analyzerExecutor = Executors.newSingleThreadExecutor()
@@ -78,11 +79,18 @@ class QrScanActivity : AppCompatActivity() {
         findViewById<View>(R.id.btn_qr_photo).setOnClickListener {
             photoPicker.launch("image/*")
         }
-        findViewById<View>(R.id.btn_manual_wifi).setOnClickListener {
-            ManualWifiPairing.show(this) { raw, _ ->
-                if (!handled.compareAndSet(false, true)) return@show
-                setResult(RESULT_OK, Intent().putExtra(RESULT_QR, raw))
-                finish()
+        val pkeMode = intent.getBooleanExtra(EXTRA_PKE_MODE, false)
+        if (pkeMode) {
+            findViewById<TextView>(R.id.hint).setText(R.string.pke_remote_qr_hint)
+            findViewById<TextView>(R.id.hint_detail).setText(R.string.pke_remote_qr_detail)
+            findViewById<View>(R.id.btn_manual_wifi).visibility = View.GONE
+        } else {
+            findViewById<View>(R.id.btn_manual_wifi).setOnClickListener {
+                ManualWifiPairing.show(this) { raw, _ ->
+                    if (!handled.compareAndSet(false, true)) return@show
+                    setResult(RESULT_OK, Intent().putExtra(RESULT_QR, raw))
+                    finish()
+                }
             }
         }
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)

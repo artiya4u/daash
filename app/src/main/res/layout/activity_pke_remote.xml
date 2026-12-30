@@ -75,9 +75,15 @@
                 android:text="@string/pke_remote_setup_about" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/pke_remote_btn_setup"
+                android:id="@+id/pke_remote_btn_scan"
                 style="@style/Widget.OpenCfMoto.Button.Primary"
                 android:layout_marginTop="16dp"
+                android:text="@string/pke_remote_scan_qr"
+                app:icon="@drawable/ic_qr" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/pke_remote_btn_setup"
+                style="@style/SetupButton"
                 android:text="@string/pke_remote_set_key"
                 app:icon="@drawable/ic_key" />
         </LinearLayout>

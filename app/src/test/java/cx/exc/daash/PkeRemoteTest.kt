@@ -102,4 +102,42 @@ class PkeRemoteTest {
         assertFalse(r2.contains("A1B2C3D4"))
         assertTrue(r2.contains("129"))
     }
+
+    @Test fun parsesPairingQrFormats() {
+        val fakeKeys = "11111111222222223333333344444444"
+        // JSON
+        assertEquals(
+            PkeRemote.PairingQr(testPke, testMcuHex),
+            PkeRemote.parsePairingQr("""{"pkeCode":"$testPke","McuID":"${testMcuHex.lowercase()}"}"""),
+        )
+        // URL / key=value
+        assertEquals(
+            PkeRemote.PairingQr(testPke, testMcuHex),
+            PkeRemote.parsePairingQr("https://example.invalid/bind?pkeCode=$testPke&McuID=$testMcuHex"),
+        )
+        // Comma-delimited (0x44 order: pke, key1..4, mcuId, imsi)
+        assertEquals(
+            PkeRemote.PairingQr(testPke, testMcuHex),
+            PkeRemote.parsePairingQr("$testPke,$fakeKeys,$testMcuHex,460001234567890,ABCD"),
+        )
+        // Semicolon-delimited (pke + mcuId only)
+        assertEquals(
+            PkeRemote.PairingQr(testPke, testMcuHex),
+            PkeRemote.parsePairingQr("$testPke;$testMcuHex"),
+        )
+        // Concatenated fixed-width (0x44 order)
+        assertEquals(
+            PkeRemote.PairingQr(testPke, testMcuHex),
+            PkeRemote.parsePairingQr("$testPke$fakeKeys$testMcuHex" + "460001234567890"),
+        )
+        assertNull(PkeRemote.parsePairingQr("not a pairing qr"))
+    }
+
+    @Test fun qrShapeRevealsNoSecrets() {
+        val shape = PkeRemote.qrShape("$testPke,$testMcuHex,460001234567890")
+        assertFalse(shape.contains(testPke))
+        assertFalse(shape.contains(testMcuHex))
+        assertTrue(shape.contains("15d"))
+        assertTrue(shape.contains("32h"))
+    }
 }
