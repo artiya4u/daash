@@ -96,7 +96,8 @@ function page(lang) {
 <title>${t.title}</title>
 <meta name="description" content="${t.lead}">
 <meta property="og:title" content="${t.title}"><meta property="og:description" content="${t.lead}"><meta property="og:type" content="website">
-<meta property="og:url" content="${url}${lang === 'en' ? '' : 'th/'}"><meta property="og:image" content="${url}img/classic.png">
+<meta property="og:url" content="${url}${lang === 'en' ? '' : 'th/'}"><meta property="og:image" content="${url}og.png"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="640"><meta property="og:image:alt" content="${t.title}">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="${url}${lang === 'en' ? '' : 'th/'}"><link rel="alternate" hreflang="en" href="${url}"><link rel="alternate" hreflang="th" href="${url}th/">
 <link rel="icon" href="${base}icon.svg" type="image/svg+xml">
 <style>${css.replaceAll('BASE', base)}</style>
@@ -141,6 +142,7 @@ fetch('https://api.github.com/repos/artiya4u/daash/releases/latest').then((r) =>
 
 rmSync(out, { recursive: true, force: true }); mkdirSync(join(out, 'th'), { recursive: true })
 cpSync(join(here, 'img'), join(out, 'img'), { recursive: true })
+cpSync(join(here, 'og.png'), join(out, 'og.png'))   // shown when a link is shared; made from og.html
 for (const d of DASHES) cpSync(join(root, 'docs/screenshots', d + '.png'), join(out, 'img', d + '.png'))
 for (const f of ['medium', 'bold']) cpSync(join(root, `app/src/main/res/font/aun_sans_${f}.ttf`), join(out, 'fonts', `aun_sans_${f}.ttf`))
 cpSync(join(root, 'licenses/OFL-AunSans.txt'), join(out, 'fonts/OFL-AunSans.txt'))

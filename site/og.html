@@ -1,0 +1,15 @@
+<!doctype html>
+<!-- The picture shown when a link to DAASH is shared: site/og.png, 1280 x 640, for the website and for GitHub's social preview.
+Make it again: "Google Chrome" - -headless - -hide-scrollbars - -allow-file-access-from-files - -window-size=1280,640 - -screenshot=site/og.png site/og.html (without the spaces) -->
+<meta charset="utf-8">
+<style>
+@font-face{font-family:Aun;src:url(../app/src/main/res/font/aun_sans_bold.ttf);font-weight:700}
+*{box-sizing:border-box;margin:0}
+body{width:1280px;height:640px;background:#000;color:#fff;font:700 38px/1 Aun;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+.logo{height:112px}
+.dash{padding:14px;border-radius:30px;background:#08090b;border:5px solid #4da3ff}
+.dash img{display:block;width:780px;border-radius:10px}
+</style>
+<img class="logo" src="../docs/wordmark.svg">
+<p>Android Auto on your motorbike’s dash</p>
+<div class="dash"><img src="../docs/screenshots/classic.png"></div>
