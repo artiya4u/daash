@@ -123,7 +123,7 @@ class OnboardingActivity : AppCompatActivity() {
             alpha = 0f
             animate().alpha(1f).setDuration(180).start()
         }
-        findViewById<View>(R.id.ob_title).sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_FOCUSED)
+        findViewById<View>(if (page == Page.WELCOME) R.id.ob_logo else R.id.ob_title).sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_FOCUSED)
     }
 
     /** Leave the guide, finished or not; [connect] goes straight on to connecting to the bike. */
@@ -161,7 +161,7 @@ class OnboardingActivity : AppCompatActivity() {
 
     private fun welcome() {
         findViewById<ImageView>(R.id.ob_icon).setImageResource(R.drawable.guide_ready)
-        findViewById<TextView>(R.id.ob_title).showBrand()
+        findViewById<View>(R.id.ob_title).visibility = View.GONE
         findViewById<View>(R.id.ob_logo).visibility = View.VISIBLE
         findViewById<TextView>(R.id.ob_body).setText(R.string.ob_welcome_body)
         row(R.drawable.ic_smartphone, R.string.ob_need_phone, R.string.ob_need_phone_sub)
@@ -251,6 +251,7 @@ class OnboardingActivity : AppCompatActivity() {
     private fun header(@DrawableRes picture: Int, @StringRes title: Int, @StringRes body: Int) {
         findViewById<ImageView>(R.id.ob_icon).setImageResource(picture)
         findViewById<TextView>(R.id.ob_title).setText(title)
+        findViewById<View>(R.id.ob_title).visibility = View.VISIBLE
         findViewById<View>(R.id.ob_logo).visibility = View.GONE
         if (body != 0) findViewById<TextView>(R.id.ob_body).setText(body)
     }

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The name DAASH in Aun Sans Bold, as outlines, on black so it can stand on any page: docs/logo.svg,
-and without it for the website: docs/wordmark.svg. Needs fonttools."""
+without it for the website: docs/wordmark.svg, and for the app's setup guide: drawable/wordmark.xml. Needs fonttools."""
 from pathlib import Path
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -35,6 +35,21 @@ def wordmark(left, top):
 head = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {} {}" role="img" aria-label="DAASH">'
 body, w, h = wordmark(0, 0)
 (ROOT / 'docs/wordmark.svg').write_text(head.format(round(w), round(h)) + body + '</svg>\n')   # for the website, on its blue
+# The same for the app: letters in the text colour, so it is right in light and dark.
+import re
+def app_path(m):
+    return f'    <path android:pathData="{m[1]}" android:fillColor="@color/text_primary" />\n'
+r = re.search(r'<rect x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)"', body)
+rx, ry, rw, rh = map(int, r.groups())
+a, iw, ih = f'a{ROUND},{ROUND} 0 0,1 ', rw - 2 * ROUND, rh - 2 * ROUND
+box = f'M{rx + ROUND},{ry}h{iw}{a}{ROUND},{ROUND}v{ih}{a}-{ROUND},{ROUND}h-{iw}{a}-{ROUND},-{ROUND}v-{ih}{a}{ROUND},-{ROUND}z'
+TALL = 44   # dp
+(ROOT / 'app/src/main/res/drawable/wordmark.xml').write_text(
+    '<?xml version="1.0" encoding="utf-8"?>\n<!-- The name, with the bike\'s screen around the AA (scripts/wordmark.py) -->\n'
+    '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
+    f'    android:width="{round(TALL * w / h)}dp" android:height="{TALL}dp" android:viewportWidth="{round(w)}" android:viewportHeight="{round(h)}">\n'
+    + ''.join(app_path(m) for m in re.finditer(r'<path fill="#fff" d="([^"]+)"/>', body))
+    + f'    <path android:pathData="{box}" android:strokeColor="#4DA3FF" android:strokeWidth="{LINE}" />\n</vector>\n')
 SIDE, OVER = 400, 200   # around it
 body, w, h = wordmark(SIDE, OVER)
 w, h = round(w + 2 * SIDE), round(h + 2 * OVER)

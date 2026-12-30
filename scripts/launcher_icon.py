@@ -48,8 +48,3 @@ def write(name, note, body, size="android:width=\"108dp\" android:height=\"108dp
 if __name__ == "__main__":
     write("ic_launcher_foreground", "The bike's screen with the AA of DAASH", art(FRAME_BLUE, INK))
     write("ic_launcher_monochrome", "One colour: themed launcher icon and notifications", art("#FFFFFF", "#FFFFFF"))
-    # Only the screen, without the space an icon needs around it: beside the name.
-    w, h = W + STROKE, H + STROKE
-    write("logo", "The app's icon without its background, to go beside the name",
-          f'    <group android:translateX="{w / 2 - 54:g}" android:translateY="{h / 2 - CY:g}">\n{art(FRAME_BLUE, INK)}    </group>\n',
-          f'android:width="{w:g}dp" android:height="{h:g}dp" android:viewportWidth="{w:g}" android:viewportHeight="{h:g}"')

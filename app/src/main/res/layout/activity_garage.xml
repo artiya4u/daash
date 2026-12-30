@@ -18,8 +18,8 @@
         android:visibility="gone">
 
         <ImageView
-            android:layout_width="142dp"
-            android:layout_height="112dp"
+            android:layout_width="160dp"
+            android:layout_height="106dp"
             android:importantForAccessibility="no"
             android:src="@drawable/guide_pair" />
 
