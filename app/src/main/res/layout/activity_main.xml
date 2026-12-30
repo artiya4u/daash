@@ -115,6 +115,14 @@
                     style="@style/Widget.OpenCfMoto.Button.Primary"
                     android:layout_marginTop="16dp"
                     android:text="@string/main_connect" />
+
+                <!-- Only shown when a BYOK keyless remote key is saved for the active bike. -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_pke_remote"
+                    style="@style/SetupButton"
+                    android:text="@string/pke_remote_menu"
+                    android:visibility="gone"
+                    app:icon="@drawable/ic_key" />
             </LinearLayout>
 
             <androidx.core.widget.NestedScrollView

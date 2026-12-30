@@ -98,6 +98,10 @@ control it:
 - **Bike battery on the dashboard.** Only if you enter your bike's keyless (PKE) code. The app connects to the bike's
   keyless box over Bluetooth and reads the battery voltage, nothing else. The code and the box's Bluetooth address stay
   on the phone and are left out of Android's backups.
+- **Emergency keyless remote (optional, BYOK).** DAASH ships with no vehicle keys. Only if you enter your own bike's
+  PKE code and key in Garage → Emergency remote, the app encrypts the derived per-bike key with Android Keystore on the
+  phone (`pke_box.xml`, excluded from Android backups and transfers), uses it offline over local Bluetooth LE, and never
+  writes the key, challenge, or response token to logs.
 - **Next turn on the dashboard.** Uses the navigation instructions Android Auto sends to the dash
   (next manoeuvre and distance). They stay on your phone and the dash.
 

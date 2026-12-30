@@ -122,6 +122,7 @@ class GarageActivity : AppCompatActivity() {
             },
             R.string.gauges_menu to { askGauges(bike) },
             R.string.pke_menu to { askKeylessCode(bike) },
+            R.string.pke_remote_menu to { PkeRemoteActivity.start(this, bike.raw, bike.name) },
             R.string.bike_remove to { confirmRemove(bike) },
         )
         ChoiceMenu.show(dots, actions.map { getString(it.first) }, current = -1) { actions[it].second() }
@@ -268,6 +269,7 @@ class GarageActivity : AppCompatActivity() {
             .setMessage(str(R.string.bike_remove_about))
             .setPositiveButton(R.string.dest_clear) { _, _ ->
                 if (BikeMemory.lastRaw(this) == bike.raw) RideStop.forget(this)
+                PkeRemote.clearKey(this, bike.raw)
                 PkeBattery.setCode(this, "", bike.raw)
                 BikeScale.setOwn(this, bike.raw, null, null)
                 BikeCluster.forget(this, bike.raw)

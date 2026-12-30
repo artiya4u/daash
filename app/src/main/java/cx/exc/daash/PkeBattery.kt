@@ -32,8 +32,8 @@ import java.util.concurrent.TimeUnit
  *  - Nordic UART service 6E400001: write 6E400002, notify 6E400003. ASCII frames `*…#`.
  *  - `*BT,<pke>,10,008#` → `*AT,…,…,008,<challenge>,<volts×10>…#`
  *
- * READ ONLY by design: [frame] builds only that query. Nothing here can lock, unlock or change the bike, and the
- * challenge is never answered.
+ * Voltage polling itself is read-only: [frame] builds only the `008` query. Optional BYOK remote commands live in
+ * [PkeRemote] and share this module's serialized BLE link so polling and emergency commands never contend.
  */
 @SuppressLint("MissingPermission")
 object PkeBattery {
@@ -81,12 +81,21 @@ object PkeBattery {
         return (v / 10f).takeIf { it in 5f..20f }
     }
 
-    /** Frames as they appear in the log: PKE code down to its last 4 digits, challenge hidden. */
+    /** Frames as they appear in the log: PKE code down to its last 4 digits, challenge and auth token hidden. */
     internal fun masked(text: String, pke: String): String {
         var t = if (pke.length >= 8) text.replace(pke, "…" + pke.takeLast(4)) else text
-        val p = t.split(",")
-        val i = p.indexOf("008")
-        if (p.firstOrNull() == "*AT" && i >= 1 && p.size > i + 1) t = p.toMutableList().also { it[i + 1] = "••••" }.joinToString(",")
+        val suffix = if (t.endsWith("#")) "#" else ""
+        val p = t.removeSuffix("#").split(",").toMutableList()
+        val i008 = p.indexOf("008")
+        if (p.firstOrNull() == "*AT" && i008 >= 1 && p.size > i008 + 1) {
+            p[i008 + 1] = "••••"
+            return p.joinToString(",") + suffix
+        }
+        val i001 = p.indexOf("001")
+        if (p.firstOrNull() == "*BT" && i001 >= 1 && p.size > i001 + 2) {
+            p[i001 + 2] = "••••"
+            return p.joinToString(",") + suffix
+        }
         return t
     }
 
@@ -94,9 +103,9 @@ object PkeBattery {
 
     // Each bike has its own code. [raw] is the bike's pairing code ([SavedBike.raw]); without it, the bike in use.
 
-    private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    internal fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    private fun key(base: String, raw: String?) = base + "#" + (raw?.let { BikeScope.idFor(it) } ?: "")
+    internal fun key(base: String, raw: String?) = base + "#" + (raw?.let { BikeScope.idFor(it) } ?: "")
 
     fun code(ctx: Context, raw: String? = BikeMemory.lastRaw(ctx)): String {
         val p = prefs(ctx)
@@ -179,61 +188,110 @@ object PkeBattery {
 
     private val oneAtATime = Any()
 
-    fun read(ctx: Context, raw: String? = BikeMemory.lastRaw(ctx)): Result = synchronized(oneAtATime) { readNow(ctx, raw) }
+    fun read(ctx: Context, raw: String? = BikeMemory.lastRaw(ctx)): Result {
+        val (r, fail) = withLink(ctx, raw, "reading the battery from the keyless box (read only)") { pke, link ->
+            val reply = ask(link, pke, 6_000) ?: return@withLink null
+            val volts = voltsFrom(reply) ?: return@withLink null
+            recordVolts(ctx, raw, volts)
+        }
+        return when {
+            fail != null -> Result(null, fail)
+            r == null -> Result(null, Failure.NO_ANSWER)
+            else -> Result(r, null)
+        }
+    }
 
-    private fun readNow(ctx: Context, raw: String?): Result {
+    /** Record a fresh battery voltage reading obtained from any `008` reply. */
+    internal fun recordVolts(ctx: Context, raw: String?, volts: Float): Reading {
+        val r = Reading(volts, System.currentTimeMillis())
+        prefs(ctx).edit().putLong(key(KEY_AT, raw), r.atMs).putFloat(key(KEY_VOLTS, raw), r.volts).apply()
+        if (raw == BikeMemory.lastRaw(ctx)) {
+            val newRide = now?.let { r.atMs - it.atMs > NEW_RIDE_MS } ?: true
+            low = if (newRide) volts else minOf(low, volts)
+            high = if (newRide) volts else maxOf(high, volts)
+            now = r
+        }
+        log("battery ${"%.1f".format(volts)} V")
+        return r
+    }
+
+    /**
+     * Open a serialized Nordic UART GATT link to the bike's PKE box, run [block], and close the link.
+     * Shared by battery polling and [PkeRemote] so the two never compete for the same BLE peripheral.
+     */
+    internal fun <T> withLink(
+        ctx: Context,
+        raw: String?,
+        reason: String,
+        block: (pke: String, link: Link) -> T,
+    ): Pair<T?, Failure?> = synchronized(oneAtATime) {
         val pke = code(ctx, raw)
-        if (pke.length < 8) return Result(null, Failure.NO_CODE)
+        if (pke.length < 8) return@synchronized null to Failure.NO_CODE
         if (Build.VERSION.SDK_INT >= 31 && listOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
                 .any { ContextCompat.checkSelfPermission(ctx, it) != PackageManager.PERMISSION_GRANTED }) {
-            return Result(null, Failure.NO_PERMISSION)
+            return@synchronized null to Failure.NO_PERMISSION
         }
         val adapter = ctx.getSystemService(BluetoothManager::class.java)?.adapter
-        if (adapter == null || !adapter.isEnabled) return Result(null, Failure.BLUETOOTH_OFF)
-        log("reading the battery from the keyless box (read only) for PKE …${pke.takeLast(4)}")
+        if (adapter == null || !adapter.isEnabled) return@synchronized null to Failure.BLUETOOTH_OFF
+        log("$reason for PKE …${pke.takeLast(4)}")
         val prefs = prefs(ctx)
         val known = prefs.getString(key(KEY_MAC, raw), null)?.let { runCatching { adapter.getRemoteDevice(it) }.getOrNull() }
         var link = known?.let { open(ctx, it, pke, 8_000) }
         if (link == null) {
-            val dev = scan(ctx, pke) ?: return Result(null, Failure.NOT_FOUND)
+            val dev = scan(ctx, pke) ?: return@synchronized null to Failure.NOT_FOUND
             prefs.edit().putString(key(KEY_MAC, raw), dev.address).apply()
-            link = open(ctx, dev, pke, 12_000) ?: return Result(null, Failure.NO_LINK)
+            link = open(ctx, dev, pke, 12_000) ?: return@synchronized null to Failure.NO_LINK
         }
         try {
-            val volts = ask(link, pke, 6_000)?.let { voltsFrom(it) } ?: return Result(null, Failure.NO_ANSWER)
-            val r = Reading(volts, System.currentTimeMillis())
-            prefs.edit().putLong(key(KEY_AT, raw), r.atMs).putFloat(key(KEY_VOLTS, raw), r.volts).apply()
-            if (raw == BikeMemory.lastRaw(ctx)) {
-                val newRide = now?.let { r.atMs - it.atMs > NEW_RIDE_MS } ?: true
-                low = if (newRide) volts else minOf(low, volts)
-                high = if (newRide) volts else maxOf(high, volts)
-                now = r
-            }
-            log("battery ${"%.1f".format(volts)} V")
-            return Result(r, null)
+            block(pke, link) to null
         } finally {
             runCatching { link.gatt.disconnect() }; runCatching { link.gatt.close() }
         }
     }
 
-    private class Link(val gatt: BluetoothGatt, val rx: BluetoothGattCharacteristic, val replies: LinkedBlockingQueue<String>)
+    internal class Link(
+        val gatt: BluetoothGatt,
+        val rx: BluetoothGattCharacteristic,
+        val replies: LinkedBlockingQueue<String>,
+        val maxPayload: Int,
+        val writeDone: LinkedBlockingQueue<Int>,
+    )
 
-    /** Sends the query and waits for the reply to it (other frames are logged and skipped). */
-    private fun ask(link: Link, pke: String, timeoutMs: Long): String? {
-        link.replies.clear()
-        val bytes = frame(pke)
-        val ok = if (Build.VERSION.SDK_INT >= 33) {
-            link.gatt.writeCharacteristic(link.rx, bytes, writeType(link.rx)) == 0
-        } else {
-            @Suppress("DEPRECATION") run { link.rx.writeType = writeType(link.rx); link.rx.value = bytes; link.gatt.writeCharacteristic(link.rx) }
+    /** Write one ASCII frame to the PKE box, chunking to the negotiated BLE MTU if needed (always masked before logging). */
+    internal fun writeFrame(link: Link, bytes: ByteArray, pke: String): Boolean {
+        val chunkSize = link.maxPayload.coerceAtLeast(20)
+        var offset = 0
+        var ok = true
+        while (offset < bytes.size) {
+            val end = minOf(offset + chunkSize, bytes.size)
+            val part = if (offset == 0 && end == bytes.size) bytes else bytes.copyOfRange(offset, end)
+            link.writeDone.clear()
+            ok = if (Build.VERSION.SDK_INT >= 33) {
+                link.gatt.writeCharacteristic(link.rx, part, writeType(link.rx)) == 0
+            } else {
+                @Suppress("DEPRECATION") run { link.rx.writeType = writeType(link.rx); link.rx.value = part; link.gatt.writeCharacteristic(link.rx) }
+            }
+            if (!ok) break
+            if (end < bytes.size) {
+                val status = link.writeDone.poll(2, TimeUnit.SECONDS)
+                if (status != BluetoothGatt.GATT_SUCCESS) { ok = false; break }
+            }
+            offset = end
         }
         log("→ ${masked(String(bytes, Charsets.US_ASCII), pke)}${if (ok) "" else " (write refused)"}")
+        return ok
+    }
+
+    /** Sends the `008` query and waits for its reply (other frames are logged and skipped). */
+    internal fun ask(link: Link, pke: String, timeoutMs: Long): String? {
+        link.replies.clear()
+        writeFrame(link, frame(pke), pke)
         val until = System.currentTimeMillis() + timeoutMs
         while (true) {
             val left = until - System.currentTimeMillis()
             if (left <= 0) { log("no answer"); return null }
             val r = link.replies.poll(left, TimeUnit.MILLISECONDS) ?: continue
-            if ("008" in r.split(",")) return r
+            if ("008" in r.trim().removeSuffix("#").split(",")) return r
         }
     }
 
@@ -271,7 +329,9 @@ object PkeBattery {
     private fun open(ctx: Context, dev: BluetoothDevice, pke: String, timeoutMs: Long): Link? {
         val ready = CountDownLatch(1)
         val replies = LinkedBlockingQueue<String>()
+        val writeDone = LinkedBlockingQueue<Int>()
         val text = StringBuilder()
+        var maxPayload = 20
         var link: Link? = null
         var fail: String? = null
         val cb = object : BluetoothGattCallback() {
@@ -282,7 +342,10 @@ object PkeBattery {
                     fail = "disconnected (status=$status)"; ready.countDown()
                 }
             }
-            override fun onMtuChanged(g: BluetoothGatt, mtu: Int, status: Int) { g.discoverServices() }
+            override fun onMtuChanged(g: BluetoothGatt, mtu: Int, status: Int) {
+                if (status == BluetoothGatt.GATT_SUCCESS && mtu > 23) maxPayload = (mtu - 3).coerceAtLeast(20)
+                g.discoverServices()
+            }
             override fun onServicesDiscovered(g: BluetoothGatt, status: Int) {
                 val svc = g.getService(UART_SERVICE)
                 val rx = svc?.getCharacteristic(UART_RX)
@@ -290,12 +353,15 @@ object PkeBattery {
                 if (rx == null || tx == null) { fail = "no Nordic UART service"; ready.countDown(); return }
                 g.setCharacteristicNotification(tx, true)
                 val d = tx.getDescriptor(CCC)
-                if (d == null) { link = Link(g, rx, replies); ready.countDown(); return }
+                if (d == null) { link = Link(g, rx, replies, maxPayload, writeDone); ready.countDown(); return }
                 if (Build.VERSION.SDK_INT >= 33) g.writeDescriptor(d, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE)
                 else @Suppress("DEPRECATION") run { d.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE; g.writeDescriptor(d) }
-                link = Link(g, rx, replies)
+                link = Link(g, rx, replies, maxPayload, writeDone)
             }
             override fun onDescriptorWrite(g: BluetoothGatt, d: BluetoothGattDescriptor, status: Int) { ready.countDown() }
+            override fun onCharacteristicWrite(g: BluetoothGatt, c: BluetoothGattCharacteristic, status: Int) {
+                writeDone.offer(status)
+            }
             override fun onCharacteristicChanged(g: BluetoothGatt, c: BluetoothGattCharacteristic, value: ByteArray) = got(value)
             @Deprecated("pre-33")
             override fun onCharacteristicChanged(g: BluetoothGatt, c: BluetoothGattCharacteristic) {

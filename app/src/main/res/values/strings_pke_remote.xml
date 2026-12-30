@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pke_remote_menu">Emergency remote</string>
+    <string name="pke_remote_title">Emergency remote</string>
+    <string name="pke_remote_ready">Ready (PKE …%1$s). Works offline over Bluetooth.</string>
+    <string name="pke_remote_not_set">No key saved for this bike yet.</string>
+    <string name="pke_remote_setup_title">Set up your bike\'s key</string>
+    <string name="pke_remote_setup_about">DAASH ships with no keys. Enter your own bike\'s PKE code and key to lock, unlock, or open the seat and fuel cap over Bluetooth without internet. The key is encrypted on this phone and left out of backups and logs.</string>
+    <string name="pke_remote_setup_dialog_body">Enter either your bike\'s MCU ID and master key (only the derived bike key is saved), or the 32-hex bike key directly.</string>
+    <string name="pke_remote_set_key">Set up key</string>
+    <string name="pke_remote_change_key">Change key</string>
+    <string name="pke_remote_remove_key">Remove key</string>
+    <string name="pke_remote_remove_title">Remove saved key?</string>
+    <string name="pke_remote_remove_body">Emergency remote controls will be hidden for this bike until you enter a key again. Your battery-voltage PKE code stays saved.</string>
+    <string name="pke_remote_removed">Key removed</string>
+    <string name="pke_remote_saved">Key saved on this phone</string>
+    <string name="pke_remote_unlock">Unlock</string>
+    <string name="pke_remote_lock">Lock</string>
+    <string name="pke_remote_seat">Seat</string>
+    <string name="pke_remote_fuel">Fuel cap</string>
+    <string name="pke_remote_offline_hint">Works over Bluetooth with no internet. Stay near the bike; if it has been asleep, press the bike\'s power button once to wake Bluetooth.</string>
+    <string name="pke_remote_sending">Sending %1$s over Bluetooth… Stay near the bike.</string>
+    <string name="pke_remote_done_unlock">Bike unlocked</string>
+    <string name="pke_remote_done_lock">Bike locked</string>
+    <string name="pke_remote_done_seat">Seat opened</string>
+    <string name="pke_remote_done_fuel">Fuel cap opened</string>
+    <string name="pke_remote_field_pke">PKE code (15 digits)</string>
+    <string name="pke_remote_hint_pke">15 digits</string>
+    <string name="pke_remote_field_mcu">MCU ID (32 hex chars)</string>
+    <string name="pke_remote_field_master">Master key (16 chars)</string>
+    <string name="pke_remote_hint_master">16 ASCII characters</string>
+    <string name="pke_remote_or_base">— or enter the derived bike key directly —</string>
+    <string name="pke_remote_field_base">Bike key (32 hex chars)</string>
+    <string name="pke_remote_hint_hex32">32 hex characters</string>
+    <string name="pke_remote_err_code">Enter the 15-digit PKE code</string>
+    <string name="pke_remote_err_choose_one">Fill either MCU ID + master key, or bike key — not both</string>
+    <string name="pke_remote_err_key_missing">Enter MCU ID + master key, or a 32-hex bike key</string>
+    <string name="pke_remote_err_hex32">Must be 32 hex characters (0–9, A–F)</string>
+    <string name="pke_remote_err_master">Must be 16 ASCII characters</string>
+    <string name="pke_remote_err_keystore">Couldn\'t unlock the saved key on this phone. Remove and re-enter it.</string>
+    <string name="pke_remote_err_no_challenge">The bike didn\'t send a challenge. Move closer and try again.</string>
+    <string name="pke_remote_err_no_reply">No reply from the bike. Move closer and try again.</string>
+    <string name="pke_remote_err_rejected">The bike rejected the command. Check your PKE code and key.</string>
+</resources>

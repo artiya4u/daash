@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pke_remote_menu">รีโมตฉุกเฉิน</string>
+    <string name="pke_remote_title">รีโมตฉุกเฉิน</string>
+    <string name="pke_remote_ready">พร้อมใช้งาน (PKE …%1$s) ทำงานผ่าน Bluetooth ไม่ต้องใช้อินเทอร์เน็ต</string>
+    <string name="pke_remote_not_set">ยังไม่ได้บันทึกกุญแจสำหรับรถคันนี้</string>
+    <string name="pke_remote_setup_title">ตั้งค่ากุญแจรถของคุณ</string>
+    <string name="pke_remote_setup_about">DAASH ไม่ได้ใส่กุญแจมาในแอป กรอกรหัส PKE และกุญแจของรถคุณเองเพื่อสั่งล็อก ปลดล็อก เปิดเบาะ หรือเปิดฝาถังน้ำมันผ่าน Bluetooth โดยไม่ใช้อินเทอร์เน็ต กุญแจถูกเข้ารหัสเก็บไว้ในเครื่องนี้เท่านั้น ไม่สำรองขึ้นคลาวด์และไม่บันทึกลงล็อก</string>
+    <string name="pke_remote_setup_dialog_body">กรอก MCU ID คู่กับ Master key (แอปจะเก็บเฉพาะกุญแจรถที่คำนวณแล้ว) หรือกรอกกุญแจรถ 32 หลักฐานสิบหกโดยตรง</string>
+    <string name="pke_remote_set_key">ตั้งค่ากุญแจ</string>
+    <string name="pke_remote_change_key">เปลี่ยนกุญแจ</string>
+    <string name="pke_remote_remove_key">ลบกุญแจ</string>
+    <string name="pke_remote_remove_title">ลบกุญแจที่บันทึกไว้ไหม?</string>
+    <string name="pke_remote_remove_body">ปุ่มรีโมตฉุกเฉินของรถคันนี้จะถูกซ่อนไว้จนกว่าจะกรอกกุญแจใหม่ รหัส PKE สำหรับอ่านแรงดันแบตเตอรี่ยังเก็บไว้เหมือนเดิม</string>
+    <string name="pke_remote_removed">ลบกุญแจแล้ว</string>
+    <string name="pke_remote_saved">บันทึกกุญแจไว้ในเครื่องนี้แล้ว</string>
+    <string name="pke_remote_unlock">ปลดล็อก</string>
+    <string name="pke_remote_lock">ล็อก</string>
+    <string name="pke_remote_seat">เปิดเบาะ</string>
+    <string name="pke_remote_fuel">เปิดฝาถัง</string>
+    <string name="pke_remote_offline_hint">ทำงานผ่าน Bluetooth โดยไม่ต้องใช้อินเทอร์เน็ต ยืนใกล้รถไว้ ถ้ารถหลับอยู่ให้กดปุ่มเปิดรถหนึ่งครั้งเพื่อปลุก Bluetooth</string>
+    <string name="pke_remote_sending">กำลังส่งคำสั่ง%1$sผ่าน Bluetooth… อยู่ใกล้รถไว้</string>
+    <string name="pke_remote_done_unlock">ปลดล็อกรถแล้ว</string>
+    <string name="pke_remote_done_lock">ล็อกรถแล้ว</string>
+    <string name="pke_remote_done_seat">เปิดเบาะแล้ว</string>
+    <string name="pke_remote_done_fuel">เปิดฝาถังน้ำมันแล้ว</string>
+    <string name="pke_remote_field_pke">รหัส PKE (15 หลัก)</string>
+    <string name="pke_remote_hint_pke">ตัวเลข 15 หลัก</string>
+    <string name="pke_remote_field_mcu">MCU ID (ฐานสิบหก 32 หลัก)</string>
+    <string name="pke_remote_field_master">Master key (16 ตัวอักษร)</string>
+    <string name="pke_remote_hint_master">ASCII 16 ตัวอักษร</string>
+    <string name="pke_remote_or_base">— หรือกรอกกุญแจรถที่คำนวณแล้วโดยตรง —</string>
+    <string name="pke_remote_field_base">กุญแจรถ (ฐานสิบหก 32 หลัก)</string>
+    <string name="pke_remote_hint_hex32">ฐานสิบหก 32 หลัก</string>
+    <string name="pke_remote_err_code">กรอกรหัส PKE ให้ครบ 15 หลัก</string>
+    <string name="pke_remote_err_choose_one">กรอกอย่างใดอย่างหนึ่งระหว่าง MCU ID + Master key หรือกุญแจรถ</string>
+    <string name="pke_remote_err_key_missing">กรอก MCU ID + Master key หรือกุญแจรถ 32 หลัก</string>
+    <string name="pke_remote_err_hex32">ต้องเป็นเลขฐานสิบหก 32 หลัก (0–9, A–F)</string>
+    <string name="pke_remote_err_master">ต้องเป็นตัวอักษร ASCII 16 ตัว</string>
+    <string name="pke_remote_err_keystore">เปิดกุญแจที่เก็บไว้ในเครื่องไม่ได้ ลองลบแล้วกรอกใหม่</string>
+    <string name="pke_remote_err_no_challenge">รถไม่ส่งรหัสยืนยันกลับมา ขยับเข้าใกล้แล้วลองอีกครั้ง</string>
+    <string name="pke_remote_err_no_reply">รถไม่ตอบรับคำสั่ง ขยับเข้าใกล้แล้วลองอีกครั้ง</string>
+    <string name="pke_remote_err_rejected">รถปฏิเสธคำสั่ง ตรวจสอบรหัส PKE และกุญแจอีกครั้ง</string>
+</resources>

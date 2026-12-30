@@ -38,5 +38,12 @@ class PkeBatteryTest {
         assertFalse(m.contains("SECRETCHAL"))
         assertTrue(m.contains("2345"))
         assertTrue(m.contains("129"))
+
+        val m2 = PkeBattery.masked("*BT,123456789012345,10,001,2,DEADBEEF0123456789ABCDEF01234567#", "123456789012345")
+        assertFalse(m2.contains("123456789012345"))
+        assertFalse(m2.contains("DEADBEEF"))
+        assertTrue(m2.contains("…2345"))
+        assertTrue(m2.contains(",001,2,"))
+        assertTrue(m2.endsWith("#"))
     }
 }

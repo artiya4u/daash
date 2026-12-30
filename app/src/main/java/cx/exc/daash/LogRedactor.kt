@@ -34,6 +34,8 @@ object LogRedactor {
 
     private val MAC = Regex("""(?<![0-9A-Fa-f:-])(?:[0-9A-Fa-f]{2}[:-]){4}([0-9A-Fa-f]{2}[:-][0-9A-Fa-f]{2})(?![0-9A-Fa-f:-])""")
     private val BARE_MAC = Regex("""\b(mac)=[0-9A-F]{8}([0-9A-F]{4})\b""", RegexOption.IGNORE_CASE)
+    private val PKE_TOKEN = Regex("""(\*BT,[^,\s]+,\d+,001,\d+,)([0-9A-Fa-f]{8,})(#?)""")
+    private val PKE_CHAL = Regex("""(\*AT,[^,\s]+,[^,\s]+,008,)([0-9A-Fa-f]{6,})([,#]?)""")
 
     /** Lines of versions that still logged destinations, road names and whole QR codes. */
     private val OLD_LINES = listOf(
@@ -77,6 +79,8 @@ object LogRedactor {
         s = BARE_SERIAL.replace(s) { m -> m.groupValues[1] + "=" + maskTail(m.groupValues[2]) }
         s = MAC.replace(s) { m -> "…" + m.groupValues[1] }
         s = BARE_MAC.replace(s) { m -> m.groupValues[1] + "=…" + m.groupValues[2] }
+        s = PKE_TOKEN.replace(s) { m -> m.groupValues[1] + MASK + m.groupValues[3] }
+        s = PKE_CHAL.replace(s) { m -> m.groupValues[1] + MASK + m.groupValues[3] }
         return s
     }
 

@@ -1883,6 +1883,7 @@ class MainActivity : AppCompatActivity() {
         choice(R.id.btn_controls, R.drawable.ic_sliders, R.string.controls_controls) { startActivity(Intent(this, ControlsActivity::class.java)) }
         choice(R.id.btn_adjust, R.drawable.ic_crosshair, R.string.dash_adjust) { ScreenFitActivity.start(this) }
         choice(R.id.btn_clock, R.drawable.ic_clock, R.string.dash_clock) { setDashClock() }
+        findViewById<View>(R.id.btn_pke_remote).setOnClickListener { PkeRemoteActivity.start(this) }
     }
 
     /** Fills a row (icon, title, what it is, mark on the chosen one) or, without [sub], a small tile. */
@@ -1969,6 +1970,7 @@ class MainActivity : AppCompatActivity() {
     private fun renderDashTab() {
         val phase = ConnectionState.phase
         val live = sessionAlive(phase)
+        findViewById<View>(R.id.btn_pke_remote).visibility = if (PkeRemote.isConfigured(this)) View.VISIBLE else View.GONE
         findViewById<View>(R.id.live_section).visibility = if (live) View.VISIBLE else View.GONE
         // Android Auto, with or without our dashboard on top, or else the phone's own screen.
         val other = when {

@@ -110,6 +110,9 @@
             android:name=".GarageActivity"
             android:exported="false" />
         <activity
+            android:name=".PkeRemoteActivity"
+            android:exported="false" />
+        <activity
             android:name=".ControlsActivity"
             android:exported="false" />
         <activity
