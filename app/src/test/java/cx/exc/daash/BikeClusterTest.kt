@@ -105,6 +105,22 @@ class BikeClusterTest {
         assertFalse(BikeCluster.hasReadings(null, null, null))
     }
 
+    @Test fun theGearOnlyFromABikeThatHasThem() {
+        fun gear(raw: Int) = BikeCluster.parse(frame(0x15 to raw))!!.gear
+        assertNull("the 368G has none", BikeCluster.parse(idling)!!.gear)
+        assertEquals("neutral", 0, gear(1))
+        assertEquals((1..6).toList(), (2..7).map { gear(it) })
+        for (raw in listOf(0, 8, 0xFE, 0xFF)) assertNull("$raw", gear(raw))
+    }
+
+    @Test fun aBikeWithGearsOnlyRestsWithItsEngineOff() {
+        val rest = BikeCluster.Rest()
+        val neutral = BikeCluster.parse(frame(0x15 to 1))!!
+        assertFalse(rest.of(neutral, 1_000)); assertFalse(rest.of(neutral, 20_000))
+        val off = BikeCluster.parse(frame(0x15 to 1, 0x16 to 0, 0x17 to 0))!!
+        assertFalse(rest.of(off, 21_000)); assertTrue(rest.of(off, 31_000))
+    }
+
     @Test fun heatedGripsDontStopTheEngine() {
         assertTrue(BikeCluster.parse(frame(0x62 to 2))!!.engineOn!!)
     }

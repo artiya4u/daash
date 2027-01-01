@@ -25,7 +25,7 @@ DAASH is built on [OpenCfMoto](https://github.com/zanderp/open-cfmoto), by way o
 | | In DAASH |
 |---|---|
 | **About half the battery use** | While a dashboard is on the bike, Android Auto stops drawing the map nobody sees. Spoken directions and the next turn go on. [Measured on rides](#battery): about 1,390 mW before, 680 mW now. |
-| **The bike's own readings** (Zontes 368 and 703) | Revs, engine temperature, fuel, battery, fuel economy, tyre pressure and temperature, trip and odometer, live over the bike's Wi‑Fi. No adapter to buy, and it only reads: nothing on the bike is changed. |
+| **The bike's own readings** (Zontes 368 and 703) | Revs, engine temperature, fuel, battery, fuel economy, tyre pressure and temperature, trip and odometer, and the gear on a bike that has them, live over the bike's Wi‑Fi. No adapter to buy, and it only reads: nothing on the bike is changed. |
 | **The bike's own tyre warnings** (Zontes 368 and 703) | A tyre turns yellow when the bike itself warns about it. On Terminal and Tour. |
 | **Six new dashboards** | Each answers one question at a glance, by day and night. Yellow means do something: a turn is near, a tyre needs checking, a battery is running out. |
 | **Your own photo on the dash** | Choose a picture, drag and pinch it into place, and it fills the whole screen. It gets darker only behind the figures, as much as they need to be read. The photo stays on your phone. |

@@ -167,6 +167,7 @@ internal object DashPackRenderer {
         "tpms_rear" -> d.tpmsRearPsi
         "tpms_front_t" -> d.tpmsFrontTempC
         "tpms_rear_t" -> d.tpmsRearTempC
+        "gear" -> d.gear?.toDouble()
         "engine_on" -> if (d.engineOn == true) 1.0 else null
         "clock" -> d.clockMs?.let { ms ->
             val cal = Calendar.getInstance().apply { timeInMillis = ms }
@@ -199,6 +200,7 @@ internal object DashPackRenderer {
         "turn_soon" -> d.nextTurnM?.takeIf { it <= 500 }?.toDouble()
         // Only while there is a route.
         "speed_nav" -> if (d.nextTurn != null) d.speedKmh else null
+        "gear_nav" -> if (d.nextTurn != null) d.gear?.toDouble() else null
         "clock_nav" -> if (d.nextTurn != null) value(d, "clock") else null
         // Only while the bike gives its revs: a rev counter has taken the clock's place.
         "clock_revs" -> if (d.rpm != null) value(d, "clock") else null

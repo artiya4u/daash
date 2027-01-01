@@ -32,6 +32,7 @@ const PR = (() => {
       const m = Math.min(1439, Math.max(0, Math.floor(v)));
       return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
     }
+    if ((bind === 'gear' || bind === 'gear_nav') && v === 0) return 'N';
     return (v / div).toFixed(Math.min(3, Math.max(0, decimals)));
   }
 

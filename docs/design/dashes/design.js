@@ -58,6 +58,11 @@ globalThis.Dashes = (() => {
   const bikeLabel = (p, files, s, bind, name, t, box, size) => whileKnown(files, s, bind, name, box, (g) => {
     fill(g, p.bg, box.x, box.y, box.w, box.h); PR.draw(g, [label(t, box.x, box.y + size, p.label, { size, spacing: 0.02 })], {}, () => null);
   });
+  /** The gear, on a bike that has them: a figure on its own ground, the same on every design, so it needs no name. */
+  const gear = async (files, s, box, ground, ink, more = {}, bind = 'gear') => [
+    await whileKnown(files, s, bind, bind, box, (g) => { g.fillStyle = ground; g.beginPath(); g.roundRect(box.x, box.y, box.w, box.h, box.h * 0.16); g.fill(); }),
+    text({ bind, x: box.x + box.w / 2, y: box.y + box.h * 0.86, size: box.h, align: 'center', color: ink, missing: '', ...more }),
+  ];
   /** What needs doing something about, in the order of the "alert" reading. */
   const ALERTS = { phone: ['PHONE', 'BATTERY LOW'], bike: ['BIKE', 'BATTERY LOW'] };
   const alerts = (p, files, s, box) => pictures(files, s, 'alert', Object.keys(ALERTS), box, (g, a) => {
@@ -128,6 +133,9 @@ globalThis.Dashes = (() => {
     }
     // A green block by RPM while the engine is running; gone when it is off.
     L.push(await whileKnown(files, s, 'engine_on', 'eng', { x: M.x + 58, y: M.y[0] + 12, w: 15, h: 15 }, (g) => fill(g, p.green, M.x + 58, M.y[0] + 12, 15, 15)));
+    // On a bike with gears, the gear takes its place.
+    const GEAR = { x: M.x + 52, y: M.y[0] + 2, w: 30, h: 36 };
+    L.push(...await gear(files, s, GEAR, p.key, p.keyInk, { y: GEAR.y + 32, size: 40, font: MONO, stroke: { color: p.keyInk, width: 1.3 } }));
     cells.forEach(([k, o], i) => L.push(word(k, CELL[i][0] + 7, BASE, 28, p.keyInk), value(o, CELL[i][1] - 6, BASE + 1, 34, p.ink, { maxWidth: CELL[i][1] - CELL[i][0] - keyW(k) - 12, missing: '--' })));
     // The tyres: front and rear pressure and temperature. The cyan key box is drawn in back().
     // A soft tyre's pressure is written again in yellow over the white, a little heavier so no white shows round it.
@@ -153,6 +161,8 @@ globalThis.Dashes = (() => {
       text({ bind: 'speed', x: 316, y: 306, size: 400, align: 'center', color: p.big, maxWidth: 570, missing: NO_GPS }),
       await whileKnown(files, s, 'rpm', 'revtrack', { x: 34, y: 316, w: 566, h: 10 }, (g) => fill(g, p.dim, 34, 316, 566, 10)),
       { type: 'bar', bind: 'rpm', x: 34, y: 316, w: 566, h: 10, color: p.quiet, min: 0, max: 14000, scale: 'rpm' },
+      // Under the turn's place, so it stays in sight.
+      ...await gear(files, s, { x: X, y: 287, w: 50, h: 39 }, p.dim, p.ink, { size: 44, y: 322 }),
       text({ bind: 'clock', x: R, y: 66, size: 74, align: 'right', color: p.ink, missing: '--:--' }),
       label('TODAY', X, 126, p.label, { size: 30 }),
       text({ bind: 'day_km', unit: 'km', unitSize: 32, x: X, y: 190, size: 74, color: p.ink, maxWidth: 168 }),
@@ -180,6 +190,7 @@ globalThis.Dashes = (() => {
       await bikeLabel(p, files, s, 'fuel', 'fuel', 'FUEL', { x: 590, y: 226, w: 64, h: 34 }, 30),
       text({ bind: 'fuel', unit: '/8', unitSize: 34, x: R, y: 272, size: 78, align: 'right', color: p.ink, missing: '' }),
       label('NO ROUTE', 24, 316, p.label, { size: 30 }), text({ text: 'Start one in Google Maps', x: 158, y: 316, size: 30, color: p.label }),
+      ...await gear(files, s, { x: 488, y: 272, w: 56, h: 54 }, p.dim, p.ink),
       // with one: all of that is covered
       await whileKnown(files, s, 'turn', 'nav', all, (g) => { fill(g, p.bg, 0, 0, DP.W, CONTENT); fill(g, p.line, X, 208, W, 2); fill(g, p.dim, X, 304, W, 18); }),
       await pictures(files, s, 'turn', TURNS, box, (g, t) => { fill(g, p.sign, box.x, box.y, box.w, box.h); sign(g, t, 30, 46, 230, p.signInk); }),
@@ -189,6 +200,7 @@ globalThis.Dashes = (() => {
       { type: 'bar', bind: 'turn_soon', x: X, y: 304, w: W, h: 18, color: p.near, min: 0, max: 500 },
       text({ bind: 'speed_nav', unit: 'km/h', unitSize: 34, x: X, y: 284, size: 92, color: p.ink, missing: '', maxWidth: 270 }),
       text({ bind: 'clock_nav', x: R, y: 284, size: 74, align: 'right', color: p.ink, missing: '' }),
+      ...await gear(files, s, { x: 540, y: 222, w: 60, h: 66 }, p.dim, p.ink, {}, 'gear_nav'),
       await alerts(p, files, s, { x: 610, y: 216, w: 176, h: 72 }),
     ];
   }
@@ -209,6 +221,7 @@ globalThis.Dashes = (() => {
     const bar = { type: 'bar', x: 16, y: 296, w: 300, h: 16, min: 0, max: 120 };
     return [
       text({ bind: 'speed', unit: 'km/h', unitSize: 36, x: 14, y: 182, size: 230, color: p.big, maxWidth: 312, missing: NO_GPS }),
+      ...await gear(files, s, { x: 274, y: 30, w: 52, h: 60 }, p.dim, p.ink),
       label('RIDE', 16, 279, p.label, { size: 28, spacing: 0.02 }), text(brk), text({ ...brk, ...due, bind: 'break_due' }),
       { ...bar, bind: 'ride_min', color: p.quiet }, { ...bar, bind: 'break_due', color: p.near },
       ...cell(0, 0, 'CLOCK', { bind: 'clock', missing: '--:--' }), ...cell(1, 0, 'TODAY', { bind: 'day_km', unit: 'km' }),
@@ -272,6 +285,8 @@ globalThis.Dashes = (() => {
       { type: 'bar', bind: 'turn_soon', x: col.x, y: 222, w: W, h: 14, color: p.near, min: 0, max: 500 },
       await whileKnown(files, s, 'rpm', 'time', { x: col.x, y: 244, w: W, h: 28 }, (g) => { fill(g, p.bg, col.x, 244, W, 28); PR.draw(g, [mid({ text: 'CLOCK', y: 268, size: 25, spacing: 0.04, color: p.label })], {}, () => null); }),
       mid({ bind: 'clock_revs', y: 324, size: 62, missing: '' }),
+      // Against the rev counter, where an old roadster has its neutral lamp.
+      ...await gear(files, s, { x: 522, y: 270, w: 50, h: 56 }, p.dim, p.ink),
       await alerts(p, files, s, { x: col.x, y: 248, w: W, h: 78 }),
     ];
   }
@@ -313,6 +328,7 @@ globalThis.Dashes = (() => {
       ...over(76, { bind: 'clock', x: 784, y: 74, align: 'right', missing: '--:--' }),
       // Nothing the bike's own strip shows under the picture: revs, fuel, engine temperature.
       await name('day_km', 'TODAY', ROW[0]), ...row(0, { bind: 'day_km', unit: 'km' }),
+      ...await gear(files, s, { x: 424, y: 212, w: 64, h: 74 }, 'rgba(0,0,0,.55)', white),
       await name('ride_min', 'RIDING', ROW[1]), ...row(1, { bind: 'ride_min' }),
       await pictures(files, s, 'turn_near', TURNS, near, (g, t) => { plate(g, near); sign(g, t, near.x + 10, near.y + 9, 74, p.nearInk); }),
       text({ bind: 'turn_near_exit', x: near.x + 47, y: near.y + 52, size: 25, align: 'center', color: p.nearInk, missing: '' }),
@@ -343,7 +359,7 @@ globalThis.Dashes = (() => {
   async function build(id) {
     const files = new Map(), d = DESIGNS[id];
     const night = await variant(d.make, 'night', files), day = await variant(d.make, 'day', files);
-    const m = { format: 3, id, name: d.names.en, names: d.names, version: 8, content: CONTENT, night: { layers: night }, day: { layers: day } };
+    const m = { format: 3, id, name: d.names.en, names: d.names, version: 9, content: CONTENT, night: { layers: night }, day: { layers: day } };
     const r = checkPack(m, new Set(files.keys()));
     const zip = await writeZip([{ name: 'dash.json', data: new TextEncoder().encode(JSON.stringify(m)) }, ...[...r.used].map((n) => ({ name: n, data: files.get(n) }))]);
     return { zip: b64(zip), errors: r.errors, warnings: r.warnings, format: m.format, night: night.length, day: day.length };
@@ -354,7 +370,7 @@ globalThis.Dashes = (() => {
   const derived = (d) => {
     const v = d.volt, m = d.next_turn_m, kind = m == null ? null : d.turn, near = m != null && m < 1000;
     return { ...d, turn: kind, turn_m: near ? m : null, turn_km: m != null && !near ? m / 1000 : null, turn_near: near ? kind : null, turn_near_m: near ? m : null, turn_near_exit: near ? d.turn_exit : null,
-      turn_soon: m != null && m <= 500 ? m : null, speed_nav: kind == null ? null : d.speed, clock_nav: kind == null ? null : d.clock, clock_revs: d.rpm == null ? null : d.clock,
+      turn_soon: m != null && m <= 500 ? m : null, speed_nav: kind == null ? null : d.speed, clock_nav: kind == null ? null : d.clock, clock_revs: d.rpm == null ? null : d.clock, gear_nav: kind == null ? null : d.gear ?? null,
       volt_red: v != null && (v < 11.8 || v > 14.9) ? v : null, volt_yellow: v >= 11.8 && v < 12.4 ? v : null, volt_green: v >= 12.4 && v <= 14.9 ? v : null,
       coolant_high: d.coolant >= 105 && d.coolant < 110 ? d.coolant : null, coolant_top: d.coolant >= 110 ? d.coolant : null,
       ...Object.fromEntries([['speed', 240], ['rpm', 14000]].flatMap(([k, max]) => { const x = d[k], top = x >= max * 11 / 12; return [[`${k}_high`, x >= max * 5 / 6 && !top ? x : null], [`${k}_top`, x != null && top ? x : null]]; })),
@@ -373,8 +389,9 @@ globalThis.Dashes = (() => {
     start: { ...none(...Object.keys(RIDE)), clock: 480, phone_battery: 88 }, nothing: none(...Object.keys(RIDE)),
     fast: { speed: 204, rpm: 12100 }, flat_out: { speed: 233, rpm: 13300 },
     hot: { coolant: 106 }, too_hot: { coolant: 113, volt: 12.1 },
+    geared: { gear: 3 }, neutral: { gear: 0, speed: 0, rpm: 1300, econ_now: null }, geared_route: { gear: 4, next_turn_m: 350, road: 'Sukhumvit Rd' }, geared_low: { gear: 2, volt: 11.4, phone_battery: 9 }, geared_no_gps: { gear: 1, speed: null },
     evening: { daylight: null, clock: 1210, speed: 64 },
-    max: { speed: 288, clock: 1439, day_km: 1288, avg_kmh: 188, max_kmh: 299, altitude: 4810, ride_min: 599, daylight: 1000, phone_battery: 100, volt: 16, rpm: 10950, coolant: 118, econ: 1.1, econ_now: 0.1, odo: 199999, trip_bike: 9999.9, turn: 5, next_turn_m: 188800, road: 'Autopista de la Mediterr\u00e0nia' },
+    max: { speed: 288, clock: 1439, day_km: 1288, avg_kmh: 188, max_kmh: 299, altitude: 4810, ride_min: 599, daylight: 1000, phone_battery: 100, volt: 16, rpm: 10950, coolant: 118, econ: 1.1, econ_now: 0.1, odo: 199999, trip_bike: 9999.9, gear: 6, turn: 5, next_turn_m: 188800, road: 'Autopista de la Mediterr\u00e0nia' },
   }).map(([k, v]) => [k, derived({ ...RIDE, ...v })]));
   function shot(v, name, k) {
     const c = document.createElement('canvas'); c.width = DP.W * k; c.height = CONTENT * k;
@@ -397,8 +414,11 @@ globalThis.Dashes = (() => {
         const b = { t: main + unit, x, y: l.y - g.measureText(main).actualBoundingBoxAscent * k, r: x + w, b: l.y };
         if (covers.some((c) => c.i > i && b.x >= c.x - 1 && b.x < c.x + c.w && b.b > c.y && b.b <= c.y + c.h)) return;
         if (b.x < 0 || b.r > DP.W || b.y < 0 || b.b > DP.SAFE_BOTTOM || (b.r > DP.SAFE_RIGHT_X && b.b > DP.SAFE_RIGHT_BOTTOM)) found.push(`${name}: "${b.t}" leaves the visible part`);
-        for (const o of box) if (b.t !== o.t && b.x < o.r && o.x < b.r && b.y < o.b && o.y < b.b) found.push(`${name}: "${b.t}" over "${o.t}"`);
-        box.push(b);
+        // The unit is lower than its figure: something may stand above it.
+        const parts = [b];
+        if (unit) { const at = x + wide(main, l.size) * k; g.font = PR.fontCss(l.font, l.unitSize || l.size); parts[0] = { ...b, r: at }; parts.push({ ...b, x: at, y: l.y - g.measureText(unit).actualBoundingBoxAscent * k }); }
+        for (const o of box) if (b.t !== o.t && parts.some((q) => q.x < o.r && o.x < q.r && q.y < o.b && o.y < q.b)) found.push(`${name}: "${b.t}" over "${o.t}"`);
+        box.push(...parts);
       });
     }
     return found;

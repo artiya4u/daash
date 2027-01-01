@@ -54,6 +54,8 @@ object Dashboard {
         val tpmsFrontPsi: Double? = null, val tpmsRearPsi: Double? = null,
         val tpmsFrontTempC: Double? = null, val tpmsRearTempC: Double? = null,
         val tpmsFrontWarn: Boolean = false, val tpmsRearWarn: Boolean = false, val engineOn: Boolean? = null,
+        /** 0 is neutral; null on a bike without gears, or one that doesn't tell. */
+        val gear: Int? = null,
         val rideMin: Int? = null, val stoppedMin: Int? = null, val voltLow: Double? = null, val voltHigh: Double? = null,
         val phoneTempC: Double? = null, val gpsM: Int? = null, val sunsetMin: Int? = null,
     )
@@ -225,14 +227,14 @@ object Dashboard {
             startGps(app)
             PkeBattery.startPolling(app)
             val renderer = Renderer(app, design)
-            // Only the revs change several times a second; the rest is just as good read and looked at more slowly.
+            // Only the revs, and the gear on a bike that has them, change that quickly; the rest is just as good read and looked at more slowly.
             BikeCluster.startPolling(app, fast = renderer.showsRevs)
             vp.setLiveLayer(
                 { w, h -> renderer.render(w, h) }, { renderer.signature() },
                 {
                     when {
                         BikeCluster.resting -> STOPPED_TICK_MS
-                        renderer.showsRevs && !AaPace.saving && BikeCluster.fresh() != null -> FAST_TICK_MS
+                        !AaPace.saving && (renderer.showsRevs && BikeCluster.fresh() != null || BikeCluster.hasGear()) -> FAST_TICK_MS
                         else -> SLOW_TICK_MS
                     }
                 },
@@ -357,6 +359,7 @@ object Dashboard {
             coolant = cluster?.coolantC,
             coolantWarn = cluster?.lights?.contains(BikeCluster.COOLANT_HOT) == true,
             engineOn = cluster?.engineOn,
+            gear = cluster?.gear,
             odoKm = cluster?.odoKm,
             tripBikeKm = cluster?.tripKm,
             fuelBars = cluster?.fuelBars,

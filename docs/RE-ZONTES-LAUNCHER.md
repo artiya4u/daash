@@ -98,7 +98,7 @@ Decoded in `SerialPortWriterReader::mSerialPort_RecvHandle` (`0x5dd930`), `CMppC
 | **Speed** | `0x0f..0x10` | `u16` (CMp #1) | `+0x050` (i32, smoothed) | **km/h** (integer, clamped `0..299`; `× 0.62137` for mph) |
 | **Odometer (ODO)** | `0x11..0x13` | `u24` (CMp #2) | `+0x064` (i32, integer km/mi) | **0.1 km** (`raw * 0.1` km; `raw // 10` clamped `<= 999999`) |
 | Display Mode | `0x14` | `u8` (CMp #3) | `+0x068` (i32) | Current dash UI mode |
-| **Gear** | `0x15` | `u8` (CMp #4) | `+0x06c` (i32) | **`0` = Error**, **`1` = N (Neutral)**, **`2..7` = Gears 1–6**, `0xFF` = invalid/startup. The 368G sent `0` in every snapshot so far, idling too: don't show it until checked on a ride |
+| **Gear** | `0x15` | `u8` (CMp #4) | `+0x06c` (i32) | **`0` = Error**, **`1` = N (Neutral)**, **`2..7` = Gears 1–6**, `0xFF` = invalid/startup. The 368G sent `0` in every snapshot so far, idling too, as it has no gears. DAASH shows `1..7` only, so nothing on a 368G; not yet checked on a bike with gears (703) |
 | **RPM** | `0x16..0x17` | `u16` (CMp #5) | `+0x078` (i32, smoothed) | **RPM** (clamped `0..13000` if `vehicle_type == 3`, else `0..10000`) |
 | **Trip** | `0x18..0x1a` | `u24` (CMp #6) | `+0x090` (i32, unit-converted) | **0.1 km** (`raw * 0.1` km; `0` or `0xFFFFFF` = invalid) |
 | **Fuel Level Bars** | `0x1b` | `u8` (CMp #7) | `+0x09c` (i32) | `0..8` bars (`<= 1` = low-fuel warning; `0xFE`/`0xFF` = invalid) |

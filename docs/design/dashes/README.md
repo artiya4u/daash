@@ -20,6 +20,10 @@ Six designs, each made to answer one question. Drawn in `design.js`; `node docs/
 
 Speed, Route, Tour and Classic use Barlow Condensed Bold, drawn after road signs and number plates: tall for its width. Terminal uses Share Tech Mono.
 
+## The gear
+
+On a bike that gives its gear, every design shows it as a figure on its own ground (N is neutral): Terminal beside the revs, Speed at the end of the revs bar, Route beside the speed, Tour above the km/h, Classic beside the rev counter, Photo beside the speed. On a scooter, or a bike that doesn't tell, there is nothing and no gap. `gear_nav` is the gear only while there is a route.
+
 ## Canvas
 
 800×416, but the readings end at y = 334 (`content`), and the app leaves out what is under it and makes the rest bigger. On a Zontes 368G (1280×528) that fills the screen. The Zontes 125X puts its own strip over everything below y = 326, and below y = 284 to the right of x = 676: nothing that matters goes there.

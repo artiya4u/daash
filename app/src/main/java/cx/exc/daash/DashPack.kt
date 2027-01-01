@@ -48,9 +48,13 @@ object DashPack {
         // Worked out from the others, so a design can change with what matters: there only while it is so.
         "turn_near_exit", "turn_soon", "speed_nav", "clock_nav", "clock_revs", "road", "volt_red", "volt_yellow", "volt_green",
         "speed_high", "speed_top", "rpm_high", "rpm_top", "coolant_high", "coolant_top",
-        "tpms_front_low", "tpms_rear_low", "phone_low", "bike_low", "alert", "break_due", "daylight_low")
+        "tpms_front_low", "tpms_rear_low", "phone_low", "bike_low", "alert", "break_due", "daylight_low",
+        // The gear, on a bike that has them and tells; the second only with a route.
+        "gear", "gear_nav")
     /** Minutes, shown as HH:mm. */
     private val TIMES = setOf("clock", "clock_nav", "clock_revs", "ride_min", "break_due", "stopped_min", "sunset", "daylight", "daylight_low")
+    /** 0 is neutral, shown as N. */
+    private val GEARS = setOf("gear", "gear_nav")
     /** The newest format this app reads. Format 2 adds [GROUP_BINDS] and the "group_list" layer, format 3 [RIDE_BINDS]. */
     const val FORMAT_MAX = 3
     /** Fonts a pack may use: the ones this app ships (a pack can't bring its own). */
@@ -249,13 +253,14 @@ object DashPack {
     /** Fill of a bar in [steps] whole steps (0 = smooth). */
     fun stepped(fraction: Float, steps: Int): Float = if (steps <= 0) fraction else (fraction * steps).toInt() / steps.toFloat()
 
-    /** Text of a reading. The [TIMES] are in minutes and show as HH:mm. */
+    /** Text of a reading. The [TIMES] are in minutes and show as HH:mm; of the [GEARS], 0 is N. */
     fun format(bind: String, v: Double?, decimals: Int, div: Double, missing: String): String {
         if (v == null || v.isNaN()) return missing
         if (bind in TIMES) {
             val m = v.toInt().coerceIn(0, 24 * 60 - 1)
             return String.format(Locale.US, "%02d:%02d", m / 60, m % 60)
         }
+        if (bind in GEARS && v == 0.0) return "N"
         return String.format(Locale.US, "%.${decimals.coerceIn(0, 3)}f", v / div)
     }
 

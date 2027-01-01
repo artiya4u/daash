@@ -39,7 +39,7 @@ object BikeCluster {
     private const val FRESH_MS = 6_000L
     /** How often to read. [pauseUs] is the dash's own wait; reading takes it about 20 ms more. [readings]: in one go; then the pace is looked at again. */
     internal enum class Pace(val pauseUs: Int, val readings: Int) {
-        /** Revs on show: five a second, as often as they are drawn. */
+        /** Revs or a gear on show: five a second, as often as they are drawn. */
         REVS(180_000, 50),
         /** For a design without revs: nothing else changes that fast. */
         SLOW(480_000, 10),
@@ -99,6 +99,8 @@ object BikeCluster {
         /** The bike's own tyre warnings: when its dash paints that wheel red. */
         val tpmsFrontWarn: Boolean, val tpmsRearWarn: Boolean,
         val engineOn: Boolean?,
+        /** 0 is neutral. Null on a scooter: with no gearbox its controller sends 0, which is also its "don't know". */
+        val gear: Int? = null,
         /** The bike's own warning lights that are on ([LIGHTS]). */
         val lights: Set<String> = emptySet(),
         val atMs: Long = System.currentTimeMillis(),
@@ -136,7 +138,8 @@ object BikeCluster {
     internal class Rest {
         private var since = 0L
         fun of(s: Snapshot, nowMs: Long = s.atMs): Boolean {
-            val still = s.speedKmh == 0 && (s.rpm ?: 0.0) < IDLE_RPM
+            // With a gearbox, standing still with the engine on is when the gear matters: N, or first to ride off.
+            val still = s.speedKmh == 0 && (s.rpm ?: 0.0) < IDLE_RPM && (s.gear == null || s.engineOn != true)
             if (!still) since = 0L else if (since == 0L) since = nowMs
             return still && nowMs - since >= REST_AFTER_MS
         }
@@ -183,6 +186,7 @@ object BikeCluster {
             // Three reasons for each tyre, which the dash doesn't tell apart (Launcher's UISport::Tire).
             tpmsFrontWarn = u8(0x4E) and 0x29 != 0, tpmsRearWarn = u8(0x4E) and 0x52 != 0,
             engineOn = rpm?.let { it > 0 },
+            gear = u8(0x15).takeIf { it in 1..7 }?.let { it - 1 },
             lights = LIGHTS.filter { (_, at, bit) -> u8(at) and bit != 0 }.mapTo(LinkedHashSet()) { it.first },
         )
     }
@@ -244,7 +248,10 @@ object BikeCluster {
 
     private fun running() = thread === Thread.currentThread() && !Thread.currentThread().isInterrupted
 
-    private fun pace(): Pace = if (resting) Pace.RESTING else if (fast) Pace.REVS else Pace.SLOW
+    /** The bike gives a gear right now. */
+    fun hasGear(): Boolean = fresh()?.gear != null
+
+    private fun pace(): Pace = if (resting) Pace.RESTING else if (fast || hasGear()) Pace.REVS else Pace.SLOW
 
     private fun run(app: Context) {
         var fails = 0
@@ -306,6 +313,7 @@ object BikeCluster {
                 session.spot = spot
                 var bad = 0
                 var lights: Set<String>? = null
+                var geared = false
                 while (running()) {
                     session.pace = pace()
                     val frame = session.nextFrame()
@@ -321,6 +329,10 @@ object BikeCluster {
                         if (s.lights != lights) {
                             lights = s.lights
                             log("the bike's lights: ${s.lights.joinToString().ifEmpty { "none" }} (coolant ${s.coolantC ?: "?"} °C, ${s.volts ?: "?"} V, engine ${if (s.engineOn == true) "on" else "off"})")
+                        }
+                        if (!geared && s.gear != null) {
+                            geared = true
+                            log("this bike tells its gear (now ${if (s.gear == 0) "N" else s.gear})")
                         }
                         resting = rest.of(s)
                         good = true

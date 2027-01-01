@@ -53,6 +53,17 @@ class DashboardTest {
         assertNotEquals(sig("terminal", Dashboard.Data(tpmsFrontPsi = 30.0)), sig("terminal", Dashboard.Data(tpmsFrontPsi = 30.0, tpmsFrontWarn = true)))
     }
 
+    @Test fun everyDesignShowsTheGearOfABikeThatHasThem() {
+        for (id in listOf("terminal", "speed", "route", "tour", "classic", "photo")) for (day in listOf(false, true)) for (turn in listOf(null, 1)) {
+            fun sig(gear: Int?) = DashPackRenderer.signature(design(id).layers(day), Dashboard.Data(gear = gear, nextTurn = turn, nextTurnM = turn?.let { 300 }), 180, 9_000)
+            assertEquals("$id: none, N, 1 and 2 all differ", 4, listOf(null, 0, 1, 2).map { sig(it) }.toSet().size)
+        }
+        assertEquals("N", DashPack.format("gear", 0.0, 0, 1.0, ""))
+        assertEquals("3", DashPack.format("gear_nav", 3.0, 0, 1.0, ""))
+        assertEquals("", DashPack.format("gear", null, 0, 1.0, ""))
+        assertNull("only with a route", DashPackRenderer.value(Dashboard.Data(gear = 3), "gear_nav"))
+    }
+
     @Test fun revsAndSpeedChangeColourCloseToTheBikesLimit() {
         fun v(d: Dashboard.Data, bind: String) = DashPackRenderer.value(d, bind, 180, 9_000)   // a 368G's gauges
         fun rpm(n: Double) = Dashboard.Data(rpm = n).let { listOf(v(it, "rpm_high"), v(it, "rpm_top")) }
