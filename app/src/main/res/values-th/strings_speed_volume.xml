@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
-    <string name="speed_volume_title">เพิ่มเสียงตามความเร็ว</string>
-    <string name="speed_volume_desc">ยิ่งขี่เร็ว เสียงยิ่งดัง สู้เสียงลม หยุดชั่วคราวเมื่อใช้ปุ่มที่แฮนด์คุม Android Auto</string>
+    <string name="speed_volume_title">เร่งเสียงตามความเร็ว</string>
+    <string name="speed_volume_desc">ยิ่งขี่เร็ว เสียงยิ่งดังสู้ลม จะพักชั่วคราวตอนใช้ปุ่มที่แฮนด์คุม Android Auto</string>
     <string name="speed_volume_off">ปิด</string>
     <string name="speed_volume_low">น้อย</string>
     <string name="speed_volume_medium">กลาง</string>
     <string name="speed_volume_high">มาก</string>
-    <string name="speed_volume_status_off">ปิด</string>
-    <string name="speed_volume_status_waiting">กำลังรอรถ…</string>
-    <string name="speed_volume_status_paused">หยุดชั่วคราว: ปุ่มที่แฮนด์กำลังควบคุม Android Auto</string>
-    <string name="speed_volume_status_no_gps">เปิด: กำลังรอ GPS…</string>
-    <string name="speed_volume_status_live">เปิด: %1$d km/h · เสียง +%2$d</string>
+    <string name="speed_volume_status_off">ปิดอยู่</string>
+    <string name="speed_volume_status_waiting">กำลังรอเชื่อมต่อรถ…</string>
+    <string name="speed_volume_status_paused">พักชั่วคราว: ปุ่มที่แฮนด์กำลังคุม Android Auto</string>
+    <string name="speed_volume_status_no_gps">เปิดอยู่: กำลังหาสัญญาณ GPS…</string>
+    <string name="speed_volume_status_live">ทำงานอยู่: %1$d กม./ชม. · เสียง +%2$d</string>
     <string name="speed_volume_custom">กำหนดเอง</string>
-    <string name="speed_volume_start_label">เริ่มเพิ่มเสียงที่ %1$d km/h</string>
-    <string name="speed_volume_step_label">ดังขึ้น 1 ขั้นทุก %1$d km/h</string>
-    <string name="speed_volume_max_label">ดังขึ้นไม่เกิน %1$d ขั้น</string>
-    <string name="speed_volume_custom_hint">ระดับเสียงทั้งหมดมี 15 ขั้น ค่าที่กำหนดเองจะใช้ได้เมื่อเลือกระดับใดก็ได้ที่ไม่ใช่ “ปิด”</string>
+    <string name="speed_volume_start_label">เริ่มเร่งเสียงตั้งแต่ %1$d กม./ชม.</string>
+    <string name="speed_volume_step_label">เพิ่ม 1 ระดับ ทุกๆ %1$d กม./ชม.</string>
+    <string name="speed_volume_max_label">เพิ่มได้สูงสุด %1$d ระดับ</string>
+    <string name="speed_volume_custom_hint">ระดับเสียงมีทั้งหมด 15 ขั้น ค่าที่กำหนดเองจะทำงานเมื่อเลือกโหมดใดก็ได้ที่ไม่ใช่ “ปิด”</string>
 </resources>

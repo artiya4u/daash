@@ -178,8 +178,9 @@ object Dashboard {
         if (shown) show(ctx, true)
     }
 
-    /** Invented readings, to show what a design looks like. */
-    internal fun example() = Data(
+    /** Invented readings, to show what a design looks like. [gear]: on a bike that gives it. */
+    internal fun example(gear: Boolean = false) = Data(
+        gear = if (gear) 3 else null,
         speedKmh = 87.0, altitudeM = 310.0, headingDeg = 274.0, tripKm = 23.4, avgKmh = 54.0, maxKmh = 131.0,
         clockMs = System.currentTimeMillis(), phoneBatteryPct = 76, volt = 14.1, voltLow = 12.6, voltHigh = 14.3,
         rideMin = 72, stoppedMin = 12, phoneTempC = 36.0, gpsM = 4, sunsetMin = 18 * 60 + 2, daylightMin = 328, dayKm = 186.0,
@@ -312,7 +313,7 @@ object Dashboard {
             return out
         }
 
-        fun example(w: Int, h: Int): Bitmap = render(w, h, Dashboard.example(), day())
+        fun example(w: Int, h: Int): Bitmap = render(w, h, Dashboard.example(gear = BikeScale.givesGear(app)), day())
 
         private fun day() = !NightPrefs.isNightNow(app)
     }

@@ -2,5 +2,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="bike_gone_channel">ไม่พบรถ</string>
     <string name="bike_gone_title">หยุดรอรถแล้ว</string>
-    <string name="bike_gone_text">รถปิดอยู่นาน 20 นาที แอปเลยหยุดค้นหา กลับมาแล้วแตะ “เชื่อมต่อ” ได้เลย</string>
+    <string name="bike_gone_text">ไม่พบสัญญาณรถเกิน 20 นาที แอปจึงหยุดค้นหา กลับมาขี่เมื่อไหร่แตะ “เชื่อมต่อ” ได้เลย</string>
 </resources>

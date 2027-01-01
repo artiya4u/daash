@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
-    <string name="all_rides_none">ไม่มีทริปที่มี GPS ในช่วงนี้</string>
-    <string name="map_period_month">เดือน</string>
-    <string name="map_period_year">ปี</string>
+    <string name="all_rides_none">ช่วงเวลานี้ไม่มีทริปที่มีพิกัด GPS</string>
+    <string name="map_period_month">เดือนนี้</string>
+    <string name="map_period_year">ปีนี้</string>
     <string name="map_period_all">ทั้งหมด</string>
-    <string name="hus_title">Android Auto ยังไม่ทำงาน</string>
-    <string name="hus_title_restart">ต้องรีสตาร์ท Android Auto</string>
-    <string name="hus_start_sub">แตะ ⋮ (มุมขวาบน) แล้วแตะ “%2$s”</string>
-    <string name="hus_restart">รีสตาร์ทเซิร์ฟเวอร์</string>
-    <string name="hus_restart_sub">แตะ ⋮ (มุมขวาบน) แล้วแตะ “%3$s” จากนั้นแตะ ⋮ อีกครั้ง แล้วแตะ “%2$s”</string>
-    <string name="hus_back">กลับมาที่นี่</string>
+    <string name="hus_title">Android Auto ยังไม่เปิด</string>
+    <string name="hus_title_restart">ต้องเริ่ม Android Auto ใหม่</string>
+    <string name="hus_start_sub">แตะ ⋮ (มุมขวาบน) แล้วเลือก “%2$s”</string>
+    <string name="hus_restart">เริ่มเซิร์ฟเวอร์ใหม่</string>
+    <string name="hus_restart_sub">แตะ ⋮ (มุมขวาบน) เลือก “%3$s” แล้วแตะ ⋮ อีกครั้ง เลือก “%2$s”</string>
+    <string name="hus_back">กลับมาหน้านี้</string>
     <string name="hus_back_sub">DAASH จะเชื่อมต่อต่อให้เอง</string>
-    <string name="hus_no_menu">ไม่เห็น ⋮ ใช่ไหม? เลื่อนลงแล้วแตะ “%1$s” 10 ครั้ง ทำแค่ครั้งเดียว รีสตาร์ทมือถือแล้วเซิร์ฟเวอร์จะหยุด</string>
-    <string name="hus_fallback_toast">หา Android Auto ในการตั้งค่าของ Android</string>
-    <string name="trip_name_loop">วนผ่าน %1$s</string>
+    <string name="hus_no_menu">ถ้าไม่เห็นปุ่ม ⋮ ให้เลื่อนลงล่างสุดแล้วแตะ “%1$s” 10 ครั้ง (ทำครั้งเดียว) หลังรีสตาร์ทเครื่องต้องเปิดเซิร์ฟเวอร์ใหม่</string>
+    <string name="hus_fallback_toast">ค้นหา Android Auto ในการตั้งค่าเครื่อง</string>
+    <string name="trip_name_loop">ขี่วนผ่าน %1$s</string>
     <string name="trip_name_within">แถว %1$s</string>
 </resources>

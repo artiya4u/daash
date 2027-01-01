@@ -1952,7 +1952,7 @@ class MainActivity : AppCompatActivity() {
     private fun renderDesign(width: Int) {
         if (isDestroyed || width == 0) return
         val id = DashDesign.chosen(this)
-        val key = "$width|$id|${DashPhoto.version(this)}|${NightPrefs.isNightNow(this)}|${BikeScale.of(this)}"
+        val key = "$width|$id|${DashPhoto.version(this)}|${NightPrefs.isNightNow(this)}|${BikeScale.of(this)}|${BikeScale.givesGear(this)}"
         if (key == designShown) return
         designShown = key
         Thread({

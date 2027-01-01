@@ -25,6 +25,9 @@ enum class BikeScale(val speedMax: Int, val rpmMax: Int) {
     /** Any other bike. */
     OTHER(240, 14_000);
 
+    /** Has gears, and a dash whose readings [BikeCluster] knows: the previews show one. On a ride the bike itself decides. */
+    val givesGear: Boolean get() = this == ZONTES_703F || this == ZONTES_703T || this == ZONTES_703RR
+
     companion object {
         private const val PREFS = "bike_scale"
         val SPEEDS = 60..400
@@ -37,6 +40,9 @@ enum class BikeScale(val speedMax: Int, val rpmMax: Int) {
                 (ownSpeed(ctx, bike.raw) ?: model.speedMax) to (ownRevs(ctx, bike.raw) ?: model.rpmMax)
             }
         } catch (_: Exception) { null } ?: (OTHER.speedMax to OTHER.rpmMax)
+
+        /** Whether the bike in use is one that [givesGear]. */
+        fun givesGear(ctx: Context): Boolean = try { BikeMemory.selected(ctx)?.let { modelOf(ctx, it).givesGear } == true } catch (_: Exception) { false }
 
         /** The model the rider picked, else what its name says, else what its dash is known as. */
         fun modelOf(ctx: Context, bike: SavedBike): BikeScale =

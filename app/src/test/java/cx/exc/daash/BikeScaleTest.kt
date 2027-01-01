@@ -47,4 +47,11 @@ class BikeScaleTest {
         assertNotEquals(0, zontes.size)
         for (b in zontes) assertNotEquals(b.model, BikeScale.OTHER, of("${b.brand} ${b.model}"))
     }
+
+    @Test fun previewsShowAGearOnlyForTheModelsThatGiveIt() {
+        for (n in listOf("Zontes 703F", "Zontes 703T", "Zontes 703RR")) assertEquals(n, true, BikeScale.of(n).givesGear)
+        for (n in listOf("Zontes 368G", "Zontes T350X", "Zontes 125X", "CFMOTO 450MT")) assertEquals(n, false, BikeScale.of(n).givesGear)
+        assertEquals(null, Dashboard.example().gear)
+        assertEquals(3, Dashboard.example(gear = true).gear)
+    }
 }
